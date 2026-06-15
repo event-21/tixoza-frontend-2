@@ -1,0 +1,44 @@
+[
+  {
+    "id": "doc-1",
+    "name": "Dr. Sarah Jenkins",
+    "email": "sarah.jenkins@enterprise.com",
+    "phone": "+1 (555) 019-2834",
+    "department": "Cardiology",
+    "specialization": "Heart Failure Specialist",
+    "status": "active",
+    "rating": 4.9,
+    "bio": "Dr. Jenkins has over 12 years of experience specializing in cardiovascular health.",
+    "avatar": "/assets/avatar-1.jpg",
+    "createdAt": "2026-06-15T16:10:46.724Z",
+    "updatedAt": "2026-06-15T16:10:46.724Z"
+  },
+  {
+    "id": "doc-2",
+    "name": "Dr. Marcus Vance",
+    "email": "marcus.vance@enterprise.com",
+    "phone": "+1 (555) 012-9844",
+    "department": "Neurology",
+    "specialization": "Neurosurgery Expert",
+    "status": "active",
+    "rating": 4.8,
+    "bio": "Specializing in complex brain surgeries and neurological disorders.",
+    "avatar": "/assets/avatar-2.jpg",
+    "createdAt": "2026-06-15T16:10:46.724Z",
+    "updatedAt": "2026-06-15T16:10:46.724Z"
+  },
+  {
+    "id": "doc-3",
+    "name": "Dr. Emily Zhang",
+    "email": "emily.zhang@enterprise.com",
+    "phone": "+1 (555) 018-4532",
+    "department": "Pediatrics",
+    "specialization": "Pediatric Primary Care",
+    "status": "active",
+    "rating": 5,
+    "bio": "Caring for children from infancy through young adulthood with passion.",
+    "avatar": "/assets/avatar-3.jpg",
+    "createdAt": "2026-06-15T16:10:46.724Z",
+    "updatedAt": "2026-06-15T16:10:46.724Z"
+  }
+]

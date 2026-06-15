@@ -1,0 +1,35 @@
+[
+  {
+    "id": "user-super-admin",
+    "email": "superadmin@enterprise.com",
+    "passwordHash": "d357150517d3e65ae84985f7b705ad99fdc38372a22ecea0cecaf8aaf820a249",
+    "firstName": "Principal",
+    "lastName": "Architect",
+    "roleId": "role-super-admin",
+    "status": "active",
+    "createdAt": "2026-06-15T16:10:46.716Z",
+    "updatedAt": "2026-06-15T16:10:46.716Z"
+  },
+  {
+    "id": "user-admin",
+    "email": "admin@enterprise.com",
+    "passwordHash": "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+    "firstName": "John",
+    "lastName": "Doe",
+    "roleId": "role-admin",
+    "status": "active",
+    "createdAt": "2026-06-15T16:10:46.717Z",
+    "updatedAt": "2026-06-15T16:10:46.717Z"
+  },
+  {
+    "id": "user-staff",
+    "email": "staff@enterprise.com",
+    "passwordHash": "05dd4a1376a72d9a5e0fad32000f7e61651a5cef5c9c9a0c3816c7443dafbf6f",
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "roleId": "role-staff",
+    "status": "active",
+    "createdAt": "2026-06-15T16:10:46.717Z",
+    "updatedAt": "2026-06-15T16:10:46.717Z"
+  }
+]
