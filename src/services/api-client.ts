@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
+  import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
 // Custom type extension for pending request queues
 interface FailedQueueItem {
@@ -137,7 +137,9 @@ apiClient.interceptors.response.use(
         // Global logout redirect on token refresh failure
         if (typeof window !== "undefined") {
           document.cookie = "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-          window.location.href = "/login?expired=true";
+          if (window.location.pathname !== "/") {
+            window.location.href = "/";
+          }
         }
         return Promise.reject(refreshError);
       }
