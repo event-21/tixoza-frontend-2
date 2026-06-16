@@ -6,9 +6,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* Dynamic Primary Color (default to the original blue #1a76d1) */
-  --color-primary: var(--primary-color, #1a76d1);
-  --color-primary-dark: color-mix(in srgb, var(--primary-color, #1a76d1) 85%, black);
+  /* Dynamic Primary Color (default to a darker blue) */
+  --color-primary: var(--primary-color, #0f4e91);
+  --color-primary-dark: color-mix(in srgb, var(--primary-color, #0f4e91) 85%, black);
 
   /* Custom Google Fonts */
   --font-sans: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -170,7 +170,7 @@ html, body {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #1a76d1;
+  --primary: #0f4e91;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
