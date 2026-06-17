@@ -1,30 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../server/database";
 import { getModuleConfig } from "../../../../core/module-registry";
-import { verifyJwt } from "../../../../server/security/jwt";
+import { getUserSessionFromToken } from "../../../../server/security/session";
+import { normalizeRolePermissions } from "../../../../server/security/role-access";
 
 // Helper to authenticate user and verify authorization
 async function verifyAccess(request: NextRequest, moduleKey: string, action: string) {
   const token = request.cookies.get("accessToken")?.value;
   if (!token) return { error: "Authentication required", status: 401, user: null };
 
-  const decoded = await verifyJwt(token);
-  if (!decoded) return { error: "Invalid or expired session token", status: 401, user: null };
+  const user = await getUserSessionFromToken(token);
+  if (!user) return { error: "Invalid or expired session token", status: 401, user: null };
 
   // Super Admin bypasses all checks
-  if (decoded.role?.name === "Super Admin") {
-    return { error: null, status: 200, user: decoded };
+  if (user.role.name === "Super Admin") {
+    return { error: null, status: 200, user };
   }
 
   // Check role permissions matrix
-  const permissions: Array<{ module: string; action: string }> = decoded.role?.permissions || [];
+  const permissions: Array<{ module: string; action: string }> = user.role.permissions || [];
   const hasAccess = permissions.some((p) => p.module === moduleKey && p.action === action);
 
   if (!hasAccess) {
-    return { error: `Forbidden: Lack of ${moduleKey}.${action} authorization`, status: 403, user: decoded };
+    return { error: `Forbidden: Lack of ${moduleKey}.${action} authorization`, status: 403, user };
   }
 
-  return { error: null, status: 200, user: decoded };
+  return { error: null, status: 200, user };
 }
 
 // 1. GET Handler - Dynamic list with search, sorting, pagination, and filters
@@ -41,6 +42,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ mod
     if (error) return NextResponse.json({ message: error }, { status });
 
     const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
     const search = searchParams.get("search") || "";
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
     const limit = Math.max(1, Number(searchParams.get("limit")) || 10);
@@ -49,6 +51,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ mod
 
     // 1. Compile Filters
     const where: any = {};
+
+    if (id) {
+      where.id = id;
+    }
 
     // Search query mapping (multi-field search matching columns)
     if (search) {
@@ -100,6 +106,37 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
     const { module } = await context.params;
     const config = getModuleConfig(module);
     if (!config) return NextResponse.json({ message: "Module not found" }, { status: 404 });
+
+    if (module === "roles" && Array.isArray((await request.clone().json().catch(() => null))?.permissions)) {
+      const { error, status, user } = await verifyAccess(request, module, "assign");
+      if (error) return NextResponse.json({ message: error }, { status });
+
+      const body = await request.json();
+      const roleId = body.roleId;
+      if (!roleId) return NextResponse.json({ message: "Missing roleId" }, { status: 400 });
+
+      const role = await db.findOne("Role", { where: { id: roleId } });
+      if (!role) return NextResponse.json({ message: "Role not found" }, { status: 404 });
+
+      const updatedRole = await db.update("Role", roleId, {
+        permissions: normalizeRolePermissions(body.permissions),
+      });
+
+      const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
+      const browser = request.headers.get("user-agent") || "Unknown Browser";
+
+      await db.create("Activity", {
+        userId: user?.id,
+        action: "permission_change",
+        module: config.key,
+        oldData: JSON.stringify(role.permissions || []),
+        newData: JSON.stringify(updatedRole.permissions || []),
+        ip,
+        browser,
+      });
+
+      return NextResponse.json({ success: true, count: updatedRole.permissions?.length || 0, data: updatedRole });
+    }
 
     const { error, status, user } = await verifyAccess(request, module, "create");
     if (error) return NextResponse.json({ message: error }, { status });

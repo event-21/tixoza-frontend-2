@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { IDatabaseAdapter } from "./db.adapter";
+import { getDefaultRolePermissions } from "../../security/role-access";
 
 // Base folder for JSON database storage
 const DATA_DIR = path.join(process.cwd(), "src/server/database/data");
@@ -57,6 +58,7 @@ export class JsonAdapter implements IDatabaseAdapter {
           id: "role-super-admin",
           name: "Super Admin",
           description: "System Owner with bypass for all permissions",
+          permissions: getDefaultRolePermissions("Super Admin"),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -64,6 +66,7 @@ export class JsonAdapter implements IDatabaseAdapter {
           id: "role-admin",
           name: "Admin",
           description: "Administrator with access to all management modules",
+          permissions: getDefaultRolePermissions("Admin"),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -71,6 +74,7 @@ export class JsonAdapter implements IDatabaseAdapter {
           id: "role-manager",
           name: "Manager",
           description: "Standard business manager with moderate read/write rights",
+          permissions: getDefaultRolePermissions("Manager"),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -78,6 +82,7 @@ export class JsonAdapter implements IDatabaseAdapter {
           id: "role-staff",
           name: "Staff",
           description: "Operational staff members",
+          permissions: getDefaultRolePermissions("Staff"),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -85,6 +90,14 @@ export class JsonAdapter implements IDatabaseAdapter {
       this.writeData("Role", roles);
     } else {
       roles = this.readData("Role");
+      const hydratedRoles = roles.map((role) => ({
+        ...role,
+        permissions: Array.isArray(role.permissions) ? role.permissions : getDefaultRolePermissions(role.name || role.id),
+      }));
+      if (JSON.stringify(hydratedRoles) !== JSON.stringify(roles)) {
+        this.writeData("Role", hydratedRoles);
+      }
+      roles = hydratedRoles;
     }
 
     // 2. Seed Users
@@ -409,8 +422,14 @@ export class JsonAdapter implements IDatabaseAdapter {
           result.role = roles.find((r) => r.id === item.roleId) || null;
         }
         if (model === "Role" && key === "permissions") {
-          const permissions = this.readData("Permission");
-          result.permissions = permissions.filter((p) => p.roleId === item.id);
+          if (Array.isArray(item.permissions)) {
+            result.permissions = item.permissions;
+          } else {
+            const permissions = this.readData("Permission");
+            result.permissions = permissions
+              .filter((p) => p.roleId === item.id)
+              .map((p) => ({ module: p.module, action: p.action }));
+          }
         }
         if (model === "Role" && key === "users") {
           const users = this.readData("User");

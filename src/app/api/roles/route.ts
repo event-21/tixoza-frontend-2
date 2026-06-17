@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../server/database";
-import { verifyJwt } from "../../../server/security/jwt";
+import { getUserSessionFromToken } from "../../../server/security/session";
+import { normalizeRolePermissions } from "../../../server/security/role-access";
 
 async function checkAdminAuth(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
   if (!token) return { error: "Unauthenticated", status: 401, user: null };
 
-  const decoded = await verifyJwt(token);
-  if (!decoded) return { error: "Expired session", status: 401, user: null };
+  const user = await getUserSessionFromToken(token);
+  if (!user) return { error: "Expired session", status: 401, user: null };
 
   // Only Admin or Super Admin can manage roles/permissions
-  const isAuthorized = decoded.role?.name === "Super Admin" || decoded.role?.name === "Admin";
-  if (!isAuthorized) return { error: "Forbidden: Admin authorization required", status: 403, user: decoded };
+  const isAuthorized = user.role.name === "Super Admin" || user.role.name === "Admin";
+  if (!isAuthorized) return { error: "Forbidden: Admin authorization required", status: 403, user };
 
-  return { error: null, status: 200, user: decoded };
+  return { error: null, status: 200, user };
 }
 
 // 1. GET - Fetch roles list
@@ -60,22 +61,10 @@ export async function POST(request: NextRequest) {
     const role = await db.findOne("Role", { where: { id: roleId } });
     if (!role) return NextResponse.json({ message: "Role not found" }, { status: 404 });
 
-    // 2. Delete all existing permissions for this role
-    const currentPerms = await db.findMany("Permission", { where: { roleId } });
-    for (const p of currentPerms) {
-      await db.delete("Permission", p.id);
-    }
-
-    // 3. Insert new permissions
-    const createdPerms = [];
-    for (const p of permissions) {
-      const created = await db.create("Permission", {
-        roleId,
-        module: p.module,
-        action: p.action,
-      });
-      createdPerms.push(created);
-    }
+    const currentPerms = role.permissions || [];
+    const updatedRole = await db.update("Role", roleId, {
+      permissions: normalizeRolePermissions(permissions),
+    });
 
     // 4. Log telemetry audit
     const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
@@ -86,12 +75,12 @@ export async function POST(request: NextRequest) {
       action: "permission_change",
       module: "roles",
       oldData: JSON.stringify(currentPerms),
-      newData: JSON.stringify(createdPerms),
+      newData: JSON.stringify(updatedRole.permissions || []),
       ip,
       browser,
     });
 
-    return NextResponse.json({ success: true, count: createdPerms.length });
+    return NextResponse.json({ success: true, count: updatedRole.permissions?.length || 0, data: updatedRole });
   } catch (err) {
     console.error("Roles POST permissions update error:", err);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });

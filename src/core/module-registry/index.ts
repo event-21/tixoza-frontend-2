@@ -87,7 +87,7 @@ export const moduleRegistry: RegistryModule[] = [
         name: "roleId",
         label: "User Role",
         type: "async-select",
-        apiEndpoint: "/api/roles",
+        apiEndpoint: "/roles",
         placeholder: "Select security role",
         required: true,
       },

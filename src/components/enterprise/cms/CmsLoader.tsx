@@ -17,8 +17,8 @@ export const CmsLoader: React.FC<CmsLoaderProps> = ({ slug, fallbackData, childr
     const fetchCmsContent = async () => {
       try {
         setLoading(true);
-        const res: any = await apiClient.get(`/admin/blogs?limit=1&slug=${slug}`);
-        const data = Array.isArray(res.data) ? res.data[0] : null;
+        const res: any = await apiClient.get(`/public/content?slug=${slug}`);
+        const data = res.data || null;
 
         if (data && data.body) {
           try {

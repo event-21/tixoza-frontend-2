@@ -133,8 +133,11 @@ export const DynamicForm: React.FC<DynamicFormProps> = ({
   useEffect(() => {
     fields.forEach((field) => {
       if (field.type === "async-select" && field.apiEndpoint) {
+        const url = field.apiEndpoint.startsWith("/api")
+          ? field.apiEndpoint.replace(/^\/api/, "")
+          : field.apiEndpoint;
         apiClient
-          .get(field.apiEndpoint)
+          .get(url)
           .then((res: any) => {
             const dataArray = Array.isArray(res) ? res : res.data || [];
             const mapped = dataArray.map((item: any) => ({

@@ -1,27 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../server/database";
-import { verifyJwt } from "../../../../server/security/jwt";
+import { getUserSessionFromToken } from "../../../../server/security/session";
 
 export async function POST(request: NextRequest) {
   try {
     const token = request.cookies.get("accessToken")?.value;
-    let userId = null;
 
     if (token) {
-      const decoded = await verifyJwt(token);
-      if (decoded) {
-        userId = decoded.id;
-        
+      const user = await getUserSessionFromToken(token);
+      if (user) {
         // Log Audit Telemetry
         const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
         const browser = request.headers.get("user-agent") || "Unknown Browser";
 
         await db.create("Activity", {
-          userId: decoded.id,
+          userId: user.id,
           action: "logout",
           module: "auth",
           oldData: null,
-          newData: JSON.stringify({ email: decoded.email, ip, browser }),
+          newData: JSON.stringify({ email: user.email, ip, browser }),
           ip,
           browser
         });

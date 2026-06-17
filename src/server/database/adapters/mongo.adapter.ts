@@ -52,14 +52,12 @@ export class MongoAdapter implements IDatabaseAdapter {
     const docs = await mQuery.lean().exec();
     const mapped = docs.map((doc) => this.mapFields(doc, modelName, query?.include));
 
-    // Handle manual joins for nested items that are not easy to populate (e.g. Role.permissions)
+    // Handle manual joins for nested items that are not easy to populate.
     if (query?.include && modelName === "Role") {
-      const PermissionModel = await this.getModel("Permission");
       const UsersModel = await this.getModel("User");
       for (const item of mapped) {
         if (query.include.permissions) {
-          const perms = await PermissionModel.find({ roleId: item.id }).lean().exec();
-          item.permissions = perms.map((p) => this.mapFields(p, "Permission"));
+          item.permissions = item.permissions || [];
         }
         if (query.include.users) {
           const users = await UsersModel.find({ roleId: item.id }).lean().exec();
@@ -93,11 +91,9 @@ export class MongoAdapter implements IDatabaseAdapter {
 
     // Manual joins for single documents
     if (query.include && modelName === "Role") {
-      const PermissionModel = await this.getModel("Permission");
       const UsersModel = await this.getModel("User");
       if (query.include.permissions) {
-        const perms = await PermissionModel.find({ roleId: mapped.id }).lean().exec();
-        mapped.permissions = perms.map((p) => this.mapFields(p, "Permission"));
+        mapped.permissions = mapped.permissions || [];
       }
       if (query.include.users) {
         const users = await UsersModel.find({ roleId: mapped.id }).lean().exec();

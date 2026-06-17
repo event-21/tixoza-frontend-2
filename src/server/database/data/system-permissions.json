@@ -1,0 +1,42 @@
+[
+  {
+    "module": "users",
+    "actions": ["view", "create", "edit", "delete", "export"]
+  },
+  {
+    "module": "roles",
+    "actions": ["view", "create", "edit", "delete", "assign"]
+  },
+  {
+    "module": "permissions",
+    "actions": ["view", "create", "edit", "delete", "export", "import", "approve", "assign"]
+  },
+  {
+    "module": "doctors",
+    "actions": ["view", "create", "edit", "delete", "export", "import", "approve"]
+  },
+  {
+    "module": "departments",
+    "actions": ["view", "create", "edit", "delete", "export", "import", "approve", "assign"]
+  },
+  {
+    "module": "blogs",
+    "actions": ["view", "create", "edit", "delete"]
+  },
+  {
+    "module": "settings",
+    "actions": ["view", "create", "edit", "delete", "export", "import", "approve", "assign"]
+  },
+  {
+    "module": "reports",
+    "actions": ["view", "create", "edit", "delete", "export", "import", "approve", "assign"]
+  },
+  {
+    "module": "audit-logs",
+    "actions": ["view", "export"]
+  },
+  {
+    "module": "media",
+    "actions": ["view", "create", "edit", "delete"]
+  }
+]

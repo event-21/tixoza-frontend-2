@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../../server/database";
-import { verifyJwt } from "../../../../../server/security/jwt";
+import { getUserSessionFromToken } from "../../../../../server/security/session";
 
 async function verifyAuth(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
   if (!token) return { error: "Authentication required", status: 401 };
 
-  const decoded = await verifyJwt(token);
-  if (!decoded) return { error: "Session expired or invalid", status: 401 };
-  return { error: null, user: decoded };
+  const user = await getUserSessionFromToken(token);
+  if (!user) return { error: "Session expired or invalid", status: 401 };
+  return { error: null, user };
 }
 
 export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {

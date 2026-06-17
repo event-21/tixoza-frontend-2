@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../server/database";
-import { verifyJwt } from "../../../../server/security/jwt";
+import { getUserSessionFromToken } from "../../../../server/security/session";
 
 async function verifyAdmin(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
   if (!token) return { error: "Authentication required", status: 401 };
 
-  const decoded = await verifyJwt(token);
-  if (!decoded || (decoded.role?.name !== "Super Admin" && decoded.role?.name !== "Admin")) {
+  const user = await getUserSessionFromToken(token);
+  if (!user || (user.role.name !== "Super Admin" && user.role.name !== "Admin")) {
     return { error: "Forbidden: Admin authorization required", status: 403 };
   }
-  return { error: null, user: decoded };
+  return { error: null, user };
 }
 
 // 1. GET - Load site settings

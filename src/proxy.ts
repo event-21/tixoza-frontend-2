@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifyJwt } from "./server/security/jwt";
+import { getUserSessionById } from "./server/security/session";
 import { rateLimiter, applySecurityHeaders } from "./server/security/index";
 
 // List of public paths that bypass authentication checks
@@ -55,6 +56,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/favicon.ico") ||
     pathname.startsWith("/assets") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/public") ||
     isPublicPath(pathname)
   ) {
     return applySecurityHeaders(response);
@@ -78,7 +80,7 @@ export async function proxy(request: NextRequest) {
 
   // 4. Verify cryptographic signature of the token
   const decoded = await verifyJwt(token);
-  if (!decoded) {
+  if (!decoded?.id) {
     // Handle expired or invalid session token
     if (pathname.startsWith("/api/")) {
       return new NextResponse(
@@ -93,15 +95,30 @@ export async function proxy(request: NextRequest) {
     return res;
   }
 
+  const user = await getUserSessionById(decoded.id);
+  if (!user) {
+    if (pathname.startsWith("/api/")) {
+      return new NextResponse(
+        JSON.stringify({ message: "Session user unavailable. Please sign in again." }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("expired", "true");
+    const res = NextResponse.redirect(loginUrl);
+    res.cookies.delete("accessToken");
+    return res;
+  }
+
   // 5. Dynamic Permission & Route Authorization
   // Super Admin bypasses all checks
-  if (decoded.role?.name === "Super Admin") {
+  if (user.role.name === "Super Admin") {
     return applySecurityHeaders(response);
   }
 
   // Authorize protected route matches
   if (pathname.startsWith("/admin")) {
-    const permissions: Array<{ module: string; action: string }> = decoded.role?.permissions || [];
+    const permissions: Array<{ module: string; action: string }> = user.role.permissions || [];
     
     // Default dashboard requires active auth session but no specific RBAC actions
     if (pathname === "/admin/dashboard" || pathname === "/admin/settings") {
@@ -126,9 +143,9 @@ export async function proxy(request: NextRequest) {
   }
 
   // If passing check, attach token verification details as headers for easy API auditing
-  response.headers.set("x-user-id", decoded.id);
-  response.headers.set("x-user-email", decoded.email);
-  response.headers.set("x-user-role", decoded.role?.name || "");
+  response.headers.set("x-user-id", user.id);
+  response.headers.set("x-user-email", user.email);
+  response.headers.set("x-user-role", user.role.name || "");
 
   return applySecurityHeaders(response);
 }

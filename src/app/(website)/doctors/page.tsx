@@ -29,7 +29,7 @@ export default function PublicDoctorsPage() {
     const fetchDoctors = async () => {
       try {
         setLoading(true);
-        const res: any = await apiClient.get("/admin/doctors?limit=20");
+        const res: any = await apiClient.get("/public/doctors");
         setDoctors(res.data || []);
       } catch (err) {
         console.error("Failed to load public doctors list:", err);

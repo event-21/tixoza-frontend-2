@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import fs from "fs";
 import path from "path";
 import "./models"; // Ensure models are registered
+import { getDefaultRolePermissions } from "../security/role-access";
 
 const MONGODB_URI = process.env.DATABASE_URL || "mongodb://localhost:27017/enterprise_platform";
 
@@ -55,9 +56,20 @@ async function seedMongoDatabase() {
           _id: new mongoose.Types.ObjectId(mId),
           name: r.name,
           description: r.description,
+          permissions: Array.isArray(r.permissions) ? r.permissions : getDefaultRolePermissions(r.name || r.id),
           createdAt: r.createdAt,
           updatedAt: r.updatedAt,
         });
+      }
+    }
+
+    const existingRoles = await Role.find().lean().exec();
+    for (const role of existingRoles) {
+      if (!Array.isArray((role as any).permissions) || (role as any).permissions.length === 0) {
+        await Role.updateOne(
+          { _id: (role as any)._id },
+          { $set: { permissions: getDefaultRolePermissions((role as any).name || (role as any)._id.toString()) } }
+        );
       }
     }
 

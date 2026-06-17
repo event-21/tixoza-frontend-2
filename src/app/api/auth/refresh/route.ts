@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../server/database";
 import { verifyJwt, signJwt } from "../../../../server/security/jwt";
+import { toUserSessionData } from "../../../../server/security/session";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,24 +28,10 @@ export async function POST(request: NextRequest) {
       include: { permissions: true } 
     });
 
-    const userSessionData = {
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      status: user.status,
-      role: role ? {
-        id: role.id,
-        name: role.name,
-        permissions: (role.permissions || []).map((p: any) => ({
-          module: p.module,
-          action: p.action
-        }))
-      } : { id: "", name: "Guest", permissions: [] }
-    };
+    const userSessionData = toUserSessionData(user, role);
 
     // 3. Issue a fresh Access Token (15 mins)
-    const token = await signJwt(userSessionData, 15);
+    const token = await signJwt({ id: user.id }, 15);
 
     const response = NextResponse.json({
       accessToken: token,
