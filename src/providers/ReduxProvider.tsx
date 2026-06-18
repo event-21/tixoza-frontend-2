@@ -18,9 +18,10 @@ export const ReduxProvider: React.FC<ReduxProviderProps> = ({ children }) => {
         const res = await fetch("/api/auth/session");
         if (res.ok) {
           const data = await res.json();
+          const user = data?.data?.user || data?.user;
           store.dispatch(
             setCredentials({
-              user: data.user,
+              user,
               accessToken: "", // Secure httpOnly cookie handles authorization, no client-side string needed
             })
           );

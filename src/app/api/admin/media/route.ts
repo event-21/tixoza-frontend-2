@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../server/database";
 import { getUserSessionFromToken } from "../../../../server/security/session";
+import { SCHEMA_NAMES } from "../../../../server/database/schema-names";
+import { ApiResponse } from "../../../../server/utils/response";
 
 async function verifyAuth(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
@@ -15,15 +17,15 @@ async function verifyAuth(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const { error, status } = await verifyAuth(request);
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status: status || 401 });
 
-    const mediaList = await db.findMany("Media", {
+    const mediaList = await db.findMany(SCHEMA_NAMES.MEDIA, {
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ data: mediaList });
-  } catch (err) {
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.success(mediaList);
+  } catch (err: any) {
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }
 
@@ -31,16 +33,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const { error, status, user } = await verifyAuth(request);
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status: status || 401 });
 
     const body = await request.json();
     const { name, url, type, size } = body;
 
     if (!name || !url) {
-      return NextResponse.json({ message: "Filename and file contents are required" }, { status: 400 });
+      return ApiResponse.error("Filename and file contents are required", { status: 400 });
     }
 
-    const newMedia = await db.create("Media", {
+    const newMedia = await db.create(SCHEMA_NAMES.MEDIA, {
       name,
       url,
       type: type || "image",
@@ -51,7 +53,7 @@ export async function POST(request: NextRequest) {
     const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
     const browser = request.headers.get("user-agent") || "Unknown Browser";
 
-    await db.create("Activity", {
+    await db.create(SCHEMA_NAMES.ACTIVITY, {
       userId: user?.id,
       action: "create",
       module: "media",
@@ -61,10 +63,10 @@ export async function POST(request: NextRequest) {
       browser,
     });
 
-    return NextResponse.json(newMedia, { status: 201 });
-  } catch (err) {
+    return ApiResponse.success(newMedia, { status: 201 });
+  } catch (err: any) {
     console.error("Media POST error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }
 
@@ -72,27 +74,27 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const { error, status, user } = await verifyAuth(request);
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status: status || 401 });
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 
     if (!id) {
-      return NextResponse.json({ message: "Missing id parameter" }, { status: 400 });
+      return ApiResponse.error("Missing id parameter", { status: 400 });
     }
 
-    const existing = await db.findOne("Media", { where: { id } });
+    const existing = await db.findOne(SCHEMA_NAMES.MEDIA, { where: { id } });
     if (!existing) {
-      return NextResponse.json({ message: "File not found" }, { status: 404 });
+      return ApiResponse.error("File not found", { status: 404 });
     }
 
-    await db.delete("Media", id);
+    await db.delete(SCHEMA_NAMES.MEDIA, id);
 
     // Audit Log
     const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
     const browser = request.headers.get("user-agent") || "Unknown Browser";
 
-    await db.create("Activity", {
+    await db.create(SCHEMA_NAMES.ACTIVITY, {
       userId: user?.id,
       action: "delete",
       module: "media",
@@ -102,9 +104,9 @@ export async function DELETE(request: NextRequest) {
       browser,
     });
 
-    return NextResponse.json({ success: true });
-  } catch (err) {
+    return ApiResponse.success({ success: true });
+  } catch (err: any) {
     console.error("Media DELETE error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }

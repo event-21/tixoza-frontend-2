@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "../../../../server/database";
 import { getModuleConfig } from "../../../../core/module-registry";
 import { getUserSessionFromToken } from "../../../../server/security/session";
 import { normalizeRolePermissions } from "../../../../server/security/role-access";
+import { db } from "../../../../server/database";
+import { ApiResponse } from "../../../../server/utils/response";
+
+import { UserController } from "../../../../modules/users/controllers/user.controller";
+import { RoleController } from "../../../../modules/roles/controllers/role.controller";
+import { DoctorController } from "../../../../modules/doctors/controllers/doctor.controller";
+import { ContentController } from "../../../../modules/blogs/controllers/content.controller";
 
 // Helper to authenticate user and verify authorization
 async function verifyAccess(request: NextRequest, moduleKey: string, action: string) {
@@ -28,263 +34,137 @@ async function verifyAccess(request: NextRequest, moduleKey: string, action: str
   return { error: null, status: 200, user };
 }
 
-// 1. GET Handler - Dynamic list with search, sorting, pagination, and filters
+// 1. GET Handler - Route to specific controller
 export async function GET(request: NextRequest, context: { params: Promise<{ module: string }> }) {
   try {
     const { module } = await context.params;
     const config = getModuleConfig(module);
     if (!config) {
-      return NextResponse.json({ message: `Module ${module} not registered` }, { status: 404 });
+      return ApiResponse.error(`Module ${module} not registered`, { status: 404 });
     }
 
     // Verify Read Permission
     const { error, status } = await verifyAccess(request, module, "view");
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status });
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-    const search = searchParams.get("search") || "";
-    const page = Math.max(1, Number(searchParams.get("page")) || 1);
-    const limit = Math.max(1, Number(searchParams.get("limit")) || 10);
-    const sortBy = searchParams.get("sortBy") || "createdAt";
-    const sortOrder = searchParams.get("sortOrder") === "desc" ? "desc" : "asc";
-
-    // 1. Compile Filters
-    const where: any = {};
 
     if (id) {
-      where.id = id;
+      if (module === "users") return UserController.getUser(id);
+      if (module === "roles") return RoleController.getRole(id, false);
+      if (module === "doctors") return DoctorController.getDoctor(id);
+      if (module === "blogs") return ContentController.getContent(id);
     }
 
-    // Search query mapping (multi-field search matching columns)
-    if (search) {
-      const searchCols = config.columns.filter((c) => c.filterable);
-      if (searchCols.length > 0) {
-        // Simple search logic matching first search-friendly column
-        const firstCol = searchCols[0].key;
-        where[firstCol] = { contains: search, mode: "insensitive" };
-      }
-    }
+    if (module === "users") return UserController.getUsers(request);
+    if (module === "roles") return RoleController.getRoles(request);
+    if (module === "doctors") return DoctorController.getDoctors(request);
+    if (module === "blogs") return ContentController.getContents(request);
 
-    // Extract dynamic filters e.g. ?filter_status=active -> where.status = 'active'
-    searchParams.forEach((value, key) => {
-      if (key.startsWith("filter_")) {
-        const filterKey = key.replace("filter_", "");
-        where[filterKey] = value;
-      }
-    });
-
-    const skip = (page - 1) * limit;
-    const include = module === "User" || module === "users" ? { role: true } : undefined;
-
-    // 2. Query DB
-    const data = await db.findMany(config.schema, {
-      where,
-      orderBy: { [sortBy]: sortOrder },
-      skip,
-      take: limit,
-      include,
-    });
-
-    const totalCount = await db.count(config.schema, { where });
-
-    return NextResponse.json({
-      data,
-      totalCount,
-      page,
-      limit,
-    });
+    return ApiResponse.error(`Module controller not found`, { status: 404 });
   } catch (err: any) {
     console.error("Dynamic GET error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }
 
-// 2. POST Handler - Create record with validation and auditing
+// 2. POST Handler - Route to specific controller
 export async function POST(request: NextRequest, context: { params: Promise<{ module: string }> }) {
   try {
     const { module } = await context.params;
     const config = getModuleConfig(module);
-    if (!config) return NextResponse.json({ message: "Module not found" }, { status: 404 });
+    if (!config) return ApiResponse.error("Module not found", { status: 404 });
 
+    // Handle Role Permission Assignment Check
     if (module === "roles" && Array.isArray((await request.clone().json().catch(() => null))?.permissions)) {
       const { error, status, user } = await verifyAccess(request, module, "assign");
-      if (error) return NextResponse.json({ message: error }, { status });
+      if (error) return ApiResponse.error(error, { status });
 
       const body = await request.json();
-      const roleId = body.roleId;
-      if (!roleId) return NextResponse.json({ message: "Missing roleId" }, { status: 400 });
-
-      const role = await db.findOne("Role", { where: { id: roleId } });
-      if (!role) return NextResponse.json({ message: "Role not found" }, { status: 404 });
-
-      const updatedRole = await db.update("Role", roleId, {
-        permissions: normalizeRolePermissions(body.permissions),
-      });
-
-      const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
-      const browser = request.headers.get("user-agent") || "Unknown Browser";
-
-      await db.create("Activity", {
-        userId: user?.id,
-        action: "permission_change",
-        module: config.key,
-        oldData: JSON.stringify(role.permissions || []),
-        newData: JSON.stringify(updatedRole.permissions || []),
-        ip,
-        browser,
-      });
-
-      return NextResponse.json({ success: true, count: updatedRole.permissions?.length || 0, data: updatedRole });
+      return RoleController.assignPermissions(request, body, user);
     }
 
     const { error, status, user } = await verifyAccess(request, module, "create");
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status });
 
     const body = await request.json();
 
-    // 1. Basic validation (checking required fields)
-    const errors: Record<string, string> = {};
-    config.fields.forEach((f) => {
-      if (f.required && (body[f.name] === undefined || body[f.name] === null || body[f.name] === "")) {
-        errors[f.name] = `${f.label} is required`;
-      }
-    });
+    if (module === "users") return UserController.createUser(body, user?.id);
+    if (module === "roles") return RoleController.createRole(body, user?.id);
+    if (module === "doctors") return DoctorController.createDoctor(body, user?.id);
+    if (module === "blogs") return ContentController.createContent(body, user?.id);
 
-    if (Object.keys(errors).length > 0) {
-      return NextResponse.json({ message: "Validation failed", errors }, { status: 400 });
-    }
-
-    // 2. Create record
-    const createdItem = await db.create(config.schema, body);
-
-    // 3. Write Audit Log
-    const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
-    const browser = request.headers.get("user-agent") || "Unknown Browser";
-
-    await db.create("Activity", {
-      userId: user?.id,
-      action: "create",
-      module: config.key,
-      oldData: null,
-      newData: JSON.stringify(createdItem),
-      ip,
-      browser,
-    });
-
-    return NextResponse.json(createdItem, { status: 201 });
+    return ApiResponse.error(`Module controller not found`, { status: 404 });
   } catch (err: any) {
     console.error("Dynamic POST error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }
 
-// 3. PUT/PATCH Handler - Update records with auditing
+// 3. PUT/PATCH Handler - Route to specific controller
 export async function PUT(request: NextRequest, context: { params: Promise<{ module: string }> }) {
   try {
     const { module } = await context.params;
     const config = getModuleConfig(module);
-    if (!config) return NextResponse.json({ message: "Module not found" }, { status: 404 });
+    if (!config) return ApiResponse.error("Module not found", { status: 404 });
 
     const { error, status, user } = await verifyAccess(request, module, "edit");
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status });
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-    if (!id) return NextResponse.json({ message: "Missing record id parameter" }, { status: 400 });
+    if (!id) return ApiResponse.error("Missing record id parameter", { status: 400 });
 
     const body = await request.json();
 
-    // Fetch existing record
-    const existing = await db.findOne(config.schema, { where: { id } });
-    if (!existing) return NextResponse.json({ message: "Record not found" }, { status: 404 });
+    if (module === "users") return UserController.updateUser(id, body, user?.id);
+    if (module === "roles") return RoleController.updateRole(id, body, user?.id);
+    if (module === "doctors") return DoctorController.updateDoctor(id, body, user?.id);
+    if (module === "blogs") return ContentController.updateContent(id, body, user?.id);
 
-    // Update record
-    const updated = await db.update(config.schema, id, body);
-
-    // Write Audit Log
-    const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
-    const browser = request.headers.get("user-agent") || "Unknown Browser";
-
-    await db.create("Activity", {
-      userId: user?.id,
-      action: "update",
-      module: config.key,
-      oldData: JSON.stringify(existing),
-      newData: JSON.stringify(updated),
-      ip,
-      browser,
-    });
-
-    return NextResponse.json(updated);
+    return ApiResponse.error(`Module controller not found`, { status: 404 });
   } catch (err: any) {
     console.error("Dynamic PUT error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }
 
-// 4. DELETE Handler - Single/Bulk deletion
+// 4. DELETE Handler - Route to specific controller
 export async function DELETE(request: NextRequest, context: { params: Promise<{ module: string }> }) {
   try {
     const { module } = await context.params;
     const config = getModuleConfig(module);
-    if (!config) return NextResponse.json({ message: "Module not found" }, { status: 404 });
+    if (!config) return ApiResponse.error("Module not found", { status: 404 });
 
     const { error, status, user } = await verifyAccess(request, module, "delete");
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status });
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     const ids = searchParams.get("ids");
 
-    const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
-    const browser = request.headers.get("user-agent") || "Unknown Browser";
-
     if (id) {
-      // Single delete
-      const existing = await db.findOne(config.schema, { where: { id } });
-      if (!existing) return NextResponse.json({ message: "Record not found" }, { status: 404 });
-
-      await db.delete(config.schema, id);
-
-      // Audit Log
-      await db.create("Activity", {
-        userId: user?.id,
-        action: "delete",
-        module: config.key,
-        oldData: JSON.stringify(existing),
-        newData: null,
-        ip,
-        browser,
-      });
-
-      return NextResponse.json({ success: true });
+      if (module === "users") return UserController.deleteUser(id, user?.id);
+      if (module === "roles") return RoleController.deleteRole(id, user?.id);
+      if (module === "doctors") return DoctorController.deleteDoctor(id, user?.id);
+      if (module === "blogs") return ContentController.deleteContent(id, user?.id);
     }
 
     if (ids) {
-      // Bulk delete
       const targetIds = ids.split(",").filter(Boolean);
       for (const targetId of targetIds) {
-        const existing = await db.findOne(config.schema, { where: { id: targetId } });
-        if (existing) {
-          await db.delete(config.schema, targetId);
-          await db.create("Activity", {
-            userId: user?.id,
-            action: "delete",
-            module: config.key,
-            oldData: JSON.stringify(existing),
-            newData: null,
-            ip,
-            browser,
-          });
-        }
+        if (module === "users") await UserController.deleteUser(targetId, user?.id);
+        if (module === "roles") await RoleController.deleteRole(targetId, user?.id);
+        if (module === "doctors") await DoctorController.deleteDoctor(targetId, user?.id);
+        if (module === "blogs") await ContentController.deleteContent(targetId, user?.id);
       }
-      return NextResponse.json({ success: true });
+      return ApiResponse.success({ success: true });
     }
 
-    return NextResponse.json({ message: "Missing id/ids parameter" }, { status: 400 });
+    return ApiResponse.error("Missing id/ids parameter", { status: 400 });
   } catch (err: any) {
     console.error("Dynamic DELETE error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }

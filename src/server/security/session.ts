@@ -1,4 +1,5 @@
 import { db } from "../database";
+import { SCHEMA_NAMES } from "../database/schema-names";
 import { normalizeRolePermissions } from "./role-access";
 import { verifyJwt } from "./jwt";
 
@@ -36,10 +37,10 @@ export function toUserSessionData(user: any, role: any): SessionUser {
 }
 
 export async function getUserSessionById(userId: string): Promise<SessionUser | null> {
-  const user = await db.findOne("User", { where: { id: userId } });
+  const user = await db.findOne(SCHEMA_NAMES.USER, { where: { id: userId } });
   if (!user || user.status !== "active") return null;
 
-  const role = await db.findOne("Role", {
+  const role = await db.findOne(SCHEMA_NAMES.ROLE, {
     where: { id: user.roleId },
     include: { permissions: true },
   });

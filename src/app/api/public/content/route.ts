@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "../../../../server/database";
+import { ContentController } from "../../../../modules/blogs/controllers/content.controller";
+import { ApiResponse } from "../../../../server/utils/response";
 
 export async function GET(request: NextRequest) {
   try {
@@ -7,20 +8,12 @@ export async function GET(request: NextRequest) {
     const slug = searchParams.get("slug");
 
     if (!slug) {
-      return NextResponse.json({ message: "Missing slug parameter" }, { status: 400 });
+      return ApiResponse.error("Missing slug parameter", { status: 400 });
     }
 
-    const content = await db.findOne("Content", {
-      where: { slug, status: "published" },
-    });
-
-    if (!content) {
-      return NextResponse.json({ data: null }, { status: 404 });
-    }
-
-    return NextResponse.json({ data: content });
-  } catch (err) {
+    return ContentController.getContentBySlug(slug, "published");
+  } catch (err: any) {
     console.error("Public content GET error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }

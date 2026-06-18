@@ -22,7 +22,7 @@ export interface IDatabaseAdapter {
 
   update(model: string, id: string, data: any): Promise<any>;
 
-  delete(model: string, id: string): Promise<any>;
+  delete(model: string, id: string, userId?: string): Promise<any>;
 
   count(model: string, query?: {
     where?: any;

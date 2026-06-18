@@ -3,6 +3,7 @@ import path from "path";
 import crypto from "crypto";
 import { IDatabaseAdapter } from "./db.adapter";
 import { getDefaultRolePermissions } from "../../security/role-access";
+import { SCHEMA_NAMES } from "../schema-names";
 
 // Base folder for JSON database storage
 const DATA_DIR = path.join(process.cwd(), "src/server/database/data");
@@ -31,7 +32,28 @@ export class JsonAdapter implements IDatabaseAdapter {
     }
     try {
       const data = fs.readFileSync(filePath, "utf-8");
-      return JSON.parse(data);
+      const items = JSON.parse(data);
+      if (
+        Array.isArray(items) &&
+        (
+          [
+            SCHEMA_NAMES.USER,
+            SCHEMA_NAMES.ROLE,
+            SCHEMA_NAMES.DOCTOR,
+            SCHEMA_NAMES.CONTENT,
+            SCHEMA_NAMES.PERMISSION
+          ] as string[]
+        ).includes(model)
+      ) {
+        return items.map(item => ({
+          deletedAt: null,
+          createdBy: null,
+          updatedBy: null,
+          deletedBy: null,
+          ...item
+        }));
+      }
+      return items;
     } catch (e) {
       console.error(`Error reading database file for ${model}:`, e);
       return [];
@@ -50,9 +72,9 @@ export class JsonAdapter implements IDatabaseAdapter {
 
   private seedDatabaseIfNeeded() {
     // 1. Seed Roles
-    const rolesPath = this.getFilePath("Role");
+    const rolesPath = this.getFilePath(SCHEMA_NAMES.ROLE);
     let roles: any[] = [];
-    if (!fs.existsSync(rolesPath) || this.readData("Role").length === 0) {
+    if (!fs.existsSync(rolesPath) || this.readData(SCHEMA_NAMES.ROLE).length === 0) {
       roles = [
         {
           id: "role-super-admin",
@@ -87,22 +109,22 @@ export class JsonAdapter implements IDatabaseAdapter {
           updatedAt: new Date().toISOString(),
         },
       ];
-      this.writeData("Role", roles);
+      this.writeData(SCHEMA_NAMES.ROLE, roles);
     } else {
-      roles = this.readData("Role");
+      roles = this.readData(SCHEMA_NAMES.ROLE);
       const hydratedRoles = roles.map((role) => ({
         ...role,
         permissions: Array.isArray(role.permissions) ? role.permissions : getDefaultRolePermissions(role.name || role.id),
       }));
       if (JSON.stringify(hydratedRoles) !== JSON.stringify(roles)) {
-        this.writeData("Role", hydratedRoles);
+        this.writeData(SCHEMA_NAMES.ROLE, hydratedRoles);
       }
       roles = hydratedRoles;
     }
 
     // 2. Seed Users
-    const usersPath = this.getFilePath("User");
-    if (!fs.existsSync(usersPath) || this.readData("User").length === 0) {
+    const usersPath = this.getFilePath(SCHEMA_NAMES.USER);
+    if (!fs.existsSync(usersPath) || this.readData(SCHEMA_NAMES.USER).length === 0) {
       const users = [
         {
           id: "user-super-admin",
@@ -138,12 +160,12 @@ export class JsonAdapter implements IDatabaseAdapter {
           updatedAt: new Date().toISOString(),
         },
       ];
-      this.writeData("User", users);
+      this.writeData(SCHEMA_NAMES.USER, users);
     }
 
     // 3. Seed Permissions (for role-admin and role-manager)
-    const permissionsPath = this.getFilePath("Permission");
-    if (!fs.existsSync(permissionsPath) || this.readData("Permission").length === 0) {
+    const permissionsPath = this.getFilePath(SCHEMA_NAMES.PERMISSION);
+    if (!fs.existsSync(permissionsPath) || this.readData(SCHEMA_NAMES.PERMISSION).length === 0) {
       const permissions: any[] = [];
       const modules = ["users", "roles", "permissions", "doctors", "departments", "blogs", "settings", "reports", "audit-logs", "media"];
       const actions = ["view", "create", "edit", "delete", "export", "import", "approve", "assign"];
@@ -192,12 +214,12 @@ export class JsonAdapter implements IDatabaseAdapter {
         }
       });
 
-      this.writeData("Permission", permissions);
+      this.writeData(SCHEMA_NAMES.PERMISSION, permissions);
     }
 
     // 4. Seed Doctors
-    const doctorsPath = this.getFilePath("Doctor");
-    if (!fs.existsSync(doctorsPath) || this.readData("Doctor").length === 0) {
+    const doctorsPath = this.getFilePath(SCHEMA_NAMES.DOCTOR);
+    if (!fs.existsSync(doctorsPath) || this.readData(SCHEMA_NAMES.DOCTOR).length === 0) {
       const doctors = [
         {
           id: "doc-1",
@@ -242,12 +264,12 @@ export class JsonAdapter implements IDatabaseAdapter {
           updatedAt: new Date().toISOString(),
         },
       ];
-      this.writeData("Doctor", doctors);
+      this.writeData(SCHEMA_NAMES.DOCTOR, doctors);
     }
 
     // 5. Seed CMS Content
-    const contentPath = this.getFilePath("Content");
-    if (!fs.existsSync(contentPath) || this.readData("Content").length === 0) {
+    const contentPath = this.getFilePath(SCHEMA_NAMES.CONTENT);
+    if (!fs.existsSync(contentPath) || this.readData(SCHEMA_NAMES.CONTENT).length === 0) {
       const content = [
         {
           id: "cms-home",
@@ -280,7 +302,7 @@ export class JsonAdapter implements IDatabaseAdapter {
           updatedAt: new Date().toISOString(),
         },
       ];
-      this.writeData("Content", content);
+      this.writeData(SCHEMA_NAMES.CONTENT, content);
     }
   }
 
@@ -290,6 +312,13 @@ export class JsonAdapter implements IDatabaseAdapter {
     // Apply where filter
     if (query?.where) {
       items = items.filter((item) => this.matchCriteria(item, query.where));
+    }
+
+    // Filter out soft-deleted items if the schema supports deletedAt and it's not queried explicitly
+    if (items.length > 0 && "deletedAt" in items[0]) {
+      if (!query?.where || !("deletedAt" in query.where)) {
+        items = items.filter((item) => item.deletedAt === null || item.deletedAt === undefined);
+      }
     }
 
     // Apply sorting
@@ -322,7 +351,15 @@ export class JsonAdapter implements IDatabaseAdapter {
   }
 
   async findOne(model: string, query: any): Promise<any | null> {
-    const items = this.readData(model);
+    let items = this.readData(model);
+    
+    // Filter out soft-deleted items if not queried explicitly
+    if (items.length > 0 && "deletedAt" in items[0]) {
+      if (!query?.where || !("deletedAt" in query.where)) {
+        items = items.filter((item) => item.deletedAt === null || item.deletedAt === undefined);
+      }
+    }
+
     const item = items.find((item) => this.matchCriteria(item, query.where));
     if (!item) return null;
 
@@ -362,22 +399,41 @@ export class JsonAdapter implements IDatabaseAdapter {
     return updatedItem;
   }
 
-  async delete(model: string, id: string): Promise<any> {
+  async delete(model: string, id: string, userId?: string): Promise<any> {
     const items = this.readData(model);
     const index = items.findIndex((item) => item.id === id);
     if (index === -1) {
       throw new Error(`Record with id ${id} not found in ${model}`);
     }
-    const deletedItem = items[index];
-    const updatedItems = items.filter((item) => item.id !== id);
-    this.writeData(model, updatedItems);
-    return deletedItem;
+    const targetItem = items[index];
+
+    if ("deletedAt" in targetItem) {
+      // Soft delete
+      targetItem.deletedAt = new Date().toISOString();
+      if (userId) {
+        targetItem.deletedBy = userId;
+      }
+      this.writeData(model, items);
+      return targetItem;
+    } else {
+      // Hard delete
+      const deletedItem = items[index];
+      const updatedItems = items.filter((item) => item.id !== id);
+      this.writeData(model, updatedItems);
+      return deletedItem;
+    }
   }
 
   async count(model: string, query?: any): Promise<number> {
     let items = this.readData(model);
     if (query?.where) {
       items = items.filter((item) => this.matchCriteria(item, query.where));
+    }
+    // Filter out soft-deleted items if not queried explicitly
+    if (items.length > 0 && "deletedAt" in items[0]) {
+      if (!query?.where || !("deletedAt" in query.where)) {
+        items = items.filter((item) => item.deletedAt === null || item.deletedAt === undefined);
+      }
     }
     return items.length;
   }
@@ -417,23 +473,23 @@ export class JsonAdapter implements IDatabaseAdapter {
 
     for (const key in include) {
       if (include[key]) {
-        if (model === "User" && key === "role") {
-          const roles = this.readData("Role");
+        if (model === SCHEMA_NAMES.USER && key === "role") {
+          const roles = this.readData(SCHEMA_NAMES.ROLE);
           result.role = roles.find((r) => r.id === item.roleId) || null;
         }
-        if (model === "Role" && key === "permissions") {
+        if (model === SCHEMA_NAMES.ROLE && key === "permissions") {
           if (Array.isArray(item.permissions)) {
             result.permissions = item.permissions;
           } else {
-            const permissions = this.readData("Permission");
+            const permissions = this.readData(SCHEMA_NAMES.PERMISSION);
             result.permissions = permissions
               .filter((p) => p.roleId === item.id)
               .map((p) => ({ module: p.module, action: p.action }));
           }
         }
-        if (model === "Role" && key === "users") {
-          const users = this.readData("User");
-          result.users = users.filter((u) => u.roleId === item.id);
+        if (model === SCHEMA_NAMES.ROLE && key === "users") {
+          const users = this.readData(SCHEMA_NAMES.USER);
+          result.users = users.filter((u) => u.roleId === item.id && (u.deletedAt === null || u.deletedAt === undefined));
         }
       }
     }

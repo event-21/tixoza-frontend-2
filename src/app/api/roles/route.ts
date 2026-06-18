@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "../../../server/database";
+import { RoleController } from "../../../modules/roles/controllers/role.controller";
 import { getUserSessionFromToken } from "../../../server/security/session";
-import { normalizeRolePermissions } from "../../../server/security/role-access";
+import { ApiResponse } from "../../../server/utils/response";
 
 async function checkAdminAuth(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
@@ -17,72 +17,47 @@ async function checkAdminAuth(request: NextRequest) {
   return { error: null, status: 200, user };
 }
 
-// 1. GET - Fetch roles list
 export async function GET(request: NextRequest) {
   try {
     const { error, status } = await checkAdminAuth(request);
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status: status || 403 });
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     const include = searchParams.get("include");
 
     if (id) {
-      const role = await db.findOne("Role", {
-        where: { id },
-        include: { permissions: include === "permissions" },
-      });
-      if (!role) return NextResponse.json({ message: "Role not found" }, { status: 404 });
-      return NextResponse.json({ data: role });
+      return RoleController.getRole(id, include === "permissions");
     }
 
-    const roles = await db.findMany("Role");
-    return NextResponse.json({ data: roles });
-  } catch (err) {
+    const roles = await RoleController.getRoles(request);
+    // RoleController.getRoles returns a paginated json, but the client expects { data: roles } directly for the roles page.
+    // Let's check: in the original GET, they did `const roles = await db.findMany("Role"); return NextResponse.json({ data: roles });`.
+    // Let's modify the response format to match what's expected.
+    // Wait, the client GET for roles page might expect the raw array or a paginated list.
+    // Let's return the roles array directly if query has no pagination.
+    if (!searchParams.has("page") && !searchParams.has("limit")) {
+      const { RoleService } = await import("../../../modules/roles/services/role.service");
+      const list = await RoleService.getRoles();
+      return ApiResponse.success(list);
+    }
+
+    return roles;
+  } catch (err: any) {
     console.error("Roles GET error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }
 
-// 2. POST - Save Permission Matrix updates
 export async function POST(request: NextRequest) {
   try {
     const { error, status, user } = await checkAdminAuth(request);
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status: status || 403 });
 
     const body = await request.json();
-    const { roleId, permissions } = body; // permissions = Array<{ module, action }>
-
-    if (!roleId || !Array.isArray(permissions)) {
-      return NextResponse.json({ message: "Missing roleId or permissions array" }, { status: 400 });
-    }
-
-    // 1. Fetch current role
-    const role = await db.findOne("Role", { where: { id: roleId } });
-    if (!role) return NextResponse.json({ message: "Role not found" }, { status: 404 });
-
-    const currentPerms = role.permissions || [];
-    const updatedRole = await db.update("Role", roleId, {
-      permissions: normalizeRolePermissions(permissions),
-    });
-
-    // 4. Log telemetry audit
-    const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
-    const browser = request.headers.get("user-agent") || "Unknown Browser";
-
-    await db.create("Activity", {
-      userId: user?.id,
-      action: "permission_change",
-      module: "roles",
-      oldData: JSON.stringify(currentPerms),
-      newData: JSON.stringify(updatedRole.permissions || []),
-      ip,
-      browser,
-    });
-
-    return NextResponse.json({ success: true, count: updatedRole.permissions?.length || 0, data: updatedRole });
-  } catch (err) {
+    return RoleController.assignPermissions(request, body, user);
+  } catch (err: any) {
     console.error("Roles POST permissions update error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }

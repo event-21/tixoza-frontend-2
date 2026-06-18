@@ -84,7 +84,20 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => {
     removePendingRequest(response.config as InternalAxiosRequestConfig);
-    return response.data;
+    const resBody = response.data;
+    if (resBody && typeof resBody === "object" && resBody.success === true) {
+      const mapped: any = {};
+      if (resBody.data && typeof resBody.data === "object" && !Array.isArray(resBody.data)) {
+        Object.assign(mapped, resBody.data);
+      }
+      mapped.data = resBody.data;
+      if (resBody.meta) {
+        Object.assign(mapped, resBody.meta);
+      }
+      Object.assign(mapped, resBody);
+      return mapped;
+    }
+    return resBody;
   },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
@@ -117,7 +130,8 @@ apiClient.interceptors.response.use(
 
       try {
         const refreshRes = await axios.post("/api/auth/refresh");
-        const { accessToken } = refreshRes.data;
+        const refreshData = refreshRes.data;
+        const accessToken = refreshData?.data?.accessToken || refreshData?.accessToken;
 
         // Set access token cookie
         if (typeof window !== "undefined") {
@@ -146,10 +160,11 @@ apiClient.interceptors.response.use(
     }
 
     // Standardize enterprise API error payloads
+    const resData = error.response?.data as any;
     const errorPayload = {
-      message: (error.response?.data as any)?.message || error.message || "An unexpected system error occurred.",
+      message: resData?.message || error.message || "An unexpected system error occurred.",
       status: error.response?.status,
-      errors: (error.response?.data as any)?.errors,
+      developerError: resData?.developerError || null,
     };
 
     return Promise.reject(errorPayload);

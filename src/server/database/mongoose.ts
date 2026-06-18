@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import "./models"; // Ensure models are registered
 import { getDefaultRolePermissions } from "../security/role-access";
+import { SCHEMA_NAMES } from "./schema-names";
 
 const MONGODB_URI = process.env.DATABASE_URL || "mongodb://localhost:27017/enterprise_platform";
 
@@ -19,11 +20,11 @@ if (!cached) {
 
 async function seedMongoDatabase() {
   try {
-    const Role = mongoose.model("Role");
-    const User = mongoose.model("User");
-    const Permission = mongoose.model("Permission");
-    const Doctor = mongoose.model("Doctor");
-    const Content = mongoose.model("Content");
+    const Role = mongoose.model(SCHEMA_NAMES.ROLE);
+    const User = mongoose.model(SCHEMA_NAMES.USER);
+    const Permission = mongoose.model(SCHEMA_NAMES.PERMISSION);
+    const Doctor = mongoose.model(SCHEMA_NAMES.DOCTOR);
+    const Content = mongoose.model(SCHEMA_NAMES.CONTENT);
 
     const DATA_DIR = path.join(process.cwd(), "src/server/database/data");
 
@@ -43,7 +44,7 @@ async function seedMongoDatabase() {
     const roleCount = await Role.countDocuments();
     if (roleCount === 0) {
       console.log("Seeding MongoDB Roles...");
-      const roles = loadJson("Role");
+      const roles = loadJson(SCHEMA_NAMES.ROLE);
       for (const r of roles) {
         const idMap: Record<string, string> = {
           "role-super-admin": "60c72b2f9b1d8a2b3c4d5e01",
@@ -77,7 +78,7 @@ async function seedMongoDatabase() {
     const userCount = await User.countDocuments();
     if (userCount === 0) {
       console.log("Seeding MongoDB Users...");
-      const users = loadJson("User");
+      const users = loadJson(SCHEMA_NAMES.USER);
       for (const u of users) {
         const roleIdMap: Record<string, string> = {
           "role-super-admin": "60c72b2f9b1d8a2b3c4d5e01",
@@ -110,7 +111,7 @@ async function seedMongoDatabase() {
     const permCount = await Permission.countDocuments();
     if (permCount === 0) {
       console.log("Seeding MongoDB Permissions...");
-      const permissions = loadJson("Permission");
+      const permissions = loadJson(SCHEMA_NAMES.PERMISSION);
       const roleIdMap: Record<string, string> = {
         "role-super-admin": "60c72b2f9b1d8a2b3c4d5e01",
         "role-admin": "60c72b2f9b1d8a2b3c4d5e02",
@@ -133,7 +134,7 @@ async function seedMongoDatabase() {
     const docCount = await Doctor.countDocuments();
     if (docCount === 0) {
       console.log("Seeding MongoDB Doctors...");
-      const doctors = loadJson("Doctor");
+      const doctors = loadJson(SCHEMA_NAMES.DOCTOR);
       for (const d of doctors) {
         await Doctor.create({
           name: d.name,
@@ -155,7 +156,7 @@ async function seedMongoDatabase() {
     const contentCount = await Content.countDocuments();
     if (contentCount === 0) {
       console.log("Seeding MongoDB CMS Content...");
-      const content = loadJson("Content");
+      const content = loadJson(SCHEMA_NAMES.CONTENT);
       for (const c of content) {
         await Content.create({
           slug: c.slug,

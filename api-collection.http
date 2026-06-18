@@ -1,0 +1,285 @@
+# Kidney Care API Collection (VS Code REST Client format)
+# To run these requests, install the "REST Client" extension in VS Code.
+
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+# ==============================================================================
+# 1. AUTHENTICATION MODULE
+# ==============================================================================
+
+### Login as Admin
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@enterprise.com",
+  "password": "Admin123!"
+}
+
+### Login as Super Admin (Access to all permissions)
+# @name superAdminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "superadmin@enterprise.com",
+  "password": "SuperAdmin123!"
+}
+
+### Login as Staff (Limited rights)
+# @name staffLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "staff@enterprise.com",
+  "password": "Staff123!"
+}
+
+### Get Current Session User
+GET {{baseUrl}}/api/auth/session
+Content-Type: {{contentType}}
+
+### Refresh Auth Tokens
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: {{contentType}}
+
+### Logout (Prunes session cookies)
+POST {{baseUrl}}/api/auth/logout
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 2. PUBLIC ENDPOINTS
+# ==============================================================================
+
+### Get Public Doctors List
+GET {{baseUrl}}/api/public/doctors
+Content-Type: {{contentType}}
+
+### Get Public Page Content (Home Page CMS)
+GET {{baseUrl}}/api/public/content?slug=home
+Content-Type: {{contentType}}
+
+### Get Public Page Content (About Page CMS)
+GET {{baseUrl}}/api/public/content?slug=about
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 3. ROLES MANAGEMENT
+# ==============================================================================
+
+### List All Roles (Paginated)
+GET {{baseUrl}}/api/admin/roles?page=1&limit=10
+Content-Type: {{contentType}}
+
+### Get Role by ID
+GET {{baseUrl}}/api/admin/roles?id=role-admin
+Content-Type: {{contentType}}
+
+### Get Role with Permissions Check
+GET {{baseUrl}}/api/roles?id=role-admin&include=permissions
+Content-Type: {{contentType}}
+
+### Create New Role
+# @name createRole
+POST {{baseUrl}}/api/admin/roles
+Content-Type: {{contentType}}
+
+{
+  "name": "Clinical Manager",
+  "description": "Manages clinic appointments and doctor records"
+}
+
+### Assign Permissions to Role
+POST {{baseUrl}}/api/roles
+Content-Type: {{contentType}}
+
+{
+  "roleId": "role-manager",
+  "permissions": [
+    { "module": "doctors", "action": "view" },
+    { "module": "doctors", "action": "create" },
+    { "module": "doctors", "action": "edit" },
+    { "module": "blogs", "action": "view" }
+  ]
+}
+
+### Delete Role
+DELETE {{baseUrl}}/api/admin/roles?id=role-staff
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 4. USERS MANAGEMENT
+# ==============================================================================
+
+### List All Users (Paginated & Searched)
+GET {{baseUrl}}/api/admin/users?page=1&limit=10&search=Principal
+Content-Type: {{contentType}}
+
+### Create New User
+# @name createUser
+POST {{baseUrl}}/api/admin/users
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Johnson",
+  "email": "alice.johnson@enterprise.com",
+  "password": "AlicePassword123!",
+  "roleId": "role-manager",
+  "status": "active"
+}
+
+### Update User Details
+# Make sure to replace the `id` with a valid User ID
+PUT {{baseUrl}}/api/admin/users?id=user-admin
+Content-Type: {{contentType}}
+
+{
+  "firstName": "John updated",
+  "status": "active"
+}
+
+### Delete a Single User (Soft Delete)
+DELETE {{baseUrl}}/api/admin/users?id=user-staff
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 5. DOCTORS MANAGEMENT
+# ==============================================================================
+
+### List All Doctors (Paginated & Searched)
+GET {{baseUrl}}/api/admin/doctors?page=1&limit=10&search=Sarah
+Content-Type: {{contentType}}
+
+### Create New Doctor Record
+POST {{baseUrl}}/api/admin/doctors
+Content-Type: {{contentType}}
+
+{
+  "name": "Dr. Clara Oswald",
+  "email": "clara.oswald@enterprise.com",
+  "phone": "+1 (555) 014-7722",
+  "department": "Neurology",
+  "specialization": "Cognitive disorders expert",
+  "rating": 4.9,
+  "status": "active",
+  "bio": "Dr. Oswald has been leading cognitive science departments for 8 years.",
+  "avatar": "/assets/avatar-clara.jpg"
+}
+
+### Update Doctor Details
+PUT {{baseUrl}}/api/admin/doctors?id=doc-1
+Content-Type: {{contentType}}
+
+{
+  "specialization": "Interventional Cardiology and Heart Failure Specialist",
+  "rating": 5.0
+}
+
+### Delete Doctor Record (Soft Delete)
+DELETE {{baseUrl}}/api/admin/doctors?id=doc-2
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 6. CMS CONTENT / BLOGS MANAGEMENT
+# ==============================================================================
+
+### List All CMS Contents
+GET {{baseUrl}}/api/admin/blogs?page=1&limit=10
+Content-Type: {{contentType}}
+
+### Create New Page/Blog Content
+POST {{baseUrl}}/api/admin/blogs
+Content-Type: {{contentType}}
+
+{
+  "title": "Preventive Kidney Health Tips",
+  "slug": "preventive-kidney-health-tips",
+  "category": "blog",
+  "status": "published",
+  "body": "Drink water, reduce sodium intake, monitor blood pressure regularly, and avoid over-the-counter painkillers.",
+  "metaTitle": "Kidney Health Tips",
+  "metaDescription": "Tips to keep your kidneys healthy.",
+  "author": "Dr. Sarah Jenkins"
+}
+
+### Update CMS Content details
+PUT {{baseUrl}}/api/admin/blogs?id=cms-home
+Content-Type: {{contentType}}
+
+{
+  "title": "Welcome to the Leading Kidney Care & Patient Support Center"
+}
+
+### Delete CMS Content (Soft Delete)
+DELETE {{baseUrl}}/api/admin/blogs?id=cms-about
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 7. SETTINGS Singleton CONFIGURATION
+# ==============================================================================
+
+### Get Platform Settings
+GET {{baseUrl}}/api/admin/settings
+Content-Type: {{contentType}}
+
+### Update Platform Settings
+POST {{baseUrl}}/api/admin/settings
+Content-Type: {{contentType}}
+
+{
+  "siteName": "Kidney Care & Nephrology Portal",
+  "logo": "/assets/logo-v2.svg",
+  "favicon": "/favicon.ico",
+  "seoTitle": "Kidney Care Clinical Portal",
+  "seoDescription": "Nephrology clinical platform for kidney health monitoring and patient management.",
+  "contactEmail": "nephrology-support@enterprise.com",
+  "contactPhone": "+1 (555) 019-9000",
+  "whatsappNumber": "+15550199000",
+  "smtpHost": "smtp.mailtrap.io",
+  "smtpPort": 2525,
+  "smtpUser": "clinical-smtp-user",
+  "isConfigured": true
+}
+
+
+# ==============================================================================
+# 8. AUDIT LOGS
+# ==============================================================================
+
+### Get Platform Activities/Audit Logs
+GET {{baseUrl}}/api/admin/audit-logs
+Content-Type: {{contentType}}
+
+
+# ==============================================================================
+# 9. MEDIA ASSETS
+# ==============================================================================
+
+### Get All Media Files
+GET {{baseUrl}}/api/admin/media
+Content-Type: {{contentType}}
+
+### Upload/Create New Media File
+POST {{baseUrl}}/api/admin/media
+Content-Type: {{contentType}}
+
+{
+  "name": "clinic-facade.jpg",
+  "url": "/assets/uploads/clinic-facade.jpg",
+  "type": "image/jpeg",
+  "size": "450 KB"
+}
+
+### Delete Media File
+DELETE {{baseUrl}}/api/admin/media?id=some-media-id
+Content-Type: {{contentType}}

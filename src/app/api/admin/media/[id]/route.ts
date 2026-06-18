@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "../../../../../server/database";
 import { getUserSessionFromToken } from "../../../../../server/security/session";
+import { SCHEMA_NAMES } from "../../../../../server/database/schema-names";
+import { ApiResponse } from "../../../../../server/utils/response";
 
 async function verifyAuth(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
@@ -15,20 +17,20 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   try {
     const { id } = await context.params;
     const { error, status, user } = await verifyAuth(request);
-    if (error) return NextResponse.json({ message: error }, { status });
+    if (error) return ApiResponse.error(error, { status: status || 401 });
 
-    const existing = await db.findOne("Media", { where: { id } });
+    const existing = await db.findOne(SCHEMA_NAMES.MEDIA, { where: { id } });
     if (!existing) {
-      return NextResponse.json({ message: "File not found" }, { status: 404 });
+      return ApiResponse.error("File not found", { status: 404 });
     }
 
-    await db.delete("Media", id);
+    await db.delete(SCHEMA_NAMES.MEDIA, id);
 
     // Audit Log
     const ip = (request as any).ip || request.headers.get("x-forwarded-for") || "127.0.0.1";
     const browser = request.headers.get("user-agent") || "Unknown Browser";
 
-    await db.create("Activity", {
+    await db.create(SCHEMA_NAMES.ACTIVITY, {
       userId: user?.id,
       action: "delete",
       module: "media",
@@ -38,9 +40,9 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
       browser,
     });
 
-    return NextResponse.json({ success: true });
-  } catch (err) {
+    return ApiResponse.success({ success: true });
+  } catch (err: any) {
     console.error("Media sub-route DELETE error:", err);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return ApiResponse.error("Internal server error", { status: 500, developerError: err });
   }
 }

@@ -1,4 +1,5 @@
 import { IconType } from "../../design-system/icons";
+import { SCHEMA_NAMES } from "../../server/database/schema-names";
 
 export interface FormFieldConfig {
   name: string;
@@ -70,7 +71,7 @@ export const moduleRegistry: RegistryModule[] = [
     reports: true,
     menu: true,
     route: "/admin/users",
-    schema: "User",
+    schema: SCHEMA_NAMES.USER,
     columns: [
       { key: "firstName", label: "First Name", type: "text", sortable: true, filterable: true },
       { key: "lastName", label: "Last Name", type: "text", sortable: true },
@@ -115,7 +116,7 @@ export const moduleRegistry: RegistryModule[] = [
     reports: false,
     menu: true,
     route: "/admin/roles",
-    schema: "Role",
+    schema: SCHEMA_NAMES.ROLE,
     columns: [
       { key: "name", label: "Role Name", type: "text", sortable: true, filterable: true },
       { key: "description", label: "Description", type: "text" },
@@ -136,7 +137,7 @@ export const moduleRegistry: RegistryModule[] = [
     reports: true,
     menu: true,
     route: "/admin/doctors",
-    schema: "Doctor",
+    schema: SCHEMA_NAMES.DOCTOR,
     columns: [
       { key: "name", label: "Doctor Name", type: "text", sortable: true, filterable: true },
       { key: "email", label: "Email Address", type: "text" },
@@ -186,7 +187,7 @@ export const moduleRegistry: RegistryModule[] = [
     reports: false,
     menu: true,
     route: "/admin/blogs",
-    schema: "Content",
+    schema: SCHEMA_NAMES.CONTENT,
     columns: [
       { key: "title", label: "Blog Title", type: "text", sortable: true, filterable: true },
       { key: "slug", label: "URL Slug", type: "text" },

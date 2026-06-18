@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { SCHEMA_NAMES } from "../../../server/database/schema-names";
 
 export interface IActivity {
   userId?: mongoose.Types.ObjectId;
@@ -15,7 +16,7 @@ export interface IActivityDocument extends IActivity, Document {}
 
 const ActivitySchema = new Schema<IActivityDocument>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: "User", index: true },
+    userId: { type: Schema.Types.ObjectId, ref: SCHEMA_NAMES.USER, index: true },
     action: { type: String, required: true },
     module: { type: String, required: true, index: true },
     oldData: { type: String },
@@ -26,6 +27,11 @@ const ActivitySchema = new Schema<IActivityDocument>(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
+// Indexes
+ActivitySchema.index({ createdAt: -1 });
+ActivitySchema.index({ userId: 1, createdAt: -1 });
+ActivitySchema.index({ module: 1, createdAt: -1 });
+
 export const Activity =
-  mongoose.models.Activity || mongoose.model<IActivityDocument>("Activity", ActivitySchema);
+  mongoose.models[SCHEMA_NAMES.ACTIVITY] || mongoose.model<IActivityDocument>(SCHEMA_NAMES.ACTIVITY, ActivitySchema);
 export default Activity;

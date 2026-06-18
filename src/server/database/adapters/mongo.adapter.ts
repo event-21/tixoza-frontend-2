@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { IDatabaseAdapter } from "./db.adapter";
 import { connectToDatabase } from "../mongoose";
+import { SCHEMA_NAMES } from "../schema-names";
 // Ensure models are registered
 import "../models";
 
@@ -19,6 +20,9 @@ export class MongoAdapter implements IDatabaseAdapter {
     
     // Convert Prisma-style queries into Mongo filters
     const filter = this.mapWhereClause(query?.where);
+    if (Model.schema.path("deletedAt") && (!query?.where || !("deletedAt" in query.where))) {
+      filter.deletedAt = null;
+    }
     let mQuery = Model.find(filter);
 
     // Apply Sorting
@@ -42,7 +46,7 @@ export class MongoAdapter implements IDatabaseAdapter {
     if (query?.include) {
       Object.keys(query.include).forEach((relation) => {
         if (query.include[relation]) {
-          if (modelName === "User" && relation === "role") {
+          if (modelName === SCHEMA_NAMES.USER && relation === "role") {
             mQuery = mQuery.populate("roleId");
           }
         }
@@ -53,15 +57,15 @@ export class MongoAdapter implements IDatabaseAdapter {
     const mapped = docs.map((doc) => this.mapFields(doc, modelName, query?.include));
 
     // Handle manual joins for nested items that are not easy to populate.
-    if (query?.include && modelName === "Role") {
-      const UsersModel = await this.getModel("User");
+    if (query?.include && modelName === SCHEMA_NAMES.ROLE) {
+      const UsersModel = await this.getModel(SCHEMA_NAMES.USER);
       for (const item of mapped) {
         if (query.include.permissions) {
           item.permissions = item.permissions || [];
         }
         if (query.include.users) {
-          const users = await UsersModel.find({ roleId: item.id }).lean().exec();
-          item.users = users.map((u) => this.mapFields(u, "User"));
+          const users = await UsersModel.find({ roleId: item.id, deletedAt: null }).lean().exec();
+          item.users = users.map((u) => this.mapFields(u, SCHEMA_NAMES.USER));
         }
       }
     }
@@ -72,12 +76,15 @@ export class MongoAdapter implements IDatabaseAdapter {
   async findOne(modelName: string, query: any): Promise<any | null> {
     const Model = await this.getModel(modelName);
     const filter = this.mapWhereClause(query.where);
+    if (Model.schema.path("deletedAt") && (!query.where || !("deletedAt" in query.where))) {
+      filter.deletedAt = null;
+    }
     let mQuery = Model.findOne(filter);
 
     if (query.include) {
       Object.keys(query.include).forEach((relation) => {
         if (query.include[relation]) {
-          if (modelName === "User" && relation === "role") {
+          if (modelName === SCHEMA_NAMES.USER && relation === "role") {
             mQuery = mQuery.populate("roleId");
           }
         }
@@ -90,14 +97,14 @@ export class MongoAdapter implements IDatabaseAdapter {
     const mapped = this.mapFields(doc, modelName, query.include);
 
     // Manual joins for single documents
-    if (query.include && modelName === "Role") {
-      const UsersModel = await this.getModel("User");
+    if (query.include && modelName === SCHEMA_NAMES.ROLE) {
+      const UsersModel = await this.getModel(SCHEMA_NAMES.USER);
       if (query.include.permissions) {
         mapped.permissions = mapped.permissions || [];
       }
       if (query.include.users) {
-        const users = await UsersModel.find({ roleId: mapped.id }).lean().exec();
-        mapped.users = users.map((u) => this.mapFields(u, "User"));
+        const users = await UsersModel.find({ roleId: mapped.id, deletedAt: null }).lean().exec();
+        mapped.users = users.map((u) => this.mapFields(u, SCHEMA_NAMES.USER));
       }
     }
 
@@ -123,6 +130,15 @@ export class MongoAdapter implements IDatabaseAdapter {
     if (docData.userId && typeof docData.userId === "string" && mongoose.Types.ObjectId.isValid(docData.userId)) {
       docData.userId = new mongoose.Types.ObjectId(docData.userId);
     }
+    if (docData.createdBy && typeof docData.createdBy === "string" && mongoose.Types.ObjectId.isValid(docData.createdBy)) {
+      docData.createdBy = new mongoose.Types.ObjectId(docData.createdBy);
+    }
+    if (docData.updatedBy && typeof docData.updatedBy === "string" && mongoose.Types.ObjectId.isValid(docData.updatedBy)) {
+      docData.updatedBy = new mongoose.Types.ObjectId(docData.updatedBy);
+    }
+    if (docData.deletedBy && typeof docData.deletedBy === "string" && mongoose.Types.ObjectId.isValid(docData.deletedBy)) {
+      docData.deletedBy = new mongoose.Types.ObjectId(docData.deletedBy);
+    }
 
     const doc = new Model(docData);
     await doc.save();
@@ -144,6 +160,15 @@ export class MongoAdapter implements IDatabaseAdapter {
     if (updateData.userId && typeof updateData.userId === "string" && mongoose.Types.ObjectId.isValid(updateData.userId)) {
       updateData.userId = new mongoose.Types.ObjectId(updateData.userId);
     }
+    if (updateData.createdBy && typeof updateData.createdBy === "string" && mongoose.Types.ObjectId.isValid(updateData.createdBy)) {
+      updateData.createdBy = new mongoose.Types.ObjectId(updateData.createdBy);
+    }
+    if (updateData.updatedBy && typeof updateData.updatedBy === "string" && mongoose.Types.ObjectId.isValid(updateData.updatedBy)) {
+      updateData.updatedBy = new mongoose.Types.ObjectId(updateData.updatedBy);
+    }
+    if (updateData.deletedBy && typeof updateData.deletedBy === "string" && mongoose.Types.ObjectId.isValid(updateData.deletedBy)) {
+      updateData.deletedBy = new mongoose.Types.ObjectId(updateData.deletedBy);
+    }
 
     const doc = await Model.findOneAndUpdate(filter, updateData, { new: true }).lean().exec();
     if (!doc) {
@@ -152,10 +177,23 @@ export class MongoAdapter implements IDatabaseAdapter {
     return this.mapFields(doc, modelName);
   }
 
-  async delete(modelName: string, id: string): Promise<any> {
+  async delete(modelName: string, id: string, userId?: string): Promise<any> {
     const Model = await this.getModel(modelName);
     const filter = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { id };
-    const doc = await Model.findOneAndDelete(filter).lean().exec();
+    
+    let doc;
+    if (Model.schema.path("deletedAt")) {
+      const updateData: any = {
+        deletedAt: new Date(),
+      };
+      if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+        updateData.deletedBy = new mongoose.Types.ObjectId(userId);
+      }
+      doc = await Model.findOneAndUpdate(filter, updateData, { new: true }).lean().exec();
+    } else {
+      doc = await Model.findOneAndDelete(filter).lean().exec();
+    }
+
     if (!doc) {
       throw new Error(`Record with id ${id} not found in model ${modelName}`);
     }
@@ -165,6 +203,9 @@ export class MongoAdapter implements IDatabaseAdapter {
   async count(modelName: string, query?: any): Promise<number> {
     const Model = await this.getModel(modelName);
     const filter = this.mapWhereClause(query?.where);
+    if (Model.schema.path("deletedAt") && (!query?.where || !("deletedAt" in query.where))) {
+      filter.deletedAt = null;
+    }
     return Model.countDocuments(filter);
   }
 
@@ -221,10 +262,19 @@ export class MongoAdapter implements IDatabaseAdapter {
     if (item.userId && item.userId instanceof mongoose.Types.ObjectId) {
       item.userId = item.userId.toString();
     }
+    if (item.createdBy && item.createdBy instanceof mongoose.Types.ObjectId) {
+      item.createdBy = item.createdBy.toString();
+    }
+    if (item.updatedBy && item.updatedBy instanceof mongoose.Types.ObjectId) {
+      item.updatedBy = item.updatedBy.toString();
+    }
+    if (item.deletedBy && item.deletedBy instanceof mongoose.Types.ObjectId) {
+      item.deletedBy = item.deletedBy.toString();
+    }
 
     // If role relation was populated by Mongoose
-    if (modelName === "User" && item.roleId && typeof item.roleId === "object" && include?.role) {
-      item.role = this.mapFields(item.roleId, "Role");
+    if (modelName === SCHEMA_NAMES.USER && item.roleId && typeof item.roleId === "object" && include?.role) {
+      item.role = this.mapFields(item.roleId, SCHEMA_NAMES.ROLE);
       item.roleId = item.role.id;
     }
 
