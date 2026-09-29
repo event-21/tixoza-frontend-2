@@ -1,20 +1,11 @@
-"use client";
-
 import React from "react";
-import { HeroSlider } from "../../components/home/HeroSlider";
-import { ScheduleArea } from "../../components/home/ScheduleArea";
+import { HeroSection } from "@/components/home/HeroSection";
 
 export default function HomePage() {
- 
   return (
-    <div className="space-y-16 pb-12">
-      {/* Hero Slider Area */}
-      <HeroSlider />
-
-      {/* Schedule Area */}
-      <ScheduleArea />
-      
-     
+    <div className="w-full bg-white pb-20 md:pb-24">
+      {/* Hero Section */}
+      <HeroSection />
     </div>
   );
 }
