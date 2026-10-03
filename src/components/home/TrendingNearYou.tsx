@@ -57,13 +57,13 @@ export function TrendingNearYou() {
         
         {/* Header: Title + View All Events Link */}
         <div className="flex items-center justify-between w-full">
-          <h2 className="text-black text-lg md:text-[20px] font-semibold font-['Roboto'] leading-4">
+          <h2 className="text-black text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
             Trending Near You
           </h2>
 
           <Link
             href="/events"
-            className="text-red-500 text-xs font-normal font-['Roboto'] underline leading-3 hover:text-red-700 transition-colors"
+            className="text-brand-accent text-xs font-normal font-['Roboto'] underline leading-3 hover:text-brand-deep transition-colors"
           >
             View All Events
           </Link>
@@ -75,10 +75,10 @@ export function TrendingNearYou() {
             <Link
               key={event.id}
               href={`/events/${event.id}`}
-              className="bg-white rounded-xl border border-red-500 p-2 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-md transition-all group cursor-pointer"
+              className="bg-white rounded-[10px] border border-brand-accent p-2 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-md transition-all group cursor-pointer"
             >
               {/* Event Image */}
-              <div className="w-full h-32 sm:h-36 rounded-lg overflow-hidden shrink-0 bg-slate-100 relative">
+              <div className="w-full h-32 sm:h-36 rounded-[6px] overflow-hidden shrink-0 bg-slate-100 relative">
                 <img
                   src={event.image}
                   alt={event.title}
@@ -87,18 +87,18 @@ export function TrendingNearYou() {
               </div>
 
               {/* Event Details */}
-              <div className="w-full px-1 sm:px-2 pt-2 pb-1 flex flex-col justify-between gap-2 flex-1">
-                <div className="flex flex-col gap-0.5">
-                  <h3 className="text-slate-900 text-xs sm:text-sm font-semibold font-['Roboto'] leading-snug sm:leading-5 truncate group-hover:text-red-600 transition-colors">
+              <div className="w-full px-1 pt-2 flex flex-col justify-between flex-1">
+                <div className="flex flex-col">
+                  <h3 className="text-slate-900 text-xs sm:text-sm font-semibold font-['Roboto'] leading-5 truncate xl:max-w-[210px] group-hover:text-brand-accent transition-colors">
                     {event.title}
                   </h3>
-                  <p className="text-neutral-500 text-[11px] sm:text-xs font-normal font-['Roboto'] leading-tight truncate">
+                  <p className="text-neutral-500 text-[11px] sm:text-xs font-normal font-['Roboto'] leading-5 truncate">
                     {event.venue}
                   </p>
                 </div>
 
-                <div className="pt-1">
-                  <span className="text-red-500 text-[11px] sm:text-xs font-medium font-['Roboto'] leading-3 tracking-tight">
+                <div>
+                  <span className="text-brand-accent text-[11px] sm:text-xs font-medium font-['Roboto'] leading-5">
                     {event.dateTime}
                   </span>
                 </div>

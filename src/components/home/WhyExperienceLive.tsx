@@ -33,12 +33,12 @@ export function WhyExperienceLive() {
   return (
     <section
       aria-label="Why Experience Live with TixOZA"
-      className="w-full my-6 sm:my-10 md:my-14 px-4 sm:px-6 xl:px-0 font-['Roboto',sans-serif]"
+      className="w-full my-6 sm:my-10 md:my-14 xl:mt-[46px] px-4 sm:px-6 xl:px-0 font-['Roboto',sans-serif]"
     >
       {/* Centered Desktop Content Container (max 1240px, non-stretching on wide screens) */}
       <div className="w-full max-w-[1240px] mx-auto flex flex-col items-center gap-3.5 sm:gap-5">
         {/* Section Heading */}
-        <h2 className="w-full text-center text-black text-base sm:text-lg md:text-[20px] font-semibold font-['Roboto',sans-serif] leading-tight">
+        <h2 className="w-full text-center text-black text-base sm:text-lg font-semibold font-['Roboto',sans-serif] leading-tight">
           Why Experience Live with TixOZA
         </h2>
 

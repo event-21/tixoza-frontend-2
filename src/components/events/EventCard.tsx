@@ -1,0 +1,102 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { Heart, MapPin, ArrowRight } from "lucide-react";
+import {
+  CATEGORY_META,
+  formatCardDate,
+  formatCardTime,
+  formatPrice,
+  type EventItem,
+} from "@/data/events";
+
+interface EventCardProps {
+  event: EventItem;
+  liked?: boolean;
+  onToggleLike?: () => void;
+}
+
+/** Event tile used by "Event You'll Love" on home and the events listing grid. */
+export function EventCard({ event, liked = false, onToggleLike }: EventCardProps) {
+  return (
+    <div className="w-full bg-white rounded-xl shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group">
+      {/* Event Image Banner */}
+      <div className="self-stretch relative h-32 sm:h-44 xl:h-[180px] bg-slate-100 flex flex-col justify-center items-start overflow-hidden shrink-0">
+        <img
+          src={event.image}
+          alt={event.title}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+
+        {/* Category Badge */}
+        <div className="px-1.5 sm:px-2 py-0.5 left-2 sm:left-[10px] top-2 sm:top-[10px] absolute bg-brand-accent rounded-[3px] flex flex-col justify-start items-start shadow-2xs">
+          <div className="justify-center text-white text-[9px] sm:text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide">
+            {CATEGORY_META[event.category].badge}
+          </div>
+        </div>
+
+        {/* Favorite Heart Button */}
+        <button
+          type="button"
+          onClick={onToggleLike}
+          aria-label={liked ? "Remove from saved events" : "Save event"}
+          aria-pressed={liked}
+          className="size-7 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
+        >
+          <Heart
+            className={`size-3.5 transition-colors ${
+              liked ? "fill-brand-accent text-brand-accent" : "text-neutral-500"
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Event Details */}
+      <div className="self-stretch p-2.5 sm:p-4 flex flex-col justify-start items-start gap-2 sm:gap-2.5 w-full">
+        <div className="self-stretch flex flex-col gap-1 w-full">
+          <div className="self-stretch inline-flex justify-start items-center gap-1 sm:gap-1.5 flex-wrap">
+            <span className="text-brand-accent text-[10px] sm:text-xs font-bold leading-tight">
+              {formatCardDate(event.startsAt)}
+            </span>
+            <span className="text-brand-accent text-[10px] sm:text-xs font-bold leading-tight">•</span>
+            <span className="text-brand-accent text-[10px] sm:text-xs font-bold leading-tight">
+              {formatCardTime(event.startsAt)}
+            </span>
+          </div>
+
+          <div className="self-stretch text-slate-900 text-xs sm:text-sm font-semibold leading-snug sm:leading-5 truncate group-hover:text-brand-accent transition-colors">
+            {event.title}
+          </div>
+
+          <div className="self-stretch inline-flex justify-start items-center gap-1 min-w-0">
+            <MapPin className="w-2.5 h-3 text-neutral-500 shrink-0" />
+            <span className="text-neutral-500 text-[10px] sm:text-xs font-normal leading-tight sm:leading-4 truncate">
+              {event.venue}
+            </span>
+          </div>
+        </div>
+
+        <div className="self-stretch pt-2 sm:pt-2.5 border-t border-slate-100 inline-flex justify-between items-center w-full">
+          <div className="flex flex-col justify-start items-start">
+            <span className="text-neutral-500 text-[8px] sm:text-[10px] font-medium uppercase leading-tight">
+              FROM
+            </span>
+            <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5">
+              {formatPrice(event.price)}
+            </span>
+          </div>
+
+          <Link
+            href={`/events/${event.id}`}
+            className="px-2.5 sm:px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[10px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
+          >
+            <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
+            <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,91 @@
+"use client";
+
+import React, { useState } from "react";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { formatPrice } from "@/data/events";
+import { taxFor, type EventDetail } from "@/data/eventDetails";
+import { TicketPanel } from "./TicketPanel";
+import {
+  AboutSection,
+  ContactCard,
+  DateTimeSection,
+  EventHeader,
+  LocationSection,
+  OrganizerSection,
+  TicketInfoSection,
+} from "./EventSections";
+
+export function EventDetailView({ event }: { event: EventDetail }) {
+  const [tierId, setTierId] = useState(event.tiers[0].id);
+  const [quantity, setQuantity] = useState(1);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
+  const total = tier.price * quantity + taxFor(tier.price * quantity);
+
+  const panel = (
+    <TicketPanel
+      event={event}
+      tierId={tierId}
+      quantity={quantity}
+      onTierChange={setTierId}
+      onQuantityChange={setQuantity}
+    />
+  );
+
+  return (
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-4 sm:pt-10 xl:pt-12 pb-28 lg:pb-[52px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_383px] xl:gap-14">
+        <article className="min-w-0">
+          <EventHeader event={event} />
+          <AboutSection event={event} />
+          <DateTimeSection event={event} />
+          <LocationSection event={event} />
+          <OrganizerSection event={event} />
+          <TicketInfoSection event={event} />
+          <ContactCard event={event} />
+        </article>
+
+        {/* Desktop: sticky ticket card */}
+        <aside
+          aria-label="Book tickets"
+          className="hidden lg:block sticky top-[76px] mt-12 rounded-2xl border border-brand-accent/70 bg-white p-5 pt-[23px] shadow-[0px_4px_20px_-6px_rgba(199,63,80,0.18)]"
+        >
+          {panel}
+        </aside>
+      </div>
+
+      {/* Mobile / tablet: app-style booking bar, opens the same panel in a sheet */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 px-4">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] text-slate-500">
+              {tier.name} × {quantity}
+            </p>
+            <p className="text-lg font-bold leading-6 text-brand-accent">
+              {formatPrice(total)}
+              <span className="ml-1 text-[11px] font-normal text-slate-400">incl. GST</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="h-12 shrink-0 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer"
+          >
+            Buy Tickets
+          </button>
+        </div>
+      </div>
+
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        label="Select tickets"
+        className="lg:hidden"
+        header={<p className="text-[15px] font-bold text-slate-900 truncate">{event.title}</p>}
+      >
+        {panel}
+      </BottomSheet>
+    </div>
+  );
+}
