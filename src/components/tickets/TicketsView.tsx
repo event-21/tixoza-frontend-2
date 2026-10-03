@@ -1,0 +1,282 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  BadgeCheck,
+  CalendarDays,
+  CircleCheck,
+  CircleX,
+  Download,
+  ExternalLink,
+  Loader2,
+  MapPin,
+  QrCode,
+  Ticket,
+} from "lucide-react";
+import { formatPrice } from "@/data/events";
+import { formatTime } from "@/data/eventDetails";
+import { CURRENT_USER } from "@/data/checkout";
+import type { Booking, BookingTab } from "@/data/bookings";
+import { ticketIdFor } from "@/data/passes";
+import { downloadTicketPdf } from "@/lib/ticketPdf";
+import { RefundIcon } from "@/components/ui/RefundIcon";
+
+const TABS: { id: BookingTab; label: string }[] = [
+  { id: "upcoming", label: "Upcoming" },
+  { id: "past", label: "Past" },
+  { id: "cancelled", label: "Cancelled" },
+];
+
+const shortDay = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "2-digit", month: "short", year: "numeric" })
+    .format(new Date(iso))
+    .replace(/^(\w+) /, "$1, ");
+
+const HEADER_COPY: Record<BookingTab, { subtitle: (total: number) => string; pill: string; dot: string }> = {
+  upcoming: {
+    subtitle: (total) => `Managing ${total} event bookings & passes for`,
+    pill: "TixOZA Instant Verification Sync",
+    dot: "bg-brand-accent",
+  },
+  past: {
+    subtitle: () => "Viewing past event passes and completed experiences for",
+    pill: "Past Events Archive • Verified Attendance",
+    dot: "bg-emerald-500",
+  },
+  cancelled: {
+    subtitle: () => "Viewing cancelled ticket reservations and refund tracking for",
+    pill: "Cancellation Archive • Instant Processing",
+    dot: "bg-[#FF0020]",
+  },
+};
+
+const REFUND_NOTE =
+  "Full refund up to 7 days before the event. Within 7 days, tickets can be resold at face value on the TixOZA Fan-to-Fan Marketplace.";
+
+const whitePill =
+  "inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 sm:px-3.5 text-xs font-medium text-slate-900 transition hover:text-brand-accent active:scale-[0.98] cursor-pointer disabled:opacity-60";
+
+function StatusPill({ tab }: { tab: BookingTab }) {
+  if (tab === "cancelled")
+    return (
+      <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-[#FFEBF1] px-2.5 text-xs text-[#6C6C6C]">
+        <span className="size-1.5 rounded-full bg-[#6C6C6C]" aria-hidden="true" />
+        Status: Booking Cancelled
+      </span>
+    );
+  if (tab === "past")
+    return (
+      <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-[#F3F3F3] px-2.5 text-xs text-[#8A8A8A]">
+        <span className="size-1.5 rounded-full bg-[#8A8A8A]" aria-hidden="true" />
+        Status: Event Completed
+      </span>
+    );
+  return (
+    <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full bg-rose-100 px-3 text-xs text-brand-accent">
+      <BadgeCheck className="size-3.5" aria-hidden="true" />
+      Status: Confirmed &amp; Ready
+    </span>
+  );
+}
+
+function BookingCard({ booking }: { booking: Booking }) {
+  const [downloading, setDownloading] = useState(false);
+  const [showRefund, setShowRefund] = useState(false);
+  const cancelled = booking.tab === "cancelled";
+
+  const download = async () => {
+    setDownloading(true);
+    try {
+      await downloadTicketPdf(booking, CURRENT_USER.name);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <article className="flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-white">
+      <div className="relative h-40 sm:h-auto sm:w-[288px] shrink-0 bg-slate-200">
+        <img
+          src={booking.image}
+          alt={booking.title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {cancelled && (
+          <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-neutral-800/80 px-2 text-xs font-normal text-white">
+            <CircleX className="size-3.5 text-[#F30321]" aria-hidden="true" />
+            Cancelled
+          </span>
+        )}
+        {booking.tab === "past" && (
+          <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-neutral-800/80 px-2 text-xs font-normal text-white">
+            <CircleCheck className="size-3.5 text-emerald-500" aria-hidden="true" />
+            Attended
+          </span>
+        )}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className={`relative px-4 pt-4 sm:px-6 sm:pt-[25px] pb-3 ${cancelled ? "sm:pb-[5px]" : "sm:pb-[9px]"}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <StatusPill tab={booking.tab} />
+            <p className="text-xs text-slate-600">
+              Booking ID: <span className="font-semibold text-slate-900">{booking.bookingId}</span>
+            </p>
+          </div>
+          <h2 className="mt-1 text-base font-medium leading-6 text-slate-900">{booking.title}</h2>
+          <div className="grid gap-x-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)] lg:grid-cols-[minmax(0,436px)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <p className="mt-2.5 flex items-center gap-2 text-xs text-slate-600">
+                <CalendarDays className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
+                {shortDay(booking.startsAt)} • {formatTime(booking.startsAt)} IST
+              </p>
+              <p className="mt-3 flex items-center gap-2 text-xs text-slate-600">
+                <MapPin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
+                <span className="truncate">{booking.venueLine}</span>
+              </p>
+            </div>
+            <p className="mt-3 sm:mt-2 flex items-center gap-2 text-sm font-medium text-slate-900 sm:self-start">
+              <Ticket className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
+              {booking.ticketsLabel}
+            </p>
+          </div>
+        </div>
+
+        {/* Action band */}
+        <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
+          <div className="grid grid-cols-3 gap-2 sm:flex">
+            <Link
+              href={`/tickets/${ticketIdFor(booking.bookingId, 0)}`}
+              className="inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
+            >
+              {cancelled ? <Ticket className="size-3.5" aria-hidden="true" /> : <QrCode className="size-3.5" aria-hidden="true" />}
+              View Ticket
+            </Link>
+            <button type="button" onClick={download} disabled={downloading} className={whitePill}>
+              {downloading ? (
+                <Loader2 className="size-3.5 animate-spin text-brand-accent" aria-hidden="true" />
+              ) : (
+                <Download className="size-3.5 text-brand-accent" aria-hidden="true" />
+              )}
+              <span className="sm:hidden">Download</span>
+              <span className="hidden sm:inline">Download Ticket</span>
+            </button>
+            <Link href={`/events/${booking.eventId}`} className={whitePill}>
+              <ExternalLink className="size-3.5 text-brand-accent" aria-hidden="true" />
+              View Event
+            </Link>
+          </div>
+
+          <div className="relative self-end sm:self-auto">
+            <>
+                <button
+                  type="button"
+                  aria-expanded={showRefund}
+                  onClick={() => setShowRefund((v) => !v)}
+                  className="flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-deep cursor-pointer"
+                >
+                  <RefundIcon />
+                  Refunds apply
+                </button>
+                {showRefund && (
+                  <p
+                    role="status"
+                    className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-[11px] leading-4 text-slate-600 shadow-lg"
+                  >
+                    {cancelled && booking.refund
+                      ? `${formatPrice(booking.refund)} refunded to your original payment method. It usually reflects within 5–7 working days.`
+                      : REFUND_NOTE}
+                  </p>
+                )}
+              </>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function TicketsView({ bookings }: { bookings: Booking[] }) {
+  const [tab, setTab] = useState<BookingTab>("upcoming");
+  const counts = Object.fromEntries(TABS.map((t) => [t.id, bookings.filter((b) => b.tab === t.id).length])) as Record<BookingTab, number>;
+  const list = bookings
+    .filter((b) => b.tab === tab)
+    .sort((a, b) => (tab === "upcoming" ? a.startsAt.localeCompare(b.startsAt) : b.startsAt.localeCompare(a.startsAt)));
+
+  return (
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-[51px] pb-12 xl:pb-[51px]">
+      {/* Heading */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="flex items-center gap-1.5 text-xs tracking-[0.04em] text-brand-accent">
+            <Ticket className="size-3.5" aria-hidden="true" />
+            Attendee Dashboard
+          </p>
+          <h1 className="mt-[5px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">My Tickets</h1>
+          <p className="mt-[5px] text-sm text-slate-600">
+            {HEADER_COPY[tab].subtitle(bookings.length)}{" "}
+            <span className="text-base font-medium text-slate-900">{CURRENT_USER.name}</span>
+          </p>
+        </div>
+        <p className="inline-flex h-[30px] w-fit items-center gap-2.5 rounded-full border border-slate-200 px-4 text-xs text-slate-600 lg:-mb-[3px]">
+          <span className={`size-2.5 rounded-full ${HEADER_COPY[tab].dot}`} aria-hidden="true" />
+          {HEADER_COPY[tab].pill}
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div role="tablist" aria-label="Booking status" className="mt-6 sm:mt-[31px] -mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
+        {TABS.map((t) => {
+          const active = t.id === tab;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-controls="bookings-panel"
+              onClick={() => setTab(t.id)}
+              className={`inline-flex h-[38px] shrink-0 items-center gap-2.5 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
+                active
+                  ? "bg-brand-accent px-4 text-white"
+                  : "border border-[#F5E2E5] bg-brand-pink px-[15px] text-[#6C6C6C] hover:border-rose-200 hover:text-slate-800"
+              }`}
+            >
+              {t.label}
+              <span
+                className={`grid h-[21px] min-w-[14px] place-items-center rounded-[5px] bg-white px-[3px] text-[11px] font-bold ${
+                  active ? "text-brand-accent" : "text-[#6C6C6C]"
+                }`}
+              >
+                {counts[t.id]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* List */}
+      <div id="bookings-panel" role="tabpanel" className="mt-6 sm:mt-[30px] flex flex-col gap-4 sm:gap-[25px]">
+        {list.length ? (
+          list.map((b) => <BookingCard key={b.bookingId} booking={b} />)
+        ) : (
+          <div className="flex flex-col items-center rounded-xl border border-dashed border-rose-200 px-6 py-14 text-center">
+            <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">
+              <Ticket className="size-6" aria-hidden="true" />
+            </span>
+            <p className="mt-4 text-base font-semibold text-slate-900">No {tab} bookings</p>
+            <p className="mt-1 text-sm text-slate-500">Events you book will show up here with their entry passes.</p>
+            <Link
+              href="/events"
+              className="mt-5 inline-flex h-10 items-center rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-5 text-sm font-semibold text-white"
+            >
+              Explore events
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

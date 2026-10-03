@@ -62,7 +62,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 [font-family:'Roboto',Helvetica,sans-serif] ${
+      className={`sticky top-0 z-50 w-full transition-all duration-300 [font-family:'Roboto',Helvetica,sans-serif] print:hidden ${
         isScrolled
           ? "bg-[#ffeaf0]/95 backdrop-blur-md shadow-md pt-0"
           : "bg-white xl:pt-5"

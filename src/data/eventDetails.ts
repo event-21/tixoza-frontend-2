@@ -10,6 +10,8 @@ export interface TicketTier {
   area: string;
   /** Inclusions shown on the confirmation pass, e.g. "Dedicated Deck Access • Express Gate 4" */
   perks?: string;
+  /** One-line entitlement printed on the gate pass, e.g. "Tier 1 Entry • Level 2 Deck Access" */
+  passNote?: string;
   /** Remaining passes, shown when low */
   remaining?: number;
 }
@@ -30,6 +32,8 @@ export interface EventDetail {
   startsAt: string;
   endsAt: string;
   scheduleNote: string;
+  /** Gate-opening note shown on passes; falls back to scheduleNote */
+  gatesNote?: string;
   city: string;
   venue: {
     name: string;
@@ -41,6 +45,8 @@ export interface EventDetail {
     subArea?: string;
     /** Entry gates, e.g. "Gate 4 & 5" */
     gates?: string;
+    /** Latitude / longitude for the gate pass map footer */
+    coords?: [number, number];
   };
   organizer: { name: string; initial: string; bio: string; verified: boolean };
   about: string[];
@@ -135,10 +141,12 @@ const INDIE_NIGHTS: EventDetail = {
   startsAt: "2026-10-24T18:30:00+05:30",
   endsAt: "2026-10-24T23:30:00+05:30",
   scheduleNote: "Turnstiles open 5:00 PM IST • Early check-in strongly advised",
+  gatesNote: "Gates open 5:00 PM IST (Early check-in recommended)",
   venue: {
     name: "Riverfront Event Ground",
     subArea: "West Promenade",
     gates: "Gate 4 & 5",
+    coords: [23.03, 72.5714],
     address: "Sabarmati Riverfront, Ahmedabad, Gujarat 380009",
     spot: "Riverfront Stage • Gate A",
     spotNote: "Near Ellis Bridge Promenade",
@@ -155,11 +163,114 @@ const INDIE_NIGHTS: EventDetail = {
     { icon: "dining", title: "Food Alley", subtitle: "Artisan Vendors" },
   ],
   tiers: [
-    { id: "early-bird", name: "Early Bird Festival Pass", description: "General arena + river stage access", price: 1399, area: "General Arena", perks: "General Arena Admission • River Stage Access • Gate 5", remaining: 18 },
+    { id: "early-bird", name: "Early Bird Festival Pass", description: "General arena + river stage access", price: 1399, area: "General Arena", perks: "General Arena Admission • River Stage Access • Gate 5", passNote: "General Entry • River Stage Access", remaining: 18 },
     { id: "general", name: "General Admission", description: "Standard festival grounds & craft alley entry", price: 1799, area: "Festival Grounds", perks: "Festival Grounds Admission • Craft Alley • Gate 5" },
-    { id: "vip", name: "VIP Sky Lounge", description: "Elevated viewing deck, fast-track Gate 4 entry", price: 2499, area: "Elevated Deck", perks: "Dedicated Deck Access • Complimentary Beverage Pass • Express Gate 4" },
+    { id: "vip", name: "VIP Sky Lounge", description: "Elevated viewing deck, fast-track Gate 4 entry", price: 2499, area: "Elevated Deck", perks: "Dedicated Deck Access • Complimentary Beverage Pass • Express Gate 4", passNote: "Tier 1 Entry • Level 2 Deck Access" },
   ],
   salesCloseAt: "2026-10-24T16:00:00+05:30",
+};
+
+const SUFI_FEST: EventDetail = {
+  ...INDIE_NIGHTS,
+  id: "ahmedabad-sufi-fusion-fest-2026",
+  title: "Ahmedabad Sufi & Fusion Music Fest 2026",
+  image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1600&auto=format&fit=crop",
+  startsAt: "2026-11-14T19:00:00+05:30",
+  endsAt: "2026-11-14T23:30:00+05:30",
+  about: [
+    "An evening of Sufi qawwali, folk fusion and contemporary sets on the Sabarmati riverfront, featuring celebrated vocalists and live ensembles.",
+    "Arrive early for the riverside food alley and sunset warm-up acts before the headline performance.",
+  ],
+  tiers: [
+    { id: "early-bird", name: "Early Bird GA Pass", description: "General admission on the riverfront lawn", price: 999, area: "General Arena", perks: "General Arena Admission • River Stage Access • Gate 5" },
+    { id: "general", name: "General Admission", description: "Standard festival entry", price: 1299, area: "Festival Grounds" },
+    { id: "vip", name: "VIP Sky Lounge", description: "Elevated deck with express entry", price: 2499, area: "Elevated Deck", perks: "Dedicated Deck Access • Express Gate 4" },
+  ],
+  salesCloseAt: "2026-11-14T16:00:00+05:30",
+};
+
+const LAUGHTER_TOUR: EventDetail = {
+  ...SUVARN_NAVRATRI,
+  id: "zakir-khan-laughter-tour-2027",
+  title: "All India Laughter Tour: Zakir Khan Live",
+  category: "comedy",
+  image: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?q=80&w=1600&auto=format&fit=crop",
+  heroTags: { live: "Comedy Festival 2027", feature: "EKA Club Arena", partner: "Official Ticketing Partner" },
+  startsAt: "2027-01-17T18:30:00+05:30",
+  endsAt: "2027-01-17T21:00:00+05:30",
+  scheduleNote: "Doors open 5:30 PM IST • Show starts 6:30 PM sharp",
+  city: "Ahmedabad, Gujarat",
+  venue: {
+    name: "EKA Club Arena",
+    subArea: "Kankaria Lake",
+    address: "Kankaria Lake, Maninagar, Ahmedabad, Gujarat 380008",
+    spot: "EKA Arena • Main Hall",
+    spotNote: "Kankaria Lakefront Entrance",
+    tags: ["Valet Parking", "BRTS 300m"],
+  },
+  organizer: { ...SUVARN_NAVRATRI.organizer },
+  about: [
+    "Zakir Khan brings his All India Laughter Tour to Ahmedabad with a brand-new hour of stories, observations and his trademark sakht launda wit.",
+    "Seating is tiered across the arena with a premium VIP lounge offering the closest view of the stage.",
+  ],
+  highlights: [
+    { icon: "mic", title: "New Special", subtitle: "90-Minute Set" },
+    { icon: "users", title: "Arena Seating", subtitle: "Tiered Views" },
+    { icon: "ticket", title: "VIP Lounge", subtitle: "Front Rows" },
+    { icon: "dining", title: "Café Bar", subtitle: "Pre-show Bites" },
+  ],
+  tiers: [
+    { id: "early-bird", name: "Early Bird Pass", description: "Upper tier seating", price: 799, area: "Upper Tier" },
+    { id: "general", name: "General Admission", description: "Mid tier seating", price: 1199, area: "Mid Tier" },
+    { id: "vip", name: "VIP Sky Lounge", description: "Front rows with lounge access", price: 2499, area: "VIP Lounge", perks: "Front Row Seating • Lounge Access • Express Entry" },
+  ],
+  salesCloseAt: "2027-01-17T16:00:00+05:30",
+};
+
+const GHAZAL_NIGHT: EventDetail = {
+  ...LAUGHTER_TOUR,
+  id: "gujarat-heritage-symphony-ghazal-night",
+  title: "Gujarat Heritage Classical Symphony & Ghazal Night",
+  category: "music",
+  image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1600&auto=format&fit=crop",
+  heroTags: { live: "Classical Series 2025", feature: "Pandit Deendayal Auditorium", partner: "Official Ticketing Partner" },
+  startsAt: "2025-12-05T20:00:00+05:30",
+  endsAt: "2025-12-05T22:30:00+05:30",
+  scheduleNote: "Doors open 7:15 PM IST • Concert begins 8:00 PM",
+  venue: {
+    name: "Pandit Deendayal Upadhyay Auditorium",
+    subArea: "Bodakdev",
+    address: "Bodakdev, Ahmedabad, Gujarat 380054",
+    spot: "Main Auditorium • Gate 1",
+    spotNote: "Bodakdev Cultural Precinct",
+    tags: ["Parking Available", "BRTS 500m"],
+  },
+  about: [
+    "An evening of Gujarat's classical heritage, pairing a full symphony ensemble with celebrated ghazal vocalists.",
+    "Executive Premium Seating offers the best acoustics in the hall with priority entry.",
+  ],
+  tiers: [
+    { id: "early-bird", name: "Early Bird Pass", description: "Balcony seating", price: 699, area: "Balcony" },
+    { id: "general", name: "General Admission", description: "Stalls seating", price: 999, area: "Stalls" },
+    { id: "vip", name: "Executive Premium Seating", description: "Front stalls with priority entry", price: 1799, area: "Front Stalls" },
+  ],
+  salesCloseAt: "2025-12-05T18:00:00+05:30",
+};
+
+const SUNBURN_GARRIX: EventDetail = {
+  ...INDIE_NIGHTS,
+  id: "sunburn-arena-martin-garrix-2026",
+  title: "Sunburn Arena Ahmedabad: Martin Garrix Live 2026",
+  image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1600&auto=format&fit=crop",
+  heroTags: { live: "Sunburn Arena 2026", feature: "Riverfront Main Stage", partner: "Official Ticketing Partner" },
+  startsAt: "2026-03-08T17:00:00+05:30",
+  endsAt: "2026-03-08T23:00:00+05:30",
+  scheduleNote: "Gates open 4:00 PM IST • Martin Garrix headlines at 9:00 PM",
+  about: [
+    "Sunburn Arena brings Martin Garrix to the Sabarmati riverfront for a full-production EDM night with pyrotechnics and support DJs.",
+    "Early Bird Festival Passes include river stage access and express entry through Gate 5.",
+  ],
+  salesCloseAt: "2026-03-08T14:00:00+05:30",
 };
 
 const CATEGORY_HIGHLIGHTS: Record<EventCategory, EventHighlight[]> = {
@@ -251,6 +362,10 @@ function fromListing(event: EventItem): EventDetail {
 export function getEventDetail(id: string): EventDetail | null {
   if (id === SUVARN_NAVRATRI.id) return SUVARN_NAVRATRI;
   if (id === INDIE_NIGHTS.id) return INDIE_NIGHTS;
+  if (id === SUFI_FEST.id) return SUFI_FEST;
+  if (id === LAUGHTER_TOUR.id) return LAUGHTER_TOUR;
+  if (id === GHAZAL_NIGHT.id) return GHAZAL_NIGHT;
+  if (id === SUNBURN_GARRIX.id) return SUNBURN_GARRIX;
   const event = ALL_EVENTS.find((e) => e.id === id);
   return event ? fromListing(event) : null;
 }

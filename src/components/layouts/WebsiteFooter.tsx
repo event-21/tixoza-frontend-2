@@ -65,7 +65,7 @@ export function WebsiteFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full mt-auto font-['Roboto',sans-serif]">
+    <footer className="w-full mt-auto font-['Roboto',sans-serif] print:hidden">
       {/* 100% Full-Width Pink Background Band */}
       <div className="w-full bg-brand-pink">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] py-10 xl:py-12">
