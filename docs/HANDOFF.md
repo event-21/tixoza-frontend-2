@@ -49,7 +49,17 @@ Gotchas:
 | `/checkout/payment` | `src/components/checkout/payment/*` (methods, summary, Processing/Failed/Cancelled panels, dev-only preview tabs) |
 | `/checkout/confirmation` | `src/components/checkout/confirmation/ConfirmationView.tsx` (real QR via react-qr-code) |
 | `/tickets` | `src/components/tickets/TicketsView.tsx` (Upcoming/Past/Cancelled tabs, PDF download) |
-| `/tickets/[ticketId]` e.g. `TIX-9482-A1` | `src/components/tickets/GatePassView.tsx` (states: Valid, Already Scanned, Cancelled, Refunded, Expired — config-driven `STATES` map) |
+| `/tickets/[ticketId]` e.g. `TIX-9482-A1` | `src/components/tickets/GatePassView.tsx` (states: Valid, Already Scanned, Cancelled, Refunded, Expired — all from Figma; config-driven `STATES` map; expiry = event `endsAt` + 2.5h via `expiresAt()` in passes.ts; Expired has Download Receipt PDF + Add to Memory (mock)) |
+| `/account` | `src/components/account/AccountView.tsx` + `AccountDialogs.tsx` (profile, menu w/ scroll-spy, identity, records + next pass, alert toggles, password, device sessions, delete w/ OTP mock); data `src/data/account.ts` |
+
+Navbar user dropdown (Figma "User Account with menu") is `UserMenu` at the bottom of `layouts/WebsiteNavbar.tsx`.
+Mock sign-in state shared by navbar + mobile tab bar: `src/lib/session.ts` (`useSignedIn`, `setSignedIn`, localStorage);
+visiting `/account` signs in, Logout signs out (and leaves `/account`). Mobile "Profile" tab → `/account`.
+
+Status pages: shared `ui/StatusScreen.tsx` (ticket-stub graphic, codes 401/404/500). `app/not-found.tsx` (unmatched URLs +
+`notFound()`), `app/unauthorized.tsx` (needs `experimental.authInterrupts` in next.config.ts, call `unauthorized()`),
+`app/(website)/error.tsx` + `app/global-error.tsx` (500, Try Again = `unstable_retry`). Root-level pages wrap themselves in
+`layouts/SiteChrome.tsx` (navbar/footer/tab bar, also used by the (website) layout). Dev-only preview: `/status/401|404|500`.
 
 Shared pieces: `ui/BottomSheet.tsx` (mobile sheets), `ui/select.tsx` (shadcn base-ui Select), `ui/RefundIcon.tsx`,
 `ui/dialog.tsx`, `ui/input.tsx`, `ui/dropdown-menu.tsx`, `LoginModal`, `lib/pricing.ts`, `lib/eventLinks.ts`
@@ -80,5 +90,6 @@ action bar is shown; filters/ticket selection open in `BottomSheet`; navbar/foot
 
 - Organizer profile `/organizers/[slug]`, wallet passes, real transfer, real payment gateway (Razorpay hook point:
   `startPayment` in PaymentView), booking persistence (checkout bookings don't appear in My Tickets),
-  shared auth state between navbar and mobile bottom nav.
-- Gate Pass "Expired" state is implemented but has no Figma design yet — next screen may be its design.
+  real auth (session.ts is a mock), saved-events page (`/saved` links in nav are still dead; account page links to /events),
+  orders/payments page (account links go to /tickets), real OTP/password/session-revoke APIs.
+- "Add to Memory" on expired passes only shows a message — no Memories feature/page exists yet.

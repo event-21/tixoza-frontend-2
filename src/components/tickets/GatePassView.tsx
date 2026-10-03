@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "react-qr-code";
 import {
+  ArchiveRestore,
   Banknote,
   BadgeCheck,
   CalendarDays,
@@ -16,10 +17,13 @@ import {
   CircleMinus,
   CircleAlert,
   CircleX,
+  Clock,
+  ClockFading,
   Download,
   ExternalLink,
   Headset,
   History,
+  Images,
   Loader2,
   MapPin,
   Navigation,
@@ -38,7 +42,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatPrice } from "@/data/events";
 import { formatTime } from "@/data/eventDetails";
-import { refundFor, type GatePass, type PassState } from "@/data/passes";
+import { expiresAt, paidFor, refundFor, type GatePass, type PassState } from "@/data/passes";
 import { directionsUrl } from "@/lib/eventLinks";
 import { downloadCreditNotePdf, downloadTicketPdf } from "@/lib/ticketPdf";
 import { RefundIcon } from "@/components/ui/RefundIcon";
@@ -47,6 +51,8 @@ const longDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" })
     .format(new Date(iso))
     .replace(/^(\w+) /, "$1, ");
+const dayMonthYear = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 
 const PREVIEW: { state: PassState; label: string }[] = [
   { state: "valid", label: "Valid" },
@@ -70,8 +76,6 @@ interface StateConfig {
   hero: string;
   /** Keeps the live-pass hints and utilities styling (design shows these for scanned/cancelled) */
   live?: boolean;
-  /** Text stamped over a disabled QR */
-  stamp?: string;
   /** Status card laid over a blurred QR */
   overlay?: {
     icon: React.ElementType;
@@ -83,13 +87,14 @@ interface StateConfig {
     qrCls: string;
   };
   /** Shown instead of the brightness tip */
-  warning?: { text: string; tone: "brand" | "muted" };
+  warning?: { text: string; tone: "brand" | "muted"; icon?: React.ElementType };
   /** Replaces the "Verifiable Pass Token" / "v2.4 SECURE" footers */
   voidLabel?: string;
+  voidIcon?: React.ElementType;
   /** Stamp printed on the offline PDF */
   pdfVoid?: string;
-  /** Refund-specific utility buttons (credit note, history, helpdesk) */
-  refundUtilities?: boolean;
+  /** Post-event utility buttons: refund (credit note, save offline) or archive (receipt, memories) */
+  utilities?: "refund" | "archive";
   /** Message shown when wallet/transfer are tapped on a pass that can't use them */
   locked?: { wallet: string; transfer: string };
   pill: { label: string; cls: string };
@@ -98,7 +103,6 @@ interface StateConfig {
 }
 
 const ACTIVE_HERO = "bg-[linear-gradient(118deg,#5a1a2b_0%,#9b2c3f_55%,#c73f50_100%)]";
-const MUTED_HERO = "bg-[linear-gradient(118deg,#334155_0%,#64748b_100%)]";
 const gates = (p: GatePass) => (p.event.venue.gates ? ` ${p.event.venue.gates}` : "");
 
 /**
@@ -199,7 +203,7 @@ const STATES: Record<PassState, StateConfig> = {
     warning: { text: "Turnstile admission rejected for refunded passes", tone: "muted" },
     voidLabel: "Voided / Refund Settled",
     pdfVoid: "REFUNDED - NOT VALID",
-    refundUtilities: true,
+    utilities: "refund",
     pill: { label: "Refund Processed", cls: "bg-rose-100 text-brand-accent" },
     text: () =>
       "The purchase price for this digital pass has been refunded to the original payment method. Turnstile access token has been invalidated and cannot be used for admission.",
@@ -214,16 +218,32 @@ const STATES: Record<PassState, StateConfig> = {
     },
   },
   expired: {
-    badge: { label: "EXPIRED", icon: History, cls: "bg-white text-slate-700 [&_svg]:text-slate-600" },
-    hero: MUTED_HERO,
-    stamp: "Event Ended",
-    pill: { label: "Expired", cls: "bg-slate-200 text-slate-700" },
-    text: (p) => `${p.event.title} has ended. This pass is kept in your archive for your records.`,
+    badge: { label: "EXPIRED", icon: Clock, cls: "bg-white text-brand-accent [&_svg]:text-brand-accent" },
+    hero: ACTIVE_HERO,
+    live: true,
+    overlay: {
+      icon: ClockFading,
+      title: "Ticket Expired",
+      titleCls: "tracking-[0.06em] whitespace-nowrap",
+      accent: () => "Event Concluded • Admission Window Closed",
+      detail: (p) => `Pass Expired on ${longDay(expiresAt(p))} • ${formatTime(expiresAt(p))} IST`,
+      detailCls: "max-w-[160px]",
+      qrCls: "opacity-10 blur-[3px]",
+    },
+    warning: { text: "Turnstile admission rejected for expired passes", tone: "muted", icon: Clock },
+    voidLabel: "Event Concluded / Archived Pass",
+    voidIcon: ArchiveRestore,
+    pdfVoid: "EXPIRED - NOT VALID",
+    utilities: "archive",
+    pill: { label: "Pass Expired", cls: "bg-[#FFDAD6] text-brand-deep" },
+    text: (p) =>
+      `This digital ticket expired following the conclusion of ${p.event.title}. Optical turnstile access tokens are automatically archived after the gate admission window closes.`,
     clearance: {
-      icon: History,
-      iconCls: "bg-slate-100 text-slate-600",
-      title: "Pass Archived",
-      sub: (p) => `Event concluded on ${longDay(p.booking.startsAt)}`,
+      icon: ClockFading,
+      iconCls: "bg-[#FFDAD6] text-brand-accent",
+      title: "Admission Closed",
+      sub: (p) =>
+        `Validity period ended on ${dayMonthYear(expiresAt(p))} at ${formatTime(expiresAt(p))} IST • Event archived in My Tickets history.`,
     },
   },
 };
@@ -276,6 +296,22 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const downloadReceipt = () => {
+    const digits = booking.bookingId.replace(/\D/g, "");
+    void downloadCreditNotePdf({
+      kind: "receipt",
+      noteNo: `RC-${digits}-${pass.ticketId.split("-A")[1] ?? "1"}`,
+      ticketId: pass.ticketId,
+      bookingId: booking.bookingId,
+      eventTitle: event.title,
+      attendeeName: pass.attendeeName,
+      tierName: pass.tierName,
+      amount: paidFor(pass),
+      refundTo: refundFor(pass).source,
+      reference: `PAY-${digits}-TXN`,
+    });
   };
 
   const downloadCreditNote = () => {
@@ -428,13 +464,6 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   <p className={`mt-0.5 text-xs leading-[18px] text-slate-600 ${overlay.detailCls}`}>{overlay.detail(pass)}</p>
                 </div>
               )}
-              {cfg.stamp && (
-                <span className="absolute inset-0 grid place-items-center">
-                  <span className="-rotate-12 rounded-md border-2 border-slate-800 bg-white/90 px-3 py-1 text-sm font-bold uppercase tracking-wide text-slate-800">
-                    {cfg.stamp}
-                  </span>
-                </span>
-              )}
             </div>
 
             <p className="mx-auto mt-[18px] flex h-[26px] w-fit items-center gap-2 rounded-full bg-rose-100 px-4 text-xs text-brand-accent">
@@ -448,7 +477,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   cfg.warning.tone === "brand" ? "text-brand-accent" : "text-slate-600"
                 }`}
               >
-                <CircleAlert className="size-3.5" aria-hidden="true" />
+                {React.createElement(cfg.warning.icon ?? CircleAlert, { className: "size-3.5", "aria-hidden": true })}
                 {cfg.warning.text}
               </p>
             ) : (
@@ -503,7 +532,11 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 <span className="flex items-center gap-1 text-slate-600">
                   {cfg.voidLabel ? (
                     <>
-                      <RefundIcon className="size-3.5 text-brand-accent" />
+                      {cfg.voidIcon ? (
+                        <cfg.voidIcon className="size-3.5 text-brand-accent" aria-hidden="true" />
+                      ) : (
+                        <RefundIcon className="size-3.5 text-brand-accent" />
+                      )}
                       {cfg.voidLabel}
                     </>
                   ) : (
@@ -553,7 +586,30 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             <h2 id="utilities-title" className="text-base font-semibold text-slate-900">
               Pass Utilities
             </h2>
-            {cfg.refundUtilities ? (
+            {cfg.utilities === "archive" ? (
+              <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-4">
+                <button type="button" onClick={downloadReceipt} className={`${utility} bg-brand-accent text-white hover:opacity-95`}>
+                  <Download className="size-4" aria-hidden="true" />
+                  Download Receipt
+                </button>
+                <button
+                  type="button"
+                  onClick={() => flash(`${event.title} saved to your Memories in My Tickets.`)}
+                  className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}
+                >
+                  <Images className="size-4" aria-hidden="true" />
+                  Add to Memory
+                </button>
+                <Link href="/tickets" className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                  <History className="size-4" aria-hidden="true" />
+                  Booking History
+                </Link>
+                <a href="tel:+917940008800" className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                  <CircleHelp className="size-4" aria-hidden="true" />
+                  Helpdesk
+                </a>
+              </div>
+            ) : cfg.utilities === "refund" ? (
               <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-4">
                 <button
                   type="button"

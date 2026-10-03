@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Ticket, Heart, QrCode, User, Sparkles } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
+import { setSignedIn, useSignedIn } from "@/lib/session";
 
 interface MobileBottomNavProps {
   initialLoggedIn?: boolean;
@@ -12,7 +13,7 @@ interface MobileBottomNavProps {
 
 export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProps) {
   const pathname = usePathname();
-  const [isLoggedIn, setIsLoggedIn] = useState(initialLoggedIn);
+  const isLoggedIn = useSignedIn() || initialLoggedIn;
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   // Dynamic tabs based on auth status:
@@ -44,10 +45,9 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         },
         {
           label: "Profile",
-          href: "#profile",
+          href: "/account",
           icon: User,
-          isActive: false,
-          onClick: () => setIsLoginModalOpen(true),
+          isActive: pathname.startsWith("/account"),
         },
       ]
     : [
@@ -159,7 +159,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         isOpen={isLoginModalOpen}
         initialMode="login"
         onClose={() => setIsLoginModalOpen(false)}
-        onSuccess={() => setIsLoggedIn(true)}
+        onSuccess={() => setSignedIn(true)}
       />
     </>
   );

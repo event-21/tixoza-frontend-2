@@ -101,9 +101,11 @@ export interface CreditNote {
   amount: number;
   refundTo: string;
   reference: string;
+  /** "receipt" prints a payment receipt for an archived (expired) pass instead of a refund note */
+  kind?: "creditNote" | "receipt";
 }
 
-/** One-page refund credit note for a refunded pass. */
+/** One-page refund credit note for a refunded pass, or a payment receipt for an archived one. */
 export async function downloadCreditNotePdf(note: CreditNote) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a5" });
@@ -115,7 +117,8 @@ export async function downloadCreditNotePdf(note: CreditNote) {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  doc.text("Credit Note", 12, 13);
+  const receipt = note.kind === "receipt";
+  doc.text(receipt ? "Payment Receipt" : "Credit Note", 12, 13);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.text(`No. ${note.noteNo}  •  TixOza`, 12, 20);
@@ -130,7 +133,7 @@ export async function downloadCreditNotePdf(note: CreditNote) {
     ["Order ID", note.bookingId],
     ["Attendee", note.attendeeName],
     ["Ticket tier", note.tierName],
-    ["Refunded to", note.refundTo],
+    [receipt ? "Paid via" : "Refunded to", note.refundTo],
     ["Reference", note.reference],
   ];
   doc.setFontSize(10);
@@ -147,16 +150,19 @@ export async function downloadCreditNotePdf(note: CreditNote) {
   doc.line(12, 104, W - 12, 104);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
-  doc.text("Amount refunded", 12, 114);
+  doc.text(receipt ? "Amount paid" : "Amount refunded", 12, 114);
   doc.setTextColor(199, 63, 80);
   doc.text(inr(note.amount), W - 12, 114, { align: "right" });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(100, 116, 139);
-  doc.text("The ticket's admission token has been invalidated. Refunds usually reflect within 5-7 working days.", 12, 128, {
+  const footnote = receipt
+    ? "The event has concluded and this pass is archived. Amount includes ticket price, platform fee and taxes."
+    : "The ticket's admission token has been invalidated. Refunds usually reflect within 5-7 working days.";
+  doc.text(footnote, 12, 128, {
     maxWidth: W - 24,
   });
 
-  doc.save(`TixOza-CreditNote-${note.ticketId}.pdf`);
+  doc.save(`TixOza-${receipt ? "Receipt" : "CreditNote"}-${note.ticketId}.pdf`);
 }

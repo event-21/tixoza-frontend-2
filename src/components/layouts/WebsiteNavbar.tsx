@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   MapPin,
   ChevronDown,
@@ -14,9 +14,14 @@ import {
   Settings,
   LogOut,
   X,
+  CircleUserRound,
+  ReceiptText,
+  Bell,
 } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
 import { CitySelectModal } from "@/components/ui/CitySelectModal";
+import { ACCOUNT, accountSummary } from "@/data/account";
+import { setSignedIn, useSignedIn } from "@/lib/session";
 
 interface WebsiteNavbarProps {
   initialLoggedIn?: boolean;
@@ -24,7 +29,9 @@ interface WebsiteNavbarProps {
 
 export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   const pathname = usePathname();
-  const [isLoggedIn, setIsLoggedIn] = useState(initialLoggedIn);
+  const router = useRouter();
+  const signedIn = useSignedIn();
+  const isLoggedIn = signedIn || initialLoggedIn;
   const [selectedCity, setSelectedCity] = useState("Ahmedabad");
   const [isCityModalOpen, setIsCityModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -44,9 +51,9 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   }, []);
 
   const user = {
-    name: "Yash Patel",
+    name: ACCOUNT.name,
     role: "My Account",
-    email: "yash.patel@example.com",
+    email: ACCOUNT.email,
   };
 
   const cities = [
@@ -316,61 +323,11 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 </button>
 
                 {/* User Menu Dropdown */}
-                {isUserMenuOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setIsUserMenuOpen(false)}
-                    />
-                    <div className="absolute right-0 top-[58px] w-52 bg-white rounded-2xl shadow-xl border border-red-200/80 py-2 z-50 animate-fade-in font-['Roboto',Helvetica,sans-serif]">
-                      <div className="px-4 py-2 border-b border-neutral-100">
-                        <p className="text-xs font-bold text-slate-900">{user.name}</p>
-                        <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
-                      </div>
-
-                      <div className="py-1">
-                        <Link
-                          href="/tickets"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
-                        >
-                          <Ticket className="size-4" />
-                          <span>My Bookings</span>
-                        </Link>
-                        <Link
-                          href="/saved"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
-                        >
-                          <Heart className="size-4" />
-                          <span>Saved Events</span>
-                        </Link>
-                        <Link
-                          href="/settings"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
-                        >
-                          <Settings className="size-4" />
-                          <span>Account Settings</span>
-                        </Link>
-                      </div>
-
-                      <div className="pt-1 border-t border-neutral-100">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsLoggedIn(false);
-                            setIsUserMenuOpen(false);
-                          }}
-                          className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-left"
-                        >
-                          <LogOut className="size-4" />
-                          <span>Logout</span>
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                )}
+                {isUserMenuOpen && <UserMenu user={user} pathname={pathname} onClose={() => setIsUserMenuOpen(false)} onLogout={() => {
+                  setSignedIn(false);
+                  setIsUserMenuOpen(false);
+                  if (pathname.startsWith("/account")) router.push("/");
+                }} />}
               </div>
             ) : (
               <>
@@ -421,8 +378,83 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
         isOpen={isLoginModalOpen}
         initialMode={modalMode}
         onClose={() => setIsLoginModalOpen(false)}
-        onSuccess={() => setIsLoggedIn(true)}
+        onSuccess={() => setSignedIn(true)}
       />
     </header>
+  );
+}
+
+interface UserMenuProps {
+  user: { name: string; email: string };
+  pathname: string;
+  onClose: () => void;
+  onLogout: () => void;
+}
+
+function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
+  const { activeTickets, savedEvents } = accountSummary();
+  const items = [
+    { href: "/account", label: "My Account", icon: CircleUserRound, active: pathname === "/account" },
+    {
+      href: "/tickets",
+      label: "My Tickets",
+      icon: Ticket,
+      active: pathname.startsWith("/tickets"),
+      badge: <span className="rounded-full bg-[#FFE7EA] px-2 py-0.5 text-[10px] leading-3 font-medium text-brand-accent">{activeTickets} Active</span>,
+    },
+    {
+      href: "/account#records",
+      label: "Saved Events",
+      icon: Heart,
+      badge: <span className="grid size-[18px] place-items-center rounded-full bg-[#E3E7F6] text-[10px] font-medium text-slate-700">{savedEvents}</span>,
+    },
+    { href: "/account#records", label: "Orders / Payments", icon: ReceiptText },
+    { href: "/account#alerts", label: "Notifications", icon: Bell },
+  ];
+  const row = "flex h-[35px] items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors";
+
+  return (
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden="true" />
+      <div
+        role="menu"
+        aria-label="Account"
+        className="absolute right-0 top-[58px] z-50 w-[286px] rounded-2xl border border-slate-100 bg-white px-[11px] pt-[19px] pb-[15px] shadow-[0_12px_40px_rgba(15,23,42,0.12)] animate-fade-in font-['Roboto',Helvetica,sans-serif]"
+      >
+        <div className="rounded-xl bg-[#FFF2F2] px-[11px] pt-3 pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-base font-semibold leading-5 text-slate-900">{user.name}</p>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 font-semibold text-brand-accent">{ACCOUNT.tier}</span>
+          </div>
+          <p className="mt-2 truncate text-xs leading-4 text-slate-600">{user.email}</p>
+        </div>
+        <div className="mt-[13px] space-y-[3px]">
+          {items.map((it) => (
+            <Link
+              key={it.label}
+              href={it.href}
+              role="menuitem"
+              onClick={onClose}
+              aria-current={it.active ? "page" : undefined}
+              className={`${row} ${it.active ? "bg-[#E7EFFF] font-semibold text-brand-accent" : "text-slate-700 hover:bg-rose-50 hover:text-brand-accent"}`}
+            >
+              <it.icon className={`size-[18px] shrink-0 ${it.active ? "text-brand-accent" : "text-slate-600"}`} aria-hidden="true" />
+              <span className="flex-1">{it.label}</span>
+              {it.badge}
+            </Link>
+          ))}
+        </div>
+        <div className="my-[7px] border-t border-slate-100" />
+        <Link href="/account#security" role="menuitem" onClick={onClose} className={`${row} text-slate-700 hover:bg-rose-50 hover:text-brand-accent`}>
+          <Settings className="size-[18px] shrink-0 text-slate-600" aria-hidden="true" />
+          Settings
+        </Link>
+        <div className="my-[7px] border-t border-slate-100" />
+        <button type="button" role="menuitem" onClick={onLogout} className={`${row} w-full text-left text-slate-700 hover:bg-red-50 hover:text-red-700 cursor-pointer`}>
+          <LogOut className="size-[18px] shrink-0 text-slate-600" aria-hidden="true" />
+          Logout
+        </button>
+      </div>
+    </>
   );
 }
