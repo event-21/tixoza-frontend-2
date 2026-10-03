@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   MapPin,
   Search,
@@ -90,6 +91,11 @@ export function CitySelectModal({
   onSelectCity,
 }: CitySelectModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -105,7 +111,7 @@ export function CitySelectModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const handleCityPick = (cityName: string) => {
     onSelectCity(cityName);
@@ -128,8 +134,8 @@ export function CitySelectModal({
     cities: group.cities.filter((c) => c.name.toLowerCase().includes(query)),
   })).filter((group) => group.cities.length > 0);
 
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/40 backdrop-blur-xs animate-fadeIn select-none overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-xs animate-fadeIn select-none overflow-y-auto">
       {/* Backdrop */}
       <div
         className="fixed inset-0 cursor-pointer"
@@ -380,6 +386,7 @@ export function CitySelectModal({
 
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

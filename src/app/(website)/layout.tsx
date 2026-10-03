@@ -9,7 +9,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <WebsiteNavbar />
-      <main className="flex-1 pb-16 xl:pb-0">{children}</main>
+      <main className="flex-1">{children}</main>
       <WebsiteFooter />
       <MobileBottomNav />
     </div>

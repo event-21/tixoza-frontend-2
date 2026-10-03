@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Heart, MapPin, Sparkles, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import { Heart, MapPin, ChevronRight } from "lucide-react";
 
 interface EventItem {
   id: number;
@@ -110,7 +111,7 @@ export function EventsYouLove() {
   };
 
   return (
-    <section className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 xl:px-0 font-['Roboto',sans-serif] my-8 sm:my-12">
+    <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] font-['Roboto',sans-serif] my-8 sm:my-12">
       
       {/* Header: w-[1240px] h-4 relative */}
       <div className="flex items-center justify-between mb-5 sm:mb-6">
@@ -118,7 +119,13 @@ export function EventsYouLove() {
           <h2 className="text-black text-lg sm:text-xl font-semibold font-['Roboto'] leading-4">
             Event You’ll Love
           </h2>
-          <Sparkles className="size-4 text-red-500 fill-red-500" />
+          <Image
+            src="/home/heart.svg"
+            alt="Heart"
+            width={18}
+            height={18}
+            className="size-4.5 object-contain"
+          />
         </div>
 
         <Link
@@ -129,18 +136,18 @@ export function EventsYouLove() {
         </Link>
       </div>
 
-      {/* Cards Grid: 4 columns on lg/xl, 2 on sm/md, 1 on xs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 xl:gap-[29px] justify-items-center sm:justify-items-stretch">
+      {/* Cards Grid: 2 columns on mobile (320px+), 3 on tablet (md:768px+), 4 on desktop (xl:1280px+) */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 xl:gap-[29px]">
         {EVENTS_DATA.map((event, index) => {
           const isLiked = likedEvents.includes(event.id * 10 + index);
 
           return (
             <div
               key={`${event.id}-${index}`}
-              className="w-full max-w-[288px] sm:max-w-none sm:w-auto h-80 bg-white rounded-xl shadow-[0px_1px_3px_-1px_rgba(15,23,42,0.03)] shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group"
+              className="w-full bg-white rounded-xl shadow-[0px_1px_3px_-1px_rgba(15,23,42,0.03)] shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group"
             >
-              {/* Event Image Banner: h-44 (176px) */}
-              <div className="self-stretch relative h-44 bg-slate-100 flex flex-col justify-center items-start overflow-hidden shrink-0">
+              {/* Event Image Banner: h-32 on mobile, h-44 on desktop */}
+              <div className="self-stretch relative h-32 sm:h-44 bg-slate-100 flex flex-col justify-center items-start overflow-hidden shrink-0">
                 <img
                   src={event.image}
                   alt={event.title}
@@ -148,8 +155,8 @@ export function EventsYouLove() {
                 />
 
                 {/* Category Badge */}
-                <div className="px-2 py-0.5 left-[10px] top-[10px] absolute bg-red-500 rounded-xs flex flex-col justify-start items-start shadow-2xs">
-                  <div className="justify-center text-white text-[10px] font-bold font-['Roboto'] uppercase leading-4 tracking-wide">
+                <div className="px-1.5 sm:px-2 py-0.5 left-2 sm:left-[10px] top-2 sm:top-[10px] absolute bg-red-500 rounded-xs flex flex-col justify-start items-start shadow-2xs">
+                  <div className="justify-center text-white text-[9px] sm:text-[10px] font-bold font-['Roboto'] uppercase leading-3 sm:leading-4 tracking-wide">
                     {event.category}
                   </div>
                 </div>
@@ -159,66 +166,63 @@ export function EventsYouLove() {
                   type="button"
                   onClick={() => toggleLike(event.id * 10 + index)}
                   aria-label="Save event"
-                  className="size-7 left-[248px] top-[10px] absolute bg-white/90 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
+                  className="size-6 sm:size-7 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
                 >
                   <Heart
-                    className={`size-3.5 transition-colors ${
+                    className={`size-3 sm:size-3.5 transition-colors ${
                       isLiked ? "fill-red-500 text-red-500" : "text-neutral-500"
                     }`}
                   />
                 </button>
               </div>
 
-              {/* Event Details */}
-              <div className="self-stretch p-4 flex-1 flex flex-col justify-between items-start">
+              {/* Event Details: Compact, cohesive spacing */}
+              <div className="self-stretch p-2.5 sm:p-4 flex flex-col justify-start items-start gap-2 sm:gap-2.5 w-full">
                 
-                {/* Date & Time */}
-                <div className="self-stretch pb-1 flex flex-col justify-start items-start">
-                  <div className="self-stretch inline-flex justify-start items-center gap-1.5">
-                    <span className="text-red-500 text-xs font-bold font-['Roboto'] leading-4">
+                {/* Info Group */}
+                <div className="self-stretch flex flex-col gap-1 w-full">
+                  {/* Date & Time */}
+                  <div className="self-stretch inline-flex justify-start items-center gap-1 sm:gap-1.5 flex-wrap">
+                    <span className="text-red-500 text-[10px] sm:text-xs font-bold font-['Roboto'] leading-tight">
                       {event.date}
                     </span>
-                    <span className="text-red-500 text-xs font-bold leading-4">•</span>
-                    <span className="text-red-500 text-xs font-bold font-['Roboto'] leading-4">
+                    <span className="text-red-500 text-[10px] sm:text-xs font-bold leading-tight">•</span>
+                    <span className="text-red-500 text-[10px] sm:text-xs font-bold font-['Roboto'] leading-tight">
                       {event.time}
                     </span>
                   </div>
-                </div>
 
-                {/* Title */}
-                <div className="self-stretch flex flex-col justify-start items-start overflow-hidden">
-                  <div className="self-stretch text-slate-900 text-sm font-bold font-['Roboto'] leading-5 truncate group-hover:text-red-600 transition-colors">
+                  {/* Title */}
+                  <div className="self-stretch text-slate-900 text-xs sm:text-sm font-bold font-['Roboto'] leading-snug sm:leading-5 truncate group-hover:text-red-600 transition-colors">
                     {event.title}
                   </div>
-                </div>
 
-                {/* Venue */}
-                <div className="self-stretch pt-1 flex flex-col justify-start items-start">
+                  {/* Venue */}
                   <div className="self-stretch inline-flex justify-start items-center gap-1">
                     <MapPin className="w-2.5 h-3 text-neutral-500 shrink-0" />
-                    <span className="text-neutral-500 text-xs font-normal font-['Roboto'] leading-4 truncate">
+                    <span className="text-neutral-500 text-[10px] sm:text-xs font-normal font-['Roboto'] leading-tight sm:leading-4 truncate">
                       {event.venue}
                     </span>
                   </div>
                 </div>
 
                 {/* Bottom Bar: Price & Book Now */}
-                <div className="self-stretch pt-3.5 border-t border-slate-100 inline-flex justify-between items-center">
-                  <div className="flex flex-col justify-start items-start gap-[2.50px]">
-                    <span className="text-neutral-500 text-[10px] font-medium font-['Roboto'] uppercase leading-4">
+                <div className="self-stretch pt-2 sm:pt-2.5 border-t border-slate-100 inline-flex justify-between items-center w-full">
+                  <div className="flex flex-col justify-start items-start">
+                    <span className="text-neutral-500 text-[8px] sm:text-[10px] font-medium font-['Roboto'] uppercase leading-tight">
                       FROM
                     </span>
-                    <span className="text-red-500 text-sm font-extrabold font-['Roboto'] leading-5">
+                    <span className="text-red-500 text-xs sm:text-sm font-extrabold font-['Roboto'] leading-tight sm:leading-5">
                       {event.price}
                     </span>
                   </div>
 
                   <Link
                     href={`/events/${event.id}`}
-                    className="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-lg flex justify-start items-center gap-1 text-red-500 text-xs font-semibold font-['Roboto'] leading-4 transition-all"
+                    className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-red-500 text-[10px] sm:text-xs font-semibold font-['Roboto'] leading-tight sm:leading-4 transition-all"
                   >
-                    <span>Book Now</span>
-                    <ChevronRight className="size-3 text-red-500" />
+                    <span>Book</span>
+                    <ChevronRight className="size-2.5 sm:size-3 text-red-500" />
                   </Link>
                 </div>
 

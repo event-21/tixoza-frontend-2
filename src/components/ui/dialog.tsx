@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
@@ -11,6 +12,12 @@ interface DialogProps {
 }
 
 export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   React.useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -22,10 +29,10 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) 
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-[400] flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs transition-opacity duration-200"
@@ -41,7 +48,8 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) 
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -140,7 +140,7 @@ export function HeroSection() {
   return (
     <section
       aria-label="Featured Event Carousel"
-      className="relative w-full overflow-hidden pt-3 sm:pt-4 pb-0 mb-[30px] sm:mb-[50px] select-none group touch-pan-y"
+      className="relative w-full overflow-hidden pt-3 sm:pt-4 pb-0 mb-[30px]  select-none group touch-pan-y"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleTouchStart}
@@ -267,7 +267,7 @@ export function HeroSection() {
             >
               {isActive ? (
                 <span className="w-3.5 h-3.5 rounded-full border-[1.5px] border-[#C73F50] bg-white flex items-center justify-center transition-all duration-300 shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#C73F50]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-black" />
                 </span>
               ) : (
                 <span className="w-2 h-2 rounded-full bg-[#D4D4D8] group-hover/dot:bg-[#C73F50]/50 transition-all duration-300" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -32,6 +32,16 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"login" | "signup">("login");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 8);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const user = {
     name: "Yash Patel",
@@ -51,7 +61,14 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white xl:pt-5 [font-family:'Roboto',Helvetica,sans-serif]" aria-label="Primary navigation">
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 [font-family:'Roboto',Helvetica,sans-serif] ${
+        isScrolled
+          ? "bg-[#ffeaf0]/95 backdrop-blur-md shadow-md pt-0"
+          : "bg-white xl:pt-5"
+      }`}
+      aria-label="Primary navigation"
+    >
       
       {/* ==================================================================== */}
       {/* MOBILE NATIVE APP HEADER (Logo + Location + Search Icon)             */}
@@ -131,31 +148,32 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
       </div>
 
       {/* ==================================================================== */}
-      {/* DESKTOP 100% EXACT 1440px MATCHING HEADER (Figma Blueprint)          */}
+      {/* DESKTOP CENTER-ALIGNED HEADER (Flexbox + 100px Side Padding)        */}
       {/* ==================================================================== */}
-      <div className="hidden xl:block w-full h-[60px] bg-[#ffeaf0] mx-auto relative px-0">
-        <div className="w-full h-[60px] relative">
+      <div className="hidden xl:block w-full h-[60px] bg-[#ffeaf0]">
+        <div className="w-full max-w-[1440px] mx-auto h-full px-4 sm:px-8 xl:px-[100px] flex items-center justify-between gap-4">
 
-          {/* 1. Logo at left-[100px] top-3 */}
-          <Link
-            className="absolute left-[100px] top-3 block h-8 w-[130px] aspect-[4.01] hover:opacity-90 transition-opacity"
-            href="/"
-            aria-label="Go to homepage"
-          >
-            <Image
-              className="h-8 w-[130px] aspect-[4.01] object-contain"
-              alt="TixOza Logo"
-              src="/logo.svg"
-              width={130}
-              height={32}
-              priority
-            />
-          </Link>
+          {/* Left Group: Logo + Location + Search Bar */}
+          <div className="flex items-center gap-5 2xl:gap-7 shrink-0">
+            {/* 1. Logo */}
+            <Link
+              className="block h-8 w-[130px] aspect-[4.01] hover:opacity-90 transition-opacity shrink-0"
+              href="/"
+              aria-label="Go to homepage"
+            >
+              <Image
+                className="h-8 w-[130px] aspect-[4.01] object-contain"
+                alt="TixOza Logo"
+                src="/logo.svg"
+                width={130}
+                height={32}
+                priority
+              />
+            </Link>
 
-          {/* 2. Location Button at left-[260px] top-[18px] */}
-          <div className="absolute left-[260px] top-[18px]">
+            {/* 2. Location Button */}
             <button
-              className="flex h-5 w-[149px] gap-2.5 text-left items-center cursor-pointer hover:opacity-80 transition-opacity"
+              className="flex h-5 gap-2 text-left items-center cursor-pointer hover:opacity-80 transition-opacity shrink-0"
               type="button"
               onClick={() => setIsCityModalOpen(true)}
               aria-label="Select location"
@@ -163,206 +181,216 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               <span className="h-5 w-5 aspect-[1] flex items-center justify-center text-[#c73f50] shrink-0" aria-hidden="true">
                 <MapPin className="w-4 h-4 text-[#c73f50] stroke-[2.2]" />
               </span>
-              <span className="mt-px h-[19px] whitespace-nowrap [font-family:'Roboto',Helvetica] text-base font-normal leading-[normal] tracking-[0] text-black">
+              <span className="h-[19px] whitespace-nowrap [font-family:'Roboto',Helvetica] text-base font-normal leading-[normal] tracking-[0] text-black">
                 {selectedCity}
               </span>
               <span className="flex h-5 w-5 aspect-[1] items-center justify-center text-red-500 shrink-0" aria-hidden="true">
                 <ChevronDown className="w-3.5 h-3.5 text-red-500" />
               </span>
             </button>
+
+            {/* 3. Search Bar */}
+            <div className="h-8 w-[260px] 2xl:w-[330px] rounded-[20px] border-[0.5px] border-[#c73f50] bg-white flex items-center pl-3.5 pr-2 focus-within:ring-1 focus-within:ring-[#c73f50] shrink-0">
+              <Search className="h-4 w-4 text-neutral-500 mr-2 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search for events, venues, artists.."
+                className="w-full bg-transparent [font-family:'Roboto',Helvetica] text-xs font-normal text-neutral-800 placeholder-neutral-500 outline-none"
+              />
+            </div>
           </div>
 
-          {/* 3. Search Bar at left-[429px] top-[14px] width: 330px, height: 32px */}
-          <div className="absolute left-[429px] top-[14px] h-8 w-[330px] rounded-[20px] border-[0.5px] border-[#c73f50] bg-white flex items-center pl-3.5 pr-2 focus-within:ring-1 focus-within:ring-[#c73f50]">
-            <Search className="h-4 w-4 text-neutral-500 mr-2 shrink-0" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search for events, venues, artists.."
-              className="w-full bg-transparent [font-family:'Roboto',Helvetica] text-xs font-normal text-neutral-800 placeholder-neutral-500 outline-none"
-            />
-          </div>
-
-          {/* 4. Navigation Links (Home, Events, For Organizers) */}
-          {/* Home Link at left-[799px] top-[19px] */}
-          <Link
-            className="absolute left-[799px] top-[19px] inline-flex items-center text-left"
-            href="/"
-          >
-            <span
-              className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
-                pathname === "/"
-                  ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
-                  : "font-normal text-black hover:text-[#C73F50] transition-colors"
-              }`}
-            >
-              Home
-            </span>
-          </Link>
-          {pathname === "/" && (
-            <div
-              className="absolute left-[799px] top-[42px] h-[2px] w-[30px] rounded-full"
-              style={{
-                background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
-              }}
-            />
-          )}
-
-          {/* Events Link at left-[869px] top-[19px] */}
-          <Link
-            className="absolute left-[869px] top-[19px] inline-flex items-center text-left"
-            href="/events"
-          >
-            <span
-              className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
-                pathname.startsWith("/events")
-                  ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
-                  : "font-normal text-black hover:text-[#C73F50] transition-colors"
-              }`}
-            >
-              Events
-            </span>
-          </Link>
-          {pathname.startsWith("/events") && (
-            <div
-              className="absolute left-[869px] top-[42px] h-[2px] w-[30px] rounded-full"
-              style={{
-                background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
-              }}
-            />
-          )}
-
-          {/* For Organizers Link at left-[945px] top-[19px] */}
-          <Link
-            className="absolute left-[945px] top-[19px] inline-flex items-center text-left"
-            href="/organizer"
-          >
-            <span
-              className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
-                pathname.startsWith("/organizer")
-                  ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
-                  : "font-normal text-black hover:text-[#C73F50] transition-colors"
-              }`}
-            >
-              For Organizers
-            </span>
-          </Link>
-          {pathname.startsWith("/organizer") && (
-            <div
-              className="absolute left-[945px] top-[42px] h-[2px] w-[30px] rounded-full"
-              style={{
-                background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
-              }}
-            />
-          )}
-
-          {/* 5. User Account Pill / Login & Signup Buttons */}
-          {isLoggedIn ? (
-            <div className="absolute right-[100px] top-[14px]">
-              <button
-                type="button"
-                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="h-8 pl-1 pr-3 rounded-full bg-white outline outline-1 outline-[#c73f50] flex items-center gap-2 cursor-pointer hover:bg-neutral-50 transition-colors"
-                aria-label="User account menu"
+          {/* Center Group: Navigation Links */}
+          <nav className="flex items-center gap-6 2xl:gap-8">
+            {/* Home Link */}
+            <div className="relative flex flex-col items-center">
+              <Link
+                className="inline-flex items-center text-left py-1"
+                href="/"
               >
-                <div className="size-6 bg-gradient-to-r from-[#421824] to-[#C73F50] rounded-full flex justify-center items-center text-white">
-                  <User className="size-3.5" />
-                </div>
-                <span className="text-black text-xs font-semibold [font-family:'Roboto',Helvetica]">
-                  {user.name}
+                <span
+                  className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
+                    pathname === "/"
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
+                      : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                  }`}
+                >
+                  Home
                 </span>
-                <ChevronDown className="size-3.5 text-neutral-500" />
-              </button>
-
-              {/* User Menu Dropdown */}
-              {isUserMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setIsUserMenuOpen(false)}
-                  />
-                  <div className="absolute right-0 top-10 w-52 bg-white rounded-2xl shadow-xl border border-red-200/80 py-2 z-50 animate-fade-in font-['Roboto',Helvetica,sans-serif]">
-                    <div className="px-4 py-2 border-b border-neutral-100">
-                      <p className="text-xs font-bold text-slate-900">{user.name}</p>
-                      <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
-                    </div>
-
-                    <div className="py-1">
-                      <Link
-                        href="/tickets"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
-                      >
-                        <Ticket className="size-4" />
-                        <span>My Bookings</span>
-                      </Link>
-                      <Link
-                        href="/saved"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
-                      >
-                        <Heart className="size-4" />
-                        <span>Saved Events</span>
-                      </Link>
-                      <Link
-                        href="/settings"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
-                      >
-                        <Settings className="size-4" />
-                        <span>Account Settings</span>
-                      </Link>
-                    </div>
-
-                    <div className="pt-1 border-t border-neutral-100">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsLoggedIn(false);
-                          setIsUserMenuOpen(false);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-left"
-                      >
-                        <LogOut className="size-4" />
-                        <span>Logout</span>
-                      </button>
-                    </div>
-                  </div>
-                </>
+              </Link>
+              {pathname === "/" && (
+                <div
+                  className="absolute -bottom-1 h-[2px] w-[30px] rounded-full"
+                  style={{
+                    background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
+                  }}
+                />
               )}
             </div>
-          ) : (
-            <>
-              {/* Login Button: w-[100px], h-[36px], left-[1130px], top-[12px] (top 32px canvas), border: 1px solid #C73F50 */}
-              <button
-                className="absolute left-[1130px] top-3 flex h-9 w-[100px] items-center justify-center rounded-[20px] border border-[#C73F50] bg-white cursor-pointer hover:bg-rose-50/60 transition-colors shadow-2xs"
-                type="button"
-                onClick={() => {
-                  setModalMode("login");
-                  setIsLoginModalOpen(true);
-                }}
-              >
-                <span className="font-['Roboto',sans-serif] text-base font-normal text-black leading-4">
-                  Login
-                </span>
-              </button>
 
-              {/* Signup Button: w-[100px], h-[36px], left-[1240px], top-[12px] (top 32px canvas), gradient background */}
-              <button
-                className="absolute left-[1240px] top-3 flex h-9 w-[100px] items-center justify-center rounded-[20px] bg-[linear-gradient(97deg,rgba(66,24,36,1)_0%,rgba(199,63,80,1)_100%)] cursor-pointer hover:opacity-95 active:scale-[0.99] transition-all shadow-sm"
-                type="button"
-                onClick={() => {
-                  setModalMode("signup");
-                  setIsLoginModalOpen(true);
-                }}
+            {/* Events Link */}
+            <div className="relative flex flex-col items-center">
+              <Link
+                className="inline-flex items-center text-left py-1"
+                href="/events"
               >
-                <span className="font-['Roboto',sans-serif] text-base font-semibold text-white leading-4">
-                  Signup
+                <span
+                  className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
+                    pathname.startsWith("/events")
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
+                      : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                  }`}
+                >
+                  Events
                 </span>
-              </button>
-            </>
-          )}
+              </Link>
+              {pathname.startsWith("/events") && (
+                <div
+                  className="absolute -bottom-1 h-[2px] w-[30px] rounded-full"
+                  style={{
+                    background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
+                  }}
+                />
+              )}
+            </div>
+
+            {/* For Organizers Link */}
+            <div className="relative flex flex-col items-center">
+              <Link
+                className="inline-flex items-center text-left py-1"
+                href="/organizer"
+              >
+                <span
+                  className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
+                    pathname.startsWith("/organizer")
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
+                      : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                  }`}
+                >
+                  For Organizers
+                </span>
+              </Link>
+              {pathname.startsWith("/organizer") && (
+                <div
+                  className="absolute -bottom-1 h-[2px] w-[30px] rounded-full"
+                  style={{
+                    background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
+                  }}
+                />
+              )}
+            </div>
+          </nav>
+
+          {/* Right Group: User Account / Login & Signup */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            {isLoggedIn ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="h-8 pl-1 pr-3 rounded-full bg-white outline outline-1 outline-[#c73f50] flex items-center gap-2 cursor-pointer hover:bg-neutral-50 transition-colors"
+                  aria-label="User account menu"
+                >
+                  <div className="size-6 bg-gradient-to-r from-[#421824] to-[#C73F50] rounded-full flex justify-center items-center text-white">
+                    <User className="size-3.5" />
+                  </div>
+                  <span className="text-black text-xs font-semibold [font-family:'Roboto',Helvetica]">
+                    {user.name}
+                  </span>
+                  <ChevronDown className="size-3.5 text-neutral-500" />
+                </button>
+
+                {/* User Menu Dropdown */}
+                {isUserMenuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setIsUserMenuOpen(false)}
+                    />
+                    <div className="absolute right-0 top-10 w-52 bg-white rounded-2xl shadow-xl border border-red-200/80 py-2 z-50 animate-fade-in font-['Roboto',Helvetica,sans-serif]">
+                      <div className="px-4 py-2 border-b border-neutral-100">
+                        <p className="text-xs font-bold text-slate-900">{user.name}</p>
+                        <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
+                      </div>
+
+                      <div className="py-1">
+                        <Link
+                          href="/tickets"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
+                        >
+                          <Ticket className="size-4" />
+                          <span>My Bookings</span>
+                        </Link>
+                        <Link
+                          href="/saved"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
+                        >
+                          <Heart className="size-4" />
+                          <span>Saved Events</span>
+                        </Link>
+                        <Link
+                          href="/settings"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-700 hover:bg-rose-50 hover:text-[#C73F50] transition-colors"
+                        >
+                          <Settings className="size-4" />
+                          <span>Account Settings</span>
+                        </Link>
+                      </div>
+
+                      <div className="pt-1 border-t border-neutral-100">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsLoggedIn(false);
+                            setIsUserMenuOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-red-600 hover:bg-red-50 transition-colors text-left"
+                        >
+                          <LogOut className="size-4" />
+                          <span>Logout</span>
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <>
+                {/* Login Button */}
+                <button
+                  className="flex h-9 w-[100px] items-center justify-center rounded-[20px] border border-[#C73F50] bg-white cursor-pointer hover:bg-rose-50/60 transition-colors shadow-2xs"
+                  type="button"
+                  onClick={() => {
+                    setModalMode("login");
+                    setIsLoginModalOpen(true);
+                  }}
+                >
+                  <span className="font-['Roboto',sans-serif] text-base font-normal text-black leading-4">
+                    Login
+                  </span>
+                </button>
+
+                {/* Signup Button */}
+                <button
+                  className="flex h-9 w-[100px] items-center justify-center rounded-[20px] bg-[linear-gradient(97deg,rgba(66,24,36,1)_0%,rgba(199,63,80,1)_100%)] cursor-pointer hover:opacity-95 active:scale-[0.99] transition-all shadow-sm"
+                  type="button"
+                  onClick={() => {
+                    setModalMode("signup");
+                    setIsLoginModalOpen(true);
+                  }}
+                >
+                  <span className="font-['Roboto',sans-serif] text-base font-semibold text-white leading-4">
+                    Signup
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
 
         </div>
       </div>

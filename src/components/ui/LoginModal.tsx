@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -20,6 +21,7 @@ export function LoginModal({
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [mounted, setMounted] = useState(false);
   
   // Form fields
   const [fullName, setFullName] = useState("");
@@ -28,6 +30,10 @@ export function LoginModal({
   const [password, setPassword] = useState("••••••");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setMode(initialMode);
@@ -48,7 +54,7 @@ export function LoginModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,8 +64,8 @@ export function LoginModal({
 
   const isSignup = mode === "signup";
 
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-xs animate-fadeIn select-none overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-fadeIn select-none overflow-y-auto">
       {/* Backdrop Click */}
       <div
         className="fixed inset-0 cursor-pointer"
@@ -371,6 +377,7 @@ export function LoginModal({
 
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
