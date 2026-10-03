@@ -1,0 +1,132 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, CircleSlash, Loader2, RotateCcw, Timer, XCircle } from "lucide-react";
+
+const PROCESS_STEPS = ["Initiating secure session", "Authorizing with your bank", "Confirming your seats"];
+
+const primaryBtn =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.98] cursor-pointer";
+const secondaryBtn =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-brand-accent bg-white px-6 text-sm font-semibold text-brand-accent transition hover:bg-rose-50 active:scale-[0.98] cursor-pointer";
+
+function StatusShell({
+  tone,
+  icon,
+  title,
+  children,
+}: {
+  tone: "brand" | "success" | "danger" | "warning";
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const ring = {
+    brand: "bg-rose-50 text-brand-accent",
+    success: "bg-emerald-50 text-emerald-600",
+    danger: "bg-red-50 text-red-600",
+    warning: "bg-amber-50 text-amber-600",
+  }[tone];
+  return (
+    <section
+      aria-live="polite"
+      className="flex flex-col items-center rounded-xl border border-slate-200 bg-white px-5 py-10 sm:px-10 sm:py-14 text-center"
+    >
+      <span className={`grid size-16 place-items-center rounded-full ${ring}`}>{icon}</span>
+      <h2 className="mt-5 text-xl font-bold text-slate-900">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export function ProcessingPanel({ methodLabel, step }: { methodLabel: string; step: number }) {
+  return (
+    <StatusShell tone="brand" icon={<Loader2 className="size-8 animate-spin" />} title="Processing your payment">
+      <p className="mt-2 max-w-sm text-sm text-slate-500">
+        Completing payment via <span className="font-semibold text-slate-700">{methodLabel}</span>. Please don&apos;t
+        close or refresh this page.
+      </p>
+      <ol className="mt-7 w-full max-w-xs space-y-3 text-left">
+        {PROCESS_STEPS.map((s, i) => {
+          const done = i < step;
+          const active = i === step;
+          return (
+            <li key={s} className="flex items-center gap-3 text-sm">
+              <span
+                className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
+                  done ? "bg-emerald-500 text-white" : active ? "bg-brand-accent text-white" : "bg-slate-100 text-slate-400"
+                }`}
+              >
+                {done ? <CheckCircle2 className="size-4" /> : active ? <Loader2 className="size-3.5 animate-spin" /> : i + 1}
+              </span>
+              <span className={done || active ? "text-slate-800" : "text-slate-400"}>{s}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </StatusShell>
+  );
+}
+
+export function FailedPanel({ onRetry, onChangeMethod }: { onRetry: () => void; onChangeMethod: () => void }) {
+  return (
+    <StatusShell tone="danger" icon={<XCircle className="size-9" />} title="Payment Failed">
+      <p className="mt-2 max-w-md text-sm text-slate-500">
+        Your bank declined the transaction. No amount has been charged — if anything was debited, it is refunded
+        automatically within 5–7 working days.
+      </p>
+      <p className="mt-3 text-[11px] text-slate-400">Reference: BANK_DECLINED</p>
+      <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+        <button type="button" onClick={onRetry} className={primaryBtn}>
+          <RotateCcw className="size-4" aria-hidden="true" />
+          Retry Payment
+        </button>
+        <button type="button" onClick={onChangeMethod} className={secondaryBtn}>
+          Choose Another Method
+        </button>
+      </div>
+    </StatusShell>
+  );
+}
+
+const HOLD_SECONDS = 10 * 60;
+
+export function CancelledPanel({ eventId, onResume }: { eventId: string; onResume: () => void }) {
+  const [left, setLeft] = useState(HOLD_SECONDS);
+  useEffect(() => {
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      setLeft(Math.max(0, HOLD_SECONDS - Math.floor((Date.now() - started) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+
+  return (
+    <StatusShell tone="warning" icon={<CircleSlash className="size-9" />} title="Payment Cancelled">
+      <p className="mt-2 max-w-md text-sm text-slate-500">
+        You closed the payment window before it completed. Nothing has been charged.
+      </p>
+      <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-xs text-amber-800">
+        <Timer className="size-3.5" aria-hidden="true" />
+        {left > 0 ? (
+          <>
+            Seats held for <span className="font-semibold tabular-nums">{mm}:{ss}</span>
+          </>
+        ) : (
+          "Seat hold expired — availability may have changed"
+        )}
+      </p>
+      <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+        <button type="button" onClick={onResume} className={primaryBtn}>
+          Resume Payment
+        </button>
+        <Link href={`/events/${eventId}`} className={secondaryBtn}>
+          Back to Event
+        </Link>
+      </div>
+    </StatusShell>
+  );
+}

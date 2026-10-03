@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { Minus, Plus, Shield } from "lucide-react";
 import { formatPrice } from "@/data/events";
-import { formatDay, formatTime, taxFor, type EventDetail } from "@/data/eventDetails";
+import { formatDay, formatTime, type EventDetail } from "@/data/eventDetails";
+import { priceOrder } from "@/lib/pricing";
 
 export const MAX_TICKETS = 10;
 
@@ -19,8 +20,7 @@ interface TicketPanelProps {
 export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityChange }: TicketPanelProps) {
   const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
   const maxQty = Math.min(MAX_TICKETS, tier.remaining ?? MAX_TICKETS);
-  const subtotal = tier.price * quantity;
-  const taxes = taxFor(subtotal);
+  const { subtotal, platformFee, taxes, total } = priceOrder(tier.price * quantity, quantity);
   const lowestPrice = Math.min(...event.tiers.map((t) => t.price));
   const checkoutHref = `/checkout?event=${encodeURIComponent(event.id)}&tier=${tier.id}&qty=${quantity}`;
 
@@ -135,13 +135,13 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
           <dd className="font-semibold text-slate-900">{formatPrice(subtotal)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">Taxes &amp; Booking Fee (itemized 18% GST)</dt>
-          <dd className="text-slate-700">{formatPrice(taxes)}</dd>
+          <dt className="text-slate-500">Taxes &amp; Booking Fee (incl. GST)</dt>
+          <dd className="text-slate-700">{formatPrice(platformFee + taxes)}</dd>
         </div>
       </dl>
       <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-1.5">
         <span className="text-base leading-6 font-semibold text-slate-900">Total Amount</span>
-        <span className="text-[17px] font-bold text-brand-accent">{formatPrice(subtotal + taxes)}</span>
+        <span className="text-[17px] font-bold text-brand-accent">{formatPrice(total)}</span>
       </div>
 
       <Link

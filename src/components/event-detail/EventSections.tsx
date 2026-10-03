@@ -19,12 +19,8 @@ import {
   Users,
   UtensilsCrossed,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { directionsUrl } from "@/lib/eventLinks";
+import { AddToCalendarMenu } from "./AddToCalendarMenu";
 import {
   calendarBadge,
   formatDay,
@@ -142,42 +138,11 @@ export function AboutSection({ event }: { event: EventDetail }) {
 /* ------------------------------------------------------------------ */
 /* Date & Time                                                          */
 /* ------------------------------------------------------------------ */
-const toGCalStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-
-function downloadIcs(event: EventDetail) {
-  const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//TixOza//Events//EN",
-    "BEGIN:VEVENT",
-    `UID:${event.id}@tixoza`,
-    `DTSTAMP:${toGCalStamp(new Date().toISOString())}`,
-    `DTSTART:${toGCalStamp(event.startsAt)}`,
-    `DTEND:${toGCalStamp(event.endsAt)}`,
-    `SUMMARY:${event.title}`,
-    `LOCATION:${event.venue.name}, ${event.venue.address}`,
-    `DESCRIPTION:${event.scheduleNote}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: `${event.id}.ics` });
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 export function DateTimeSection({ event }: { event: EventDetail }) {
   const badge = calendarBadge(event.startsAt);
   const range = isSameDay(event.startsAt, event.endsAt)
     ? formatFullDay(event.startsAt)
     : `${formatFullDay(event.startsAt)} — ${formatFullDay(event.endsAt)}`;
-  const gcal =
-    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-    `&text=${encodeURIComponent(event.title)}` +
-    `&dates=${toGCalStamp(event.startsAt)}/${toGCalStamp(event.endsAt)}` +
-    `&location=${encodeURIComponent(`${event.venue.name}, ${event.venue.address}`)}` +
-    `&details=${encodeURIComponent(event.scheduleNote)}`;
-
   return (
     <section aria-labelledby="date-title" className="mt-12 sm:mt-[69px] pb-8 sm:pb-[51px]">
       <SectionTitle id="date-title">Date &amp; Time</SectionTitle>
@@ -192,29 +157,10 @@ export function DateTimeSection({ event }: { event: EventDetail }) {
             <p className="mt-1 text-[11px] leading-4 text-slate-500">{event.scheduleNote}</p>
           </div>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="inline-flex h-10 sm:h-8 w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-rose-50 px-3.5 text-xs font-medium text-slate-800 transition hover:bg-rose-100 cursor-pointer"
-            >
-              <CalendarDays className="size-3.5 text-brand-accent" aria-hidden="true" />
-              Add to Calendar
-              <ChevronDown className="size-3" aria-hidden="true" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-52 rounded-xl border-slate-200 p-1 shadow-lg">
-            <DropdownMenuItem
-              className="h-9 rounded-lg text-xs"
-              onClick={() => window.open(gcal, "_blank", "noopener,noreferrer")}
-            >
-              Google Calendar
-            </DropdownMenuItem>
-            <DropdownMenuItem className="h-9 rounded-lg text-xs" onClick={() => downloadIcs(event)}>
-              Apple / Outlook (.ics)
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <AddToCalendarMenu
+          event={event}
+          className="inline-flex h-10 sm:h-8 w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-rose-50 px-3.5 text-xs font-medium text-slate-800 transition hover:bg-rose-100 cursor-pointer"
+        />
       </div>
     </section>
   );
@@ -224,9 +170,7 @@ export function DateTimeSection({ event }: { event: EventDetail }) {
 /* Location with illustrated venue map                                  */
 /* ------------------------------------------------------------------ */
 export function LocationSection({ event }: { event: EventDetail }) {
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${event.venue.name}, ${event.venue.address}`
-  )}`;
+  const directions = directionsUrl(event);
 
   return (
     <section aria-labelledby="location-title" className="border-t border-rose-100 pt-5 pb-9">

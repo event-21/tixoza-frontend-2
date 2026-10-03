@@ -6,6 +6,10 @@ export interface TicketTier {
   name: string;
   description: string;
   price: number;
+  /** Short area label shown in order summaries, e.g. "Elevated Deck" */
+  area: string;
+  /** Inclusions shown on the confirmation pass, e.g. "Dedicated Deck Access • Express Gate 4" */
+  perks?: string;
   /** Remaining passes, shown when low */
   remaining?: number;
 }
@@ -27,7 +31,17 @@ export interface EventDetail {
   endsAt: string;
   scheduleNote: string;
   city: string;
-  venue: { name: string; address: string; spot: string; spotNote: string; tags: [string, string] };
+  venue: {
+    name: string;
+    address: string;
+    spot: string;
+    spotNote: string;
+    tags: [string, string];
+    /** Sub-area appended to the venue name on the confirmation, e.g. "West Promenade" */
+    subArea?: string;
+    /** Entry gates, e.g. "Gate 4 & 5" */
+    gates?: string;
+  };
   organizer: { name: string; initial: string; bio: string; verified: boolean };
   about: string[];
   highlights: EventHighlight[];
@@ -36,9 +50,6 @@ export interface EventDetail {
   salesCloseAt: string;
   policies: { title: string; body: string }[];
 }
-
-const TAX_RATE = 0.18;
-export const taxFor = (subtotal: number) => Math.round(subtotal * TAX_RATE);
 
 const DEFAULT_POLICIES = (organizer: string) => [
   {
@@ -105,13 +116,50 @@ const SUVARN_NAVRATRI: EventDetail = {
     { icon: "dining", title: "Royal Dining", subtitle: "Curated Culinary Alley" },
   ],
   tiers: [
-    { id: "early-bird", name: "Early Bird Pass", description: "General lawn + artisanal brew", price: 1399, remaining: 18 },
-    { id: "general", name: "General Admission", description: "Standard festival grounds & craft alley entry", price: 1799 },
-    { id: "vip", name: "VIP Sky Lounge", description: "Elevated viewing deck, fast-track Gate 2 entry", price: 2499 },
+    { id: "early-bird", name: "Early Bird Pass", description: "General lawn + artisanal brew", price: 1399, area: "General Arena", remaining: 18 },
+    { id: "general", name: "General Admission", description: "Standard festival grounds & craft alley entry", price: 1799, area: "Festival Grounds" },
+    { id: "vip", name: "VIP Sky Lounge", description: "Elevated viewing deck, fast-track Gate 2 entry", price: 2499, area: "Elevated Deck" },
   ],
   sellingFast: true,
   salesCloseAt: "2026-10-23T23:59:00+05:30",
   policies: DEFAULT_POLICIES("WeOne Entertainers"),
+};
+
+const INDIE_NIGHTS: EventDetail = {
+  ...SUVARN_NAVRATRI,
+  id: "ahmedabad-indie-nights-2026",
+  title: "Ahmedabad Indie Nights 2026",
+  category: "music",
+  image: "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=1600&auto=format&fit=crop",
+  heroTags: { live: "Live Experience", feature: "Open-air Riverfront Stage", partner: "Official Ticketing Partner" },
+  startsAt: "2026-10-24T18:30:00+05:30",
+  endsAt: "2026-10-24T23:30:00+05:30",
+  scheduleNote: "Turnstiles open 5:00 PM IST • Early check-in strongly advised",
+  venue: {
+    name: "Riverfront Event Ground",
+    subArea: "West Promenade",
+    gates: "Gate 4 & 5",
+    address: "Sabarmati Riverfront, Ahmedabad, Gujarat 380009",
+    spot: "Riverfront Stage • Gate A",
+    spotNote: "Near Ellis Bridge Promenade",
+    tags: ["Valet Parking A", "Metro Shuttle 400m"],
+  },
+  about: [
+    "Ahmedabad Indie Nights brings the country's most exciting independent artists to an open-air riverfront stage for one unforgettable evening of live music.",
+    "Expect back-to-back sets, immersive stage lighting, artisan food stalls and an elevated VIP deck overlooking the Sabarmati.",
+  ],
+  highlights: [
+    { icon: "music", title: "8 Artists", subtitle: "Back-to-back Sets" },
+    { icon: "mic", title: "Live Stage", subtitle: "Riverfront Open-Air" },
+    { icon: "users", title: "VIP Deck", subtitle: "Elevated Viewing" },
+    { icon: "dining", title: "Food Alley", subtitle: "Artisan Vendors" },
+  ],
+  tiers: [
+    { id: "early-bird", name: "Early Bird Festival Pass", description: "General arena + river stage access", price: 1399, area: "General Arena", perks: "General Arena Admission • River Stage Access • Gate 5", remaining: 18 },
+    { id: "general", name: "General Admission", description: "Standard festival grounds & craft alley entry", price: 1799, area: "Festival Grounds", perks: "Festival Grounds Admission • Craft Alley • Gate 5" },
+    { id: "vip", name: "VIP Sky Lounge", description: "Elevated viewing deck, fast-track Gate 4 entry", price: 2499, area: "Elevated Deck", perks: "Dedicated Deck Access • Complimentary Beverage Pass • Express Gate 4" },
+  ],
+  salesCloseAt: "2026-10-24T16:00:00+05:30",
 };
 
 const CATEGORY_HIGHLIGHTS: Record<EventCategory, EventHighlight[]> = {
@@ -190,9 +238,9 @@ function fromListing(event: EventItem): EventDetail {
     ],
     highlights: CATEGORY_HIGHLIGHTS[event.category],
     tiers: [
-      { id: "early-bird", name: "Early Bird Pass", description: "Limited allocation at the best price", price: base, remaining: 24 },
-      { id: "general", name: "General Admission", description: "Standard entry to the main area", price: general },
-      { id: "vip", name: "VIP", description: "Premium viewing area with fast-track entry", price: vip },
+      { id: "early-bird", name: "Early Bird Pass", description: "Limited allocation at the best price", price: base, area: "General Area", remaining: 24 },
+      { id: "general", name: "General Admission", description: "Standard entry to the main area", price: general, area: "Main Area" },
+      { id: "vip", name: "VIP", description: "Premium viewing area with fast-track entry", price: vip, area: "Premium Zone" },
     ],
     sellingFast: true,
     salesCloseAt: iso(start - 2 * 3600_000),
@@ -202,11 +250,14 @@ function fromListing(event: EventItem): EventDetail {
 
 export function getEventDetail(id: string): EventDetail | null {
   if (id === SUVARN_NAVRATRI.id) return SUVARN_NAVRATRI;
+  if (id === INDIE_NIGHTS.id) return INDIE_NIGHTS;
   const event = ALL_EVENTS.find((e) => e.id === id);
   return event ? fromListing(event) : null;
 }
 
 export const FEATURED_DETAIL_ID = SUVARN_NAVRATRI.id;
+/** Event used for the checkout preview when no order is passed in the URL */
+export const DEMO_CHECKOUT_EVENT_ID = INDIE_NIGHTS.id;
 
 // IST-pinned formatting keeps server and client output identical.
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
