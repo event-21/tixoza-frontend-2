@@ -89,10 +89,11 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
             <Image
               src="/logo.svg"
               alt="TixOza"
-              width={124}
-              height={30}
+              width={110}
+              height={28}
               className="h-7 w-auto object-contain"
-              priority
+              // Only one of the two navbar logos is visible per breakpoint, so load eagerly without a preload hint.
+              loading="eager"
             />
           </Link>
 
@@ -173,8 +174,8 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 alt="TixOza Logo"
                 src="/logo.svg"
                 width={130}
-                height={32}
-                priority
+                height={33}
+                loading="eager"
               />
             </Link>
 

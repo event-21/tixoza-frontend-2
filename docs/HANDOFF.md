@@ -93,3 +93,9 @@ action bar is shown; filters/ticket selection open in `BottomSheet`; navbar/foot
   real auth (session.ts is a mock), saved-events page (`/saved` links in nav are still dead; account page links to /events),
   orders/payments page (account links go to /tickets), real OTP/password/session-revoke APIs.
 - "Add to Memory" on expired passes only shows a message — no Memories feature/page exists yet.
+
+## Dependencies / security
+
+- `npm audit` = 0 (Oct 2026). next + eslint-config-next pinned to 16.3.8. Removed unused `xlsx` (no npm fix; if Excel export is
+  needed use SheetJS CDN build `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`) and `shadcn` (CLI only: run `npx shadcn@latest add ...`).
+- `package.json` `overrides` swaps `fast-glob` → `tinyglobby` inside `@next/eslint-plugin-next` (braces has no patched release).
