@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { formatPrice } from "@/data/events";
-import { taxFor, type EventDetail } from "@/data/eventDetails";
+import { type EventDetail } from "@/data/eventDetails";
+import { priceOrder } from "@/lib/pricing";
 import { TicketPanel } from "./TicketPanel";
 import {
   AboutSection,
@@ -21,7 +22,7 @@ export function EventDetailView({ event }: { event: EventDetail }) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
-  const total = tier.price * quantity + taxFor(tier.price * quantity);
+  const { total } = priceOrder(tier.price * quantity, quantity);
 
   const panel = (
     <TicketPanel

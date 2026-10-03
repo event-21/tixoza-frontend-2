@@ -78,8 +78,10 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         },
       ];
 
-  // Detail screens show their own bottom booking bar instead of the tab bar.
-  const hideTabBar = /^\/events\/[^/]+\/?$/.test(pathname);
+  // Event detail and checkout screens show their own bottom action bar instead of the tab bar.
+  const hideTabBar =
+    /^\/events\/[^/]+\/?$/.test(pathname) ||
+    (pathname.startsWith("/checkout") && !pathname.startsWith("/checkout/confirmation"));
 
   return (
     <>
