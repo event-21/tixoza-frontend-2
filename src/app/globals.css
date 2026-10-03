@@ -8,6 +8,19 @@
   --color-brand-wine: #480914;
   --color-brand-pink: #ffeaf0;
   --color-brand-accent: #c73f50;
+  --color-brand-deep: #421824;
+
+  /* shadcn/ui semantic tokens, mapped onto the TixOza palette */
+  --color-foreground: #0f172a;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0f172a;
+  --color-input: #e2e8f0;
+  --color-ring: #c73f50;
+  --color-accent: #fff1f2;
+  --color-accent-foreground: #c73f50;
+  --color-muted-foreground: #64748b;
+  --color-destructive: #dc2626;
+  --color-border: #e2e8f0;
 
   --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Martel Sans', 'Roboto', sans-serif;
@@ -107,6 +120,75 @@ html, body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
+}
+
+/* Hide scrollbars on horizontal rails (carousels, chip rows) while keeping them scrollable */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Brand range slider: grey track, crimson fill up to --range-pct, white-ringed crimson thumb */
+.range-brand {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.range-brand::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #c73f50 0 var(--range-pct, 0%), #e2e8f0 var(--range-pct, 0%) 100%);
+}
+.range-brand::-moz-range-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+}
+.range-brand::-moz-range-progress {
+  height: 5px;
+  border-radius: 9999px;
+  background: #c73f50;
+}
+.range-brand::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4.5px;
+  border-radius: 9999px;
+  background: #c73f50;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(199, 63, 80, 0.35), 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+.range-brand::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #c73f50;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(199, 63, 80, 0.35), 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+.range-brand:focus-visible {
+  outline: none;
+}
+.range-brand:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(199, 63, 80, 0.25);
+}
+
+/* Bottom sheet entrance */
+.animate-sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 /* Animation Utilities */

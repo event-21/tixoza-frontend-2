@@ -53,10 +53,10 @@ export function ExploreByMood() {
   const [activeMood, setActiveMood] = useState<string>("tonight");
 
   return (
-    <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] font-['Roboto',sans-serif] my-6 sm:my-8">
+    <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] font-['Roboto',sans-serif] mt-6 mb-6 xl:mt-[21px] xl:mb-[31px]">
       {/* Section Title */}
-      <div className="flex items-center justify-between mb-4 sm:mb-5">
-        <h2 className="text-black text-lg sm:text-xl font-semibold font-['Roboto'] leading-4">
+      <div className="flex items-center justify-between mb-4 xl:mb-7">
+        <h2 className="text-black text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
           Explore by Mood
         </h2>
       </div>
