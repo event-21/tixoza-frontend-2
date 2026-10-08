@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ALL_EVENTS, CATEGORY_META, LOCATION_LABELS, type EventCategory } from "@/data/events";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { EventCard } from "./EventCard";
 import { FilterPanel } from "./FilterPanel";
 import {
@@ -55,7 +56,7 @@ export function EventsListing() {
 
   // Sticky offset for the desktop sidebar. When it fits, it pins 16px below the scrolled
   // navbar (60px). When it is taller than the viewport, a negative top lets it scroll with
-  // the page until its bottom (Apply Filters) is 16px above the fold, then it pins there.
+  // the page until its bottom is 16px above the fold, then it pins there.
   const asideRef = useRef<HTMLElement>(null);
   const [stickyTop, setStickyTop] = useState(NAVBAR_OFFSET);
   useEffect(() => {
@@ -73,6 +74,56 @@ export function EventsListing() {
     };
   }, []);
 
+  // Lazy loading: the next page loads only when the end of the grid is on screen AND the user is
+  // scrolling over the cards. Scrolling anywhere else (sidebar, margins) just scrolls the page, so the
+  // footer stays reachable. A short skeleton phase makes each new batch visible as it arrives.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const nearEndRef = useRef(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const hasMore = shown.length < results.length;
+  const pendingCount = Math.min(PAGE_SIZE, results.length - shown.length);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      nearEndRef.current = entry.isIntersecting;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, results.length]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !hasMore || loadingMore) return;
+    let touchY = 0;
+    const tryLoad = () => {
+      if (!nearEndRef.current) return;
+      setLoadingMore(true);
+    };
+    const onWheel = (e: WheelEvent) => e.deltaY > 0 && tryLoad();
+    const onTouchStart = (e: TouchEvent) => (touchY = e.touches[0]?.clientY ?? 0);
+    const onTouchMove = (e: TouchEvent) => (e.touches[0]?.clientY ?? 0) < touchY && tryLoad();
+    grid.addEventListener("wheel", onWheel, { passive: true });
+    grid.addEventListener("touchstart", onTouchStart, { passive: true });
+    grid.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      grid.removeEventListener("wheel", onWheel);
+      grid.removeEventListener("touchstart", onTouchStart);
+      grid.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [hasMore, loadingMore, results.length]);
+
+  useEffect(() => {
+    if (!loadingMore) return;
+    const t = window.setTimeout(() => {
+      setVisible((v) => v + PAGE_SIZE);
+      setLoadingMore(false);
+    }, 700);
+    return () => window.clearTimeout(t);
+  }, [loadingMore]);
+
   const chips: { key: string; label: string; onRemove?: () => void }[] = [
     { key: "location", label: LOCATION_LABELS[applied.location].replace(/ \(.*\)$/, "") },
     ...(applied.category !== "all"
@@ -81,7 +132,10 @@ export function EventsListing() {
     ...(applied.date
       ? [{
           key: "date",
-          label: applied.date === "custom" ? applied.customDate : DATE_LABELS[applied.date],
+          label:
+            applied.date === "custom"
+              ? new Date(`${applied.customDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+              : DATE_LABELS[applied.date],
           onRemove: () => commit({ ...applied, date: null, customDate: "" }),
         }]
       : []),
@@ -93,17 +147,17 @@ export function EventsListing() {
       : []),
   ];
 
-  const filterHeader = (
+  const filterHeader = (count: number, onClear: () => void) => (
     <div className="flex items-center justify-between">
       <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900">
         Filters
         <span className="grid h-5 min-w-5 place-items-center rounded-full bg-rose-100 px-1.5 text-[11px] font-semibold text-brand-accent">
-          {countActiveFilters(draft)}
+          {count}
         </span>
       </h2>
       <button
         type="button"
-        onClick={() => setDraft(DEFAULT_FILTERS)}
+        onClick={onClear}
         className="text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
       >
         Clear all
@@ -120,16 +174,10 @@ export function EventsListing() {
         style={{ top: stickyTop }}
         className="hidden lg:block sticky rounded-xl border border-slate-200 bg-white p-5 pb-[18px] shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]"
       >
-        {filterHeader}
+        {filterHeader(activeCount, clearAll)}
         <div className="mt-4 mb-[13px] h-px bg-slate-100" />
-        <FilterPanel value={draft} onChange={setDraft} categoryCounts={categoryCounts} />
-        <button
-          type="button"
-          onClick={() => commit(draft)}
-          className="mt-1.5 h-7 w-full rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-xs font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] cursor-pointer"
-        >
-          Apply Filters
-        </button>
+        {/* Desktop filters apply instantly on every change */}
+        <FilterPanel value={applied} onChange={commit} categoryCounts={categoryCounts} />
       </aside>
 
       <div className="min-w-0">
@@ -235,7 +283,11 @@ export function EventsListing() {
 
         {/* Results grid */}
         {shown.length > 0 ? (
-          <div className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]">
+          <div
+            ref={gridRef}
+            aria-busy={loadingMore}
+            className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]"
+          >
             {shown.map((event) => (
               <EventCard
                 key={event.id}
@@ -248,6 +300,9 @@ export function EventsListing() {
                 }
               />
             ))}
+            {loadingMore && Array.from({ length: pendingCount }, (_, i) => <EventCardSkeleton key={`sk-${i}`} />)}
+            {/* Marks the end of the grid for lazy loading */}
+            {hasMore && <div ref={sentinelRef} className="col-span-full h-px -mt-px" aria-hidden="true" />}
           </div>
         ) : (
           <div className="mt-4 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
@@ -285,15 +340,8 @@ export function EventsListing() {
             >
               <div className="h-full min-w-2.5 rounded-full bg-brand-accent transition-[width] duration-500" style={{ width: `${progress}%` }} />
             </div>
-            {shown.length < results.length && (
-              <button
-                type="button"
-                onClick={() => setVisible((v) => v + PAGE_SIZE)}
-                className="mt-4 inline-flex h-11 sm:h-10 w-full sm:w-[195px] items-center justify-center gap-1.5 rounded-full border border-brand-accent bg-white text-sm font-semibold text-brand-accent transition hover:bg-rose-50 active:scale-[0.98] cursor-pointer"
-              >
-                Load More Events
-                <ChevronDown className="size-3.5" />
-              </button>
+            {hasMore && !loadingMore && (
+              <p className="mt-3 text-[11px] text-slate-400">Scroll on the events to load more</p>
             )}
           </div>
         )}
@@ -305,7 +353,7 @@ export function EventsListing() {
         onClose={() => setSheetOpen(false)}
         label="Filters"
         className="lg:hidden"
-        header={filterHeader}
+        header={filterHeader(countActiveFilters(draft), () => setDraft(DEFAULT_FILTERS))}
         footer={
           <button
             type="button"
@@ -322,5 +370,25 @@ export function EventsListing() {
         <FilterPanel value={draft} onChange={setDraft} categoryCounts={categoryCounts} />
       </BottomSheet>
     </section>
+  );
+}
+
+function EventCardSkeleton() {
+  return (
+    <div className="w-full overflow-hidden rounded-xl bg-white outline outline-1 outline-offset-[-1px] outline-slate-200/90" aria-hidden="true">
+      <Skeleton className="h-32 sm:h-44 xl:h-[180px] w-full rounded-none bg-slate-100" />
+      <div className="flex flex-col gap-2 p-2.5 sm:p-4">
+        <Skeleton className="h-3 w-2/5 bg-rose-100/70" />
+        <Skeleton className="h-4 w-4/5 bg-slate-100" />
+        <Skeleton className="h-3 w-3/5 bg-slate-100" />
+        <div className="mt-1 flex items-center justify-between border-t border-slate-100 pt-2.5">
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-2.5 w-8 bg-slate-100" />
+            <Skeleton className="h-4 w-14 bg-slate-100" />
+          </div>
+          <Skeleton className="h-8 w-20 rounded-lg bg-rose-50" />
+        </div>
+      </div>
+    </div>
   );
 }

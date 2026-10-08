@@ -18,15 +18,24 @@ interface AddToCalendarMenuProps {
   /** Show the chevron next to the label */
   chevron?: boolean;
   align?: "left" | "right";
+  /** Shorter label shown below `sm` so the trigger fits in tight rows */
+  shortLabel?: string;
 }
 
-export function AddToCalendarMenu({ event, className, chevron = true, align = "right" }: AddToCalendarMenuProps) {
+export function AddToCalendarMenu({ event, className, chevron = true, align = "right", shortLabel }: AddToCalendarMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={className}>
           <CalendarDays className="size-3.5 text-brand-accent" aria-hidden="true" />
-          Add to Calendar
+          {shortLabel ? (
+            <>
+              <span className="truncate sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">Add to Calendar</span>
+            </>
+          ) : (
+            "Add to Calendar"
+          )}
           {chevron && <ChevronDown className="size-3" aria-hidden="true" />}
         </button>
       </DropdownMenuTrigger>

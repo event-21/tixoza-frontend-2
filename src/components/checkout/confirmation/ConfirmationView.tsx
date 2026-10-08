@@ -121,7 +121,7 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
   };
 
   const pill =
-    "inline-flex h-9 sm:h-[30px] items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-800 transition hover:border-brand-accent hover:text-brand-accent cursor-pointer";
+    "inline-flex h-9 sm:h-[30px] min-w-0 items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2 sm:px-3.5 text-[11px] sm:text-xs font-medium text-slate-800 transition hover:border-brand-accent hover:text-brand-accent cursor-pointer";
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-[31px] pb-12 xl:pb-[51px]">
@@ -135,7 +135,7 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
         </span>
         <h1 className="mt-[7px] text-2xl leading-8 font-bold tracking-[-0.02em] text-slate-900">You&apos;re going!</h1>
         <p className="mt-1 max-w-[1020px] text-sm leading-6 text-slate-600">
-          Your reservation is confirmed. Get ready for an unforgettable live experience. A duplicate receipt and digital
+          Your reservation is confirmed. Get ready for an unforgettable live experience. A copy of the receipt and digital
           passes have also been dispatched to your primary email.
         </p>
       </div>
@@ -284,21 +284,29 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
               </div>
             </dl>
 
-            <div className="mt-6 sm:mt-[23px] flex flex-wrap items-center gap-2 sm:gap-4 rounded-3xl bg-[#FDE8EE] p-2 sm:px-3 sm:py-[9px]">
-              <AddToCalendarMenu event={event} chevron={false} align="left" className={pill} />
-              <a href={directionsUrl(event)} target="_blank" rel="noopener noreferrer" className={pill}>
+            <div className="mt-6 sm:mt-[23px] flex flex-nowrap items-center gap-1 sm:gap-4 rounded-3xl bg-[#FDE8EE] p-1.5 sm:px-3 sm:py-[9px]">
+              <AddToCalendarMenu
+                event={event}
+                chevron={false}
+                align="left"
+                shortLabel="Calendar"
+                className={`${pill} flex-1 sm:flex-none`}
+              />
+              <a href={directionsUrl(event)} target="_blank" rel="noopener noreferrer" className={`${pill} flex-1 sm:flex-none`}>
                 <Navigation className="size-3.5 text-brand-accent" aria-hidden="true" />
-                Get Directions
+                <span className="truncate sm:hidden">Directions</span>
+                <span className="hidden sm:inline">Get Directions</span>
               </a>
-              <div className="ml-auto flex items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:ml-auto sm:flex-none">
                 {shareNote && (
-                  <span role="status" className="text-[11px] text-slate-600">
+                  <span role="status" className="hidden sm:inline text-[11px] text-slate-600">
                     {shareNote}
                   </span>
                 )}
-                <button type="button" onClick={share} className={pill}>
+                <button type="button" onClick={share} className={`${pill} w-full sm:w-auto`}>
                   <Share2 className="size-3.5 text-brand-accent" aria-hidden="true" />
-                  Share Event
+                  <span className="truncate sm:hidden">{shareNote ? "Copied" : "Share"}</span>
+                  <span className="hidden sm:inline">Share Event</span>
                 </button>
               </div>
             </div>

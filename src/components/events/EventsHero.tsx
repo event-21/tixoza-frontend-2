@@ -14,13 +14,11 @@ export function EventsHero({ city, totalEvents }: EventsHeroProps) {
           <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
           {city} • {totalEvents} Curated Events
         </span>
-        <h1
-          id="events-title"
-          className="mt-2 text-[28px] sm:text-[36px] font-bold leading-[34px] sm:leading-10 tracking-[-0.02em] text-slate-900"
-        >
+        {/* Visible headline removed by design; keep the page's h1 for screen readers and SEO. */}
+        <h1 id="events-title" className="sr-only">
           Events in {city}
         </h1>
-        <p className="mt-1.5 sm:mt-1 text-sm sm:text-base leading-6 text-slate-600">
+        <p className="mt-2 text-sm sm:text-base leading-6 text-slate-600">
           Discover concerts, sports, comedy, workshops, festivals and experiences happening in {city}.
         </p>
       </div>

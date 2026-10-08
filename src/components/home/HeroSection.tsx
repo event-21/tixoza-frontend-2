@@ -144,7 +144,7 @@ export function HeroSection() {
     >
       {/* MOBILE NATIVE APP VIEW (Screen < md) */}
       <div className="block md:hidden px-4">
-        <div className="relative h-56 sm:h-64 w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg">
+        <div className="relative aspect-video w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg">
           <img
             key={`mobile-${centerSlide.id}`}
             src={centerSlide.image}
@@ -168,15 +168,15 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* DESKTOP & TABLET 3-PANEL 3D CAROUSEL CONTAINER (Screen >= md) */}
-      <div className="hidden md:block relative h-[250px] w-[2032px] left-1/2 -translate-x-1/2 rounded-[20px]">
+      {/* DESKTOP & TABLET 3-PANEL 3D CAROUSEL CONTAINER (Screen >= md) — all banners use the 16:9 YouTube banner template ratio (2560x1440) */}
+      <div className="hidden md:block relative h-[394px] w-[2032px] left-1/2 -translate-x-1/2 rounded-[20px]">
 
         {/* Left Peek Banner (Clickable, 10px gap from center banner) */}
         <button
           onClick={prevSlide}
           type="button"
           aria-label="Previous slide"
-          className="w-[656px] h-[232.14px] left-[calc(50%-350px-10px-656px)] top-[8.93px] absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
+          className="w-[656px] aspect-video left-[calc(50%-350px-10px-656px)] top-[12.5px] absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
         >
           <img
             key={`left-${leftSlide.id}`}
@@ -192,8 +192,8 @@ export function HeroSection() {
           </div>
         </button>
 
-        {/* Center Main Active Banner: width 700px, height 250px, border-radius 20px, border 0.5px #C73F50 */}
-        <div className="w-[700px] h-[250px] left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100">
+        {/* Center Main Active Banner: 700px wide at 16:9 (~394px tall), border-radius 20px, border 0.5px #C73F50 */}
+        <div className="w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100">
           <img
             key={`center-${centerSlide.id}`}
             src={centerSlide.image}
@@ -223,7 +223,7 @@ export function HeroSection() {
           onClick={nextSlide}
           type="button"
           aria-label="Next slide"
-          className="w-[656px] h-[232.14px] left-[calc(50%+350px+10px)] top-[8.93px] absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
+          className="w-[656px] aspect-video left-[calc(50%+350px+10px)] top-[12.5px] absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
         >
           <img
             key={`right-${rightSlide.id}`}

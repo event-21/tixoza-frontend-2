@@ -193,7 +193,7 @@ const STATES: Record<PassState, StateConfig> = {
     live: true,
     overlay: {
       icon: RefundIcon,
-      title: "Ticket Refunded",
+      title: "Ticket Cancelled",
       titleCls: "tracking-[0.04em] whitespace-nowrap",
       accent: () => "Amount Recredited to Source • Pass Voided",
       detail: (p) => `Txn ID: ${refundFor(p).txnId} • Order ${p.booking.bookingId}`,

@@ -33,7 +33,7 @@ export const DATE_LABELS: Record<Exclude<DatePreset, "custom">, string> = {
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "recommended", label: "Recommended" },
-  { value: "date", label: "Date: Soonest" },
+  { value: "date", label: "Date: Upcoming" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
 ];

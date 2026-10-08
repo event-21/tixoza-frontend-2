@@ -142,14 +142,14 @@ export function StatusScreen({ code, onRetry, digest }: StatusScreenProps) {
 
         <div className="mt-8 border-t border-slate-100 pt-6">
           <p className="text-xs font-medium uppercase tracking-[0.08em] text-slate-500">Popular right now</p>
-          <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
+          <ul className="mt-3 flex flex-nowrap justify-center gap-1.5 sm:gap-2 lg:justify-start">
             {QUICK_LINKS.map((l) => (
-              <li key={l.label}>
+              <li key={l.label} className="min-w-0">
                 <Link
                   href={l.href}
-                  className="flex h-9 items-center gap-2 rounded-full bg-[#FFF2F2] px-4 text-xs font-medium text-slate-800 transition hover:bg-rose-100 hover:text-brand-accent"
+                  className="flex h-9 items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full bg-[#FFF2F2] px-2.5 sm:px-4 text-[11px] sm:text-xs font-medium text-slate-800 transition hover:bg-rose-100 hover:text-brand-accent"
                 >
-                  <l.icon className="size-4 text-brand-accent" aria-hidden="true" />
+                  <l.icon className="size-3.5 sm:size-4 shrink-0 text-brand-accent" aria-hidden="true" />
                   {l.label}
                 </Link>
               </li>

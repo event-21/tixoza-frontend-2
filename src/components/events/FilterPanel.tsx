@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { CalendarDays, Check } from "lucide-react";
+import React, { useState } from "react";
+import { CalendarDays, Check, ChevronDown } from "lucide-react";
 import {
   CATEGORY_META,
   LOCATION_LABELS,
@@ -9,6 +9,7 @@ import {
   type EventFormat,
   type EventLocation,
 } from "@/data/events";
+import { InlineCalendar } from "./InlineCalendar";
 import { DATE_LABELS, PRICE_MAX, type DatePreset, type EventFilters } from "./filters";
 
 interface FilterPanelProps {
@@ -43,6 +44,7 @@ const FORMAT_LABELS: Record<EventFormat, string> = {
 };
 
 export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProps) {
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const set = <K extends keyof EventFilters>(key: K, v: EventFilters[K]) => onChange({ ...value, [key]: v });
 
   const toggleFormat = (format: EventFormat) => {
@@ -122,9 +124,12 @@ export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProp
               </button>
             );
           })}
-          <label
-            className={`col-span-2 relative flex h-9 lg:h-[30px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed text-xs transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
-              value.date === "custom"
+          <button
+            type="button"
+            onClick={() => setCalendarOpen((o) => !o)}
+            aria-expanded={calendarOpen}
+            className={`col-span-2 flex h-9 lg:h-[30px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/40 ${
+              value.date === "custom" || calendarOpen
                 ? "border-brand-accent bg-rose-50 text-brand-accent font-medium"
                 : "border-slate-300 text-slate-600 hover:border-slate-400"
             }`}
@@ -133,17 +138,23 @@ export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProp
             {value.date === "custom" && value.customDate
               ? new Date(`${value.customDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
               : "Custom Date"}
-            {/* Native picker keeps date entry touch-friendly on phones */}
-            <input
-              type="date"
-              aria-label="Pick a custom date"
-              value={value.customDate}
-              onChange={(e) =>
-                onChange({ ...value, customDate: e.target.value, date: e.target.value ? "custom" : null })
-              }
-              className="absolute inset-0 cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer"
-            />
-          </label>
+            <ChevronDown className={`size-3 transition-transform ${calendarOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+          {calendarOpen && (
+            <div className="col-span-2 animate-fade-in">
+              <InlineCalendar
+                value={value.date === "custom" ? value.customDate : ""}
+                onSelect={(iso) => {
+                  onChange({ ...value, customDate: iso, date: "custom" });
+                  setCalendarOpen(false);
+                }}
+                onClear={() => {
+                  onChange({ ...value, customDate: "", date: value.date === "custom" ? null : value.date });
+                  setCalendarOpen(false);
+                }}
+              />
+            </div>
+          )}
         </div>
       </fieldset>
 

@@ -46,7 +46,7 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
   // After a failed submit, bring the first invalid field into view.
   useEffect(() => {
     if (!focusErrorTick) return;
-    const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(#promo)');
     first?.scrollIntoView({ behavior: "smooth", block: "center" });
     first?.focus({ preventScroll: true });
   }, [focusErrorTick]);
@@ -71,8 +71,11 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
       <CheckoutSteps current={1} bookingId={order.bookingId} />
 
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[29px] pb-32 lg:pb-[51px]">
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,705px)_495px] xl:gap-10">
-          <div ref={formRef} className="min-w-0">
+        <div
+          ref={formRef}
+          className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-y-[31px] xl:grid-cols-[minmax(0,705px)_495px] xl:gap-x-10"
+        >
+          <div className="min-w-0 lg:col-start-1">
             {/* Signed-in account */}
             <section aria-label="Booking account" className="rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
               <div className="flex items-start gap-3 sm:gap-3">
@@ -147,48 +150,10 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
               </div>
             </section>
 
-            {/* Policy + consent */}
-            <section aria-labelledby="policy-title" className="mt-4 sm:mt-[31px] rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
-              <h2 id="policy-title" className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                <ShieldAlert className="size-[18px] text-brand-accent" aria-hidden="true" />
-                Cancellation &amp; Resale Policy
-              </h2>
-              <p className="mt-[11px] sm:pl-[26px] text-xs leading-5 text-slate-600">
-                100% refund available up to 7 days before event commencement. Official face-value ticket resale supported
-                securely via TixOZA Fan-to-Fan Marketplace.
-              </p>
-              <label className="mt-4 flex cursor-pointer items-start gap-3 text-xs leading-5 text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                  aria-invalid={(submitted && !agreed) || undefined}
-                  aria-describedby={submitted && !agreed ? "terms-error" : undefined}
-                  className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand-accent"
-                />
-                <span>
-                  I have read and agree to TixOZA&apos;s{" "}
-                  <Link href="/terms" className="text-brand-accent underline">
-                    Terms of Service
-                  </Link>
-                  , Event Safety Protocols, and{" "}
-                  <Link href="/refund-policy" className="text-brand-accent underline">
-                    Refund Policy
-                  </Link>
-                  . I certify that all attendee details are accurate.
-                </span>
-              </label>
-              {submitted && !agreed && (
-                <p id="terms-error" className="mt-1.5 pl-7 text-[11px] text-red-600">
-                  Please accept the terms to continue
-                </p>
-              )}
-              <p className="mt-2 pl-7 text-[10px] text-slate-500">Physical government-issued photo ID required at the gate turnstile.</p>
-            </section>
           </div>
 
-          {/* Summary: sticky on desktop, after the form on mobile */}
-          <aside aria-label="Order summary" className="lg:sticky lg:top-[76px]">
+          {/* Summary: sticky on desktop; on mobile it sits between attendees and the policy box */}
+          <aside aria-label="Order summary" className="lg:sticky lg:top-[76px] lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <OrderSummary
               event={event}
               lines={lines}
@@ -200,6 +165,45 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
               paying={paying}
             />
           </aside>
+
+          {/* Policy + consent */}
+          <section aria-labelledby="policy-title" className="min-w-0 lg:col-start-1 rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
+            <h2 id="policy-title" className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <ShieldAlert className="size-[18px] text-brand-accent" aria-hidden="true" />
+              Cancellation &amp; Resale Policy
+            </h2>
+            <p className="mt-[11px] sm:pl-[26px] text-xs leading-5 text-slate-600">
+              100% refund available up to 7 days before event commencement. Official face-value ticket resale supported
+              securely via TixOZA Fan-to-Fan Marketplace.
+            </p>
+            <label className="mt-4 flex cursor-pointer items-start gap-3 text-xs leading-5 text-slate-800">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                aria-invalid={(submitted && !agreed) || undefined}
+                aria-describedby={submitted && !agreed ? "terms-error" : undefined}
+                className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-slate-300 accent-brand-accent"
+              />
+              <span>
+                I have read and agree to TixOZA&apos;s{" "}
+                <Link href="/terms" className="text-brand-accent underline">
+                  Terms of Service
+                </Link>
+                , Event Safety Protocols, and{" "}
+                <Link href="/refund-policy" className="text-brand-accent underline">
+                  Refund Policy
+                </Link>
+                . I certify that all attendee details are accurate.
+              </span>
+            </label>
+            {submitted && !agreed && (
+              <p id="terms-error" className="mt-1.5 pl-7 text-[11px] text-red-600">
+                Please accept the terms to continue
+              </p>
+            )}
+            <p className="mt-2 pl-7 text-[10px] text-slate-500">Physical government-issued photo ID required at the gate turnstile.</p>
+          </section>
         </div>
       </div>
 

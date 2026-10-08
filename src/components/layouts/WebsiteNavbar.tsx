@@ -68,11 +68,14 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   ];
 
   return (
+    <>
+    {/* Desktop top gap lives outside the sticky header so it scrolls away naturally.
+        Toggling it as header padding changed the page height on scroll, which flipped
+        isScrolled back and forth and made the bar jitter. */}
+    <div className="hidden xl:block h-5 shrink-0 bg-white print:hidden" aria-hidden="true" />
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 [font-family:'Roboto',Helvetica,sans-serif] print:hidden ${
-        isScrolled
-          ? "bg-[#ffeaf0]/95 backdrop-blur-md shadow-md pt-0"
-          : "bg-white xl:pt-5"
+      className={`sticky top-0 z-50 w-full transition-[background-color,box-shadow] duration-300 [font-family:'Roboto',Helvetica,sans-serif] print:hidden ${
+        isScrolled ? "bg-[#ffeaf0]/95 backdrop-blur-md shadow-md" : "bg-white"
       }`}
       aria-label="Primary navigation"
     >
@@ -382,6 +385,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
         onSuccess={() => setSignedIn(true)}
       />
     </header>
+    </>
   );
 }
 
