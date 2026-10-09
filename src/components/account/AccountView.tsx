@@ -316,7 +316,7 @@ export function AccountView({ summary }: AccountViewProps) {
                 pill={<span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 text-slate-700">{summary.savedEvents} Saved</span>}
                 title="Saved Events"
                 text="Curated shortlist of concerts, live comedy tours, and weekend food festivals in Ahmedabad."
-                href="/events"
+                href="/saved"
                 cta="View Saved Events"
               />
               <RecordCard

@@ -65,8 +65,10 @@ export function FeaturedEvents() {
           {FEATURED_EVENTS.map((event) => (
             <article
               key={event.id}
-              className="snap-start shrink-0 w-[85%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.06)] group"
+              className="relative snap-start shrink-0 w-[85%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.06)] group"
             >
+              {/* Whole card opens the detail page; Book Now sits above this layer */}
+              <Link href={`/events/${event.id}`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-[1]" />
               <div className="relative h-[176px] overflow-hidden bg-slate-200">
                 <img
                   src={event.image}
@@ -96,7 +98,7 @@ export function FeaturedEvents() {
                 </div>
                 <Link
                   href={`/events/${event.id}`}
-                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-rose-50 px-3 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 active:scale-95"
+                  className="relative z-[2] inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-rose-50 px-3 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 active:scale-95"
                 >
                   Book Now
                   <ArrowRight className="size-3" />

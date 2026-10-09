@@ -20,7 +20,15 @@ interface EventCardProps {
 /** Event tile used by "Event You'll Love" on home and the events listing grid. */
 export function EventCard({ event, liked = false, onToggleLike }: EventCardProps) {
   return (
-    <div className="w-full bg-white rounded-xl shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group">
+    <div className="relative w-full bg-white rounded-xl shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group">
+      {/* Whole card opens the detail page; heart and Book Now sit above this layer */}
+      <Link
+        href={`/events/${event.id}`}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="absolute inset-0 z-[1]"
+      />
+
       {/* Event Image Banner */}
       <div className="self-stretch relative h-32 sm:h-44 xl:h-[180px] bg-slate-100 flex flex-col justify-center items-start overflow-hidden shrink-0">
         <img
@@ -43,7 +51,7 @@ export function EventCard({ event, liked = false, onToggleLike }: EventCardProps
           onClick={onToggleLike}
           aria-label={liked ? "Remove from saved events" : "Save event"}
           aria-pressed={liked}
-          className="size-7 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
+          className="z-[2] size-7 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
         >
           <Heart
             className={`size-3.5 transition-colors ${
@@ -90,7 +98,7 @@ export function EventCard({ event, liked = false, onToggleLike }: EventCardProps
 
           <Link
             href={`/events/${event.id}`}
-            className="px-2.5 sm:px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[10px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
+            className="relative z-[2] px-2.5 sm:px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[10px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
           >
             <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
             <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />

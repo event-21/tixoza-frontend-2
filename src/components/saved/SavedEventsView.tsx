@@ -1,0 +1,268 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, Heart, ListFilter, MapPin } from "lucide-react";
+import { formatPrice } from "@/data/events";
+import { formatTime } from "@/data/eventDetails";
+import { CURRENT_USER } from "@/data/checkout";
+import type { SavedEvent } from "@/data/saved";
+import { setSignedIn } from "@/lib/session";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type FilterId = "all" | "month" | "music";
+type SortId = "soonest" | "latest" | "price";
+
+const SORTS: { id: SortId; label: string }[] = [
+  { id: "soonest", label: "Date: Soonest" },
+  { id: "latest", label: "Date: Latest" },
+  { id: "price", label: "Price: Low to High" },
+];
+
+const FILTER_MONTH = "2026-10";
+
+const FILTERS: { id: FilterId; label: string; match: (e: SavedEvent) => boolean }[] = [
+  { id: "all", label: "All", match: () => true },
+  { id: "month", label: "October 2026", match: (e) => e.startsAt.startsWith(FILTER_MONTH) },
+  { id: "music", label: "Music & Festivals", match: (e) => e.group !== "comedy" },
+];
+
+const SORTERS: Record<SortId, (a: SavedEvent, b: SavedEvent) => number> = {
+  soonest: (a, b) => a.startsAt.localeCompare(b.startsAt),
+  latest: (a, b) => b.startsAt.localeCompare(a.startsAt),
+  price: (a, b) => a.price - b.price,
+};
+
+/** "Sat, 24 Oct 2026" in IST */
+const cardDay = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" })
+    .format(new Date(iso))
+    .replace(/^(\w+) /, "$1, ");
+
+function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => void }) {
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.07)] ring-1 ring-slate-100">
+      <div className="relative h-[180px] shrink-0 bg-slate-200">
+        <img
+          src={event.image}
+          alt={event.title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute left-3 top-3.5 flex h-[22px] items-center rounded-[3px] bg-white px-2 text-[10px] font-medium text-brand-accent">
+          {event.tag}
+        </span>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${event.title} from saved events`}
+          className="absolute z-[2] right-3.5 top-3 grid size-9 cursor-pointer place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95"
+        >
+          <Heart className="size-[18px] fill-brand-accent text-brand-accent" aria-hidden="true" />
+        </button>
+        <span className="absolute bottom-3 left-3 flex h-5 items-center rounded-[3px] bg-slate-800/80 px-2 text-[10px] text-white">
+          {event.label}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col px-4 pt-[17px] pb-4">
+        <p className="flex items-center gap-1.5 text-xs font-medium leading-4 text-brand-accent">
+          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
+          {cardDay(event.startsAt)} • {formatTime(event.startsAt)}
+        </p>
+        <h2 className="mt-[10px] truncate text-base font-medium leading-5 text-slate-900">
+          <Link href={event.href} className="transition-colors group-hover:text-brand-accent after:absolute after:inset-0 after:z-[1]">
+            {event.title}
+          </Link>
+        </h2>
+        <p className="mt-[11px] flex min-w-0 items-center gap-1 text-xs leading-4 text-slate-600">
+          <MapPin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
+          <span className="truncate">{event.venue}</span>
+        </p>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-[26px]">
+          <div>
+            <p className="text-[10px] leading-3 text-slate-600">{event.priceLabel}</p>
+            <p className="mt-1 text-base font-bold leading-5 text-brand-accent">{formatPrice(event.price)}</p>
+          </div>
+          <Link
+            href={event.href}
+            className="relative z-[2] flex h-[30px] items-center gap-1 rounded-full bg-[#FFF2F2] px-3.5 text-xs font-medium text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition hover:bg-rose-100 hover:text-brand-accent active:scale-95"
+          >
+            Details
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function SavedEventsView({ events }: { events: SavedEvent[] }) {
+  const [saved, setSaved] = useState(events);
+  const [filter, setFilter] = useState<FilterId>("all");
+  const [sort, setSort] = useState<SortId>("soonest");
+  const [removed, setRemoved] = useState<SavedEvent | null>(null);
+
+  // Wishlist is a signed-in page; mirror /account so the navbar shows the user.
+  useEffect(() => setSignedIn(true), []);
+
+  const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
+  const list = saved.filter(active.match).sort(SORTERS[sort]);
+  const count = saved.length;
+
+  const remove = (event: SavedEvent) => {
+    setSaved((prev) => prev.filter((e) => e.id !== event.id));
+    setRemoved(event);
+  };
+  const undo = () => {
+    if (!removed) return;
+    const restored = removed;
+    setSaved((prev) => [...prev, restored]);
+    setRemoved(null);
+  };
+
+  return (
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-5 pb-12 xl:pb-[52px]">
+      {/* Breadcrumb + personalisation pill */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs leading-4 text-slate-600">
+          <Link href="/" className="hover:text-brand-accent">
+            Home
+          </Link>
+          <ChevronRight className="size-3" aria-hidden="true" />
+          <Link href="/account" className="hover:text-brand-accent">
+            Account
+          </Link>
+          <ChevronRight className="size-3" aria-hidden="true" />
+          <span className="font-medium text-brand-accent" aria-current="page">
+            Saved Events
+          </span>
+        </nav>
+        <p className="hidden sm:flex h-6 items-center gap-2 rounded-full bg-[#FDECF2] px-3 text-xs font-medium text-slate-900">
+          <span className="size-1.5 rounded-full bg-brand-deep" aria-hidden="true" />
+          Curated for {CURRENT_USER.name}
+          <span className="size-1 rounded-full bg-rose-200" aria-hidden="true" />
+          <span className="text-[10px] font-normal text-slate-600">Ahmedabad Region</span>
+        </p>
+      </div>
+
+      {/* Heading + filters */}
+      <div className="mt-[12px] flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-5 items-center rounded-full bg-[#FEF0F0] px-2.5 text-xs font-medium tracking-[0.02em] text-brand-deep">
+              WISHLIST
+            </span>
+            <span className="size-1 rounded-full bg-slate-400" aria-hidden="true" />
+            <span className="text-xs font-medium text-brand-accent">
+              {count} {count === 1 ? "Event" : "Events"} Bookmarked
+            </span>
+          </div>
+          <h1 className="mt-[12px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">Saved Events</h1>
+          <p className="mt-[10px] max-w-[610px] text-sm leading-5 text-[#6C6C6C]">
+            You have {count} bookmarked {count === 1 ? "experience" : "experiences"} across Ahmedabad. Instant reservations and tier tickets
+            are synchronized with your account.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:mt-[39px]">
+          <div
+            role="tablist"
+            aria-label="Filter saved events"
+            className="-mx-4 flex gap-1 overflow-x-auto px-4 py-1 scrollbar-none sm:mx-0 sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+          >
+            {FILTERS.map((f) => {
+              const on = f.id === filter;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setFilter(f.id)}
+                  className={`h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition ${
+                    on ? "bg-brand-accent text-white" : "bg-white text-slate-600 hover:text-brand-accent max-sm:ring-1 max-sm:ring-slate-200"
+                  }`}
+                >
+                  {f.id === "all" ? `All (${count})` : f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="flex h-9 w-fit shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-xs text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:ring-0"
+              >
+                <ListFilter className="size-4" aria-hidden="true" />
+                Sort:
+                <span className="font-medium text-slate-900">{SORTS.find((s) => s.id === sort)?.label}</span>
+                <ChevronDown className="size-3.5 text-slate-900" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-xl border-slate-200 p-1 shadow-lg">
+              {SORTS.map((s) => (
+                <DropdownMenuItem
+                  key={s.id}
+                  className={`h-9 rounded-lg text-xs ${s.id === sort ? "font-semibold text-brand-accent" : ""}`}
+                  onClick={() => setSort(s.id)}
+                >
+                  {s.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {removed && (
+        <div
+          role="status"
+          className="mt-5 flex w-fit max-w-full items-center gap-3 rounded-full bg-slate-900 px-4 py-2 text-xs text-white"
+        >
+          <span className="truncate">Removed “{removed.title}” from saved events.</span>
+          <button type="button" onClick={undo} className="shrink-0 cursor-pointer font-semibold text-rose-300 hover:text-white">
+            Undo
+          </button>
+        </div>
+      )}
+
+      {/* Cards */}
+      {list.length > 0 ? (
+        <div className="mt-6 sm:mt-[30px] grid gap-[26px] sm:grid-cols-2 xl:grid-cols-4">
+          {list.map((event) => (
+            <SavedCard key={event.id} event={event} onRemove={() => remove(event)} />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-rose-200 bg-[#FFF8FA] px-6 py-14 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-white shadow-sm">
+            <Heart className="size-5 text-brand-accent" aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-lg font-semibold text-slate-900">
+            {count === 0 ? "No saved events yet" : "Nothing saved in this filter"}
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-slate-600">
+            {count === 0
+              ? "Tap the heart on any event to bookmark it here for later."
+              : "Try another filter to see the rest of your wishlist."}
+          </p>
+          <Link
+            href="/events"
+            className="mt-5 flex h-10 items-center gap-1.5 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-5 text-sm font-medium text-white transition hover:opacity-90"
+          >
+            Browse Events
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

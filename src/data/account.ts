@@ -2,6 +2,7 @@
 import { getBookings, type Booking } from "./bookings";
 import { CURRENT_USER } from "./checkout";
 import { demoCheckoutBooking, ticketIdFor } from "./passes";
+import { SAVED_EVENTS } from "./saved";
 
 export const ACCOUNT = {
   ...CURRENT_USER,
@@ -11,8 +12,6 @@ export const ACCOUNT = {
   city: "Ahmedabad, Gujarat",
   eventsAttended: 14,
   passwordUpdated: "3 months ago",
-  /** Events hearted from listings; the saved-events page is not built yet */
-  savedEventIds: ["evt-2", "evt-5", "evt-9", "evt-14"],
   paymentVerified: "Verified UPI",
 };
 
@@ -92,5 +91,5 @@ export function accountSummary(now = Date.now()) {
         passHref: `/tickets/${ticketIdFor(next.bookingId, 0)}`,
       }
     : null;
-  return { activeTickets: upcoming.length, savedEvents: ACCOUNT.savedEventIds.length, nextPass };
+  return { activeTickets: upcoming.length, savedEvents: SAVED_EVENTS.length, nextPass };
 }

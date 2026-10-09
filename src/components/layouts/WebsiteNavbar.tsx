@@ -408,8 +408,9 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
       badge: <span className="rounded-full bg-[#FFE7EA] px-2 py-0.5 text-[10px] leading-3 font-medium text-brand-accent">{activeTickets} Active</span>,
     },
     {
-      href: "/account#records",
+      href: "/saved",
       label: "Saved Events",
+      active: pathname.startsWith("/saved"),
       icon: Heart,
       badge: <span className="grid size-[18px] place-items-center rounded-full bg-[#E3E7F6] text-[10px] font-medium text-slate-700">{savedEvents}</span>,
     },
