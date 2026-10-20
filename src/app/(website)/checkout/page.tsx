@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutView } from "@/components/checkout/CheckoutView";
 import { buildOrder } from "@/data/checkout";
+import { resolveEventDetail } from "@/lib/api/events";
 
 export const metadata: Metadata = {
   title: "Checkout · Attendee Details | TixOza",
@@ -14,7 +15,8 @@ interface CheckoutPageProps {
 }
 
 export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
-  const order = buildOrder(await searchParams);
+  const params = await searchParams;
+  const order = buildOrder(params, await resolveEventDetail(params.event));
 
   if (!order) {
     return (

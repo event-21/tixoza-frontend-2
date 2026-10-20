@@ -1,27 +1,36 @@
-import type { EventCategory, EventFormat, EventItem, EventLocation } from "@/data/events";
+import type { EventCategory } from "@/data/events";
+import type { EventListParams } from "@/lib/api/types";
 
 export type DatePreset = "today" | "tomorrow" | "weekend" | "month" | "custom";
 export type SortKey = "recommended" | "date" | "price-asc" | "price-desc";
 
 export const PRICE_MAX = 5000;
 
+/** `location` is sent as the API `location` (city) filter; "all" sends nothing. */
+export const LOCATION_LABELS = {
+  all: "All Cities",
+  ahmedabad: "Ahmedabad",
+  gandhinagar: "Gandhinagar",
+  surat: "Surat",
+  mumbai: "Mumbai",
+} as const;
+export type LocationKey = keyof typeof LOCATION_LABELS;
+
 export interface EventFilters {
   category: EventCategory | "all";
   date: DatePreset | null;
   /** yyyy-mm-dd, used when date === "custom" */
   customDate: string;
-  location: EventLocation;
+  location: LocationKey;
   maxPrice: number;
-  formats: EventFormat[];
 }
 
 export const DEFAULT_FILTERS: EventFilters = {
   category: "all",
   date: null,
   customDate: "",
-  location: "ahmedabad",
+  location: "all",
   maxPrice: PRICE_MAX,
-  formats: ["in-person", "online"],
 };
 
 export const DATE_LABELS: Record<Exclude<DatePreset, "custom">, string> = {
@@ -38,66 +47,67 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "price-desc", label: "Price: High to Low" },
 ];
 
+const SORT_ORDERING: Record<SortKey, EventListParams["ordering"]> = {
+  recommended: undefined,
+  date: "start_at",
+  "price-asc": "min_price",
+  "price-desc": "-min_price",
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
-/** Day number in IST, so "today" means the Ahmedabad calendar day regardless of device timezone. */
+/** Day number in IST, so "today" means the Indian calendar day regardless of device timezone. */
 const istDay = (ms: number) => Math.floor((ms + IST_OFFSET_MS) / DAY_MS);
+const toIso = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10);
 
-function matchesDate(event: EventItem, filters: EventFilters, now: number) {
-  if (!filters.date) return true;
-  const day = istDay(new Date(event.startsAt).getTime());
+/** [date_from, date_to) as yyyy-mm-dd; the API's date_to is exclusive. */
+function dateRange(filters: EventFilters, now: number): [string, string] | null {
   const today = istDay(now);
   switch (filters.date) {
+    case null:
+      return null;
     case "today":
-      return day === today;
+      return [toIso(today), toIso(today + 1)];
     case "tomorrow":
-      return day === today + 1;
+      return [toIso(today + 1), toIso(today + 2)];
     case "weekend": {
       // Epoch day 0 was a Thursday, so (day + 4) % 7 gives 0 = Sunday ... 6 = Saturday.
       const weekday = (today + 4) % 7;
-      const saturday = today + ((6 - weekday + 7) % 7);
-      const start = weekday === 0 ? today - 1 : saturday;
-      return day >= start && day <= start + 1;
+      const start = weekday === 0 ? today - 1 : today + ((6 - weekday + 7) % 7);
+      return [toIso(Math.max(start, today)), toIso(start + 2)];
     }
     case "month": {
-      const toYm = (d: number) => new Date(d * DAY_MS).toISOString().slice(0, 7);
-      return day >= today && toYm(day) === toYm(today);
+      const d = new Date(today * DAY_MS);
+      const nextMonth = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / DAY_MS;
+      return [toIso(today), toIso(nextMonth)];
     }
-    case "custom":
-      return !filters.customDate || istDay(Date.parse(`${filters.customDate}T00:00:00+05:30`)) === day;
+    case "custom": {
+      if (!filters.customDate) return null;
+      const day = istDay(Date.parse(`${filters.customDate}T00:00:00+05:30`));
+      return [toIso(day), toIso(day + 1)];
+    }
   }
 }
 
-export function applyFilters(events: EventItem[], filters: EventFilters, sort: SortKey, now = Date.now()) {
-  const result = events.filter(
-    (e) =>
-      (filters.category === "all" || e.category === filters.category) &&
-      e.location === filters.location &&
-      e.price <= filters.maxPrice &&
-      filters.formats.includes(e.format) &&
-      matchesDate(e, filters, now)
-  );
-
-  switch (sort) {
-    case "date":
-      return [...result].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    case "price-asc":
-      return [...result].sort((a, b) => a.price - b.price);
-    case "price-desc":
-      return [...result].sort((a, b) => b.price - a.price);
-    default:
-      return result;
-  }
+export function toListParams(filters: EventFilters, sort: SortKey, now = Date.now()): EventListParams {
+  const range = dateRange(filters, now);
+  return {
+    category: filters.category === "all" ? undefined : filters.category,
+    location: filters.location === "all" ? undefined : LOCATION_LABELS[filters.location],
+    price_max: filters.maxPrice < PRICE_MAX ? filters.maxPrice : undefined,
+    date_from: range?.[0],
+    date_to: range?.[1],
+    ordering: SORT_ORDERING[sort],
+  };
 }
 
-/** Number of filters that differ from the defaults (location always counts as the city chip). */
+/** Number of filters that differ from the defaults. */
 export function countActiveFilters(filters: EventFilters) {
   return (
-    1 +
+    (filters.location !== "all" ? 1 : 0) +
     (filters.category !== "all" ? 1 : 0) +
     (filters.date ? 1 : 0) +
-    (filters.maxPrice < PRICE_MAX ? 1 : 0) +
-    (filters.formats.length !== DEFAULT_FILTERS.formats.length ? 1 : 0)
+    (filters.maxPrice < PRICE_MAX ? 1 : 0)
   );
 }

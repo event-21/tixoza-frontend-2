@@ -36,6 +36,25 @@ export const CATEGORY_META: Record<
   workshop: { badge: "WORKSHOP", label: "Workshops & Talks", emoji: "🎨" },
 };
 
+/** What an event card needs; built from mock `EventItem`s or API events (`id` is the slug there). */
+export interface EventCardData {
+  id: string;
+  /** One of `EventCategory`, or free text from the API */
+  category: string;
+  title: string;
+  venue: string;
+  startsAt: string;
+  /** null = no ticket on sale yet */
+  price: number | null;
+  image: string;
+}
+
+/** Category meta for any category string; API categories are free text, so unknown ones get a generic badge. */
+export function categoryMeta(category: string) {
+  const known = CATEGORY_META[category.toLowerCase() as EventCategory];
+  return known ?? { badge: category.toUpperCase() || "EVENT", label: category || "Event", emoji: "🎟️" };
+}
+
 export const LOCATION_LABELS: Record<EventLocation, string> = {
   ahmedabad: "Ahmedabad (In City)",
   nearby: "Nearby Cities (Gandhinagar)",
@@ -143,4 +162,9 @@ export function formatLongDate(iso: string) {
 
 export function formatPrice(price: number) {
   return price === 0 ? "Free" : `₹${price.toLocaleString("en-IN")}`;
+}
+
+/** Card price: API events with no active ticket have no price yet. */
+export function formatFromPrice(price: number | null) {
+  return price === null ? "Soon" : formatPrice(price);
 }

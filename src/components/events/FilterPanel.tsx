@@ -1,21 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { CalendarDays, Check, ChevronDown } from "lucide-react";
-import {
-  CATEGORY_META,
-  LOCATION_LABELS,
-  type EventCategory,
-  type EventFormat,
-  type EventLocation,
-} from "@/data/events";
+import { CalendarDays, ChevronDown } from "lucide-react";
+import { CATEGORY_META, type EventCategory } from "@/data/events";
 import { InlineCalendar } from "./InlineCalendar";
-import { DATE_LABELS, PRICE_MAX, type DatePreset, type EventFilters } from "./filters";
+import {
+  DATE_LABELS,
+  LOCATION_LABELS,
+  PRICE_MAX,
+  type DatePreset,
+  type EventFilters,
+  type LocationKey,
+} from "./filters";
 
 interface FilterPanelProps {
   value: EventFilters;
   onChange: (next: EventFilters) => void;
-  categoryCounts: Record<EventCategory | "all", number>;
 }
 
 const SectionLabel = ({ children, aside, className = "mb-2.5" }: { children: React.ReactNode; aside?: React.ReactNode; className?: string }) => (
@@ -38,22 +38,9 @@ function Radio({ checked }: { checked: boolean }) {
   );
 }
 
-const FORMAT_LABELS: Record<EventFormat, string> = {
-  "in-person": "In-Person Experience",
-  online: "Online / Streaming",
-};
-
-export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProps) {
+export function FilterPanel({ value, onChange }: FilterPanelProps) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const set = <K extends keyof EventFilters>(key: K, v: EventFilters[K]) => onChange({ ...value, [key]: v });
-
-  const toggleFormat = (format: EventFormat) => {
-    const formats = value.formats.includes(format)
-      ? value.formats.filter((f) => f !== format)
-      : [...value.formats, format];
-    // At least one format must stay selected, otherwise nothing can ever match.
-    if (formats.length) set("formats", formats);
-  };
 
   const categories: (EventCategory | "all")[] = ["all", ...(Object.keys(CATEGORY_META) as EventCategory[])];
   const pricePct = (value.maxPrice / PRICE_MAX) * 100;
@@ -91,9 +78,6 @@ export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProp
                       {CATEGORY_META[cat].label}
                     </>
                   )}
-                </span>
-                <span className={`text-[11px] ${checked ? "text-brand-accent" : "text-slate-400"}`}>
-                  {categoryCounts[cat]}
                 </span>
               </label>
             );
@@ -163,7 +147,7 @@ export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProp
         <legend className="sr-only">Location</legend>
         <SectionLabel className="mb-2.5 lg:mb-1.5">Location</SectionLabel>
         <div className="flex flex-col lg:gap-0">
-          {(Object.keys(LOCATION_LABELS) as EventLocation[]).map((loc) => {
+          {(Object.keys(LOCATION_LABELS) as LocationKey[]).map((loc) => {
             const checked = value.location === loc;
             return (
               <label
@@ -188,7 +172,7 @@ export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProp
       </fieldset>
 
       {/* Price */}
-      <div className="py-4 lg:pb-1.5">
+      <div className="pt-4 lg:pb-1.5">
         <SectionLabel
           className="mb-2.5 lg:mb-3"
           aside={
@@ -218,33 +202,6 @@ export function FilterPanel({ value, onChange, categoryCounts }: FilterPanelProp
         </div>
       </div>
 
-      {/* Format */}
-      <fieldset className="pt-4 lg:pt-[13px]">
-        <legend className="sr-only">Event format</legend>
-        <SectionLabel className="mb-2.5 lg:mb-1.5">Event Format</SectionLabel>
-        <div className="flex flex-col lg:gap-0">
-          {(Object.keys(FORMAT_LABELS) as EventFormat[]).map((format) => {
-            const checked = value.formats.includes(format);
-            return (
-              <label
-                key={format}
-                className="flex h-8 lg:h-6 cursor-pointer items-center gap-2 text-xs text-slate-700 has-[:focus-visible]:underline"
-              >
-                <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleFormat(format)} />
-                <span
-                  aria-hidden="true"
-                  className={`grid size-3.5 place-items-center rounded-[3px] border transition-colors ${
-                    checked ? "border-brand-accent bg-brand-accent text-white" : "border-slate-300 bg-white"
-                  }`}
-                >
-                  {checked && <Check className="size-2.5 stroke-[3]" />}
-                </span>
-                {FORMAT_LABELS[format]}
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
     </div>
   );
 }

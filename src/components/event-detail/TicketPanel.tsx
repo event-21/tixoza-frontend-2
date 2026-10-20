@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { Minus, Plus, Shield } from "lucide-react";
 import { formatPrice } from "@/data/events";
-import { formatDay, formatTime, type EventDetail } from "@/data/eventDetails";
-import { priceOrder } from "@/lib/pricing";
+import { formatDay, formatTime, type EventDetail, type TicketTier } from "@/data/eventDetails";
+import { priceOrder, pricingRules } from "@/lib/pricing";
 
 export const MAX_TICKETS = 10;
 
@@ -17,12 +17,25 @@ interface TicketPanelProps {
   onQuantityChange: (qty: number) => void;
 }
 
+const maxFor = (t: TicketTier) => Math.max(1, Math.min(MAX_TICKETS, t.maxPerOrder ?? MAX_TICKETS, t.remaining ?? MAX_TICKETS));
+
 export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityChange }: TicketPanelProps) {
   const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
-  const maxQty = Math.min(MAX_TICKETS, tier.remaining ?? MAX_TICKETS);
-  const { subtotal, platformFee, taxes, total } = priceOrder(tier.price * quantity, quantity);
+  if (!tier) {
+    return (
+      <div className="py-6 text-center">
+        <p className="text-sm font-semibold text-slate-900">{event.isPast ? "This event has ended" : "Tickets coming soon"}</p>
+        <p className="mt-1 text-xs text-slate-500">No ticket types are on sale for this event yet.</p>
+      </div>
+    );
+  }
+
+  const rules = pricingRules(event);
+  const maxQty = maxFor(tier);
+  const { subtotal, platformFee, taxes, total } = priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, null, rules);
   const lowestPrice = Math.min(...event.tiers.map((t) => t.price));
   const checkoutHref = `/checkout?event=${encodeURIComponent(event.id)}&tier=${tier.id}&qty=${quantity}`;
+  const blocked = tier.unavailableReason;
 
   return (
     <div>
@@ -65,7 +78,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
                   checked={checked}
                   onChange={() => {
                     onTierChange(t.id);
-                    onQuantityChange(Math.min(quantity, Math.min(MAX_TICKETS, t.remaining ?? MAX_TICKETS)));
+                    onQuantityChange(Math.min(quantity, maxFor(t)));
                   }}
                 />
                 <span
@@ -84,8 +97,12 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
                     </span>
                   </span>
                   <span className="mt-0.5 block text-[11px] leading-4 text-slate-500">
-                    {t.remaining !== undefined && `${t.remaining} passes left • `}
-                    {t.description}
+                    {t.unavailableReason ? (
+                      <span className="font-medium text-brand-accent">{t.unavailableReason}</span>
+                    ) : (
+                      t.remaining !== undefined && `${t.remaining} passes left`
+                    )}
+                    {t.description && `${t.unavailableReason || t.remaining !== undefined ? " • " : ""}${t.description}`}
                   </span>
                 </span>
               </label>
@@ -135,7 +152,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
           <dd className="font-semibold text-slate-900">{formatPrice(subtotal)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">Taxes &amp; Booking Fee (incl. GST)</dt>
+          <dt className="text-slate-500">{rules.taxRate ? "Taxes & Booking Fee (incl. GST)" : "Convenience Fee"}</dt>
           <dd className="text-slate-700">{formatPrice(platformFee + taxes)}</dd>
         </div>
       </dl>
@@ -144,12 +161,22 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
         <span className="text-[17px] font-bold text-brand-accent">{formatPrice(total)}</span>
       </div>
 
-      <Link
-        href={checkoutHref}
-        className="mt-[18px] flex h-11 lg:h-[38px] w-full items-center justify-center rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-sm lg:text-xs font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
-      >
-        Buy Tickets
-      </Link>
+      {blocked ? (
+        <button
+          type="button"
+          disabled
+          className="mt-[18px] flex h-11 lg:h-[38px] w-full items-center justify-center rounded-full bg-slate-200 text-sm lg:text-xs font-semibold text-slate-500 cursor-not-allowed"
+        >
+          {blocked}
+        </button>
+      ) : (
+        <Link
+          href={checkoutHref}
+          className="mt-[18px] flex h-11 lg:h-[38px] w-full items-center justify-center rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-sm lg:text-xs font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
+        >
+          Buy Tickets
+        </Link>
+      )}
 
       <p className="mt-4 text-center text-[11px] text-slate-500">
         Sales close: <span className="text-slate-700">{formatDay(event.salesCloseAt)}, {formatTime(event.salesCloseAt)}</span>

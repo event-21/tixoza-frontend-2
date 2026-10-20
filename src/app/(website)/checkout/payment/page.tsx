@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PaymentView } from "@/components/checkout/payment/PaymentView";
 import { buildOrder } from "@/data/checkout";
+import { resolveEventDetail } from "@/lib/api/events";
 
 export const metadata: Metadata = {
   title: "Checkout · Payment | TixOza",
@@ -15,7 +16,7 @@ interface PaymentPageProps {
 
 export default async function PaymentPage({ searchParams }: PaymentPageProps) {
   const params = await searchParams;
-  const built = buildOrder({ event: params.event, items: params.items });
+  const built = buildOrder({ event: params.event, items: params.items }, await resolveEventDetail(params.event));
   // Keep the booking ID shown on the details step so it doesn't change between steps.
   const order =
     built && params.booking && /^TX-\d{4}-AHM$/.test(params.booking) ? { ...built, bookingId: params.booking } : built;

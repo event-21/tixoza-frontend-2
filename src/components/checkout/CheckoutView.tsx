@@ -7,7 +7,7 @@ import { BadgeCheck, Loader2, MessageSquareText, ShieldAlert } from "lucide-reac
 import { LoginModal } from "@/components/ui/LoginModal";
 import { formatPrice } from "@/data/events";
 import { CURRENT_USER, type CheckoutOrder } from "@/data/checkout";
-import { findPromo, priceOrder, type PromoCode } from "@/lib/pricing";
+import { findPromo, priceOrder, pricingRules, type PromoCode } from "@/lib/pricing";
 import { CheckoutSteps } from "./CheckoutSteps";
 import { AttendeeCard, validateAttendee, type Attendee } from "./AttendeeCard";
 import { OrderSummary } from "./OrderSummary";
@@ -39,7 +39,7 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
   const formRef = useRef<HTMLDivElement>(null);
 
   const subtotal = lines.reduce((sum, l) => sum + l.tier.price * l.qty, 0);
-  const price = priceOrder(subtotal, ticketCount, promo);
+  const price = priceOrder(subtotal, ticketCount, promo, pricingRules(event));
   const errors = attendees.map((a, i) => validateAttendee(a, i === 0));
   const formValid = errors.every((e) => Object.keys(e).length === 0) && agreed;
 

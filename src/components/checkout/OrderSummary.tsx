@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { CalendarDays, CheckCircle2, Headset, Info, Loader2, MapPin, ShieldCheck, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { formatPrice } from "@/data/events";
+import { categoryMeta, formatPrice, type EventCategory } from "@/data/events";
 import { formatTime, type EventDetail } from "@/data/eventDetails";
 import { CATEGORY_KIND, type OrderLine } from "@/data/checkout";
 import { findPromo, type PriceBreakdown, type PromoCode } from "@/lib/pricing";
@@ -52,7 +52,7 @@ export function OrderSummary({ event, lines, ticketCount, price, promo, onPromoC
         <div className="min-w-0">
           <p className="flex items-center gap-1.5">
             <span className="rounded-full bg-rose-100 px-2 py-px text-[10px] font-medium text-brand-accent">
-              {CATEGORY_KIND[event.category]}
+              {CATEGORY_KIND[event.category as EventCategory] ?? categoryMeta(event.category).label}
             </span>
             <span className="text-[10px] text-slate-500">{event.heroTags.live}</span>
           </p>
@@ -154,10 +154,12 @@ export function OrderSummary({ event, lines, ticketCount, price, promo, onPromoC
           </dt>
           <dd className="text-slate-500">{formatPrice(price.platformFee)}</dd>
         </div>
-        <div className="flex justify-between">
-          <dt className="text-slate-500">Taxes (18% GST itemized)</dt>
-          <dd className="text-slate-500">{formatPrice(price.taxes)}</dd>
-        </div>
+        {price.taxes > 0 && (
+          <div className="flex justify-between">
+            <dt className="text-slate-500">Taxes (18% GST itemized)</dt>
+            <dd className="text-slate-500">{formatPrice(price.taxes)}</dd>
+          </div>
+        )}
         {price.discount > 0 && (
           <div className="flex justify-between text-brand-accent">
             <dt>Promotional Discount</dt>

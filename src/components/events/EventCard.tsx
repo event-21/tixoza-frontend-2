@@ -4,15 +4,15 @@ import React from "react";
 import Link from "next/link";
 import { Heart, MapPin, ArrowRight } from "lucide-react";
 import {
-  CATEGORY_META,
+  categoryMeta,
   formatCardDate,
   formatCardTime,
-  formatPrice,
-  type EventItem,
+  formatFromPrice,
+  type EventCardData,
 } from "@/data/events";
 
 interface EventCardProps {
-  event: EventItem;
+  event: EventCardData;
   liked?: boolean;
   onToggleLike?: () => void;
 }
@@ -41,7 +41,7 @@ export function EventCard({ event, liked = false, onToggleLike }: EventCardProps
         {/* Category Badge */}
         <div className="px-1.5 sm:px-2 py-0.5 left-2 sm:left-[10px] top-2 sm:top-[10px] absolute bg-brand-accent rounded-[3px] flex flex-col justify-start items-start shadow-2xs">
           <div className="justify-center text-white text-[9px] sm:text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide">
-            {CATEGORY_META[event.category].badge}
+            {categoryMeta(event.category).badge}
           </div>
         </div>
 
@@ -92,7 +92,7 @@ export function EventCard({ event, liked = false, onToggleLike }: EventCardProps
               FROM
             </span>
             <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5">
-              {formatPrice(event.price)}
+              {formatFromPrice(event.price)}
             </span>
           </div>
 

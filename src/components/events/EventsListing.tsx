@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ALL_EVENTS, CATEGORY_META, LOCATION_LABELS, type EventCategory } from "@/data/events";
+import { CATEGORY_META } from "@/data/events";
+import { listEvents, listEventsPage, toEventCard } from "@/lib/api/events";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventCard } from "./EventCard";
@@ -11,10 +13,11 @@ import { FilterPanel } from "./FilterPanel";
 import {
   DATE_LABELS,
   DEFAULT_FILTERS,
+  LOCATION_LABELS,
   PRICE_MAX,
   SORT_OPTIONS,
-  applyFilters,
   countActiveFilters,
+  toListParams,
   type EventFilters,
   type SortKey,
 } from "./filters";
@@ -27,30 +30,24 @@ export function EventsListing() {
   const [applied, setApplied] = useState<EventFilters>(DEFAULT_FILTERS);
   const [draft, setDraft] = useState<EventFilters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<SortKey>("recommended");
-  const [visible, setVisible] = useState(PAGE_SIZE);
   const [liked, setLiked] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const results = useMemo(() => applyFilters(ALL_EVENTS, applied, sort), [applied, sort]);
-  const draftResultCount = useMemo(() => applyFilters(ALL_EVENTS, draft, sort).length, [draft, sort]);
-
-  const categoryCounts = useMemo(() => {
-    const inLocation = ALL_EVENTS.filter((e) => e.location === draft.location);
-    const counts = { all: inLocation.length } as Record<EventCategory | "all", number>;
-    (Object.keys(CATEGORY_META) as EventCategory[]).forEach((c) => {
-      counts[c] = inLocation.filter((e) => e.category === c).length;
-    });
-    return counts;
-  }, [draft.location]);
+  // Filtering, sorting and paging happen on the server (cursor pagination, no total count).
+  const params = useMemo(() => toListParams(applied, sort), [applied, sort]);
+  const query = useInfiniteQuery({
+    queryKey: ["events", params],
+    queryFn: ({ pageParam }) => (pageParam ? listEventsPage(pageParam) : listEvents({ ...params, page_size: PAGE_SIZE })),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next,
+  });
+  const shown = useMemo(() => query.data?.pages.flatMap((p) => p.results.map(toEventCard)) ?? [], [query.data]);
 
   const activeCount = countActiveFilters(applied);
-  const shown = results.slice(0, visible);
-  const progress = results.length ? Math.round((shown.length / results.length) * 100) : 0;
 
   const commit = (next: EventFilters) => {
     setApplied(next);
     setDraft(next);
-    setVisible(PAGE_SIZE);
   };
   const clearAll = () => commit(DEFAULT_FILTERS);
 
@@ -80,9 +77,9 @@ export function EventsListing() {
   const gridRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const nearEndRef = useRef(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const hasMore = shown.length < results.length;
-  const pendingCount = Math.min(PAGE_SIZE, results.length - shown.length);
+  const loadingMore = query.isFetchingNextPage;
+  const hasMore = !!query.hasNextPage;
+  const { fetchNextPage } = query;
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -92,7 +89,7 @@ export function EventsListing() {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMore, results.length]);
+  }, [hasMore, shown.length]);
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -100,7 +97,7 @@ export function EventsListing() {
     let touchY = 0;
     const tryLoad = () => {
       if (!nearEndRef.current) return;
-      setLoadingMore(true);
+      fetchNextPage();
     };
     const onWheel = (e: WheelEvent) => e.deltaY > 0 && tryLoad();
     const onTouchStart = (e: TouchEvent) => (touchY = e.touches[0]?.clientY ?? 0);
@@ -113,19 +110,12 @@ export function EventsListing() {
       grid.removeEventListener("touchstart", onTouchStart);
       grid.removeEventListener("touchmove", onTouchMove);
     };
-  }, [hasMore, loadingMore, results.length]);
-
-  useEffect(() => {
-    if (!loadingMore) return;
-    const t = window.setTimeout(() => {
-      setVisible((v) => v + PAGE_SIZE);
-      setLoadingMore(false);
-    }, 700);
-    return () => window.clearTimeout(t);
-  }, [loadingMore]);
+  }, [hasMore, loadingMore, shown.length, fetchNextPage]);
 
   const chips: { key: string; label: string; onRemove?: () => void }[] = [
-    { key: "location", label: LOCATION_LABELS[applied.location].replace(/ \(.*\)$/, "") },
+    ...(applied.location !== "all"
+      ? [{ key: "location", label: LOCATION_LABELS[applied.location], onRemove: () => commit({ ...applied, location: "all" }) }]
+      : []),
     ...(applied.category !== "all"
       ? [{ key: "category", label: CATEGORY_META[applied.category].label.split(" ")[0], onRemove: () => commit({ ...applied, category: "all" }) }]
       : []),
@@ -141,9 +131,6 @@ export function EventsListing() {
       : []),
     ...(applied.maxPrice < PRICE_MAX
       ? [{ key: "price", label: `Up to ₹${applied.maxPrice.toLocaleString("en-IN")}`, onRemove: () => commit({ ...applied, maxPrice: PRICE_MAX }) }]
-      : []),
-    ...(applied.formats.length === 1
-      ? [{ key: "format", label: applied.formats[0] === "online" ? "Online" : "In-Person", onRemove: () => commit({ ...applied, formats: DEFAULT_FILTERS.formats }) }]
       : []),
   ];
 
@@ -177,7 +164,7 @@ export function EventsListing() {
         {filterHeader(activeCount, clearAll)}
         <div className="mt-4 mb-[13px] h-px bg-slate-100" />
         {/* Desktop filters apply instantly on every change */}
-        <FilterPanel value={applied} onChange={commit} categoryCounts={categoryCounts} />
+        <FilterPanel value={applied} onChange={commit} />
       </aside>
 
       <div className="min-w-0">
@@ -186,10 +173,16 @@ export function EventsListing() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900">
-                Upcoming Events in Ahmedabad
+                {applied.location === "all" ? "Upcoming Events" : `Upcoming Events in ${LOCATION_LABELS[applied.location]}`}
               </h2>
               <p className="mt-1 text-xs text-slate-500" aria-live="polite">
-                Showing <span className="font-semibold text-slate-800">{results.length} curated events</span> matching your selection
+                {query.isPending ? (
+                  "Loading events…"
+                ) : (
+                  <>
+                    Showing <span className="font-semibold text-slate-800">{shown.length}{hasMore ? "+" : ""} {shown.length === 1 && !hasMore ? "event" : "events"}</span> matching your selection
+                  </>
+                )}
               </p>
             </div>
 
@@ -218,7 +211,6 @@ export function EventsListing() {
                   onValueChange={(value) => {
                     if (!value) return;
                     setSort(value as SortKey);
-                    setVisible(PAGE_SIZE);
                   }}
                 >
                   <SelectTrigger
@@ -269,6 +261,7 @@ export function EventsListing() {
                 )}
               </span>
             ))}
+            {chips.length === 0 && <span className="text-xs text-slate-500">None</span>}
             {chips.length > 1 && (
               <button
                 type="button"
@@ -282,7 +275,23 @@ export function EventsListing() {
         </div>
 
         {/* Results grid */}
-        {shown.length > 0 ? (
+        {query.isPending ? (
+          <div className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]">
+            {Array.from({ length: 6 }, (_, i) => <EventCardSkeleton key={i} />)}
+          </div>
+        ) : query.isError ? (
+          <div role="alert" className="mt-4 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <h3 className="text-base font-semibold text-slate-900">Couldn&apos;t load events</h3>
+            <p className="mt-1 max-w-xs text-sm text-slate-500">Please check your connection and try again.</p>
+            <button
+              type="button"
+              onClick={() => query.refetch()}
+              className="mt-5 h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer"
+            >
+              Try again
+            </button>
+          </div>
+        ) : shown.length > 0 ? (
           <div
             ref={gridRef}
             aria-busy={loadingMore}
@@ -300,7 +309,7 @@ export function EventsListing() {
                 }
               />
             ))}
-            {loadingMore && Array.from({ length: pendingCount }, (_, i) => <EventCardSkeleton key={`sk-${i}`} />)}
+            {loadingMore && Array.from({ length: 3 }, (_, i) => <EventCardSkeleton key={`sk-${i}`} />)}
             {/* Marks the end of the grid for lazy loading */}
             {hasMore && <div ref={sentinelRef} className="col-span-full h-px -mt-px" aria-hidden="true" />}
           </div>
@@ -322,28 +331,14 @@ export function EventsListing() {
         )}
 
         {/* Pagination */}
-        {results.length > 0 && (
-          <div className="mx-auto mt-8 sm:mt-10 flex max-w-[320px] flex-col items-center">
-            <div className="flex w-full justify-between text-[11px]">
-              <span className="text-slate-500">
-                Showing {shown.length} of {results.length} events
-              </span>
-              <span className="font-semibold text-brand-accent">{progress}%</span>
-            </div>
-            <div
-              className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-rose-100"
-              role="progressbar"
-              aria-valuenow={progress}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Events loaded"
-            >
-              <div className="h-full min-w-2.5 rounded-full bg-brand-accent transition-[width] duration-500" style={{ width: `${progress}%` }} />
-            </div>
-            {hasMore && !loadingMore && (
-              <p className="mt-3 text-[11px] text-slate-400">Scroll on the events to load more</p>
-            )}
-          </div>
+        {shown.length > 0 && (
+          <p className="mt-8 sm:mt-10 text-center text-[11px] text-slate-400">
+            {loadingMore
+              ? "Loading more events…"
+              : hasMore
+                ? "Scroll on the events to load more"
+                : shown.length === 1 ? "Showing 1 event" : `Showing all ${shown.length} events`}
+          </p>
         )}
       </div>
 
@@ -363,11 +358,11 @@ export function EventsListing() {
             }}
             className="h-12 w-full rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-sm font-semibold text-white shadow-sm active:scale-[0.99] cursor-pointer"
           >
-            Show {draftResultCount} events
+            Show events
           </button>
         }
       >
-        <FilterPanel value={draft} onChange={setDraft} categoryCounts={categoryCounts} />
+        <FilterPanel value={draft} onChange={setDraft} />
       </BottomSheet>
     </section>
   );

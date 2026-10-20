@@ -62,7 +62,11 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethodId, string> = {
  * and `?event=&items=vip:2,early-bird:1` for mixed tiers. Without params, returns the
  * design preview order.
  */
-export function buildOrder(params: { event?: string; tier?: string; qty?: string; items?: string }): CheckoutOrder | null {
+/** `resolved` lets server pages pass an API event (looked up by slug); mock ids resolve here. */
+export function buildOrder(
+  params: { event?: string; tier?: string; qty?: string; items?: string },
+  resolved?: EventDetail | null,
+): CheckoutOrder | null {
   if (!params.event) {
     const event = getEventDetail(DEMO_CHECKOUT_EVENT_ID)!;
     const byId = (id: string) => event.tiers.find((t) => t.id === id)!;
@@ -79,7 +83,7 @@ export function buildOrder(params: { event?: string; tier?: string; qty?: string
     };
   }
 
-  const event = getEventDetail(params.event);
+  const event = resolved ?? getEventDetail(params.event);
   if (!event) return null;
 
   const requested = params.items

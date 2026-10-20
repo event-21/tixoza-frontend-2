@@ -2,51 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
+import { formatLongDate, type EventCardData } from "@/data/events";
 
-interface TrendingEventItem {
-  id: number;
-  title: string;
-  venue: string;
-  dateTime: string;
-  image: string;
-}
-
-const TRENDING_EVENTS: TrendingEventItem[] = [
-  {
-    id: 1,
-    title: "Gujarat Street Food & Music Carnival",
-    venue: "Sindhu Bhavan Road, Ahmedabad",
-    dateTime: "28–29 Oct 2026",
-    image:
-      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    id: 2,
-    title: "Late Night Indie Acoustic Nights",
-    venue: "Vastrapur Amphitheatre, Ahmedabad",
-    dateTime: "Every Friday • 9:00 PM",
-    image:
-      "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    id: 3,
-    title: "Ahmedabad Marathon & Wellness",
-    venue: "Sabarmati Riverfront, Ahmedabad",
-    dateTime: "15 Nov 2026 • 5:30 AM",
-    image:
-      "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    id: 4,
-    title: "Urban Potter’s Clay & Sculpture Workshop",
-    venue: "Navrangpura Arts Quarter, Ahmedabad",
-    dateTime: "08 Nov 2026 • 3:00 PM",
-    image:
-      "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?q=80&w=600&auto=format&fit=crop",
-  },
-];
-
-export function TrendingNearYou() {
+export function TrendingNearYou({ events }: { events: EventCardData[] }) {
+  if (!events.length) return null;
   return (
     <section
       aria-label="Trending Near You"
@@ -71,7 +30,7 @@ export function TrendingNearYou() {
 
         {/* 4 Cards Grid: 1 column on 320-374px, 2 on 375px+, 3 on tablet, 4 on desktop */}
         <div className="grid grid-cols-1 min-[375px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 xl:gap-5">
-          {TRENDING_EVENTS.map((event) => (
+          {events.map((event) => (
             <Link
               key={event.id}
               href={`/events/${event.id}`}
@@ -99,7 +58,7 @@ export function TrendingNearYou() {
 
                 <div>
                   <span className="text-brand-accent text-[11px] sm:text-xs font-medium font-['Roboto'] leading-5">
-                    {event.dateTime}
+                    {formatLongDate(event.startsAt)}
                   </span>
                 </div>
               </div>

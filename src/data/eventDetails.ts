@@ -14,6 +14,10 @@ export interface TicketTier {
   passNote?: string;
   /** Remaining passes, shown when low */
   remaining?: number;
+  /** API events: per-order cap from the backend */
+  maxPerOrder?: number;
+  /** API events: why the tier can't be bought right now, e.g. "Sold out" */
+  unavailableReason?: string;
 }
 
 export interface EventHighlight {
@@ -23,9 +27,11 @@ export interface EventHighlight {
 }
 
 export interface EventDetail {
+  /** Mock id, or the API slug */
   id: string;
   title: string;
-  category: EventCategory;
+  /** One of `EventCategory`, or free text from the API */
+  category: string;
   image: string;
   heroTags: { live: string; feature: string; partner: string };
   /** ISO start/end with IST offset */
@@ -48,13 +54,17 @@ export interface EventDetail {
     /** Latitude / longitude for the gate pass map footer */
     coords?: [number, number];
   };
-  organizer: { name: string; initial: string; bio: string; verified: boolean };
+  organizer: { name: string; initial: string; bio: string; verified: boolean; slug?: string };
   about: string[];
   highlights: EventHighlight[];
   tiers: TicketTier[];
   sellingFast: boolean;
   salesCloseAt: string;
   policies: { title: string; body: string }[];
+  /** API events only: convenience fee per paid ticket (no GST). Mock events use the legacy fee + tax. */
+  convenienceFee?: number;
+  /** API events only: the event has already ended */
+  isPast?: boolean;
 }
 
 const DEFAULT_POLICIES = (organizer: string) => [

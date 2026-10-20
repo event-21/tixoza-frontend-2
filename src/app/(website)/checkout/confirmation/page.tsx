@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmationView } from "@/components/checkout/confirmation/ConfirmationView";
 import { PAYMENT_METHOD_LABELS, buildOrder, type PaymentMethodId } from "@/data/checkout";
-import { findPromo, priceOrder } from "@/lib/pricing";
+import { resolveEventDetail } from "@/lib/api/events";
+import { findPromo, priceOrder, pricingRules } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Booking Confirmed | TixOza",
@@ -16,7 +17,7 @@ interface ConfirmationPageProps {
 
 export default async function ConfirmationPage({ searchParams }: ConfirmationPageProps) {
   const params = await searchParams;
-  const built = buildOrder({ event: params.event, items: params.items });
+  const built = buildOrder({ event: params.event, items: params.items }, await resolveEventDetail(params.event));
   const order =
     built && params.booking && /^TX-\d{4}-AHM$/.test(params.booking) ? { ...built, bookingId: params.booking } : built;
 
@@ -46,7 +47,7 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
       <ConfirmationView
         event={order.event}
         lines={order.lines}
-        price={priceOrder(subtotal, ticketCount, promo)}
+        price={priceOrder(subtotal, ticketCount, promo, pricingRules(order.event))}
         promoCode={promo?.code ?? null}
         bookingId={order.bookingId}
         methodLabel={PAYMENT_METHOD_LABELS[method]}

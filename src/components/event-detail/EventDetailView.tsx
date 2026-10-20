@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { formatPrice } from "@/data/events";
+import { EventCard } from "@/components/events/EventCard";
+import { formatPrice, type EventCardData } from "@/data/events";
 import { type EventDetail } from "@/data/eventDetails";
-import { priceOrder } from "@/lib/pricing";
+import { priceOrder, pricingRules } from "@/lib/pricing";
 import { TicketPanel } from "./TicketPanel";
 import {
   AboutSection,
@@ -16,13 +17,14 @@ import {
   TicketInfoSection,
 } from "./EventSections";
 
-export function EventDetailView({ event }: { event: EventDetail }) {
-  const [tierId, setTierId] = useState(event.tiers[0].id);
+export function EventDetailView({ event, related = [] }: { event: EventDetail; related?: EventCardData[] }) {
+  const [tierId, setTierId] = useState(() => (event.tiers.find((t) => !t.unavailableReason) ?? event.tiers[0])?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
-  const { total } = priceOrder(tier.price * quantity, quantity);
+  const rules = pricingRules(event);
+  const total = tier ? priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, null, rules).total : 0;
 
   const panel = (
     <TicketPanel
@@ -45,6 +47,18 @@ export function EventDetailView({ event }: { event: EventDetail }) {
           <OrganizerSection event={event} />
           <TicketInfoSection event={event} />
           <ContactCard event={event} />
+          {related.length > 0 && (
+            <section aria-labelledby="related-title" className="mt-12 sm:mt-16">
+              <h2 id="related-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">
+                You May Also Like
+              </h2>
+              <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
+                {related.slice(0, 3).map((e) => (
+                  <EventCard key={e.id} event={e} />
+                ))}
+              </div>
+            </section>
+          )}
         </article>
 
         {/* Desktop: sticky ticket card */}
@@ -61,11 +75,13 @@ export function EventDetailView({ event }: { event: EventDetail }) {
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-slate-500">
-              {tier.name} × {quantity}
+              {tier ? `${tier.name} × ${quantity}` : "Tickets"}
             </p>
             <p className="text-lg font-bold leading-6 text-brand-accent">
-              {formatPrice(total)}
-              <span className="ml-1 text-[11px] font-normal text-slate-400">incl. GST</span>
+              {tier ? formatPrice(total) : "Coming soon"}
+              {tier && (
+                <span className="ml-1 text-[11px] font-normal text-slate-400">{rules.taxRate ? "incl. GST" : "incl. fees"}</span>
+              )}
             </p>
           </div>
           <button
@@ -73,7 +89,7 @@ export function EventDetailView({ event }: { event: EventDetail }) {
             onClick={() => setSheetOpen(true)}
             className="h-12 shrink-0 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer"
           >
-            Buy Tickets
+            {event.isPast ? "View Tickets" : "Buy Tickets"}
           </button>
         </div>
       </div>

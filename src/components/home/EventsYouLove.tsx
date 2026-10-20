@@ -4,12 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { EventCard } from "@/components/events/EventCard";
-import { ALL_EVENTS } from "@/data/events";
+import type { EventCardData } from "@/data/events";
 
-// Two rows of the first four curated events, matching the home design.
-const HOME_EVENTS = [...ALL_EVENTS.slice(0, 4), ...ALL_EVENTS.slice(0, 4)];
-
-export function EventsYouLove() {
+export function EventsYouLove({ events }: { events: EventCardData[] }) {
   const [likedEvents, setLikedEvents] = useState<string[]>([]);
 
   const toggleLike = (key: string) => {
@@ -45,19 +42,22 @@ export function EventsYouLove() {
       </div>
 
       {/* Cards Grid: 2 columns on mobile (320px+), 3 on tablet (md:768px+), 4 on desktop (xl:1280px+) */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 xl:gap-x-[29px] xl:gap-y-[31px]">
-        {HOME_EVENTS.map((event, index) => {
-          const key = `${event.id}-${index}`;
-          return (
+      {events.length > 0 ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 xl:gap-x-[29px] xl:gap-y-[31px]">
+          {events.map((event) => (
             <EventCard
-              key={key}
+              key={event.id}
               event={event}
-              liked={likedEvents.includes(key)}
-              onToggleLike={() => toggleLike(key)}
+              liked={likedEvents.includes(event.id)}
+              onToggleLike={() => toggleLike(event.id)}
             />
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center text-sm text-slate-500">
+          New events are on their way. Check back soon.
+        </p>
+      )}
     </section>
   );
 }

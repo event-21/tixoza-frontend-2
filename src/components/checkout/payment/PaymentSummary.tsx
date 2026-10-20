@@ -65,10 +65,12 @@ export function PaymentSummary({ event, lines, price, promo, buttonState, onPay 
           <dt>Booking &amp; Convenience Fee</dt>
           <dd className="font-medium text-slate-900">{formatPrice(price.platformFee)}</dd>
         </div>
-        <div className="flex justify-between text-slate-500">
-          <dt>Taxes (18% GST itemized)</dt>
-          <dd className="font-medium text-slate-900">{formatPrice(price.taxes)}</dd>
-        </div>
+        {price.taxes > 0 && (
+          <div className="flex justify-between text-slate-500">
+            <dt>Taxes (18% GST itemized)</dt>
+            <dd className="font-medium text-slate-900">{formatPrice(price.taxes)}</dd>
+          </div>
+        )}
         {promo && price.discount > 0 && (
           <div className="flex justify-between text-brand-accent">
             <dt className="flex items-center gap-1.5">

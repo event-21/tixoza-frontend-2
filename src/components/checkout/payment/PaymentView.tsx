@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, SlidersHorizontal } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { PAYMENT_METHOD_LABELS, type CheckoutOrder, type PaymentMethodId } from "@/data/checkout";
-import { findPromo, priceOrder } from "@/lib/pricing";
+import { findPromo, priceOrder, pricingRules } from "@/lib/pricing";
 import { CheckoutSteps } from "../CheckoutSteps";
 import { PaymentMethods } from "./PaymentMethods";
 import { PaymentSummary, type PayButtonState } from "./PaymentSummary";
@@ -43,7 +43,7 @@ export function PaymentView({ order, promoCode, showPreview }: PaymentViewProps)
 
   const ticketCount = lines.reduce((n, l) => n + l.qty, 0);
   const subtotal = lines.reduce((sum, l) => sum + l.tier.price * l.qty, 0);
-  const price = priceOrder(subtotal, ticketCount, promo);
+  const price = priceOrder(subtotal, ticketCount, promo, pricingRules(event));
 
   const clearTimers = () => {
     timers.current.forEach((t) => window.clearTimeout(t));

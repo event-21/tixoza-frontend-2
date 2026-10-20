@@ -80,7 +80,7 @@ export function EventHeader({ event }: { event: EventDetail }) {
         <div className="absolute inset-x-3 sm:inset-x-[18px] bottom-3 sm:bottom-[18px] flex items-end justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-sm">
-              <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span className={`size-1.5 rounded-full ${event.isPast ? "bg-slate-400" : "bg-emerald-400"}`} aria-hidden="true" />
               {event.heroTags.live}
             </span>
             <span className="hidden sm:inline-flex h-7 items-center rounded-full bg-black/55 px-3 text-[11px] font-medium text-white backdrop-blur-sm">
@@ -119,18 +119,20 @@ export function AboutSection({ event }: { event: EventDetail }) {
           <p key={i}>{p}</p>
         ))}
       </div>
-      <ul className="mt-[18px] grid grid-cols-2 md:grid-cols-4 gap-2">
+      {event.highlights.length > 0 && (
+        <ul className="mt-[18px] grid grid-cols-2 md:grid-cols-4 gap-2">
         {event.highlights.map((h) => {
           const Icon = HIGHLIGHT_ICONS[h.icon];
           return (
             <li key={h.title} className="rounded-lg bg-[#FDE8EE] px-3 py-3">
               <Icon className="size-4 text-brand-accent" aria-hidden="true" />
               <p className="mt-1.5 text-[15px] font-bold leading-5 text-slate-900">{h.title}</p>
-              <p className="mt-1 text-[11px] text-slate-500">{h.subtitle}</p>
+              {h.subtitle && <p className="mt-1 text-[11px] text-slate-500">{h.subtitle}</p>}
             </li>
           );
         })}
-      </ul>
+        </ul>
+      )}
     </section>
   );
 }
@@ -231,7 +233,8 @@ export function LocationSection({ event }: { event: EventDetail }) {
 /* ------------------------------------------------------------------ */
 /* Organizer                                                            */
 /* ------------------------------------------------------------------ */
-const organizerHref = (name: string) => `/organizers/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+const organizerHref = (organizer: EventDetail["organizer"]) =>
+  `/organizers/${organizer.slug ?? organizer.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 export function OrganizerSection({ event }: { event: EventDetail }) {
   const { organizer } = event;
@@ -254,7 +257,7 @@ export function OrganizerSection({ event }: { event: EventDetail }) {
           </div>
         </div>
         <Link
-          href={organizerHref(organizer.name)}
+          href={organizerHref(organizer)}
           className="self-start sm:self-center pl-[72px] sm:pl-0 text-xs font-medium text-brand-accent hover:text-brand-deep whitespace-nowrap"
         >
           View organizer profile →
@@ -320,7 +323,7 @@ export function ContactCard({ event }: { event: EventDetail }) {
         </p>
       </div>
       <Link
-        href={organizerHref(event.organizer.name)}
+        href={organizerHref(event.organizer)}
         className="inline-flex h-10 sm:h-8 shrink-0 items-center justify-center rounded-full bg-white px-4 text-xs font-medium text-brand-accent shadow-sm transition hover:bg-rose-50"
       >
         Contact Organizer

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { FEATURED_EVENTS, formatLongDate, formatPrice, type FeaturedEvent } from "@/data/events";
+import { formatLongDate, formatPrice, type FeaturedEvent } from "@/data/events";
 
 const BADGE_TONES: Record<FeaturedEvent["badge"]["tone"], string> = {
   amber: "bg-amber-500",
@@ -11,7 +11,7 @@ const BADGE_TONES: Record<FeaturedEvent["badge"]["tone"], string> = {
   green: "bg-emerald-600",
 };
 
-export function FeaturedEvents() {
+export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -41,6 +41,8 @@ export function FeaturedEvents() {
     el.scrollBy({ left: dir * (card.offsetWidth + 20), behavior: "smooth" });
   };
 
+  if (!events.length) return null;
+
   return (
     <section aria-labelledby="featured-title" className="mt-10 sm:mt-[51px]">
       <div className="flex items-center justify-between gap-3">
@@ -62,7 +64,7 @@ export function FeaturedEvents() {
           onScroll={updateArrows}
           className="-mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 flex gap-3 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none pb-1"
         >
-          {FEATURED_EVENTS.map((event) => (
+          {events.map((event) => (
             <article
               key={event.id}
               className="relative snap-start shrink-0 w-[85%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.06)] group"

@@ -3,16 +3,15 @@ import { BadgeCheck, Zap } from "lucide-react";
 
 interface EventsHeroProps {
   city: string;
-  totalEvents: number;
 }
 
-export function EventsHero({ city, totalEvents }: EventsHeroProps) {
+export function EventsHero({ city }: EventsHeroProps) {
   return (
     <section aria-labelledby="events-title" className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-[620px]">
         <span className="flex w-fit h-5 items-center gap-1.5 rounded-full bg-[#FDE4EA] px-2 text-xs font-medium text-brand-accent">
           <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
-          {city} • {totalEvents} Curated Events
+          Live in {city} • Curated Events
         </span>
         {/* Visible headline removed by design; keep the page's h1 for screen readers and SEO. */}
         <h1 id="events-title" className="sr-only">
