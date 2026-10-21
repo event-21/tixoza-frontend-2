@@ -70,13 +70,25 @@ attachments[] {id, file, caption, order}, facilities[], highlights[], policies[]
 convenience_fee "1.00", total_views, unique_visitors
 ```
 
-### A5. Test nahi ho saka (login chahiye)
+### A5. Login wali APIs (verified test account se, 21 Oct 2026)
 
-Test account bana (`register` 201), lekin **email verify kiye bina login nahi hota**, aur test email (`example.com`) par link nahi aata. Isliye yeh 📄 hain, docs se likhe hain:
-`accounts/me/` (GET/PATCH), `password/change/`, `attendee/saved/` (GET/POST/DELETE), `attendee/book/`, `attendee/orders/` (list/detail), `pay/`, `refund/preview/`, `refund/status/`, `cancel/`, `reviews/` (POST/PATCH).
+| API | Result |
+|---|---|
+| `POST accounts/token/` | ✅ 200 `{refresh, access}` — access claims: `token_type, exp, iat, jti, user_id, email, role` |
+| Access token lifetime | ⚠️ **~315 din** (453,600 min). Refresh: 7 din |
+| `POST accounts/token/refresh/` | ✅ 200 `{access, refresh}` — **refresh rotate hota hai**, purana turant blacklist (`"Token is blacklisted"`) |
+| `POST accounts/logout/` `{refresh}` | ✅ 200 `{"detail":"Successfully logged out."}` — refresh blacklist |
+| Logout ke baad access token | ⚠️ **ab bhi 200** — access token revoke nahi hota (lambi lifetime ke saath security risk) |
+| `GET accounts/me/` | ✅ 200 — sample `api-samples/me.json` (`role` "organizer" bhi ho sakta hai) |
+| `GET attendee/saved/` | ✅ 200 `[]` — **plain array, pagination nahi** |
+| `GET attendee/orders/` (+ `?tab=upcoming/past/cancelled`) | ✅ 200 `{count, next, previous, results}` — test user ke 0 orders |
+| `GET attendee/orders/?tab=foo` | ✅ 400 `{"tab":"Must be one of: upcoming, past, cancelled."}` |
+| `GET reviews/` | ✅ 200 paginated, khali |
+| Events list with token | ✅ `is_saved` aata hai |
 
-> Test karne ke liye: backend admin se test user ko verified mark karwao, ya verified test login do.
-> Bana hua unverified test user: `claude-fe-test+7d74065e@example.com` (id `56619984-9b0c-4b69-ace0-2e61e27ffb8a`) — kaam khatam hone par admin se delete kar sakte ho.
+Abhi bhi test nahi hue (data likhte hain ya test user ke paas order nahi hai): `PATCH accounts/me/`, `password/change/`, saved POST/DELETE, `book/`, `pay/`, order detail, `refund/*`, `cancel/`, review POST/PATCH.
+
+> Unverified test user `claude-fe-test+7d74065e@example.com` (id `56619984-9b0c-4b69-ace0-2e61e27ffb8a`) ab zaroori nahi — admin se delete kar sakte ho.
 
 ---
 

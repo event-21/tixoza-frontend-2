@@ -35,7 +35,6 @@ import {
   AlarmClock,
 } from "lucide-react";
 import { ACCOUNT, ALERT_PREFS, DEVICE_SESSIONS, type AlertPref, type NextPass } from "@/data/account";
-import { setSignedIn } from "@/lib/session";
 import { ChangePasswordDialog, DeleteAccountDialog, EditProfileDialog, GateProtocolDialog, type Profile } from "./AccountDialogs";
 
 const ist = (opts: Intl.DateTimeFormatOptions) => (iso: string) =>
@@ -75,9 +74,6 @@ export function AccountView({ summary }: AccountViewProps) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-
-  // Visiting the account page means a signed-in session in this mock, so the navbar shows the user.
-  useEffect(() => setSignedIn(true), []);
 
   // Highlight the menu entry for the section currently in view.
   useEffect(() => {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Ticket, Heart, QrCode, User, Sparkles } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
-import { setSignedIn, useSignedIn } from "@/lib/session";
+import { useSignedIn } from "@/lib/session";
 
 interface MobileBottomNavProps {
   initialLoggedIn?: boolean;
@@ -159,7 +159,6 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         isOpen={isLoginModalOpen}
         initialMode="login"
         onClose={() => setIsLoginModalOpen(false)}
-        onSuccess={() => setSignedIn(true)}
       />
     </>
   );

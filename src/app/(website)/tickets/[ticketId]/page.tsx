@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 import { notFound } from "next/navigation";
 import { GatePassView } from "@/components/tickets/GatePassView";
 import { getPass } from "@/data/passes";
@@ -23,7 +24,9 @@ export default async function GatePassPage({ params }: GatePassPageProps) {
 
   return (
     <div className="w-full bg-white font-['Roboto',sans-serif]">
-      <GatePassView pass={pass} showPreview={process.env.NODE_ENV !== "production"} />
+      <RequireAuth>
+        <GatePassView pass={pass} showPreview={process.env.NODE_ENV !== "production"} />
+      </RequireAuth>
     </div>
   );
 }

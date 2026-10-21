@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, Heart, ListFilter, MapPin } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { formatTime } from "@/data/eventDetails";
 import { CURRENT_USER } from "@/data/checkout";
 import type { SavedEvent } from "@/data/saved";
-import { setSignedIn } from "@/lib/session";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,9 +106,6 @@ export function SavedEventsView({ events }: { events: SavedEvent[] }) {
   const [filter, setFilter] = useState<FilterId>("all");
   const [sort, setSort] = useState<SortId>("soonest");
   const [removed, setRemoved] = useState<SavedEvent | null>(null);
-
-  // Wishlist is a signed-in page; mirror /account so the navbar shows the user.
-  useEffect(() => setSignedIn(true), []);
 
   const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
   const list = saved.filter(active.match).sort(SORTERS[sort]);

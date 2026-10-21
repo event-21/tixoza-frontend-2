@@ -1,40 +1,29 @@
 "use client";
 
-// Mock sign-in state shared by the navbar, mobile tab bar and account pages until real auth exists.
-// Kept in localStorage so a refresh keeps the user signed in.
+// Signed-in state shared by the navbar, mobile tab bar and account pages, backed by the JWT store.
 import { useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getMe } from "@/lib/api/auth";
+import { getTokens, subscribeTokens } from "@/lib/auth/tokens";
 
-const KEY = "tixoza-signed-in";
-const listeners = new Set<() => void>();
-let cached: boolean | null = null;
+/** "loading" during SSR and hydration, so signed-in pages don't flash the sign-in screen. */
+export type AuthStatus = "loading" | "signed-in" | "signed-out";
 
-function read(): boolean {
-  if (cached === null) {
-    try {
-      cached = window.localStorage.getItem(KEY) === "1";
-    } catch {
-      cached = false;
-    }
-  }
-  return cached;
-}
+const snapshot = (): AuthStatus => (getTokens() ? "signed-in" : "signed-out");
 
-export function setSignedIn(value: boolean) {
-  cached = value;
-  try {
-    if (value) window.localStorage.setItem(KEY, "1");
-    else window.localStorage.removeItem(KEY);
-  } catch {
-    // Storage blocked (private mode): state still holds for this tab.
-  }
-  listeners.forEach((l) => l());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+export function useAuthStatus(): AuthStatus {
+  return useSyncExternalStore(subscribeTokens, snapshot, () => "loading");
 }
 
 export function useSignedIn() {
-  return useSyncExternalStore(subscribe, read, () => false);
+  return useAuthStatus() === "signed-in";
+}
+
+export const ME_QUERY_KEY = ["me"] as const;
+
+/** The signed-in user's profile; undefined while signed out or loading. */
+export function useCurrentUser() {
+  const signedIn = useSignedIn();
+  // No retry: an auth failure has already been through the token refresh in apiFetch.
+  return useQuery({ queryKey: ME_QUERY_KEY, queryFn: getMe, enabled: signedIn, staleTime: 5 * 60_000, retry: false });
 }

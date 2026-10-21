@@ -1,5 +1,6 @@
 // Thin fetch wrapper for the TixOza backend. Works in server and client components.
 import { env } from "@/env";
+import { getTokens, setTokens } from "@/lib/auth/tokens";
 
 export type QueryValue = string | number | boolean | null | undefined;
 
@@ -44,26 +45,62 @@ interface ApiOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   /** Seconds to cache on the server (Next data cache). Ignored in the browser. */
   revalidate?: number;
+  /**
+   * "required": send the Bearer token; on an expired access token refresh once and retry.
+   * "optional": send it when signed in (e.g. for `is_saved`), never refresh.
+   */
+  auth?: "required" | "optional";
 }
 
-export async function apiFetch<T>(path: string, { query, body, revalidate, headers, ...init }: ApiOptions = {}): Promise<T> {
+async function send(path: string, { query, body, revalidate, headers, auth, ...init }: ApiOptions, access: string | null) {
   const res = await fetch(apiUrl(path, query), {
     ...init,
     headers: {
       Accept: "application/json",
       ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(auth && access && { Authorization: `Bearer ${access}` }),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
     ...(revalidate !== undefined && { next: { revalidate } }),
   });
-
   const text = await res.text();
   let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
     data = text;
+  }
+  return { res, data };
+}
+
+/** One refresh at a time, shared by every request that hit an expired token. */
+let refreshing: Promise<string | null> | null = null;
+
+function refreshAccess(): Promise<string | null> {
+  refreshing ??= (async () => {
+    const tokens = getTokens();
+    if (!tokens) return null;
+    const { res, data } = await send("accounts/token/refresh/", { method: "POST", body: { refresh: tokens.refresh } }, null);
+    if (!res.ok) {
+      setTokens(null);
+      return null;
+    }
+    const next = data as { access: string; refresh?: string };
+    setTokens({ access: next.access, refresh: next.refresh ?? tokens.refresh });
+    return next.access;
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  let { res, data } = await send(path, options, options.auth ? (getTokens()?.access ?? null) : null);
+
+  if (res.status === 401 && options.auth === "required" && getTokens()) {
+    const access = await refreshAccess();
+    if (access) ({ res, data } = await send(path, options, access));
   }
   if (!res.ok) throw new ApiError(res.status, data);
   return data as T;

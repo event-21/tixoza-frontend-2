@@ -21,7 +21,9 @@ import {
 import { LoginModal } from "@/components/ui/LoginModal";
 import { CitySelectModal } from "@/components/ui/CitySelectModal";
 import { ACCOUNT, accountSummary } from "@/data/account";
-import { setSignedIn, useSignedIn } from "@/lib/session";
+import { useQueryClient } from "@tanstack/react-query";
+import { logout } from "@/lib/api/auth";
+import { useCurrentUser, useSignedIn } from "@/lib/session";
 
 interface WebsiteNavbarProps {
   initialLoggedIn?: boolean;
@@ -50,10 +52,12 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const queryClient = useQueryClient();
+  const { data: me } = useCurrentUser();
   const user = {
-    name: ACCOUNT.name,
+    name: me?.name || me?.email.split("@")[0] || "My Account",
     role: "My Account",
-    email: ACCOUNT.email,
+    email: me?.email ?? "",
   };
 
   const cities = [
@@ -327,10 +331,11 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 </button>
 
                 {/* User Menu Dropdown */}
-                {isUserMenuOpen && <UserMenu user={user} pathname={pathname} onClose={() => setIsUserMenuOpen(false)} onLogout={() => {
-                  setSignedIn(false);
+                {isUserMenuOpen && <UserMenu user={user} pathname={pathname} onClose={() => setIsUserMenuOpen(false)} onLogout={async () => {
                   setIsUserMenuOpen(false);
-                  if (pathname.startsWith("/account")) router.push("/");
+                  await logout();
+                  queryClient.clear();
+                  if (/^\/(account|saved|tickets)/.test(pathname)) router.push("/");
                 }} />}
               </div>
             ) : (
@@ -382,7 +387,6 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
         isOpen={isLoginModalOpen}
         initialMode={modalMode}
         onClose={() => setIsLoginModalOpen(false)}
-        onSuccess={() => setSignedIn(true)}
       />
     </header>
     </>

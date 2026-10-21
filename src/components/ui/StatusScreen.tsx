@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarSearch, CircleHelp, Home, LockKeyhole, LogIn, RotateCw, SearchX, ServerCrash, Ticket } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
-import { setSignedIn } from "@/lib/session";
 
 export type StatusCode = 401 | 404 | 500;
 
@@ -164,7 +163,6 @@ export function StatusScreen({ code, onRetry, digest }: StatusScreenProps) {
           initialMode="login"
           onClose={() => setLoginOpen(false)}
           onSuccess={() => {
-            setSignedIn(true);
             setLoginOpen(false);
             router.refresh();
           }}
