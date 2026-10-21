@@ -47,6 +47,8 @@ export interface EventCardData {
   /** null = no ticket on sale yet */
   price: number | null;
   image: string;
+  /** API events: UUID for the saved-events API; cards without it keep a local-only heart */
+  uuid?: string;
 }
 
 /** Category meta for any category string; API categories are free text, so unknown ones get a generic badge. */

@@ -19,6 +19,10 @@ export interface GatePass {
   event: EventDetail;
   /** State derived from the booking; preview controls may override it */
   state: PassState;
+  /** API passes: QR content is the ticket UUID */
+  qrValue?: string;
+  /** API passes: refund amount from refund/preview (replaces the client estimate) */
+  refundAmount?: number;
 }
 
 const digitsOf = (bookingId: string) => bookingId.replace(/\D/g, "");
@@ -110,7 +114,7 @@ export function refundFor(pass: GatePass) {
   const digits = digitsOf(pass.booking.bookingId);
   const seat = pass.ticketId.split("-A")[1] ?? "1";
   return {
-    amount: paidFor(pass),
+    amount: pass.refundAmount ?? paidFor(pass),
     source: "HDFC Bank **** 4819",
     reference: `RF-${digits}-88${seat}`,
     txnId: `REF-${digits}-TXN`,

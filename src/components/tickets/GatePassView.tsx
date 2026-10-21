@@ -439,7 +439,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 <QRCode
                   // A voided/used pass shows a decorative low-density code (as in the design) instead of
                   // the live admission token, so the blurred image can't be scanned or reused.
-                  value={overlay ? "TIXOZA VOID" : `TIXOZA|${pass.ticketId}|${booking.bookingId}|${token}`}
+                  value={overlay ? "TIXOZA VOID" : (pass.qrValue ?? `TIXOZA|${pass.ticketId}|${booking.bookingId}|${token}`)}
                   size={187}
                   level={overlay ? "L" : "H"}
                   fgColor="#0f172a"

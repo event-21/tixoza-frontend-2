@@ -1,20 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { EventCard } from "@/components/events/EventCard";
 import type { EventCardData } from "@/data/events";
 
 export function EventsYouLove({ events }: { events: EventCardData[] }) {
-  const [likedEvents, setLikedEvents] = useState<string[]>([]);
-
-  const toggleLike = (key: string) => {
-    setLikedEvents((prev) =>
-      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
-    );
-  };
-
   return (
     <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] font-['Roboto',sans-serif] mt-6 mb-10 xl:mt-[31px] xl:mb-[51px]">
 
@@ -45,12 +37,7 @@ export function EventsYouLove({ events }: { events: EventCardData[] }) {
       {events.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 xl:gap-x-[29px] xl:gap-y-[31px]">
           {events.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              liked={likedEvents.includes(event.id)}
-              onToggleLike={() => toggleLike(event.id)}
-            />
+            <EventCard key={event.id} event={event} />
           ))}
         </div>
       ) : (

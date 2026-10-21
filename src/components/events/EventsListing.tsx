@@ -30,7 +30,6 @@ export function EventsListing() {
   const [applied, setApplied] = useState<EventFilters>(DEFAULT_FILTERS);
   const [draft, setDraft] = useState<EventFilters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<SortKey>("recommended");
-  const [liked, setLiked] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   // Filtering, sorting and paging happen on the server (cursor pagination, no total count).
@@ -298,16 +297,7 @@ export function EventsListing() {
             className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]"
           >
             {shown.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                liked={liked.includes(event.id)}
-                onToggleLike={() =>
-                  setLiked((prev) =>
-                    prev.includes(event.id) ? prev.filter((id) => id !== event.id) : [...prev, event.id]
-                  )
-                }
-              />
+              <EventCard key={event.id} event={event} />
             ))}
             {loadingMore && Array.from({ length: 3 }, (_, i) => <EventCardSkeleton key={`sk-${i}`} />)}
             {/* Marks the end of the grid for lazy loading */}

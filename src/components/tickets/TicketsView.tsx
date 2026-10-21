@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { formatTime } from "@/data/eventDetails";
-import { CURRENT_USER } from "@/data/checkout";
 import type { Booking, BookingTab } from "@/data/bookings";
 import { ticketIdFor } from "@/data/passes";
 import { downloadTicketPdf } from "@/lib/ticketPdf";
@@ -80,7 +79,7 @@ function StatusPill({ tab }: { tab: BookingTab }) {
   );
 }
 
-function BookingCard({ booking }: { booking: Booking }) {
+function BookingCard({ booking, userName }: { booking: Booking; userName: string }) {
   const [downloading, setDownloading] = useState(false);
   const [showRefund, setShowRefund] = useState(false);
   const cancelled = booking.tab === "cancelled";
@@ -88,7 +87,7 @@ function BookingCard({ booking }: { booking: Booking }) {
   const download = async () => {
     setDownloading(true);
     try {
-      await downloadTicketPdf(booking, CURRENT_USER.name);
+      await downloadTicketPdf(booking, userName);
     } finally {
       setDownloading(false);
     }
@@ -148,7 +147,7 @@ function BookingCard({ booking }: { booking: Booking }) {
         <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
           <div className="grid grid-cols-3 gap-2 sm:flex">
             <Link
-              href={`/tickets/${ticketIdFor(booking.bookingId, 0)}`}
+              href={booking.passHref ?? `/tickets/${ticketIdFor(booking.bookingId, 0)}`}
               className="inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
             >
               {cancelled ? <Ticket className="size-3.5" aria-hidden="true" /> : <QrCode className="size-3.5" aria-hidden="true" />}
@@ -198,7 +197,7 @@ function BookingCard({ booking }: { booking: Booking }) {
   );
 }
 
-export function TicketsView({ bookings }: { bookings: Booking[] }) {
+export function TicketsView({ bookings, userName }: { bookings: Booking[]; userName: string }) {
   const [tab, setTab] = useState<BookingTab>("upcoming");
   const counts = Object.fromEntries(TABS.map((t) => [t.id, bookings.filter((b) => b.tab === t.id).length])) as Record<BookingTab, number>;
   const list = bookings
@@ -217,7 +216,7 @@ export function TicketsView({ bookings }: { bookings: Booking[] }) {
           <h1 className="mt-[5px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">My Tickets</h1>
           <p className="mt-[5px] text-sm text-slate-600">
             {HEADER_COPY[tab].subtitle(bookings.length)}{" "}
-            <span className="text-base font-medium text-slate-900">{CURRENT_USER.name}</span>
+            <span className="text-base font-medium text-slate-900">{userName}</span>
           </p>
         </div>
         <p className="inline-flex h-[30px] w-fit items-center gap-2.5 rounded-full border border-slate-200 px-4 text-xs text-slate-600 lg:-mb-[3px]">
@@ -260,7 +259,7 @@ export function TicketsView({ bookings }: { bookings: Booking[] }) {
       {/* List */}
       <div id="bookings-panel" role="tabpanel" className="mt-6 sm:mt-[30px] flex flex-col gap-4 sm:gap-[25px]">
         {list.length ? (
-          list.map((b) => <BookingCard key={b.bookingId} booking={b} />)
+          list.map((b) => <BookingCard key={b.bookingId} booking={b} userName={userName} />)
         ) : (
           <div className="flex flex-col items-center rounded-xl border border-dashed border-rose-200 px-6 py-14 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">

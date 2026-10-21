@@ -1,12 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
 import { RequireAuth } from "@/components/auth/RequireAuth";
-import { notFound } from "next/navigation";
+import { GatePassScreen } from "@/components/attendee/AttendeeScreens";
 import { GatePassView } from "@/components/tickets/GatePassView";
 import { getPass } from "@/data/passes";
 
+/** `ticketId` is the order code (e.g. TXL-20260315-2FA59); `?ticket=2` opens the second pass. */
 interface GatePassPageProps {
   params: Promise<{ ticketId: string }>;
+  searchParams: Promise<{ ticket?: string }>;
 }
 
 export async function generateMetadata({ params }: GatePassPageProps): Promise<Metadata> {
@@ -17,15 +19,22 @@ export async function generateMetadata({ params }: GatePassPageProps): Promise<M
 // Pass state depends on the current date, so render per request.
 export const dynamic = "force-dynamic";
 
-export default async function GatePassPage({ params }: GatePassPageProps) {
+const isDev = process.env.NODE_ENV !== "production";
+
+export default async function GatePassPage({ params, searchParams }: GatePassPageProps) {
   const { ticketId } = await params;
-  const pass = getPass(ticketId.toUpperCase());
-  if (!pass) notFound();
+  const { ticket } = await searchParams;
+  // Design passes (TIX-9482-A1 …) stay reachable in development for visual QA of every state.
+  const mock = isDev ? getPass(ticketId.toUpperCase()) : null;
 
   return (
     <div className="w-full bg-white font-['Roboto',sans-serif]">
       <RequireAuth>
-        <GatePassView pass={pass} showPreview={process.env.NODE_ENV !== "production"} />
+        {mock ? (
+          <GatePassView pass={mock} showPreview />
+        ) : (
+          <GatePassScreen orderCode={decodeURIComponent(ticketId)} ticket={Number(ticket) || 1} />
+        )}
       </RequireAuth>
     </div>
   );

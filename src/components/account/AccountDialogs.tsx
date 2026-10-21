@@ -24,6 +24,8 @@ function ErrorText({ children }: { children: React.ReactNode }) {
   );
 }
 
+const message = (err: unknown) => (err instanceof Error && err.message ? err.message : "Something went wrong. Please try again.");
+
 export function EditProfileDialog({
   open,
   profile,
@@ -33,10 +35,12 @@ export function EditProfileDialog({
   open: boolean;
   profile: Profile;
   onClose: () => void;
-  onSave: (p: Profile) => void;
+  /** Rejects with the server's message (e.g. "Email already in use.") */
+  onSave: (p: Profile) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(profile);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   // Start each edit from the saved profile.
   if (open !== wasOpen) {
@@ -47,12 +51,19 @@ export function EditProfileDialog({
     }
   }
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (draft.name.trim().length < 2) return setError("Enter your full name as on your photo ID");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) return setError("Enter a valid email address");
     if (draft.city.trim().length < 2) return setError("Enter your city");
-    onSave({ name: draft.name.trim(), email: draft.email.trim(), city: draft.city.trim() });
+    setBusy(true);
+    try {
+      await onSave({ name: draft.name.trim(), email: draft.email.trim(), city: draft.city.trim() });
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -80,20 +91,30 @@ export function EditProfileDialog({
         </label>
         <Input id="profile-city" value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} className={field} autoComplete="address-level2" />
         {error && <ErrorText>{error}</ErrorText>}
-        <button type="submit" className={primary}>
-          Save Changes
+        <button type="submit" disabled={busy} className={primary}>
+          {busy ? "Saving…" : "Save Changes"}
         </button>
       </form>
     </Dialog>
   );
 }
 
-export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ChangePasswordDialog({
+  open,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Rejects with the server's message (e.g. "Wrong password.") */
+  onSubmit: (current: string, next: string) => Promise<void>;
+}) {
   const empty = { current: "", next: "", confirm: "" };
   const [values, setValues] = useState(empty);
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -110,14 +131,22 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     { ok: /\d/.test(values.next), text: "At least one number" },
   ];
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!values.current) return setError("Enter your current password");
     if (!rules.every((r) => r.ok)) return setError("New password doesn't meet the requirements");
     if (values.next === values.current) return setError("New password must be different from the current one");
     if (values.next !== values.confirm) return setError("Passwords don't match");
     setError(null);
-    setDone(true);
+    setBusy(true);
+    try {
+      await onSubmit(values.current, values.next);
+      setDone(true);
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const type = show ? "text" : "password";
@@ -130,7 +159,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
             <CheckCircle2 className="size-6" aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-base font-semibold text-slate-900">Password updated</h2>
-          <p className="mt-1.5 text-sm text-slate-500">Use your new password the next time you sign in on any device.</p>
+          <p className="mt-1.5 text-sm text-slate-500">Other devices were signed out. Use your new password the next time you sign in there.</p>
           <button type="button" onClick={onClose} className={primary}>
             Done
           </button>
@@ -191,8 +220,8 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
             autoComplete="new-password"
           />
           {error && <ErrorText>{error}</ErrorText>}
-          <button type="submit" className={primary}>
-            Update Password
+          <button type="submit" disabled={busy} className={primary}>
+            {busy ? "Updating…" : "Update Password"}
           </button>
         </form>
       )}

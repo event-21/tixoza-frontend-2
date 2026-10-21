@@ -58,6 +58,7 @@ export function toEventCard(e: ApiEventCard): EventCardData {
     startsAt: e.start_at,
     price: e.price,
     image: e.image ?? PLACEHOLDER_IMAGE,
+    uuid: e.id,
   };
 }
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, Heart, ListFilter, MapPin } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { formatTime } from "@/data/eventDetails";
-import { CURRENT_USER } from "@/data/checkout";
+import { useToggleSaved } from "@/lib/attendeeQueries";
 import type { SavedEvent } from "@/data/saved";
 import {
   DropdownMenu,
@@ -101,8 +101,10 @@ function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => voi
   );
 }
 
-export function SavedEventsView({ events }: { events: SavedEvent[] }) {
+/** `events[].id` is the event UUID the saved API expects. */
+export function SavedEventsView({ events, userName }: { events: SavedEvent[]; userName: string }) {
   const [saved, setSaved] = useState(events);
+  const toggle = useToggleSaved();
   const [filter, setFilter] = useState<FilterId>("all");
   const [sort, setSort] = useState<SortId>("soonest");
   const [removed, setRemoved] = useState<SavedEvent | null>(null);
@@ -111,15 +113,24 @@ export function SavedEventsView({ events }: { events: SavedEvent[] }) {
   const list = saved.filter(active.match).sort(SORTERS[sort]);
   const count = saved.length;
 
+  // Optimistic: the card goes at once; a failed request puts it back.
   const remove = (event: SavedEvent) => {
     setSaved((prev) => prev.filter((e) => e.id !== event.id));
     setRemoved(event);
+    toggle.mutate(
+      { eventId: event.id, saved: true },
+      { onError: () => setSaved((prev) => (prev.some((e) => e.id === event.id) ? prev : [...prev, event])) },
+    );
   };
   const undo = () => {
     if (!removed) return;
     const restored = removed;
     setSaved((prev) => [...prev, restored]);
     setRemoved(null);
+    toggle.mutate(
+      { eventId: restored.id, saved: false },
+      { onError: () => setSaved((prev) => prev.filter((e) => e.id !== restored.id)) },
+    );
   };
 
   return (
@@ -141,9 +152,7 @@ export function SavedEventsView({ events }: { events: SavedEvent[] }) {
         </nav>
         <p className="hidden sm:flex h-6 items-center gap-2 rounded-full bg-[#FDECF2] px-3 text-xs font-medium text-slate-900">
           <span className="size-1.5 rounded-full bg-brand-deep" aria-hidden="true" />
-          Curated for {CURRENT_USER.name}
-          <span className="size-1 rounded-full bg-rose-200" aria-hidden="true" />
-          <span className="text-[10px] font-normal text-slate-600">Ahmedabad Region</span>
+          Curated for {userName}
         </p>
       </div>
 

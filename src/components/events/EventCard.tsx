@@ -3,6 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { Heart, MapPin, ArrowRight } from "lucide-react";
+import { useSavedIds, useToggleSaved } from "@/lib/attendeeQueries";
+import { requestLogin } from "@/lib/loginPrompt";
+import { useSignedIn } from "@/lib/session";
 import {
   categoryMeta,
   formatCardDate,
@@ -18,7 +21,20 @@ interface EventCardProps {
 }
 
 /** Event tile used by "Event You'll Love" on home and the events listing grid. */
-export function EventCard({ event, liked = false, onToggleLike }: EventCardProps) {
+export function EventCard({ event, liked: likedProp = false, onToggleLike }: EventCardProps) {
+  // API events save to the account; mock events keep the caller's local state.
+  const signedIn = useSignedIn();
+  const savedIds = useSavedIds();
+  const toggle = useToggleSaved();
+  const apiSaved = !!event.uuid && savedIds.has(event.uuid);
+  const pendingSave = toggle.isPending ? !toggle.variables?.saved : null;
+  const liked = event.uuid ? (pendingSave ?? apiSaved) : likedProp;
+  const handleLike = () => {
+    if (!event.uuid) return onToggleLike?.();
+    if (!signedIn) return requestLogin();
+    toggle.mutate({ eventId: event.uuid, saved: apiSaved });
+  };
+
   return (
     <div className="relative w-full bg-white rounded-xl shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group">
       {/* Whole card opens the detail page; heart and Book Now sit above this layer */}
@@ -48,7 +64,8 @@ export function EventCard({ event, liked = false, onToggleLike }: EventCardProps
         {/* Favorite Heart Button */}
         <button
           type="button"
-          onClick={onToggleLike}
+          onClick={handleLike}
+          disabled={toggle.isPending}
           aria-label={liked ? "Remove from saved events" : "Save event"}
           aria-pressed={liked}
           className="z-[2] size-7 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"

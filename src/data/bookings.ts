@@ -41,6 +41,10 @@ export interface Booking {
   tab: BookingTab;
   refund?: number;
   event: EventDetail;
+  /** API orders: the gate pass page for this order */
+  passHref?: string;
+  /** API orders: QR content (first ticket UUID) */
+  qrValue?: string;
 }
 
 /** Resolves bookings and buckets them by date (cancelled always wins). */
@@ -75,4 +79,5 @@ export function getBookings(now = Date.now()): Booking[] {
 }
 
 /** Attendee name + passes are encoded the same way as the confirmation QR */
-export const ticketQrValue = (b: Pick<Booking, "bookingId" | "eventId">) => `TIXOZA|${b.bookingId}|${b.eventId}`;
+export const ticketQrValue = (b: Pick<Booking, "bookingId" | "eventId" | "qrValue">) =>
+  b.qrValue ?? `TIXOZA|${b.bookingId}|${b.eventId}`;

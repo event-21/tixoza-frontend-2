@@ -34,13 +34,21 @@ import {
   Wallet,
   AlarmClock,
 } from "lucide-react";
-import { ACCOUNT, ALERT_PREFS, DEVICE_SESSIONS, type AlertPref, type NextPass } from "@/data/account";
+import { useQueryClient } from "@tanstack/react-query";
+import { ALERT_PREFS, DEVICE_SESSIONS, type AlertPref, type NextPass } from "@/data/account";
+import type { Profile as ApiProfile } from "@/lib/api/auth";
+import { changePassword, updateMe } from "@/lib/api/attendee";
+import { ME_QUERY_KEY } from "@/lib/session";
 import { ChangePasswordDialog, DeleteAccountDialog, EditProfileDialog, GateProtocolDialog, type Profile } from "./AccountDialogs";
 
 const ist = (opts: Intl.DateTimeFormatOptions) => (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", ...opts }).format(new Date(iso));
 const monthShort = ist({ month: "short" });
 const dayNum = ist({ day: "numeric" });
+const monthYear = ist({ month: "short", year: "numeric" });
+const fullDate = ist({ day: "numeric", month: "short", year: "numeric" });
+
+const MEMBER_LABEL = "TixOza Member";
 
 const SECTIONS = [
   { id: "personal", label: "Personal Details", icon: IdCard },
@@ -57,11 +65,14 @@ const ALERT_ICONS: Record<AlertPref["id"], React.ElementType> = {
 };
 
 interface AccountViewProps {
+  user: ApiProfile;
   summary: { activeTickets: number; savedEvents: number; nextPass: NextPass | null };
 }
 
-export function AccountView({ summary }: AccountViewProps) {
-  const [profile, setProfile] = useState<Profile>({ name: ACCOUNT.name, email: ACCOUNT.email, city: ACCOUNT.city });
+export function AccountView({ user, summary }: AccountViewProps) {
+  const queryClient = useQueryClient();
+  const profile: Profile = { name: user.name || user.email.split("@")[0], email: user.email, city: user.city ?? "" };
+  const phone = user.phone || "Not added";
   const [alerts, setAlerts] = useState(() => Object.fromEntries(ALERT_PREFS.map((a) => [a.id, a.enabled])) as Record<AlertPref["id"], boolean>);
   const [sessions, setSessions] = useState(DEVICE_SESSIONS);
   const [active, setActive] = useState<SectionId>("personal");
@@ -133,7 +144,7 @@ export function AccountView({ summary }: AccountViewProps) {
         </div>
         <span className="flex h-[30px] w-fit shrink-0 items-center gap-2 rounded-full bg-[#FFF0F4] px-4 text-xs font-semibold text-brand-accent">
           <BadgeCheck className="size-4" aria-hidden="true" />
-          Tier: {ACCOUNT.memberTier}
+          {user.is_email_verified ? "Verified Account" : "Email not verified"}
         </span>
       </div>
 
@@ -150,20 +161,20 @@ export function AccountView({ summary }: AccountViewProps) {
             </div>
             <p className="mt-[11px] text-lg font-semibold leading-6 text-slate-900">{profile.name}</p>
             <span className="mx-auto mt-1.5 flex h-[18px] w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[10px] font-medium text-brand-deep">
-              {ACCOUNT.tier}
+              {MEMBER_LABEL}
             </span>
             <ul className="mt-5 space-y-1.5 rounded-xl bg-[#FFF2F2] px-3.5 py-3 text-left text-xs leading-4 text-slate-600">
               <li className="flex items-center gap-2">
                 <CalendarDays className="size-3.5 text-brand-accent" aria-hidden="true" />
-                Member since {ACCOUNT.memberSince}
+                Member since {monthYear(user.date_joined)}
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="size-3.5 text-brand-accent" aria-hidden="true" />
-                {profile.city}
+                {profile.city || "City not added"}
               </li>
               <li className="flex items-center gap-2 font-semibold text-slate-900">
                 <Ticket className="size-3.5 text-brand-accent" aria-hidden="true" />
-                {ACCOUNT.eventsAttended} Events Attended
+                {user.events_attended} {user.events_attended === 1 ? "Event" : "Events"} Attended
               </li>
             </ul>
             <button
@@ -270,7 +281,7 @@ export function AccountView({ summary }: AccountViewProps) {
               <IdentityCard
                 label="Email Address"
                 value={profile.email}
-                corner={<VerifiedPill />}
+                corner={user.is_email_verified ? <VerifiedPill /> : undefined}
                 meta={
                   <>
                     <Mail className="size-3.5 text-emerald-600" aria-hidden="true" />
@@ -280,8 +291,8 @@ export function AccountView({ summary }: AccountViewProps) {
               />
               <IdentityCard
                 label="Contact Phone"
-                value={ACCOUNT.phone}
-                corner={<VerifiedPill />}
+                value={phone}
+                corner={user.is_phone_verified ? <VerifiedPill /> : undefined}
                 meta={
                   <>
                     <MessageSquareText className="size-3.5 text-emerald-600" aria-hidden="true" />
@@ -317,7 +328,7 @@ export function AccountView({ summary }: AccountViewProps) {
               />
               <RecordCard
                 icon={Wallet}
-                pill={<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] leading-3 font-medium text-emerald-700">{ACCOUNT.paymentVerified}</span>}
+                pill={<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] leading-3 font-medium text-emerald-700">Razorpay Secured</span>}
                 title="Orders & Invoices"
                 text="Saved payment methods (UPI, Cards), billing addresses, and downloadable GST tax invoices."
                 href="/tickets"
@@ -398,7 +409,7 @@ export function AccountView({ summary }: AccountViewProps) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-base font-semibold leading-5 text-slate-900">Password</p>
-                <p className="mt-0.5 text-xs leading-4 text-slate-600">Last updated {ACCOUNT.passwordUpdated} (••••••••••••)</p>
+                <p className="mt-0.5 text-xs leading-4 text-slate-600">{user.password_changed_at ? `Last updated ${fullDate(user.password_changed_at)}` : "Never changed"} (••••••••••••)</p>
               </div>
               <button
                 type="button"
@@ -484,7 +495,7 @@ export function AccountView({ summary }: AccountViewProps) {
                   active tickets will be invalidated without a refund.
                 </p>
                 <p className="mt-[7px] text-xs font-semibold leading-4 text-slate-600">
-                  Requires 2-step OTP confirmation sent to your registered mobile number ({ACCOUNT.phone}).
+                  Requires 2-step OTP confirmation sent to your registered mobile number ({phone}).
                 </p>
               </div>
             </div>
@@ -512,14 +523,22 @@ export function AccountView({ summary }: AccountViewProps) {
         open={dialog === "edit"}
         profile={profile}
         onClose={() => setDialog(null)}
-        onSave={(p) => {
-          setProfile(p);
+        onSave={async (p) => {
+          const updated = await updateMe({ name: p.name, email: p.email, city: p.city });
+          queryClient.setQueryData(ME_QUERY_KEY, updated);
           setDialog(null);
           flash("Profile details updated.");
         }}
       />
-      <ChangePasswordDialog open={dialog === "password"} onClose={() => setDialog(null)} />
-      <DeleteAccountDialog open={dialog === "delete"} phone={ACCOUNT.phone} onClose={() => setDialog(null)} />
+      <ChangePasswordDialog
+        open={dialog === "password"}
+        onClose={() => setDialog(null)}
+        onSubmit={async (current, next) => {
+          await changePassword(current, next);
+          queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+        }}
+      />
+      <DeleteAccountDialog open={dialog === "delete"} phone={phone} onClose={() => setDialog(null)} />
       <GateProtocolDialog open={dialog === "protocol"} onClose={() => setDialog(null)} />
     </div>
   );

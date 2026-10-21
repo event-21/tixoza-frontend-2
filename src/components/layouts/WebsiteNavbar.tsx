@@ -20,10 +20,11 @@ import {
 } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
 import { CitySelectModal } from "@/components/ui/CitySelectModal";
-import { ACCOUNT, accountSummary } from "@/data/account";
+import { useOrders, useSavedEvents } from "@/lib/attendeeQueries";
 import { useQueryClient } from "@tanstack/react-query";
 import { logout } from "@/lib/api/auth";
 import { useCurrentUser, useSignedIn } from "@/lib/session";
+import { onLoginRequest } from "@/lib/loginPrompt";
 
 interface WebsiteNavbarProps {
   initialLoggedIn?: boolean;
@@ -40,6 +41,16 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"login" | "signup">("login");
+
+  // e.g. a signed-out user tapping a heart on an event card
+  useEffect(
+    () =>
+      onLoginRequest(() => {
+        setModalMode("login");
+        setIsLoginModalOpen(true);
+      }),
+    [],
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -401,7 +412,8 @@ interface UserMenuProps {
 }
 
 function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
-  const { activeTickets, savedEvents } = accountSummary();
+  const activeTickets = useOrders("upcoming").data?.count ?? 0;
+  const savedEvents = useSavedEvents().data?.length ?? 0;
   const items = [
     { href: "/account", label: "My Account", icon: CircleUserRound, active: pathname === "/account" },
     {
@@ -434,7 +446,7 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
         <div className="rounded-xl bg-[#FFF2F2] px-[11px] pt-3 pb-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-base font-semibold leading-5 text-slate-900">{user.name}</p>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 font-semibold text-brand-accent">{ACCOUNT.tier}</span>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 font-semibold text-brand-accent">Member</span>
           </div>
           <p className="mt-2 truncate text-xs leading-4 text-slate-600">{user.email}</p>
         </div>

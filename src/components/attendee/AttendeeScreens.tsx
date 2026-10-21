@@ -1,0 +1,104 @@
+"use client";
+
+// Client loaders for the signed-in pages: fetch with the user's token, adapt, and render the existing views.
+import React from "react";
+import { notFound } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { AccountView } from "@/components/account/AccountView";
+import { SavedEventsView } from "@/components/saved/SavedEventsView";
+import { GatePassView } from "@/components/tickets/GatePassView";
+import { TicketsView } from "@/components/tickets/TicketsView";
+import { ApiError } from "@/lib/api/client";
+import { orderToBooking, orderToPass, savedToSavedEvent, toNextPass } from "@/lib/api/attendeeAdapters";
+import { useOrder, useOrders, useRefundPreview, useSavedEvents } from "@/lib/attendeeQueries";
+import { useCurrentUser } from "@/lib/session";
+
+function Loading() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
+      <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
+    </div>
+  );
+}
+
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+      <h1 className="text-lg font-semibold text-slate-900">Couldn&apos;t load this page</h1>
+      <p className="mt-1 text-sm text-slate-500">Please check your connection and try again.</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-5 h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer"
+      >
+        Try again
+      </button>
+    </div>
+  );
+}
+
+const displayName = (user: { name: string; email: string } | undefined) => user?.name || user?.email.split("@")[0] || "you";
+
+export function AccountScreen() {
+  const me = useCurrentUser();
+  const upcoming = useOrders("upcoming");
+  const saved = useSavedEvents();
+
+  if (me.isError) return <LoadError onRetry={() => me.refetch()} />;
+  if (!me.data) return <Loading />;
+
+  const next = upcoming.data?.results
+    .map((o) => orderToBooking(o, "upcoming"))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  return (
+    <AccountView
+      user={me.data}
+      summary={{
+        activeTickets: upcoming.data?.count ?? 0,
+        savedEvents: saved.data?.length ?? 0,
+        nextPass: toNextPass(next),
+      }}
+    />
+  );
+}
+
+export function SavedScreen() {
+  const me = useCurrentUser();
+  const saved = useSavedEvents();
+  if (saved.isError) return <LoadError onRetry={() => saved.refetch()} />;
+  if (!saved.data) return <Loading />;
+  return <SavedEventsView events={saved.data.map(savedToSavedEvent)} userName={displayName(me.data)} />;
+}
+
+export function TicketsScreen() {
+  const me = useCurrentUser();
+  const upcoming = useOrders("upcoming");
+  const past = useOrders("past");
+  const cancelled = useOrders("cancelled");
+  const queries = [upcoming, past, cancelled];
+
+  if (queries.some((q) => q.isError)) return <LoadError onRetry={() => queries.forEach((q) => q.refetch())} />;
+  if (!upcoming.data || !past.data || !cancelled.data) return <Loading />;
+
+  const bookings = [
+    ...upcoming.data.results.map((o) => orderToBooking(o, "upcoming")),
+    ...past.data.results.map((o) => orderToBooking(o, "past")),
+    ...cancelled.data.results.map((o) => orderToBooking(o, "cancelled")),
+  ];
+  return <TicketsView bookings={bookings} userName={displayName(me.data)} />;
+}
+
+/** `ticket` (1-based) picks a pass when the order has several tickets. */
+export function GatePassScreen({ orderCode, ticket }: { orderCode: string; ticket: number }) {
+  const order = useOrder(orderCode);
+  const preview = useRefundPreview(orderCode, !!order.data?.can_cancel);
+
+  if (order.error instanceof ApiError && order.error.status === 404) notFound();
+  if (order.isError) return <LoadError onRetry={() => order.refetch()} />;
+  if (!order.data) return <Loading />;
+
+  const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
+  const pass = orderToPass(order.data, Math.max(0, ticket - 1), refund);
+  if (!pass) notFound();
+  return <GatePassView pass={pass} showPreview={false} />;
+}
