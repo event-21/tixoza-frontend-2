@@ -8,12 +8,16 @@ import { TrendingNearYou } from "@/components/home/TrendingNearYou";
 import { listEvents, listTrending, toEventCard } from "@/lib/api/events";
 import type { ApiEventCard } from "@/lib/api/types";
 
+/** yyyy-mm-dd in India, for the API's date_from */
+const todayIst = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
 /** A failed section shouldn't take the whole home page down. */
 const orEmpty = (p: Promise<ApiEventCard[]>) => p.catch(() => [] as ApiEventCard[]);
 
 export default async function HomePage() {
   const [events, trending] = await Promise.all([
-    orEmpty(listEvents({ ordering: "start_at", page_size: 8 }).then((r) => r.results)),
+    // Upcoming only: the list API also returns events that have already ended.
+    orEmpty(listEvents({ ordering: "start_at", date_from: todayIst(), page_size: 8 }).then((r) => r.results)),
     orEmpty(listTrending().then((r) => r.results)),
   ]);
   const cards = events.map(toEventCard);

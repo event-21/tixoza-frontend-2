@@ -53,6 +53,12 @@ interface ApiOptions extends Omit<RequestInit, "body"> {
 }
 
 async function send(path: string, { query, body, revalidate, headers, auth, ...init }: ApiOptions, access: string | null) {
+  if (env.NEXT_PUBLIC_API_MOCK) {
+    // Loaded only in mock mode, so the fake dataset stays out of normal bundles' hot path.
+    const { handleMock } = await import("./mock/handler");
+    const mock = await handleMock(apiUrl(path, query), init.method ?? "GET", body, auth && access ? `Bearer ${access}` : undefined);
+    return { res: { ok: mock.status < 400, status: mock.status }, data: mock.data };
+  }
   const res = await fetch(apiUrl(path, query), {
     ...init,
     headers: {

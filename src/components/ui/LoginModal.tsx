@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
+import { ME_QUERY_KEY } from "@/lib/session";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -113,8 +114,13 @@ export function LoginModal({
     setBusy(true);
     try {
       if (mode === "login") {
+        // Drop any previous user's data before the new tokens enable the account queries;
+        // clearing afterwards would orphan the fetches the login just started.
+        queryClient.removeQueries({ queryKey: ["attendee"] });
+        queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
         await login(email.trim(), password, rememberMe);
-        queryClient.clear();
+        // Public lists carry the per-user is_saved flag.
+        queryClient.invalidateQueries({ queryKey: ["events"] });
         onSuccess?.();
         close();
       } else if (mode === "signup") {

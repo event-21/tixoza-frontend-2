@@ -33,7 +33,9 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
   const rules = pricingRules(event);
   const maxQty = maxFor(tier);
   const { subtotal, platformFee, taxes, total } = priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, null, rules);
-  const lowestPrice = Math.min(...event.tiers.map((t) => t.price));
+  // Sold-out or closed tiers don't count towards "Tickets from".
+  const buyable = event.tiers.filter((t) => !t.unavailableReason);
+  const lowestPrice = Math.min(...(buyable.length ? buyable : event.tiers).map((t) => t.price));
   const checkoutHref = `/checkout?event=${encodeURIComponent(event.id)}&tier=${tier.id}&qty=${quantity}`;
   const blocked = tier.unavailableReason;
 
