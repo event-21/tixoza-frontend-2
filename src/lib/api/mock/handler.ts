@@ -18,6 +18,14 @@ export interface MockResponse {
   data: unknown;
 }
 
+interface MockSession {
+  id: string;
+  user_agent: string;
+  ip_address: string | null;
+  created_at: string;
+  last_used_at: string;
+}
+
 interface MockState {
   password: string;
   profile: ReturnType<typeof buildProfile>;
@@ -27,10 +35,35 @@ interface MockState {
   cancelled: string[];
   revokedRefresh: string[];
   tokenSeq: number;
+  /** Signed-in devices that are still active */
+  sessions: MockSession[];
+  /** Token sequence number → session it belongs to. Tokens missing here predate sessions and stay valid. */
+  tokenSessions: Record<number, string>;
 }
 
 const STORAGE_KEY = "tixoza-mock-state";
 let state: MockState | null = null;
+
+/** Two other devices so the "Signed-in devices" list and its sign-out buttons have something to show. */
+function seedSessions(): MockSession[] {
+  return [
+    {
+      id: "5b2f0c7e-3a1d-4e8b-9c6f-1d2e3f4a5b6c",
+      user_agent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      ip_address: "49.36.12.7",
+      created_at: istAt(-6, 9),
+      last_used_at: istAt(-1, 20),
+    },
+    {
+      id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+      ip_address: "103.21.4.88",
+      created_at: istAt(-8, 21),
+      last_used_at: istAt(-4, 8),
+    },
+  ];
+}
 
 function freshState(): MockState {
   return {
@@ -41,6 +74,8 @@ function freshState(): MockState {
     cancelled: [],
     revokedRefresh: [],
     tokenSeq: 1,
+    sessions: seedSessions(),
+    tokenSessions: {},
   };
 }
 
@@ -84,10 +119,70 @@ const badToken = () =>
     messages: [{ token_class: "AccessToken", token_type: "access", message: "Token is invalid" }],
   });
 
-function issueTokens(s: MockState) {
+const sessionRevoked = () => fail(401, { detail: "Session has been signed out.", code: "session_revoked" });
+
+/** A token pair for `sessionId`; refreshes pass the same session, logins a new one. */
+function issueTokens(s: MockState, sessionId: string) {
   s.tokenSeq += 1;
+  s.tokenSessions[s.tokenSeq] = sessionId;
   persist();
   return { access: `mock-access-${s.tokenSeq}`, refresh: `mock-refresh-${s.tokenSeq}` };
+}
+
+/** Every login (and password change) starts a session for the device making the request. */
+function startSession(s: MockState) {
+  const now = new Date().toISOString();
+  const session: MockSession = {
+    id: crypto.randomUUID(),
+    user_agent: typeof navigator === "undefined" ? "Node.js" : navigator.userAgent,
+    ip_address: "127.0.0.1",
+    created_at: now,
+    last_used_at: now,
+  };
+  s.sessions.unshift(session);
+  return session.id;
+}
+
+/** Session behind a mock token: undefined = issued before sessions existed (still valid), null = signed out. */
+function sessionOfToken(s: MockState, token: string | undefined, prefix: "mock-access-" | "mock-refresh-") {
+  if (!token?.startsWith(prefix)) return undefined;
+  const id = s.tokenSessions[Number(token.slice(prefix.length))];
+  if (id === undefined) return undefined;
+  return s.sessions.find((x) => x.id === id) ?? null;
+}
+
+const asText = (v: number | string | null) => (v === null ? null : String(v));
+
+/** Ticket detail = an order-detail ticket plus its order and event fields. */
+function findTicket(orders: ReturnType<typeof buildOrders>, uuid: string) {
+  for (const { detail: o } of orders) {
+    const t = o.tickets.find((x) => x.uuid === uuid);
+    if (!t) continue;
+    const scanned = t.pass_status === "scanned";
+    const voided = t.status === "voided";
+    return {
+      id: `ticket-${t.uuid}`,
+      ticket_type: t.ticket_type,
+      ticket_name: t.name ?? "Ticket",
+      price: t.price,
+      buyer_email: o.buyer_email,
+      uuid: t.uuid,
+      checked_in: scanned,
+      checked_in_at: scanned ? o.event_details.start_at : null,
+      status: t.status,
+      pass_status: t.pass_status,
+      voided_at: voided ? istAt(-1, 12) : null,
+      voided_reason: voided ? (o.status === "refunded" ? "Order refunded" : "Cancelled") : "",
+      is_valid: t.pass_status === "valid",
+      order_code: o.order_code,
+      order_status: o.status,
+      buyer_name: o.buyer_name,
+      organizer_name: orders.find((x) => x.detail.order_code === o.order_code)?.list.organizer_name ?? "",
+      // The real endpoint sends coordinates as strings ("19.004700").
+      event_details: { ...o.event_details, venue: { ...o.event_details.venue, latitude: asText(o.event_details.venue.latitude), longitude: asText(o.event_details.venue.longitude) } },
+    };
+  }
+  return null;
 }
 
 const toCard = (e: ApiEventDetail, savedSlugs: Set<string>): ApiEventCard => ({
@@ -169,9 +264,15 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
   const input = (body ?? {}) as Record<string, string>;
 
   const bearer = authorization?.replace(/^Bearer /, "");
-  const authed = !!bearer && bearer.startsWith("mock-access-");
+  const tokenSession = sessionOfToken(s, bearer, "mock-access-");
+  const authed = !!bearer && bearer.startsWith("mock-access-") && tokenSession !== null;
   const savedSlugs = new Set(authed ? s.saved.map((x) => x.slug) : []);
-  const requireAuth = () => (!bearer ? notAuthed() : !authed ? badToken() : null);
+  const requireAuth = () => (!bearer ? notAuthed() : tokenSession === null ? sessionRevoked() : !authed ? badToken() : null);
+  if (authed && tokenSession) {
+    // The real API updates this at most every 5 minutes.
+    tokenSession.last_used_at = new Date().toISOString();
+    persist();
+  }
 
   const orders = buildOrders(events).map((o) =>
     s.cancelled.includes(o.list.order_code)
@@ -255,19 +356,48 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     if (input.email.toLowerCase() === MOCK_UNVERIFIED_EMAIL) return fail(401, { detail: "Please verify your email address before logging in." });
     if (input.email.toLowerCase() !== s.profile.email.toLowerCase() || input.password !== s.password)
       return fail(401, { detail: "No active account found with the given credentials" });
-    return ok(issueTokens(s));
+    return ok(issueTokens(s, startSession(s)));
   }
   if (path === "accounts/token/refresh/" && method === "POST") {
     const r = input.refresh ?? "";
     if (!r.startsWith("mock-refresh-")) return fail(401, { detail: "Token is invalid", code: "token_not_valid" });
+    const session = sessionOfToken(s, r, "mock-refresh-");
+    if (session === null) return sessionRevoked();
     if (s.revokedRefresh.includes(r)) return fail(401, { detail: "Token is blacklisted", code: "token_not_valid" });
     s.revokedRefresh.push(r);
-    return ok(issueTokens(s));
+    // Pre-session tokens get a session on refresh so the device shows up from now on.
+    return ok(issueTokens(s, session?.id ?? startSession(s)));
   }
   if (path === "accounts/logout/" && method === "POST") {
     if (input.refresh) s.revokedRefresh.push(input.refresh);
+    // Logout also signs the session out, so the access token stops working at once.
+    const session = sessionOfToken(s, input.refresh, "mock-refresh-") ?? tokenSession;
+    if (session) s.sessions = s.sessions.filter((x) => x.id !== session.id);
     persist();
     return ok({ detail: "Successfully logged out." });
+  }
+  if (path === "accounts/sessions/") {
+    const denied = requireAuth();
+    if (denied) return denied;
+    if (method === "DELETE") {
+      const before = s.sessions.length;
+      s.sessions = s.sessions.filter((x) => x.id === tokenSession?.id);
+      persist();
+      return ok({ revoked: before - s.sessions.length });
+    }
+    const list = [...s.sessions]
+      .sort((a, b) => b.last_used_at.localeCompare(a.last_used_at))
+      .map((x) => ({ ...x, is_current: x.id === tokenSession?.id }));
+    return ok(list);
+  }
+  if ((m = path.match(/^accounts\/sessions\/([^/]+)\/$/)) && method === "DELETE") {
+    const denied = requireAuth();
+    if (denied) return denied;
+    const id = decodeURIComponent(m[1]);
+    if (!s.sessions.some((x) => x.id === id)) return fail(404, { detail: "Not found." });
+    s.sessions = s.sessions.filter((x) => x.id !== id);
+    persist();
+    return ok(null, 204);
   }
   if (path === "accounts/register/" && method === "POST") {
     if (!input.email || !input.password)
@@ -276,8 +406,15 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     return ok({ id: "user-mock-new", email: input.email, name: input.name ?? "", phone: input.phone ?? null }, 201);
   }
   if (["accounts/password-reset/", "accounts/email-verify/resend/"].includes(path)) return ok({ detail: "Sent." });
-  if (path === "accounts/password-reset/confirm/" || path === "accounts/email-verify/confirm/")
-    return input.token === "mock" ? ok({ detail: "Done." }) : fail(400, { detail: "Invalid or expired token" });
+  if (path === "accounts/password-reset/confirm/" || path === "accounts/email-verify/confirm/") {
+    if (input.token !== "mock") return fail(400, { detail: "Invalid or expired token" });
+    // A password reset signs out every device.
+    if (path === "accounts/password-reset/confirm/") {
+      s.sessions = [];
+      persist();
+    }
+    return ok({ detail: "Done." });
+  }
   if (path === "accounts/me/") {
     const denied = requireAuth();
     if (denied) return denied;
@@ -294,7 +431,9 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     if (input.old_password !== s.password) return fail(400, { old_password: ["Wrong password."] });
     s.password = input.new_password;
     s.profile = { ...s.profile, password_changed_at: new Date().toISOString() };
-    return ok(issueTokens(s));
+    // Signs out every session, this one too; the new pair belongs to a fresh session.
+    s.sessions = [];
+    return ok(issueTokens(s, startSession(s)));
   }
 
   /* ---------- attendee ---------- */
@@ -365,6 +504,10 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     s.cancelled.push(o.list.order_code);
     persist();
     return ok({ order_code: o.list.order_code, status: "approved", refund_percentage: pct, estimated_refund: refund.toFixed(2), message: "Refund approved." }, 201);
+  }
+  if ((m = path.match(/^attendee\/tickets\/([^/]+)\/$/)) && method === "GET") {
+    const ticket = findTicket(orders, decodeURIComponent(m[1]).toLowerCase());
+    return ticket ? ok(ticket) : fail(404, { detail: "Not found." });
   }
   if (path === "attendee/book/" || path.match(/^attendee\/orders\/[^/]+\/pay\/$/))
     return fail(400, { detail: "Booking isn't available in mock mode yet." });

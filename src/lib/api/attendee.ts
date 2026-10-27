@@ -15,7 +15,10 @@ export type ProfileUpdate = Partial<Pick<Profile, "name" | "email" | "phone" | "
 export const updateMe = (patch: ProfileUpdate) =>
   apiFetch<Profile>("accounts/me/", { method: "PATCH", body: patch, auth: "required" });
 
-/** Other sessions are logged out; this one continues with the new token pair. */
+/**
+ * Signs out every session, this one included; the response's token pair belongs to a new session,
+ * so it replaces the stored pair (the old one now answers 401 session_revoked).
+ */
 export async function changePassword(oldPassword: string, newPassword: string) {
   const tokens = await apiFetch<{ access: string; refresh: string }>("accounts/password/change/", {
     method: "POST",
@@ -24,6 +27,33 @@ export async function changePassword(oldPassword: string, newPassword: string) {
   });
   if (tokens?.access && getTokens()) setTokens({ access: tokens.access, refresh: tokens.refresh });
 }
+
+/* ------------------------------------------------------------------ */
+/* Sessions (signed-in devices)                                         */
+/* ------------------------------------------------------------------ */
+
+export interface ApiSession {
+  id: string;
+  /** Raw browser string; parsed for display in sessionAdapters.ts */
+  user_agent: string;
+  ip_address: string | null;
+  created_at: string;
+  /** Updated at most every 5 minutes */
+  last_used_at: string;
+  /** The device making this request */
+  is_current: boolean;
+}
+
+/** Plain array (not paginated), most recently used first. Logins from before sessions existed aren't listed. */
+export const listSessions = () => apiFetch<ApiSession[]>("accounts/sessions/", { auth: "required" });
+
+/** 204. Revokes that device's access and refresh tokens at once; 404 if not yours or already signed out. */
+export const revokeSession = (id: string) =>
+  apiFetch<null>(`accounts/sessions/${encodeURIComponent(id)}/`, { method: "DELETE", auth: "required" });
+
+/** Signs out every device except this one; `revoked` can be 0. */
+export const revokeOtherSessions = () =>
+  apiFetch<{ revoked: number }>("accounts/sessions/", { method: "DELETE", auth: "required" });
 
 /* ------------------------------------------------------------------ */
 /* Saved events                                                         */
@@ -124,6 +154,25 @@ export interface ApiOrderTicket {
   checked_in?: boolean;
 }
 
+/** Same shape in order detail and ticket detail. Coordinates arrive as strings ("19.004700") from ticket detail. */
+export interface ApiEventDetails {
+  id: string;
+  title: string;
+  slug: string;
+  image: string | null;
+  start_at: string;
+  end_at: string;
+  timezone: string;
+  venue: {
+    venue: string;
+    address: string;
+    city: string;
+    country: string;
+    latitude: number | string | null;
+    longitude: number | string | null;
+  };
+}
+
 /** Per docs */
 export interface ApiOrderDetail {
   id: string;
@@ -136,16 +185,7 @@ export interface ApiOrderDetail {
   convenience_fee?: string;
   currency: string;
   event: string;
-  event_details: {
-    id: string;
-    title: string;
-    slug: string;
-    image: string | null;
-    start_at: string;
-    end_at: string;
-    timezone: string;
-    venue: { venue: string; address: string; city: string; country: string; latitude: number | null; longitude: number | null };
-  };
+  event_details: ApiEventDetails;
   items: ApiOrderItem[];
   tickets: ApiOrderTicket[];
   can_cancel: boolean;
@@ -154,6 +194,33 @@ export interface ApiOrderDetail {
 
 export const getOrder = (code: string) =>
   apiFetch<ApiOrderDetail>(`attendee/orders/${encodeURIComponent(code)}/`, { auth: "required" });
+
+/** One ticket with its order and event. The order-detail ticket fields plus the ones below. */
+export interface ApiTicketDetail {
+  id: string;
+  ticket_type: string;
+  ticket_name: string;
+  price: string;
+  buyer_email: string;
+  /** Also the QR value */
+  uuid: string;
+  checked_in: boolean;
+  checked_in_at: string | null;
+  status: "active" | "used" | "voided";
+  pass_status: PassStatus;
+  voided_at: string | null;
+  voided_reason: string;
+  is_valid: boolean;
+  order_code: string;
+  order_status: string;
+  buyer_name: string;
+  organizer_name: string;
+  event_details: ApiEventDetails;
+}
+
+/** `uuid` is the ticket's uuid (= its QR value). 404 if unknown or not in one of your orders. */
+export const getTicket = (uuid: string) =>
+  apiFetch<ApiTicketDetail>(`attendee/tickets/${encodeURIComponent(uuid)}/`, { auth: "required" });
 
 /** Per docs */
 export interface ApiRefundPreview {

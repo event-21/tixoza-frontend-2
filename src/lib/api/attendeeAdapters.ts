@@ -1,11 +1,12 @@
 // Maps attendee API responses onto the shapes the account, saved and tickets screens already render.
-import type { NextPass } from "@/data/account";
+import { formatDistanceStrict } from "date-fns";
+import type { DeviceSession, NextPass } from "@/data/account";
 import type { Booking, BookingTab } from "@/data/bookings";
 import { categoryMeta, formatCardDate } from "@/data/events";
 import type { EventDetail } from "@/data/eventDetails";
 import type { GatePass, PassState } from "@/data/passes";
 import type { SavedEvent, SavedGroup } from "@/data/saved";
-import type { ApiOrderDetail, ApiOrderListItem, ApiSavedEvent } from "./attendee";
+import type { ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket } from "./attendee";
 
 const PLACEHOLDER_IMAGE =
   "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop";
@@ -128,16 +129,28 @@ const TAB_FOR_STATE: Record<PassState, BookingTab> = {
   refunded: "cancelled",
 };
 
-/** One gate pass per ticket in the order; `index` picks the ticket. */
-export function orderToPass(o: ApiOrderDetail, index: number, refundAmount?: number): GatePass | null {
-  const ticket = o.tickets[index];
-  if (!ticket) return null;
-  const ed = o.event_details;
-  const state = PASS_STATE[ticket.pass_status] ?? "valid";
-  const uuid = ticket.uuid ?? ticket.id ?? `${o.order_code}-${index + 1}`;
-  const item = o.items.find((i) => i.ticket_type === ticket.ticket_type);
-  const tierName = ticket.ticket_type_name ?? ticket.name ?? item?.name ?? o.items[0]?.name ?? "Ticket";
-  const { latitude, longitude } = ed.venue;
+/** Coordinates come as numbers in order detail and as strings ("19.004700") in ticket detail. */
+function coordsOf(venue: ApiEventDetails["venue"]): [number, number] | undefined {
+  const lat = venue.latitude === null ? NaN : Number(venue.latitude);
+  const lng = venue.longitude === null ? NaN : Number(venue.longitude);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : undefined;
+}
+
+/** Shared by the order-based and ticket-based gate pass loaders. */
+function buildPass(p: {
+  ticket: Pick<ApiOrderTicket, "price" | "pass_status">;
+  uuid: string;
+  tierName: string;
+  orderCode: string;
+  attendee: string;
+  ed: ApiEventDetails;
+  qty: number;
+  total: number;
+  passHref: string;
+  refundAmount?: number;
+}): GatePass {
+  const { ed, tierName, uuid } = p;
+  const state = PASS_STATE[p.ticket.pass_status] ?? "valid";
   const event = eventShell({
     slug: ed.slug,
     title: ed.title,
@@ -147,36 +160,122 @@ export function orderToPass(o: ApiOrderDetail, index: number, refundAmount?: num
     venue: ed.venue.venue,
     address: ed.venue.address,
     city: joinUnique(ed.venue.city, ed.venue.country),
-    coords: latitude !== null && longitude !== null ? [latitude, longitude] : undefined,
+    coords: coordsOf(ed.venue),
   });
-  const qty = o.tickets.length;
   const booking: Booking = {
-    bookingId: o.order_code,
+    bookingId: p.orderCode,
     eventId: ed.slug,
     title: ed.title,
     image: ed.image ?? PLACEHOLDER_IMAGE,
     startsAt: ed.start_at,
     venueLine: joinUnique(ed.venue.venue, ed.venue.city),
     tierName,
-    qty,
-    ticketsLabel: `${qty} ${qty === 1 ? "Ticket" : "Tickets"}`,
-    total: money(o.total_amount),
+    qty: p.qty,
+    ticketsLabel: `${p.qty} ${p.qty === 1 ? "Ticket" : "Tickets"}`,
+    total: p.total,
     tab: TAB_FOR_STATE[state],
     event,
-    passHref: `/tickets/${encodeURIComponent(o.order_code)}`,
+    passHref: p.passHref,
     qrValue: uuid,
   };
   return {
     ticketId: uuid.slice(0, 8).toUpperCase(),
-    attendeeName: o.buyer_name || o.buyer_email,
+    attendeeName: p.attendee,
     tierName,
-    price: money(ticket.price),
+    price: money(p.ticket.price),
     passNote: `${tierName} Entry`,
     isVip: /vip/i.test(tierName),
     booking,
     event,
     state,
     qrValue: uuid,
+    refundAmount: p.refundAmount,
+  };
+}
+
+/** One gate pass per ticket in the order; `index` picks the ticket. */
+export function orderToPass(o: ApiOrderDetail, index: number, refundAmount?: number): GatePass | null {
+  const ticket = o.tickets[index];
+  if (!ticket) return null;
+  const item = o.items.find((i) => i.ticket_type === ticket.ticket_type);
+  return buildPass({
+    ticket,
+    uuid: ticket.uuid ?? ticket.id ?? `${o.order_code}-${index + 1}`,
+    tierName: ticket.ticket_type_name ?? ticket.name ?? item?.name ?? o.items[0]?.name ?? "Ticket",
+    orderCode: o.order_code,
+    attendee: o.buyer_name || o.buyer_email,
+    ed: o.event_details,
+    qty: o.tickets.length,
+    total: money(o.total_amount),
+    passHref: `/tickets/${encodeURIComponent(o.order_code)}`,
     refundAmount,
+  });
+}
+
+/** Gate pass from GET attendee/tickets/{uuid}/: covers this one ticket, so the total is its own price. */
+export function ticketToPass(t: ApiTicketDetail, refundAmount?: number): GatePass {
+  return buildPass({
+    ticket: t,
+    uuid: t.uuid,
+    tierName: t.ticket_name || "Ticket",
+    orderCode: t.order_code,
+    attendee: t.buyer_name || t.buyer_email,
+    ed: t.event_details,
+    qty: 1,
+    total: money(t.price),
+    passHref: `/tickets/${encodeURIComponent(t.uuid)}`,
+    refundAmount,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Sessions                                                             */
+/* ------------------------------------------------------------------ */
+
+/** Enough of a user-agent parser for "Chrome on Windows" / "Safari on iPhone"; first match wins. */
+const BROWSERS: [RegExp, string][] = [
+  [/EdgA?\//, "Edge"],
+  [/OPR\/|Opera/, "Opera"],
+  [/SamsungBrowser\//, "Samsung Internet"],
+  [/Firefox\/|FxiOS\//, "Firefox"],
+  [/Chrome\/|CriOS\//, "Chrome"],
+  [/Version\/[\d.]+.*Safari\//, "Safari"],
+];
+const SYSTEMS: [RegExp, string, DeviceSession["device"]][] = [
+  [/iPhone/, "iPhone", "phone"],
+  [/iPad/, "iPad", "phone"],
+  [/Android.*Mobile/, "Android phone", "phone"],
+  [/Android/, "Android tablet", "phone"],
+  [/Windows/, "Windows", "desktop"],
+  [/Mac OS X|Macintosh/, "macOS", "desktop"],
+  [/CrOS/, "ChromeOS", "desktop"],
+  [/Linux/, "Linux", "desktop"],
+];
+
+export function describeUserAgent(ua: string): { name: string; device: DeviceSession["device"] } {
+  const browser = BROWSERS.find(([re]) => re.test(ua))?.[1];
+  const system = SYSTEMS.find(([re]) => re.test(ua));
+  const device = system?.[2] ?? (/Mobile/.test(ua) ? "phone" : "desktop");
+  if (browser && system) return { name: `${browser} on ${system[1]}`, device };
+  return { name: browser ?? system?.[1] ?? "Unknown device", device };
+}
+
+export function sessionToDevice(s: ApiSession, now = Date.now()): DeviceSession {
+  const { name, device } = describeUserAgent(s.user_agent ?? "");
+  const lastUsed = Date.parse(s.last_used_at);
+  const activity = s.is_current
+    ? "Current Active Session"
+    : Number.isFinite(lastUsed)
+      ? now - lastUsed < 60_000
+        ? "Active just now"
+        : `Active ${formatDistanceStrict(lastUsed, now)} ago`
+      : "Last activity unknown";
+  return {
+    id: s.id,
+    name,
+    device,
+    location: s.ip_address ? `IP ${s.ip_address}` : "IP not recorded",
+    activity,
+    current: s.is_current,
   };
 }

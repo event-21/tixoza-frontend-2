@@ -22,7 +22,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-white text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased">
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads.
+          This only ignores attribute differences on <body> itself; mismatches inside it are still reported. */}
+      <body className="bg-white text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased" suppressHydrationWarning>
         {children}
       </body>
     </html>

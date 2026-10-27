@@ -9,8 +9,8 @@ import { SavedEventsView } from "@/components/saved/SavedEventsView";
 import { GatePassView } from "@/components/tickets/GatePassView";
 import { TicketsView } from "@/components/tickets/TicketsView";
 import { ApiError } from "@/lib/api/client";
-import { orderToBooking, orderToPass, savedToSavedEvent, toNextPass } from "@/lib/api/attendeeAdapters";
-import { useOrder, useOrders, useRefundPreview, useSavedEvents } from "@/lib/attendeeQueries";
+import { orderToBooking, orderToPass, savedToSavedEvent, ticketToPass, toNextPass } from "@/lib/api/attendeeAdapters";
+import { useOrder, useOrders, useRefundPreview, useSavedEvents, useTicket } from "@/lib/attendeeQueries";
 import { useCurrentUser } from "@/lib/session";
 
 function Loading() {
@@ -89,6 +89,21 @@ export function TicketsScreen() {
 }
 
 /** `ticket` (1-based) picks a pass when the order has several tickets. */
+/** Gate pass for one ticket by its uuid (QR value), from GET attendee/tickets/{uuid}/. */
+export function TicketPassScreen({ uuid }: { uuid: string }) {
+  const ticket = useTicket(uuid);
+  const t = ticket.data;
+  // The refund preview needs the order; only a live pass in a paid order can still be cancelled.
+  const preview = useRefundPreview(t?.order_code ?? "", t?.pass_status === "valid" && t.order_status === "paid");
+
+  if (ticket.error instanceof ApiError && ticket.error.status === 404) notFound();
+  if (ticket.isError) return <LoadError onRetry={() => ticket.refetch()} />;
+  if (!t) return <Loading />;
+
+  const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
+  return <GatePassView pass={ticketToPass(t, refund)} showPreview={false} />;
+}
+
 export function GatePassScreen({ orderCode, ticket }: { orderCode: string; ticket: number }) {
   const order = useOrder(orderCode);
   const preview = useRefundPreview(orderCode, !!order.data?.can_cancel);

@@ -80,6 +80,13 @@ async function send(path: string, { query, body, revalidate, headers, auth, ...i
   return { res, data };
 }
 
+/**
+ * 401 `{code: "session_revoked"}`: this device was signed out (from another device, logout, or a password
+ * change/reset). Refreshing can't help, so the caller drops the tokens instead.
+ */
+const isSessionRevoked = (status: number, data: unknown) =>
+  status === 401 && !!data && typeof data === "object" && (data as { code?: unknown }).code === "session_revoked";
+
 /** One refresh at a time, shared by every request that hit an expired token. */
 let refreshing: Promise<string | null> | null = null;
 
@@ -104,10 +111,12 @@ function refreshAccess(): Promise<string | null> {
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   let { res, data } = await send(path, options, options.auth ? (getTokens()?.access ?? null) : null);
 
-  if (res.status === 401 && options.auth === "required" && getTokens()) {
+  if (res.status === 401 && options.auth === "required" && getTokens() && !isSessionRevoked(res.status, data)) {
     const access = await refreshAccess();
     if (access) ({ res, data } = await send(path, options, access));
   }
+  // Signed out elsewhere: clearing the tokens flips useAuthStatus to signed-out, so RequireAuth shows the login prompt.
+  if (isSessionRevoked(res.status, data) && options.auth && getTokens()) setTokens(null);
   if (!res.ok) throw new ApiError(res.status, data);
   return data as T;
 }

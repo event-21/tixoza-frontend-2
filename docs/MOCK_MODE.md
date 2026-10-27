@@ -56,6 +56,16 @@ Signup, forgot password, resend verification — sab success dikhate hain (koi e
 
 Gate pass: `/tickets/TXL-MOCK-1001`, `/tickets/TXL-MOCK-1002?ticket=2`, …
 
+Ek ticket ka gate pass uske **uuid** se (`GET attendee/tickets/{uuid}/`):
+`/tickets/10010001-0000-4000-8000-000000000001` (Sunburn, valid), `/tickets/09500001-0000-4000-8000-000000000001` (Cricket, refunded).
+Galat uuid = 404 page.
+
+**Signed-in devices** (`GET` / `DELETE accounts/sessions/`): Account → Security & Login mein yeh device + 2 aur
+(Safari on iPhone, Chrome on Windows) dikhte hain. "Revoke Session" ek device, "Log Out All Other Sessions" baaki sab
+sign out karta hai. Password change / reset sab devices sign out karta hai; kisi sign-out device ki har call
+`401 session_revoked` deti hai aur app login par bhej deti hai. Mock on karne se pehle ka login list mein nahi aata —
+ek baar logout karke login karo.
+
 ## Kya kaam karta hai
 
 - Events list: search, city, category, date, price, sort, **pagination** (9 per page → scroll par baaki)

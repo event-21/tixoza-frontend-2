@@ -35,9 +35,12 @@ import {
   AlarmClock,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ALERT_PREFS, DEVICE_SESSIONS, type AlertPref, type NextPass } from "@/data/account";
+import { ALERT_PREFS, type AlertPref, type NextPass } from "@/data/account";
 import type { Profile as ApiProfile } from "@/lib/api/auth";
 import { changePassword, updateMe } from "@/lib/api/attendee";
+import { sessionToDevice } from "@/lib/api/attendeeAdapters";
+import { ApiError } from "@/lib/api/client";
+import { useRevokeOtherSessions, useRevokeSession, useSessions } from "@/lib/attendeeQueries";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { ChangePasswordDialog, DeleteAccountDialog, EditProfileDialog, GateProtocolDialog, type Profile } from "./AccountDialogs";
 
@@ -58,6 +61,11 @@ const SECTIONS = [
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"] | "delete";
 
+/** Sections hidden for now (with their menu links). Remove an id to show it again. */
+const HIDDEN_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(["alerts", "delete"]);
+const isShown = (id: SectionId) => !HIDDEN_SECTIONS.has(id);
+const MENU_SECTIONS = SECTIONS.filter((s) => isShown(s.id));
+
 const ALERT_ICONS: Record<AlertPref["id"], React.ElementType> = {
   reminders: AlarmClock,
   whatsapp: TabletSmartphone,
@@ -74,7 +82,10 @@ export function AccountView({ user, summary }: AccountViewProps) {
   const profile: Profile = { name: user.name || user.email.split("@")[0], email: user.email, city: user.city ?? "" };
   const phone = user.phone || "Not added";
   const [alerts, setAlerts] = useState(() => Object.fromEntries(ALERT_PREFS.map((a) => [a.id, a.enabled])) as Record<AlertPref["id"], boolean>);
-  const [sessions, setSessions] = useState(DEVICE_SESSIONS);
+  const sessionsQuery = useSessions();
+  const revokeOne = useRevokeSession();
+  const revokeOthers = useRevokeOtherSessions();
+  const sessions = sessionsQuery.data?.map((s) => sessionToDevice(s)) ?? [];
   const [active, setActive] = useState<SectionId>("personal");
   const [dialog, setDialog] = useState<"edit" | "password" | "delete" | "protocol" | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -88,7 +99,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
 
   // Highlight the menu entry for the section currently in view.
   useEffect(() => {
-    const els = [...SECTIONS.map((s) => s.id), "delete"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const els = [...MENU_SECTIONS.map((s) => s.id), "delete"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
@@ -190,7 +201,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
           <nav aria-label="Account menu" className={`${card} px-3 pt-[21px] pb-[11px]`}>
             <p className="px-3 text-[11px] font-medium uppercase leading-[14px] tracking-[0.08em] text-slate-600">Account Menu</p>
             <ul className="mt-2.5 space-y-1">
-              {SECTIONS.map((s) => {
+              {MENU_SECTIONS.map((s) => {
                 const on = active === s.id;
                 return (
                   <li key={s.id}>
@@ -216,16 +227,20 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 );
               })}
             </ul>
-            <div className="mx-3 mt-[9px] border-t border-slate-100" />
-            <button
-              type="button"
-              onClick={() => jump("delete")}
-              className="mt-1.5 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
-            >
-              <FileX2 className="size-4 shrink-0" aria-hidden="true" />
-              <span className="flex-1">Delete Account</span>
-              <ArrowRight className="size-4 text-brand-accent" aria-hidden="true" />
-            </button>
+            {isShown("delete") && (
+              <>
+                <div className="mx-3 mt-[9px] border-t border-slate-100" />
+                <button
+                  type="button"
+                  onClick={() => jump("delete")}
+                  className="mt-1.5 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
+                >
+                  <FileX2 className="size-4 shrink-0" aria-hidden="true" />
+                  <span className="flex-1">Delete Account</span>
+                  <ArrowRight className="size-4 text-brand-accent" aria-hidden="true" />
+                </button>
+              </>
+            )}
           </nav>
 
           <section aria-labelledby="stadium-title" className="rounded-2xl bg-[#FFF2F2] px-[13px] pt-[13px] pb-2.5">
@@ -362,6 +377,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             )}
           </section>
 
+          {isShown("alerts") && (
           <section id="alerts" aria-labelledby="alerts-title" className={sectionCard}>
             <h2 id="alerts-title" className={heading}>
               <Bell className="size-5 text-brand-accent" aria-hidden="true" />
@@ -396,6 +412,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               })}
             </ul>
           </section>
+          )}
 
           <section id="security" aria-labelledby="security-title" className={sectionCard}>
             <h2 id="security-title" className={heading}>
@@ -425,16 +442,34 @@ export function AccountView({ user, summary }: AccountViewProps) {
               {sessions.some((s) => !s.current) && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSessions((prev) => prev.filter((s) => s.current));
-                    flash("Signed out of all other devices.");
-                  }}
-                  className="text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
+                  disabled={revokeOthers.isPending}
+                  onClick={() =>
+                    revokeOthers.mutate(undefined, {
+                      onSuccess: ({ revoked }) =>
+                        flash(revoked ? `Signed out of ${revoked} other ${revoked === 1 ? "device" : "devices"}.` : "No other devices were signed in."),
+                      onError: (e) => flash(e instanceof ApiError ? e.message : "Couldn't sign out other devices. Try again."),
+                    })
+                  }
+                  className="text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer disabled:cursor-default disabled:opacity-60"
                 >
-                  Log Out All Other Sessions
+                  {revokeOthers.isPending ? "Signing out…" : "Log Out All Other Sessions"}
                 </button>
               )}
             </div>
+            {sessionsQuery.isPending && <p className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">Loading signed-in devices…</p>}
+            {sessionsQuery.isError && (
+              <p role="alert" className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">
+                Couldn&apos;t load your devices.{" "}
+                <button type="button" onClick={() => sessionsQuery.refetch()} className="font-semibold text-brand-accent hover:text-brand-deep cursor-pointer">
+                  Try again
+                </button>
+              </p>
+            )}
+            {sessionsQuery.isSuccess && sessions.length === 0 && (
+              <p className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">
+                No devices listed yet. Sign-ins from before device tracking started appear here after you next log in.
+              </p>
+            )}
             <ul className="mt-3.5 space-y-3">
               {sessions.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#FFF2F2] px-4 py-4 sm:h-[74px] sm:flex-nowrap sm:py-0">
@@ -463,13 +498,16 @@ export function AccountView({ user, summary }: AccountViewProps) {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSessions((prev) => prev.filter((x) => x.id !== s.id));
-                        flash(`${s.name} has been signed out.`);
-                      }}
-                      className="ml-[52px] h-[26px] shrink-0 rounded-full bg-white px-3 text-[10px] text-slate-700 sm:ml-0 shadow-2xs transition hover:text-brand-accent cursor-pointer"
+                      disabled={revokeOne.isPending && revokeOne.variables === s.id}
+                      onClick={() =>
+                        revokeOne.mutate(s.id, {
+                          onSuccess: () => flash(`${s.name} has been signed out.`),
+                          onError: (e) => flash(e instanceof ApiError ? e.message : `Couldn't sign out ${s.name}. Try again.`),
+                        })
+                      }
+                      className="ml-[52px] h-[26px] shrink-0 rounded-full bg-white px-3 text-[10px] text-slate-700 sm:ml-0 shadow-2xs transition hover:text-brand-accent cursor-pointer disabled:cursor-default disabled:opacity-60"
                     >
-                      Revoke Session
+                      {revokeOne.isPending && revokeOne.variables === s.id ? "Signing out…" : "Revoke Session"}
                     </button>
                   )}
                 </li>
@@ -477,6 +515,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             </ul>
           </section>
 
+          {isShown("delete") && (
           <section
             id="delete"
             aria-labelledby="delete-title"
@@ -507,6 +546,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               Delete Account
             </button>
           </section>
+          )}
         </div>
       </div>
 

@@ -6,8 +6,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getOrder,
   getRefundPreview,
+  getTicket,
   listOrders,
   listSaved,
+  listSessions,
+  revokeOtherSessions,
+  revokeSession,
   saveEvent,
   unsaveEvent,
   type OrderTab,
@@ -46,6 +50,34 @@ export function useOrders(tab: OrderTab) {
 
 export function useOrder(code: string) {
   return useQuery({ queryKey: ["attendee", "order", code], queryFn: () => getOrder(code), enabled: useSignedIn() && !!code });
+}
+
+/** A single ticket by its uuid (gate pass deep links). */
+export function useTicket(uuid: string) {
+  return useQuery({ queryKey: ["attendee", "ticket", uuid], queryFn: () => getTicket(uuid), enabled: useSignedIn() && !!uuid });
+}
+
+/* Signed-in devices. Kept under "attendee" so logout's queryClient.clear() drops them too. */
+const SESSIONS_KEY = ["attendee", "sessions"] as const;
+
+export function useSessions() {
+  return useQuery({ queryKey: SESSIONS_KEY, queryFn: listSessions, enabled: useSignedIn() });
+}
+
+export function useRevokeSession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => revokeSession(id),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+  });
+}
+
+export function useRevokeOtherSessions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: revokeOtherSessions,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+  });
 }
 
 /** Only refundable, still-cancellable orders have a preview; others answer 400. */

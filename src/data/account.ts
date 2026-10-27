@@ -54,11 +54,6 @@ export interface DeviceSession {
   current?: boolean;
 }
 
-export const DEVICE_SESSIONS: DeviceSession[] = [
-  { id: "web-mac", name: "Chrome on macOS", device: "desktop", location: "Ahmedabad, India", activity: "Current Active Session", current: true },
-  { id: "ios-15pro", name: "TixOZA App on iPhone 15 Pro", device: "phone", location: "Ahmedabad, India", activity: "Active 2 hours ago" },
-];
-
 /** Upcoming bookings, including the demo order placed through checkout, soonest first. */
 export function upcomingBookings(now = Date.now()): Booking[] {
   const demo = demoCheckoutBooking().booking;
