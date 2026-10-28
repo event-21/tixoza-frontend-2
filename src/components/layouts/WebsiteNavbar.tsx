@@ -467,8 +467,21 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
           ))}
         </div>
         <div className="my-[7px] border-t border-slate-100" />
-        <Link href="/account#security" role="menuitem" onClick={onClose} className={`${row} text-slate-700 hover:bg-rose-50 hover:text-brand-accent`}>
-          <Settings className="size-[18px] shrink-0 text-slate-600" aria-hidden="true" />
+        <Link
+          href="/account/settings"
+          role="menuitem"
+          onClick={onClose}
+          aria-current={pathname.startsWith("/account/settings") ? "page" : undefined}
+          className={`${row} ${
+            pathname.startsWith("/account/settings")
+              ? "bg-[#E7EFFF] font-semibold text-brand-accent"
+              : "text-slate-700 hover:bg-rose-50 hover:text-brand-accent"
+          }`}
+        >
+          <Settings
+            className={`size-[18px] shrink-0 ${pathname.startsWith("/account/settings") ? "text-brand-accent" : "text-slate-600"}`}
+            aria-hidden="true"
+          />
           Settings
         </Link>
         <div className="my-[7px] border-t border-slate-100" />

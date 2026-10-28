@@ -5,6 +5,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AccountView } from "@/components/account/AccountView";
+import { SettingsView } from "@/components/account/SettingsView";
 import { NotificationsView } from "@/components/notifications/NotificationsView";
 import { OrdersView } from "@/components/orders/OrdersView";
 import { NOTIFICATIONS } from "@/data/notifications";
@@ -104,6 +105,13 @@ export function OrdersScreen() {
 
   const orders = [...upcoming.data.results, ...past.data.results, ...cancelled.data.results].map(orderToPaymentOrder);
   return <OrdersView orders={orders} userName={displayName(me.data)} />;
+}
+
+export function SettingsScreen() {
+  const me = useCurrentUser();
+  if (me.isError) return <LoadError onRetry={() => me.refetch()} />;
+  if (!me.data) return <Loading />;
+  return <SettingsView user={me.data} />;
 }
 
 /** Notifications feed. Local data until the notifications API is live. */
