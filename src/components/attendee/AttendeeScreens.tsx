@@ -5,11 +5,12 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AccountView } from "@/components/account/AccountView";
+import { OrdersView } from "@/components/orders/OrdersView";
 import { SavedEventsView } from "@/components/saved/SavedEventsView";
 import { GatePassView } from "@/components/tickets/GatePassView";
 import { TicketsView } from "@/components/tickets/TicketsView";
 import { ApiError } from "@/lib/api/client";
-import { orderToBooking, orderToPass, savedToSavedEvent, ticketToPass, toNextPass } from "@/lib/api/attendeeAdapters";
+import { orderToBooking, orderToPass, orderToPaymentOrder, savedToSavedEvent, ticketToPass, toNextPass } from "@/lib/api/attendeeAdapters";
 import { useOrder, useOrders, useRefundPreview, useSavedEvents, useTicket } from "@/lib/attendeeQueries";
 import { useCurrentUser } from "@/lib/session";
 
@@ -86,6 +87,21 @@ export function TicketsScreen() {
     ...cancelled.data.results.map((o) => orderToBooking(o, "cancelled")),
   ];
   return <TicketsView bookings={bookings} userName={displayName(me.data)} />;
+}
+
+/** Orders / Payments: every order across the three order tabs. */
+export function OrdersScreen() {
+  const me = useCurrentUser();
+  const upcoming = useOrders("upcoming");
+  const past = useOrders("past");
+  const cancelled = useOrders("cancelled");
+  const queries = [upcoming, past, cancelled];
+
+  if (queries.some((q) => q.isError)) return <LoadError onRetry={() => queries.forEach((q) => q.refetch())} />;
+  if (!upcoming.data || !past.data || !cancelled.data) return <Loading />;
+
+  const orders = [...upcoming.data.results, ...past.data.results, ...cancelled.data.results].map(orderToPaymentOrder);
+  return <OrdersView orders={orders} userName={displayName(me.data)} />;
 }
 
 /** `ticket` (1-based) picks a pass when the order has several tickets. */

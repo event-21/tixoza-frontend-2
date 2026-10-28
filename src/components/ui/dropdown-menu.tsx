@@ -68,7 +68,7 @@ export const DropdownMenuContent: React.FC<any> = ({
     <div
       className={cn(
         "absolute z-[300] mt-2 w-56 rounded-md border border-neutral-200 bg-white p-1 shadow-md focus:outline-none animate-in fade-in-0 zoom-in-95 duration-100",
-        align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left",
+        align === "right" || align === "end" ? "right-0 origin-top-right" : "left-0 origin-top-left",
         className
       )}
       onClick={() => setOpen?.(false)}

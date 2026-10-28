@@ -93,7 +93,8 @@ export async function downloadTicketPdf(booking: Booking, attendeeName: string, 
 
 export interface CreditNote {
   noteNo: string;
-  ticketId: string;
+  /** Left out for order-level documents (Orders / Payments page) */
+  ticketId?: string;
   bookingId: string;
   eventTitle: string;
   attendeeName: string;
@@ -101,11 +102,35 @@ export interface CreditNote {
   amount: number;
   refundTo: string;
   reference: string;
-  /** "receipt" prints a payment receipt for an archived (expired) pass instead of a refund note */
-  kind?: "creditNote" | "receipt";
+  /** "receipt" prints a payment receipt for an archived (expired) pass instead of a refund note;
+   *  "invoice" a GST tax invoice for a paid order */
+  kind?: "creditNote" | "receipt" | "invoice";
+  /** Replaces the kind's default footnote */
+  footnote?: string;
 }
 
-/** One-page refund credit note for a refunded pass, or a payment receipt for an archived one. */
+const DOC_TEXT = {
+  creditNote: {
+    title: "Credit Note",
+    via: "Refunded to",
+    amount: "Amount refunded",
+    footnote: "The ticket's admission token has been invalidated. Refunds usually reflect within 5-7 working days.",
+  },
+  receipt: {
+    title: "Payment Receipt",
+    via: "Paid via",
+    amount: "Amount paid",
+    footnote: "The event has concluded and this pass is archived. Amount includes ticket price, platform fee and taxes.",
+  },
+  invoice: {
+    title: "GST Tax Invoice",
+    via: "Paid via",
+    amount: "Total paid (incl. GST)",
+    footnote: "Digitally stamped under Gujarat State GST (SGST 9% + CGST 9%). Valid as a tax receipt for attendees and registered enterprises.",
+  },
+};
+
+/** One-page refund credit note for a refunded pass, a payment receipt for an archived one, or an order's GST invoice. */
 export async function downloadCreditNotePdf(note: CreditNote) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a5" });
@@ -117,8 +142,8 @@ export async function downloadCreditNotePdf(note: CreditNote) {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  const receipt = note.kind === "receipt";
-  doc.text(receipt ? "Payment Receipt" : "Credit Note", 12, 13);
+  const text = DOC_TEXT[note.kind ?? "creditNote"];
+  doc.text(text.title, 12, 13);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.text(`No. ${note.noteNo}  •  TixOza`, 12, 20);
@@ -129,11 +154,11 @@ export async function downloadCreditNotePdf(note: CreditNote) {
   doc.text(doc.splitTextToSize(note.eventTitle, W - 24), 12, 38);
 
   const rows: [string, string][] = [
-    ["Ticket ID", note.ticketId],
+    ...(note.ticketId ? [["Ticket ID", note.ticketId] as [string, string]] : []),
     ["Order ID", note.bookingId],
     ["Attendee", note.attendeeName],
     ["Ticket tier", note.tierName],
-    [receipt ? "Paid via" : "Refunded to", note.refundTo],
+    [text.via, note.refundTo],
     ["Reference", note.reference],
   ];
   doc.setFontSize(10);
@@ -150,19 +175,17 @@ export async function downloadCreditNotePdf(note: CreditNote) {
   doc.line(12, 104, W - 12, 104);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
-  doc.text(receipt ? "Amount paid" : "Amount refunded", 12, 114);
+  doc.text(text.amount, 12, 114);
   doc.setTextColor(199, 63, 80);
   doc.text(inr(note.amount), W - 12, 114, { align: "right" });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(100, 116, 139);
-  const footnote = receipt
-    ? "The event has concluded and this pass is archived. Amount includes ticket price, platform fee and taxes."
-    : "The ticket's admission token has been invalidated. Refunds usually reflect within 5-7 working days.";
-  doc.text(footnote, 12, 128, {
+  doc.text(note.footnote ?? text.footnote, 12, 128, {
     maxWidth: W - 24,
   });
 
-  doc.save(`TixOza-${receipt ? "Receipt" : "CreditNote"}-${note.ticketId}.pdf`);
+  const file = { creditNote: "CreditNote", receipt: "Receipt", invoice: "Invoice" }[note.kind ?? "creditNote"];
+  doc.save(`TixOza-${file}-${note.ticketId ?? note.noteNo}.pdf`);
 }

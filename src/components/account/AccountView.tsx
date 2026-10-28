@@ -346,7 +346,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 pill={<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] leading-3 font-medium text-emerald-700">Razorpay Secured</span>}
                 title="Orders & Invoices"
                 text="Saved payment methods (UPI, Cards), billing addresses, and downloadable GST tax invoices."
-                href="/tickets"
+                href="/account/orders"
                 cta="Manage Payments"
               />
             </div>

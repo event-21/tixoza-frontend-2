@@ -1,9 +1,10 @@
 // Maps attendee API responses onto the shapes the account, saved and tickets screens already render.
-import { formatDistanceStrict } from "date-fns";
+import { format, formatDistanceStrict } from "date-fns";
 import type { DeviceSession, NextPass } from "@/data/account";
 import type { Booking, BookingTab } from "@/data/bookings";
-import { categoryMeta, formatCardDate } from "@/data/events";
+import { categoryMeta, formatCardDate, formatPrice } from "@/data/events";
 import type { EventDetail } from "@/data/eventDetails";
+import type { PaymentOrder } from "@/data/orders";
 import type { GatePass, PassState } from "@/data/passes";
 import type { SavedEvent, SavedGroup } from "@/data/saved";
 import type { ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket } from "./attendee";
@@ -277,5 +278,83 @@ export function sessionToDevice(s: ApiSession, now = Date.now()): DeviceSession 
     location: s.ip_address ? `IP ${s.ip_address}` : "IP not recorded",
     activity,
     current: s.is_current,
+  };
+}
+
+/** Why an unpaid order in the cancelled tab didn't go through */
+const UNPAID_REASON: Record<string, string> = {
+  cancelled: "Order Cancelled",
+  expired: "Reservation Expired",
+  failed: "Payment Failed",
+};
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "user_cancel" → "Cancelled by You"; unknown types are just humanised */
+const REFUND_TYPE: Record<string, string> = { user_cancel: "Cancelled by You" };
+
+/**
+ * Orders / Payments card. The list API has no payment method, invoice number or failure reason,
+ * so those lines fall back to what the order itself says.
+ */
+export function orderToPaymentOrder(o: ApiOrderListItem): PaymentOrder {
+  const qty = o.quantity || o.items.reduce((n, i) => n + i.quantity, 0);
+  const refunded = o.status === "refunded" || o.refund_amount !== null;
+  const status = o.status === "paid" && !refunded ? "paid" : refunded ? "refunded" : "failed";
+  const concluded = new Date(o.event_end_at || o.event_start_at).getTime() < Date.now();
+  const tiers = o.ticket_summary || o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ");
+  const itemsTotal = o.items.reduce((sum, i) => sum + money(i.unit_price) * i.quantity, 0);
+  const breakdown =
+    o.items.map((i) => `${formatPrice(money(i.unit_price))} × ${i.quantity} ${i.name}`).join(", ") +
+    (money(o.total_amount) > itemsTotal ? " + fees & taxes" : "");
+
+  const common = {
+    orderId: o.order_code,
+    status,
+    createdAt: o.created_at,
+    kicker: o.organizer_name || o.city,
+    title: o.event_title,
+    image: o.event_image ?? PLACEHOLDER_IMAGE,
+    startsAt: o.event_start_at,
+    venue: joinUnique(o.venue_name, o.city),
+    itemsLabel: "Pass Type & Qty",
+    itemsValue: `${qty} ${qty === 1 ? "Ticket" : "Tickets"}`,
+    itemsNote: tiers,
+    ticketHref: `/tickets/${encodeURIComponent(o.order_code)}`,
+    eventHref: `/events/${o.event_slug}`,
+  } satisfies Partial<PaymentOrder>;
+
+  if (status === "refunded") {
+    return {
+      ...common,
+      itemsLabel: "Ticket Details",
+      itemsExtra: o.refund_type ? (REFUND_TYPE[o.refund_type] ?? capitalize(o.refund_type.replace(/_/g, " "))) : "Refund Initiated",
+      itemsExtraHighlight: true,
+      paymentLabel: "Refund Status",
+      paymentMethod: "To original payment method",
+      paymentNote: o.refund_initiated_at ? `Initiated on ${format(new Date(o.refund_initiated_at), "dd MMM yyyy")}` : "Refund in progress",
+      amount: money(o.refund_amount ?? o.total_amount),
+    };
+  }
+  if (status === "failed") {
+    return {
+      ...common,
+      failureReason: UNPAID_REASON[o.status] ?? capitalize(o.status),
+      itemsLabel: "Requested Booking",
+      itemsExtra: "Tickets Released",
+      itemsExtraHighlight: true,
+      paymentLabel: "Billing Impact",
+      paymentMethod: "Not Booked",
+      paymentNote: "No tickets were issued",
+      amount: money(o.total_amount),
+    };
+  }
+  return {
+    ...common,
+    itemsExtra: concluded ? "Event Concluded" : "E-Ticket QR Issued",
+    paymentLabel: "Payment Info",
+    paymentMethod: "Paid online (Razorpay)",
+    paymentNote: breakdown,
+    amount: money(o.total_amount),
   };
 }
