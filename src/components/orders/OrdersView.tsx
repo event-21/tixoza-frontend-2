@@ -354,7 +354,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
           <StatCard
             icon={<WalletMinimal className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />}
             label="Total Spent"
-            value={formatPrice(stats.spent)}
+            value={`₹${stats.spent.toLocaleString("en-IN")}`}
           />
           <StatCard
             icon={<CheckLine className="size-4 shrink-0 text-[#6C6C6C]" aria-hidden="true" />}

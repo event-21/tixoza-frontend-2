@@ -25,6 +25,7 @@ import {
   ReceiptText,
   RectangleEllipsis,
   RotateCcwKey,
+  Settings,
   ShieldCheck,
   ShieldHalf,
   Smartphone,
@@ -65,6 +66,12 @@ type SectionId = (typeof SECTIONS)[number]["id"] | "delete";
 const HIDDEN_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(["alerts", "delete"]);
 const isShown = (id: SectionId) => !HIDDEN_SECTIONS.has(id);
 const MENU_SECTIONS = SECTIONS.filter((s) => isShown(s.id));
+
+const PAGE_LINKS = [
+  { href: "/account/orders", label: "Orders & Payments", icon: ReceiptText },
+  { href: "/account/notifications", label: "Notifications", icon: Bell },
+  { href: "/account/settings", label: "Settings", icon: Settings },
+] as const;
 
 const ALERT_ICONS: Record<AlertPref["id"], React.ElementType> = {
   reminders: AlarmClock,
@@ -162,7 +169,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
       <div className="mt-6 sm:mt-[29px] grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[287px_minmax(0,1fr)] xl:gap-[34px]">
         {/* Left column */}
         {/* Sticks below the navbar on desktop while the right column scrolls */}
-        <aside className="flex flex-col gap-6 sm:gap-7 lg:sticky lg:top-20 xl:top-[84px]">
+        <aside className="flex flex-col gap-6 sm:gap-7 lg:sticky lg:top-20 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto scrollbar-none xl:top-[84px] xl:max-h-[calc(100vh-100px)]">
           <section aria-label="Profile summary" className={`${card} px-4 sm:px-6 pt-6 pb-6 text-center`}>
             <div className="relative mx-auto size-20">
               <span className="grid size-20 place-items-center rounded-full bg-[#C64251] text-[26px] font-semibold text-white">{initials}</span>
@@ -226,6 +233,22 @@ export function AccountView({ user, summary }: AccountViewProps) {
                   </li>
                 );
               })}
+            </ul>
+            {/* Pages of their own; on phones the navbar user menu isn't shown, so this is the way in */}
+            <div className="mx-3 mt-[9px] border-t border-slate-100" />
+            <ul className="mt-1.5 space-y-1">
+              {PAGE_LINKS.map((p) => (
+                <li key={p.href}>
+                  <Link
+                    href={p.href}
+                    className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-900 transition-colors hover:bg-slate-50"
+                  >
+                    <p.icon className="size-4 shrink-0 text-slate-700" aria-hidden="true" />
+                    <span className="flex-1">{p.label}</span>
+                    <ChevronRight className="size-4 text-slate-500" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
             </ul>
             {isShown("delete") && (
               <>
