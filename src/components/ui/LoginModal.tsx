@@ -3,6 +3,7 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
@@ -451,13 +452,13 @@ export function LoginModal({
                         <span className="leading-3">Remember me</span>
                       </label>
 
-                      <button
-                        type="button"
-                        onClick={() => switchMode("forgot")}
+                      <Link
+                        href="/forgot-password"
+                        onClick={close}
                         className="text-neutral-500 hover:text-[#C73F50] transition-colors cursor-pointer leading-3"
                       >
                         Forgot Password?
-                      </button>
+                      </Link>
                     </div>
                   </>
                 )}
