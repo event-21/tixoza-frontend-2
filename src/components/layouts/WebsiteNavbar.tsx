@@ -431,7 +431,7 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
       badge: <span className="grid size-[18px] place-items-center rounded-full bg-[#E3E7F6] text-[10px] font-medium text-slate-700">{savedEvents}</span>,
     },
     { href: "/account/orders", label: "Orders / Payments", icon: ReceiptText, active: pathname.startsWith("/account/orders") },
-    { href: "/account#alerts", label: "Notifications", icon: Bell },
+    { href: "/account/notifications", label: "Notifications", icon: Bell, active: pathname.startsWith("/account/notifications") },
   ];
   const row = "flex h-[35px] items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors";
 

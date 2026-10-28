@@ -5,7 +5,9 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AccountView } from "@/components/account/AccountView";
+import { NotificationsView } from "@/components/notifications/NotificationsView";
 import { OrdersView } from "@/components/orders/OrdersView";
+import { NOTIFICATIONS } from "@/data/notifications";
 import { SavedEventsView } from "@/components/saved/SavedEventsView";
 import { GatePassView } from "@/components/tickets/GatePassView";
 import { TicketsView } from "@/components/tickets/TicketsView";
@@ -102,6 +104,13 @@ export function OrdersScreen() {
 
   const orders = [...upcoming.data.results, ...past.data.results, ...cancelled.data.results].map(orderToPaymentOrder);
   return <OrdersView orders={orders} userName={displayName(me.data)} />;
+}
+
+/** Notifications feed. Local data until the notifications API is live. */
+export function NotificationsScreen() {
+  const me = useCurrentUser();
+  const userRef = me.data?.id.replace(/-/g, "").slice(0, 8).toUpperCase() ?? "";
+  return <NotificationsView notifications={NOTIFICATIONS} userName={displayName(me.data)} userRef={userRef} />;
 }
 
 /** `ticket` (1-based) picks a pass when the order has several tickets. */
