@@ -147,7 +147,7 @@ export function CitySelectModal({
       <div className="relative w-full max-w-[1150px] bg-gradient-to-br from-pink-950/30 to-red-500/30 p-2 sm:p-2.5 rounded-3xl border border-red-500 shadow-2xl z-10 animate-scaleUp my-auto max-h-[95vh] overflow-y-auto">
         
         {/* Inner White Card */}
-        <div className="relative w-full bg-white rounded-3xl p-5 sm:p-7 font-['Roboto',sans-serif] space-y-4 sm:space-y-5">
+        <div className="relative w-full bg-white rounded-3xl p-5 sm:p-7 sm:short:p-5 font-['Roboto',sans-serif] space-y-4 sm:space-y-5 sm:short:space-y-3">
           
           {/* Header Row */}
           <div className="flex items-center justify-between">
@@ -258,7 +258,7 @@ export function CitySelectModal({
                       key={city.name}
                       type="button"
                       onClick={() => handleCityPick(city.name)}
-                      className={`relative h-24 rounded-2xl p-2.5 flex flex-col justify-between items-start transition-all cursor-pointer text-left ${
+                      className={`relative h-24 short:h-20 rounded-2xl p-2.5 flex flex-col justify-between items-start transition-all cursor-pointer text-left ${
                         isSelected
                           ? "bg-rose-50/70 outline outline-1 outline-offset-[-1px] outline-red-500 shadow-sm"
                           : "bg-white outline outline-1 outline-offset-[-1px] outline-zinc-200 hover:outline-red-300 hover:bg-rose-50/20"
@@ -332,7 +332,7 @@ export function CitySelectModal({
                 {filteredGroups.map((group) => (
                   <div
                     key={group.title}
-                    className="p-3.5 bg-neutral-50/70 rounded-2xl outline outline-1 outline-offset-[-1px] outline-zinc-200/80 flex flex-col gap-2.5 shadow-2xs"
+                    className="p-3.5 short:p-3 bg-neutral-50/70 rounded-2xl outline outline-1 outline-offset-[-1px] outline-zinc-200/80 flex flex-col gap-2.5 short:gap-2 shadow-2xs"
                   >
                     {/* Tier Group Header */}
                     <div className="pb-1 border-b border-zinc-200/60 flex justify-between items-center">
@@ -358,7 +358,7 @@ export function CitySelectModal({
                             key={city.name}
                             type="button"
                             onClick={() => handleCityPick(city.name)}
-                            className={`w-full px-2.5 py-1.5 rounded-lg flex justify-between items-center transition-all cursor-pointer text-left ${
+                            className={`w-full px-2.5 py-1.5 short:py-1 rounded-lg flex justify-between items-center transition-all cursor-pointer text-left ${
                               isSelected
                                 ? "bg-rose-100/70 text-red-600 font-bold"
                                 : "hover:bg-white hover:shadow-2xs text-zinc-700"

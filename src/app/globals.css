@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Short viewports (laptops at 125% scaling, small windows): lets dialogs tighten up instead of scrolling. */
+@custom-variant short (@media (max-height: 760px));
+
 @theme {
   --color-primary: #E11D48;
   --color-primary-dark: #BE123C;

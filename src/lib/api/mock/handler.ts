@@ -293,6 +293,13 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
 
   /* ---------- public ---------- */
   if (path === "health/") return ok({ status: "healthy" });
+  if (path === "public/v1/platform-rules/") {
+    return ok([
+      { id: "mock-tier-1", min_amount: 0, max_amount: 600, percentage: "4.00" },
+      { id: "mock-tier-2", min_amount: 601, max_amount: 1000, percentage: "4.50" },
+      { id: "mock-tier-3", min_amount: 1001, max_amount: null, percentage: "5.00" },
+    ]);
+  }
   if (path === "public/v1/events/" && method === "GET") return ok(listEvents(events, url, savedSlugs));
   if (path === "public/v1/events/trending/") {
     const city = url.searchParams.get("city")?.toLowerCase();
