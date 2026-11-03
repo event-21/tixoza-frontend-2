@@ -7,6 +7,8 @@ import type { ApiEventDetail, ApiOrganizerSummary, ApiTicketType } from "../type
 export const MOCK_USER = { email: "test@tixoza.dev", password: "Test@1234" };
 /** Logging in with this email shows the "verify your email" path */
 export const MOCK_UNVERIFIED_EMAIL = "unverified@tixoza.dev";
+/** Same password as MOCK_USER; signs in as an organizer (lands on the organizer dashboard) */
+export const MOCK_ORGANIZER_EMAIL = "organizer@tixoza.dev";
 
 const DAY = 86_400_000;
 const IST = 5.5 * 3_600_000;
@@ -433,6 +435,19 @@ export function buildProfile(): Profile {
     date_joined: istAt(-220, 12),
     events_attended: 3,
     password_changed_at: istAt(-60, 12),
+  };
+}
+
+/** The mock keeps one profile; signing in as the organizer swaps it for this one. */
+export function buildOrganizerProfile(): Profile {
+  return {
+    ...buildProfile(),
+    id: "user-mock-organizer",
+    email: MOCK_ORGANIZER_EMAIL,
+    name: "Karan Mehta",
+    phone: "9825012345",
+    role: "organizer",
+    events_attended: 0,
   };
 }
 

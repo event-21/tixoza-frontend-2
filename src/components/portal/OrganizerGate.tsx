@@ -1,0 +1,52 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { Loader2, ShieldAlert } from "lucide-react";
+import { StatusScreen } from "@/components/ui/StatusScreen";
+import { isOrganizer } from "@/lib/organizer";
+import { useAuthStatus, useCurrentUser } from "@/lib/session";
+
+const Spinner = () => (
+  <div className="grid min-h-[60vh] place-items-center" aria-busy="true" aria-label="Loading">
+    <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
+  </div>
+);
+
+/** Organizer portal pages: signed-out users get the 401 login screen, attendees a "not an organizer" notice. */
+export function OrganizerGate({ children }: { children: React.ReactNode }) {
+  const status = useAuthStatus();
+  const me = useCurrentUser();
+
+  if (status === "loading" || (status === "signed-in" && me.isPending)) return <Spinner />;
+  if (status === "signed-out") {
+    // StatusScreen's ticket notches are white, so it sits on white rather than the portal's grey.
+    return (
+      <div className="bg-white">
+        <StatusScreen code={401} />
+      </div>
+    );
+  }
+  if (!isOrganizer(me.data)) {
+    return (
+      <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+        <span className="grid size-14 place-items-center rounded-full bg-[#FFF1F2]">
+          <ShieldAlert className="size-7 text-brand-accent" />
+        </span>
+        <h1 className="mt-5 text-xl font-semibold text-zinc-900">This area is for organizers</h1>
+        <p className="mt-2 text-sm leading-6 text-zinc-500">
+          {me.isError
+            ? "We couldn't load your account. Please try again."
+            : `${me.data?.email ?? "This account"} is an attendee account. Become an organizer to host events on TixOza.`}
+        </p>
+        <Link
+          href="/organizer"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-accent px-6 text-sm font-semibold text-white hover:bg-[#b23546]"
+        >
+          Become an organizer
+        </Link>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}

@@ -4,10 +4,12 @@ import React, { useCallback, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
-import { login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
+import { getMe, login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
+import { isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
 import { ME_QUERY_KEY } from "@/lib/session";
 
 type Mode = "login" | "signup" | "forgot";
@@ -40,6 +42,7 @@ export function LoginModal({
   initialMode = "login",
 }: LoginModalProps) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -122,8 +125,11 @@ export function LoginModal({
         await login(email.trim(), password, rememberMe);
         // Public lists carry the per-user is_saved flag.
         queryClient.invalidateQueries({ queryKey: ["events"] });
+        // Organizers land on their dashboard; a failed profile fetch just keeps them where they are.
+        const me = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: getMe }).catch(() => null);
         onSuccess?.();
         close();
+        if (isOrganizer(me)) router.push(ORGANIZER_DASHBOARD);
       } else if (mode === "signup") {
         await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim() });
         setNotice({

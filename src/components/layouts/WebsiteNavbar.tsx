@@ -17,8 +17,10 @@ import {
   CircleUserRound,
   ReceiptText,
   Bell,
+  LayoutDashboard,
 } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
+import { isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
 import { CitySelectModal } from "@/components/ui/CitySelectModal";
 import { useOrders, useSavedEvents } from "@/lib/attendeeQueries";
 import { useQueryClient } from "@tanstack/react-query";
@@ -69,6 +71,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
     name: me?.name || me?.email.split("@")[0] || "My Account",
     role: "My Account",
     email: me?.email ?? "",
+    organizer: isOrganizer(me),
   };
 
   const cities = [
@@ -405,7 +408,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
 }
 
 interface UserMenuProps {
-  user: { name: string; email: string };
+  user: { name: string; email: string; organizer: boolean };
   pathname: string;
   onClose: () => void;
   onLogout: () => void;
@@ -415,6 +418,7 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
   const activeTickets = useOrders("upcoming").data?.count ?? 0;
   const savedEvents = useSavedEvents().data?.length ?? 0;
   const items = [
+    ...(user.organizer ? [{ href: ORGANIZER_DASHBOARD, label: "Organizer Dashboard", icon: LayoutDashboard, active: false }] : []),
     { href: "/account", label: "My Account", icon: CircleUserRound, active: pathname === "/account" },
     {
       href: "/tickets",
@@ -446,7 +450,9 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
         <div className="rounded-xl bg-[#FFF2F2] px-[11px] pt-3 pb-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-base font-semibold leading-5 text-slate-900">{user.name}</p>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 font-semibold text-brand-accent">Member</span>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 font-semibold text-brand-accent">
+              {user.organizer ? "Organizer" : "Member"}
+            </span>
           </div>
           <p className="mt-2 truncate text-xs leading-4 text-slate-600">{user.email}</p>
         </div>

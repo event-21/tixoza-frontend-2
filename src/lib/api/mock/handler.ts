@@ -4,10 +4,12 @@ import { env } from "@/env";
 import type { ApiEventCard, ApiEventDetail } from "../types";
 import {
   INITIAL_SAVED,
+  MOCK_ORGANIZER_EMAIL,
   MOCK_UNVERIFIED_EMAIL,
   MOCK_USER,
   buildEvents,
   buildOrders,
+  buildOrganizerProfile,
   buildOrganizers,
   buildProfile,
   istAt,
@@ -360,8 +362,14 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
         ...(input.email ? {} : { email: ["This field is required."] }),
         ...(input.password ? {} : { password: ["This field is required."] }),
       });
-    if (input.email.toLowerCase() === MOCK_UNVERIFIED_EMAIL) return fail(401, { detail: "Please verify your email address before logging in." });
-    if (input.email.toLowerCase() !== s.profile.email.toLowerCase() || input.password !== s.password)
+    const email = input.email.toLowerCase();
+    if (email === MOCK_UNVERIFIED_EMAIL) return fail(401, { detail: "Please verify your email address before logging in." });
+    // One profile slot: signing in with the other built-in account swaps it (and drops the old one's profile edits).
+    if (input.password === s.password) {
+      if (email === MOCK_ORGANIZER_EMAIL && s.profile.role !== "organizer") s.profile = buildOrganizerProfile();
+      else if (email === MOCK_USER.email && s.profile.role === "organizer") s.profile = buildProfile();
+    }
+    if (email !== s.profile.email.toLowerCase() || input.password !== s.password)
       return fail(401, { detail: "No active account found with the given credentials" });
     return ok(issueTokens(s, startSession(s)));
   }

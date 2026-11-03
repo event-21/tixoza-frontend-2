@@ -1,0 +1,151 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Bell, ChevronDown, CircleUserRound, Globe, LogOut } from "lucide-react";
+import { logout } from "@/lib/api/auth";
+import { ORGANIZER_DASHBOARD } from "@/lib/organizer";
+import { useCurrentUser } from "@/lib/session";
+
+/** Only the dashboard exists so far; the rest announce themselves as coming soon. */
+const NAV = [
+  { label: "Dashboard", href: ORGANIZER_DASHBOARD },
+  { label: "Users" },
+  { label: "Organizers" },
+  { label: "Events" },
+  { label: "Bookings" },
+  { label: "Finance", menu: true },
+  { label: "More", menu: true },
+] as const;
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("") || "?";
+
+export function PortalNavbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const user = useCurrentUser().data;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This section of the organizer portal isn't built yet." });
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white print:hidden">
+      <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
+        <Link href={ORGANIZER_DASHBOARD} className="flex shrink-0 items-center gap-3" aria-label="TixOza organizer dashboard">
+          <img src="/logo.svg" alt="TixOza" className="h-[17px] w-auto" />
+          <span className="hidden border-l border-zinc-200 pl-3 text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500 sm:inline">
+            Organizer
+          </span>
+        </Link>
+
+        <nav aria-label="Organizer portal" className="ml-6 hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => {
+            const active = "href" in item && pathname === item.href;
+            const cls = `flex h-[34px] items-center gap-1 rounded-lg px-3.5 text-sm transition-colors cursor-pointer ${
+              active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+            }`;
+            return "href" in item ? (
+              <Link key={item.label} href={item.href} className={cls} aria-current={active ? "page" : undefined}>
+                {item.label}
+              </Link>
+            ) : (
+              <button key={item.label} type="button" className={cls} onClick={() => comingSoon(item.label)}>
+                {item.label}
+                {"menu" in item && <ChevronDown className="size-3.5" />}
+              </button>
+            );
+          })}
+        </nav>
+
+        {user && (
+        <div className="ml-auto flex items-center gap-3 sm:gap-5">
+          <button
+            type="button"
+            onClick={() => comingSoon("Notifications")}
+            className="relative grid size-9 place-items-center rounded-full text-zinc-600 hover:bg-zinc-50 cursor-pointer"
+            aria-label="Notifications"
+          >
+            <Bell className="size-[18px]" />
+            <span className="absolute right-2 top-1.5 size-2 rounded-full bg-brand-accent ring-2 ring-white" />
+          </button>
+          <span className="hidden h-6 border-l border-zinc-200 sm:block" aria-hidden />
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 text-left hover:bg-zinc-50 sm:pr-2 cursor-pointer"
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-accent text-xs font-semibold text-white">
+                {initials(user.name)}
+              </span>
+              <span className="hidden min-w-0 sm:block">
+                <span className="block max-w-[160px] truncate text-sm font-medium leading-4 text-zinc-900">{user.name}</span>
+                <span className="block max-w-[160px] truncate text-[11px] leading-4 text-zinc-500">{user.email}</span>
+              </span>
+              <ChevronDown className={`hidden size-4 text-zinc-500 transition-transform sm:block ${menuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {menuOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />
+                <div role="menu" className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+                  <Link role="menuitem" href="/account" onClick={() => setMenuOpen(false)} className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent">
+                    <CircleUserRound className="size-4" /> My Account
+                  </Link>
+                  <Link role="menuitem" href="/" onClick={() => setMenuOpen(false)} className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent">
+                    <Globe className="size-4" /> Back to website
+                  </Link>
+                  <div className="my-1 border-t border-zinc-100" />
+                  <button
+                    role="menuitem"
+                    type="button"
+                    onClick={async () => {
+                      setMenuOpen(false);
+                      await logout();
+                      queryClient.clear();
+                      router.push("/");
+                    }}
+                    className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                  >
+                    <LogOut className="size-4" /> Logout
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        )}
+      </div>
+
+      {/* Below lg the section links scroll sideways under the bar, like an app tab strip. */}
+      <nav aria-label="Organizer portal sections" className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-2 [scrollbar-width:none] lg:hidden">
+        {NAV.map((item) => {
+          const active = "href" in item && pathname === item.href;
+          const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[13px] ${active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600"}`;
+          return "href" in item ? (
+            <Link key={item.label} href={item.href} className={cls}>
+              {item.label}
+            </Link>
+          ) : (
+            <button key={item.label} type="button" className={cls} onClick={() => comingSoon(item.label)}>
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}

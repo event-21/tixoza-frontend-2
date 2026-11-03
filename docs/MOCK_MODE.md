@@ -21,6 +21,7 @@ Flag badalne ke baad dev server **restart** karo (`npm run dev`). Mock on hone p
 | Email | Password | Kya hota hai |
 |---|---|---|
 | `test@tixoza.dev` | `Test@1234` | Login (Riya Shah) |
+| `organizer@tixoza.dev` | `Test@1234` | Organizer login (Karan Mehta) → seedha `/organizer/dashboard` |
 | `unverified@tixoza.dev` | kuch bhi | "Please verify your email" + Resend link |
 | koi aur | — | "No active account found…" |
 
