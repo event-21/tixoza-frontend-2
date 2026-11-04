@@ -7,6 +7,8 @@ export interface BookingPoint {
   bookings: number;
   /** Shown in the tooltip header, e.g. "Navratri Gala" */
   note?: string;
+  /** Dot on the 30D line */
+  marker?: boolean;
 }
 
 export type BookingRange = "7D" | "30D" | "90D" | "1Y";
@@ -26,9 +28,15 @@ export const KPIS = {
 export const PENDING_REVIEW_COUNT = 14;
 
 const OCTOBER = [
-  7600, 8000, 8400, 8800, 9200, 9600, 10000, 10300, 10500, 10600, 10600, 10550, 11500, 12300, 12700, 12900, 13100,
-  13300, 14500, 16500, 19000, 21500, 23200, 24190, 23000, 21000, 18500, 16500, 16300, 17800, 19800,
+  7500, 8050, 8600, 9150, 9750, 10300, 10600, 10650, 10500, 10700, 11450, 12250, 12600, 12900, 13100, 14000, 15700,
+  17050, 18700, 20100, 21300, 22300, 23300, 24190, 21700, 18900, 17200, 16450, 16700, 18000, 19750,
 ];
+
+/** The design quotes this figure for October (it isn't the mean of the sample curve above). */
+export const AVG_DAILY_BOOKINGS_30D = 13760;
+
+/** October days that carry a dot on the 30D line, placed as in the design. */
+const OCTOBER_MARKERS = new Set([5, 10, 15, 27, 30]);
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -37,6 +45,7 @@ function october(): BookingPoint[] {
     date: `2026-10-${String(i + 1).padStart(2, "0")}`,
     bookings,
     ...(i === 23 && { note: "Navratri Gala" }),
+    ...(OCTOBER_MARKERS.has(i) && { marker: true }),
   }));
 }
 

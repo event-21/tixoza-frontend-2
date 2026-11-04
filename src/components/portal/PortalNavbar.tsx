@@ -21,13 +21,14 @@ const NAV = [
   { label: "More", menu: true },
 ] as const;
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
+/** First and last word: "System Super Admin" → "SA". */
+const initials = (name: string) => {
+  const words = name.split(/\s+/).filter(Boolean);
+  return [words[0], words.length > 1 ? words.at(-1) : undefined]
+    .filter((w): w is string => !!w)
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
+};
 
 export function PortalNavbar() {
   const pathname = usePathname();
@@ -41,19 +42,19 @@ export function PortalNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white print:hidden">
       <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
-        <Link href={ORGANIZER_DASHBOARD} className="flex shrink-0 items-center gap-3" aria-label="TixOza organizer dashboard">
-          <img src="/logo.svg" alt="TixOza" className="h-[17px] w-auto" />
-          <span className="hidden border-l border-zinc-200 pl-3 text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500 sm:inline">
+        <Link href={ORGANIZER_DASHBOARD} className="flex shrink-0 items-center gap-[14px]" aria-label="TixOza organizer dashboard">
+          <img src="/logo.svg" alt="TixOza" className="h-auto w-16" />
+          <span className="hidden border-l border-zinc-200 pl-[11px] text-[11px] font-medium uppercase tracking-[0.06em] text-[#6C6C6C] sm:inline">
             Organizer
           </span>
         </Link>
 
-        <nav aria-label="Organizer portal" className="ml-6 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Organizer portal" className="ml-[28px] hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
             const active = "href" in item && pathname === item.href;
-            const cls = `flex h-[34px] items-center gap-1 rounded-lg px-3.5 text-sm transition-colors cursor-pointer ${
-              active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
-            }`;
+            const cls = `flex h-[34px] items-center rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
+              "menu" in item ? "pr-[26px]" : ""
+            } ${active ? "bg-[#FFF1F2] text-brand-accent" : "text-[#6C6C6C] hover:bg-zinc-50 hover:text-zinc-900"}`;
             return "href" in item ? (
               <Link key={item.label} href={item.href} className={cls} aria-current={active ? "page" : undefined}>
                 {item.label}
@@ -61,14 +62,13 @@ export function PortalNavbar() {
             ) : (
               <button key={item.label} type="button" className={cls} onClick={() => comingSoon(item.label)}>
                 {item.label}
-                {"menu" in item && <ChevronDown className="size-3.5" />}
               </button>
             );
           })}
         </nav>
 
         {user && (
-        <div className="ml-auto flex items-center gap-3 sm:gap-5">
+        <div className="ml-auto flex items-center gap-3 sm:gap-[13px]">
           <button
             type="button"
             onClick={() => comingSoon("Notifications")}
@@ -86,16 +86,16 @@ export function PortalNavbar() {
               onClick={() => setMenuOpen((o) => !o)}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 text-left hover:bg-zinc-50 sm:pr-2 cursor-pointer"
+              className="flex items-center gap-3 rounded-full py-1 pl-1 pr-1 text-left hover:bg-zinc-50 sm:ml-1 sm:pr-0 sm:-mr-1 cursor-pointer"
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-accent text-xs font-semibold text-white">
                 {initials(user.name)}
               </span>
               <span className="hidden min-w-0 sm:block">
-                <span className="block max-w-[160px] truncate text-sm font-medium leading-4 text-zinc-900">{user.name}</span>
-                <span className="block max-w-[160px] truncate text-[11px] leading-4 text-zinc-500">{user.email}</span>
+                <span className="block max-w-[160px] truncate text-[13px] font-medium leading-4 text-black">{user.name}</span>
+                <span className="block max-w-[160px] truncate text-[11px] leading-4 text-[#6C6C6C]">{user.email}</span>
               </span>
-              <ChevronDown className={`hidden size-4 text-zinc-500 transition-transform sm:block ${menuOpen ? "rotate-180" : ""}`} />
+              <ChevronDown className={`hidden size-3 text-zinc-500 transition-transform sm:block ${menuOpen ? "rotate-180" : ""}`} />
             </button>
 
             {menuOpen && (

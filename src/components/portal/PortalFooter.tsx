@@ -1,15 +1,21 @@
+const Sep = () => <span aria-hidden>•</span>;
+
 export function PortalFooter() {
   return (
-    <footer className="border-t border-zinc-200 bg-white print:hidden">
-      <div className="flex flex-col gap-2 px-4 py-4 text-xs text-zinc-500 sm:px-6 md:h-[51px] md:flex-row md:items-center md:justify-between md:py-0">
-        <p>
-          © {new Date().getFullYear()} TixOZA Entertainment Pvt. Ltd. <span className="mx-1.5">•</span> Organizer Portal
-          <span className="mx-1.5">•</span>
-          <span className="text-brand-accent">Restricted Environment</span>
+    <footer className="bg-[#FFF1F2] print:hidden">
+      <div className="flex flex-col gap-2 px-4 py-4 sm:px-6 lg:h-[51px] lg:flex-row lg:items-center lg:justify-between lg:py-0">
+        <p className="text-[13px] text-[#6C6C6C]">
+          © {new Date().getFullYear()} TixOZA Entertainment Pvt. Ltd. • Super Admin Operations Portal
         </p>
-        <p className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-emerald-500" />
-          Secure session
+        <p className="flex flex-wrap items-center gap-x-[9px] gap-y-1 text-[11px] font-medium text-zinc-600">
+          <span className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-brand-accent" />
+            Restricted Administrative Environment
+          </span>
+          <Sep />
+          <span>Audit Trace Active</span>
+          <Sep />
+          <span>ISO/IEC 27001 Certified Tier-1 Host</span>
         </p>
       </div>
     </footer>

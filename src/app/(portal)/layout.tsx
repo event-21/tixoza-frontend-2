@@ -12,7 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
     <QueryProvider>
-      <div className="flex min-h-screen flex-col bg-[#FAF9FB]">
+      <div className="flex min-h-screen flex-col bg-[#FAF8FF]">
         <PortalNavbar />
         <main className="flex-1">
           <OrganizerGate>{children}</OrganizerGate>
