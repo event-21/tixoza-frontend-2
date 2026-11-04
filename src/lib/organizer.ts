@@ -3,6 +3,12 @@
 import type { Profile } from "@/lib/api/auth";
 
 export const ORGANIZER_DASHBOARD = "/organizer/dashboard";
+export const ORGANIZER_USERS = "/organizer/users";
+export const ORGANIZER_DIRECTORY = "/organizer/organizers";
+export const ORGANIZER_EVENTS = "/organizer/events";
+export const ORGANIZER_EVENT_REVIEW = "/organizer/events/review";
+export const ORGANIZER_FINANCE = "/organizer/finance";
+export const ORGANIZER_CATEGORIES = "/organizer/categories";
 
 const PORTAL_ROLES = new Set(["organizer", "admin", "super_admin", "superadmin"]);
 

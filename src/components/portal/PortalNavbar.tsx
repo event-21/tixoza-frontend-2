@@ -7,18 +7,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Bell, ChevronDown, CircleUserRound, Globe, LogOut } from "lucide-react";
 import { logout } from "@/lib/api/auth";
-import { ORGANIZER_DASHBOARD } from "@/lib/organizer";
+import { ORGANIZER_CATEGORIES, ORGANIZER_DASHBOARD, ORGANIZER_DIRECTORY, ORGANIZER_EVENTS, ORGANIZER_FINANCE, ORGANIZER_USERS } from "@/lib/organizer";
 import { useCurrentUser } from "@/lib/session";
 
-/** Only the dashboard exists so far; the rest announce themselves as coming soon. */
+/** Sections without an href aren't built yet and announce themselves as coming soon. */
 const NAV = [
   { label: "Dashboard", href: ORGANIZER_DASHBOARD },
-  { label: "Users" },
-  { label: "Organizers" },
-  { label: "Events" },
+  { label: "Users", href: ORGANIZER_USERS },
+  { label: "Organizers", href: ORGANIZER_DIRECTORY },
+  { label: "Events", href: ORGANIZER_EVENTS },
   { label: "Bookings" },
-  { label: "Finance", menu: true },
-  { label: "More", menu: true },
+  { label: "Finance", href: ORGANIZER_FINANCE, menu: true },
+  { label: "More", href: ORGANIZER_CATEGORIES, menu: true },
 ] as const;
 
 /** First and last word: "System Super Admin" → "SA". */
@@ -51,9 +51,9 @@ export function PortalNavbar() {
 
         <nav aria-label="Organizer portal" className="ml-[28px] hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
-            const active = "href" in item && pathname === item.href;
+            const active = "href" in item && (pathname === item.href || pathname.startsWith(`${item.href}/`));
             const cls = `flex h-[34px] items-center rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
-              "menu" in item ? "pr-[26px]" : ""
+              "menu" in item ? "mr-3" : ""
             } ${active ? "bg-[#FFF1F2] text-brand-accent" : "text-[#6C6C6C] hover:bg-zinc-50 hover:text-zinc-900"}`;
             return "href" in item ? (
               <Link key={item.label} href={item.href} className={cls} aria-current={active ? "page" : undefined}>
@@ -91,11 +91,11 @@ export function PortalNavbar() {
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-accent text-xs font-semibold text-white">
                 {initials(user.name)}
               </span>
-              <span className="hidden min-w-0 sm:block">
+              <span className="hidden min-w-0 sm:block lg:hidden xl:block">
                 <span className="block max-w-[160px] truncate text-[13px] font-medium leading-4 text-black">{user.name}</span>
                 <span className="block max-w-[160px] truncate text-[11px] leading-4 text-[#6C6C6C]">{user.email}</span>
               </span>
-              <ChevronDown className={`hidden size-3 text-zinc-500 transition-transform sm:block ${menuOpen ? "rotate-180" : ""}`} />
+              <ChevronDown className={`hidden size-3 text-zinc-500 transition-transform sm:block lg:hidden xl:block ${menuOpen ? "rotate-180" : ""}`} />
             </button>
 
             {menuOpen && (
@@ -133,7 +133,7 @@ export function PortalNavbar() {
       {/* Below lg the section links scroll sideways under the bar, like an app tab strip. */}
       <nav aria-label="Organizer portal sections" className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-2 [scrollbar-width:none] lg:hidden">
         {NAV.map((item) => {
-          const active = "href" in item && pathname === item.href;
+          const active = "href" in item && (pathname === item.href || pathname.startsWith(`${item.href}/`));
           const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[13px] ${active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600"}`;
           return "href" in item ? (
             <Link key={item.label} href={item.href} className={cls}>

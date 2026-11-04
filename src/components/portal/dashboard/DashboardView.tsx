@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -35,6 +36,7 @@ import {
   type ActivityStatus,
   type BookingRange,
 } from "@/data/organizerDashboard";
+import { ORGANIZER_EVENT_REVIEW, ORGANIZER_USERS } from "@/lib/organizer";
 import { BookingActivityChart } from "./BookingActivityChart";
 
 const CARD = "rounded-xl border border-zinc-200 bg-white";
@@ -185,22 +187,20 @@ export function DashboardView() {
           Quick Ops
         </span>
         <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => comingSoon("Event review")}
-            className="flex h-8 items-center gap-[7px] rounded bg-brand-accent px-3.5 text-[13px] font-medium text-white hover:bg-[#b23546] cursor-pointer"
+          <Link
+            href={ORGANIZER_EVENT_REVIEW}
+            className="flex h-8 items-center gap-[7px] rounded bg-brand-accent px-3.5 text-[13px] font-medium text-white hover:bg-[#b23546]"
           >
             <MessageSquareText className="size-3.5" />
             Review Pending Events
             <span className="ml-[3px] rounded-full bg-white px-[7px] text-[11px] font-semibold leading-4 text-brand-accent">{PENDING_REVIEW_COUNT}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => comingSoon("User management")}
-            className="flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-white px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+          </Link>
+          <Link
+            href={ORGANIZER_USERS}
+            className="flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-white px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50"
           >
             <UserSearch className="size-3.5" /> Manage Users
-          </button>
+          </Link>
           <button
             type="button"
             onClick={() => comingSoon("Bookings")}
