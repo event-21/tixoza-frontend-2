@@ -118,5 +118,3 @@ export const REVIEW_GATES: ComplianceGate[] = [
   { title: "Gate 5: Sound Decibel & Post-10PM Statutory Clearance", detail: "Pending District Magistrate extension permit letter for midnight audio", evidence: "Rider covers up to 10:00 PM only", nextAction: "Require updated DM NOC through 12:00 AM midnight" },
   { title: "Gate 6: Emergency Medical Response Protocol", detail: "Paramedic MOU and on-site ambulance contract attached and authenticated", evidence: "Paramedic service agreement with GMERS Hospital" },
 ];
-
-export const hasReviewDetail = (id: string) => id === REVIEW_DETAIL.id;

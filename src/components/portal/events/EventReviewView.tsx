@@ -2,6 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ApprovePublishModal } from "@/components/portal/modals/EventModals";
+import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
 import {
   BadgeCheck,
@@ -11,7 +14,6 @@ import {
   CircleEllipsis,
   CircleMinus,
   ClipboardClock,
-  EllipsisVertical,
   FilePenLine,
   FilterX,
   Hourglass,
@@ -30,8 +32,8 @@ import {
   type ReviewSubmission,
   type SubmittedBucket,
 } from "@/data/organizerEventReview";
-import { hasReviewDetail } from "@/data/organizerEventReviewDetail";
 import { ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS } from "@/lib/organizer";
+import { portalActions, usePortalStore } from "@/lib/portalStore";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -143,23 +145,27 @@ function SubmittedNote({ row }: { row: ReviewSubmission }) {
 }
 
 export function EventReviewView() {
+  const router = useRouter();
+  const submissions = usePortalStore((s) => s.submissions);
+  const [publishing, setPublishing] = useState<ReviewSubmission | null>(null);
   const [filters, setFilters] = useState(DEFAULTS);
   const set = (key: keyof Filters, value: string) => setFilters((f) => ({ ...f, [key]: value }));
 
   const rows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    return REVIEW_SUBMISSIONS.filter(
+    return submissions.filter(
       (s) =>
         (filters.status === "all" || s.status === filters.status) &&
         (filters.category === "all" || s.category === filters.category) &&
         (filters.bucket === "all" || s.bucket === filters.bucket) &&
         (!q || [s.name, s.id, s.organizer].some((v) => v.toLowerCase().includes(q))),
     );
-  }, [filters]);
+  }, [filters, submissions]);
 
   // Unfiltered, the eight rows are page 1 of the sample queue; a filter can only search those eight.
   const filtered = filters.search.trim() !== "" || filters.status !== "all" || filters.category !== "all" || filters.bucket !== "all";
-  const total = filtered ? rows.length : REVIEW_QUEUE_TOTAL;
+  const queueTotal = REVIEW_QUEUE_TOTAL + submissions.length - REVIEW_SUBMISSIONS.length;
+  const total = filtered ? rows.length : queueTotal;
   const range = rows.length ? `1–${rows.length}` : "0";
   const samplePage = () => toast("Only page 1 has sample data", { description: "The other pages load once the admin APIs are connected." });
 
@@ -225,7 +231,7 @@ export function EventReviewView() {
           onChange={(v) => set("status", v)}
           className="w-full sm:w-auto sm:min-w-[150px] sm:flex-1 xl:w-[184px] xl:min-w-0 xl:flex-none"
           options={[
-            { value: "all", label: `Review Status: All (${REVIEW_QUEUE_TOTAL})` },
+            { value: "all", label: `Review Status: All (${queueTotal})` },
             ...(Object.keys(STATUS) as ReviewStatus[]).map((s) => ({ value: s, label: `Review Status: ${STATUS[s].label}` })),
           ]}
         />
@@ -313,18 +319,16 @@ export function EventReviewView() {
                     </div>
                   </div>
                   <div className="col-span-2 flex items-center justify-end gap-[17px] sm:col-span-3 xl:col-span-1 xl:-mr-[3px]">
-                    {hasReviewDetail(r.id) ? (
+                    {r.status === "ready" ? (
+                      <button type="button" onClick={() => setPublishing(r)} className={`h-[22px] rounded-md px-2.5 text-[11px] font-semibold cursor-pointer ${s.button}`}>
+                        {s.action}
+                      </button>
+                    ) : (
                       <Link href={`${ORGANIZER_EVENT_REVIEW}/${r.id}`} className={`flex h-[22px] items-center rounded-md px-2.5 text-[11px] font-semibold ${s.button}`}>
                         {s.action}
                       </Link>
-                    ) : (
-                      <button type="button" onClick={() => comingSoon(`${s.action} submission`)} className={`h-[22px] rounded-md px-2.5 text-[11px] font-semibold cursor-pointer ${s.button}`}>
-                        {s.action}
-                      </button>
                     )}
-                    <button type="button" onClick={() => comingSoon("Submission actions")} aria-label={`More actions for ${r.name}`} className="grid size-4 place-items-center text-zinc-700 hover:text-brand-accent cursor-pointer">
-                      <EllipsisVertical className="size-4" />
-                    </button>
+                    <RowMenu label={`More actions for ${r.name}`} className="size-4" items={[{ label: "View details", onSelect: () => router.push(`${ORGANIZER_EVENT_REVIEW}/${r.id}`) }]} />
                   </div>
                 </div>
               </li>
@@ -372,6 +376,18 @@ export function EventReviewView() {
           Sync ID: {REVIEW_SYNC_ID} • UTC {REVIEW_SYNC_TIME}
         </p>
       </section>
+
+      {publishing && (
+        <ApprovePublishModal
+          subtitle={`${publishing.id} • ${publishing.name}`}
+          onClose={() => setPublishing(null)}
+          onConfirm={() => {
+            portalActions.setEventStatus([publishing.id], "published");
+            portalActions.closeSubmission(publishing.id);
+            toast.success(`${publishing.name} approved and published`, { description: "Sample only. Nothing goes live." });
+          }}
+        />
+      )}
     </div>
   );
 }

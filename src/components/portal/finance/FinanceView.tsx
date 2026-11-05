@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, CreditCard, Download, Landmark, QrCode, RefreshCcw, RotateCcw, Search, TrendingUp, Upload, Wallet } from "lucide-react";
 import {
   FINANCE_SUMMARY as F,
-  RECENT_TRANSACTIONS,
   revenueSeries,
   TRANSACTION_TOTAL,
   TRANSACTIONS_PER_PAGE,
@@ -14,7 +14,9 @@ import {
   type RevenueView,
   type TransactionStatus,
 } from "@/data/organizerFinance";
-import { downloadCsv } from "@/lib/csv";
+import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
+import { ORGANIZER_FINANCE } from "@/lib/organizer";
+import { usePortalStore } from "@/lib/portalStore";
 import { RevenueChart } from "./RevenueChart";
 
 const GREY = "text-[#6C6C6C]";
@@ -65,6 +67,8 @@ function MethodIcon({ row }: { row: FinanceTransaction }) {
 }
 
 export function FinanceView() {
+  const transactions = usePortalStore((s) => s.transactions);
+  const [exporting, setExporting] = useState(false);
   const [view, setView] = useState<RevenueView>("Daily");
   const [filters, setFilters] = useState(DEFAULTS);
   const points = useMemo(() => revenueSeries(view), [view]);
@@ -72,13 +76,13 @@ export function FinanceView() {
 
   const rows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    return RECENT_TRANSACTIONS.filter(
+    return transactions.filter(
       (t) =>
         (filters.status === "all" || t.status === filters.status) &&
         (filters.method === "all" || t.method === filters.method) &&
         (!q || [t.id, t.orderRef, t.organizer, t.event].some((v) => v.toLowerCase().includes(q))),
     );
-  }, [filters]);
+  }, [filters, transactions]);
 
   // Unfiltered, the six rows stand for the whole sample ledger; a filter can only search those six.
   const filtered = filters.search.trim() !== "" || filters.status !== "all" || filters.method !== "all";
@@ -95,15 +99,7 @@ export function FinanceView() {
     }
   };
 
-  const exportReport = () => {
-    if (!rows.length) return toast("No transactions to export");
-    downloadCsv("tixoza-transactions-sample.csv", [
-      ["Transaction ID", "Event", "Order", "Organizer", "Date", "Amount", "Method", "Status"],
-      ...rows.map((t) => [t.id, t.event, t.orderRef, t.organizer, t.date, t.amount, t.methodLabel, STATUS[t.status].label]),
-    ]);
-    toast.success(`Exported ${rows.length} sample ${rows.length === 1 ? "transaction" : "transactions"}`);
-  };
-
+  
   return (
     <div className="min-h-[calc(100vh-116px)] bg-[#FAF8FF] font-['Roboto',sans-serif]">
       {/* Header */}
@@ -123,7 +119,7 @@ export function FinanceView() {
           <button type="button" onClick={() => toast("Finance data is up to date", { description: "Sample data doesn't change until the ledger APIs are connected." })} aria-label="Refresh" className="grid size-[34px] place-items-center rounded-md bg-white text-[#3F3F46] shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-zinc-50 cursor-pointer">
             <RefreshCcw className="size-4" />
           </button>
-          <button type="button" onClick={exportReport} className="flex h-[34px] items-center gap-1.5 rounded-md bg-white px-3.5 text-[13px] font-medium text-brand-accent shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-[#FFF1F2] cursor-pointer">
+          <button type="button" onClick={() => setExporting(true)} className="flex h-[34px] items-center gap-1.5 rounded-md bg-white px-3.5 text-[13px] font-medium text-brand-accent shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-[#FFF1F2] cursor-pointer">
             <Download className="size-4" /> Export Report
           </button>
         </div>
@@ -278,9 +274,9 @@ export function FinanceView() {
                     <span className={`size-1.5 rounded-full ${s.dot}`} />
                     {s.label}
                   </span>
-                  <button type="button" onClick={() => comingSoon("Transaction details")} className="justify-self-end text-xs font-semibold text-brand-accent hover:underline cursor-pointer">
+                  <Link href={`${ORGANIZER_FINANCE}/transactions/${t.id}`} className="justify-self-end text-xs font-semibold text-brand-accent hover:underline">
                     Details
-                  </button>
+                  </Link>
                 </li>
               );
             })}
@@ -343,6 +339,15 @@ export function FinanceView() {
           </p>
         </section>
       </div>
+
+      {exporting && (
+        <ExportDataModal
+          filename="tixoza-transactions-sample.csv"
+          total={total}
+          onClose={() => setExporting(false)}
+          rows={[["Transaction ID", "Event", "Order", "Organizer", "Date", "Amount", "Method", "Status"], ...rows.map((t) => [t.id, t.event, t.orderRef, t.organizer, t.date, t.amount, t.methodLabel, STATUS[t.status].label])]}
+        />
+      )}
     </div>
   );
 }

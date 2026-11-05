@@ -2,6 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { ChangeStatusModal, CancelEventModal } from "@/components/portal/modals/EventModals";
+import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
+import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -36,8 +39,8 @@ import {
   type EventCategory,
   type EventThumb,
 } from "@/data/organizerEvents";
-import { downloadCsv } from "@/lib/csv";
-import { ORGANIZER_EVENT_REVIEW } from "@/lib/organizer";
+import { ORGANIZER_EVENT_REVIEW, ORGANIZER_FINANCE, ORGANIZER_NEW_EVENT } from "@/lib/organizer";
+import { portalActions, usePortalStore } from "@/lib/portalStore";
 
 const GREY = "text-[#6C6C6C]";
 const SUB = "text-[#5B4B4F]";
@@ -48,11 +51,10 @@ const COLS = "xl:grid-cols-[40px_minmax(0,261fr)_minmax(0,166fr)_minmax(0,131fr)
 const WINE = "#6B0F2A";
 // Thousands grouping as in the design (28,450), not lakh grouping.
 const fmt = (n: number) => n.toLocaleString("en-US");
-const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This needs the admin APIs." });
 
 const CATEGORIES: EventCategory[] = ["Cultural & Folk", "Music Concert", "EDM Festival", "Standup Comedy", "Food & Drink", "Sports", "Tech Conference"];
 const CITIES = ["Ahmedabad", "Gandhinagar", "Mumbai", "Vadodara"];
-const STATUS_LABEL: Record<CatalogStatus, string> = { published: "Published", draft: "Draft Stage", cancelled: "Cancelled" };
+const STATUS_LABEL: Record<CatalogStatus, string> = { published: "Published", draft: "Draft Stage", suspended: "Suspended", cancelled: "Cancelled" };
 
 const DEFAULTS = { search: "", category: "all", status: "all", year: "all", city: "all" };
 type Filters = typeof DEFAULTS;
@@ -65,10 +67,11 @@ const THUMB_ICON: Record<EventThumb, React.ElementType> = { comedy: Drama, tech:
 const STATUS_PILL: Record<CatalogStatus, string> = {
   published: "bg-emerald-50 text-emerald-700",
   draft: "bg-amber-50 text-amber-800",
+  suspended: "bg-amber-50 text-amber-800",
   cancelled: "bg-rose-50 text-rose-700",
 };
-const STATUS_DOT: Record<CatalogStatus, string> = { published: "bg-emerald-600", draft: "bg-amber-500", cancelled: "bg-rose-600" };
-const ACTION_LABEL: Record<CatalogStatus, string> = { published: "Manage", draft: "Review", cancelled: "Refunds" };
+const STATUS_DOT: Record<CatalogStatus, string> = { published: "bg-emerald-600", draft: "bg-amber-500", suspended: "bg-amber-600", cancelled: "bg-rose-600" };
+const ACTION_LABEL: Record<CatalogStatus, string> = { published: "Manage", draft: "Review", suspended: "Manage", cancelled: "Refunds" };
 
 function Kpi({ label, value, icon: Icon, iconCls, children }: { label: string; value: number; icon: React.ElementType; iconCls: string; children: React.ReactNode }) {
   return (
@@ -146,7 +149,7 @@ function EventThumbnail({ event }: { event: CatalogEvent }) {
 function TicketsCell({ event }: { event: CatalogEvent }) {
   const pct = (event.sold / event.capacity) * 100;
   const cancelled = event.status === "cancelled";
-  const staged = event.status === "draft";
+  const staged = event.status === "draft" && event.sold === 0;
   return (
     <div className="xl:pr-6">
       <div className="flex items-center justify-between gap-2 text-xs leading-[18px]">
@@ -185,6 +188,10 @@ function PageButton({ children, active, disabled, onClick }: { children: React.R
 }
 
 export function EventsView() {
+  const events = usePortalStore((s) => s.events);
+  const archived = usePortalStore((s) => s.archivedEvents);
+  const [showArchived, setShowArchived] = useState(false);
+  const [modal, setModal] = useState<{ type: "status" } | { type: "export"; list: CatalogEvent[] } | { type: "cancel"; event: CatalogEvent } | null>(null);
   const [filters, setFilters] = useState(DEFAULTS);
   const [selected, setSelected] = useState<Set<string>>(new Set(INITIAL_SELECTION));
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -193,7 +200,7 @@ export function EventsView() {
 
   const rows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    return CATALOG_EVENTS.filter(
+    return (showArchived ? archived : events).filter(
       (e) =>
         (filters.category === "all" || e.category === filters.category) &&
         (filters.status === "all" || e.status === filters.status) &&
@@ -201,7 +208,7 @@ export function EventsView() {
         (filters.city === "all" || e.city === filters.city) &&
         (!q || [e.name, e.id, e.organizer].some((v) => v.toLowerCase().includes(q))),
     );
-  }, [filters]);
+  }, [filters, events, archived, showArchived]);
 
   const chips = [
     filters.search.trim() && { key: "search" as const, label: `Query: “${filters.search.trim()}”`, accent: true },
@@ -212,9 +219,9 @@ export function EventsView() {
   ].filter((c) => !!c);
 
   // Unfiltered, the eight rows stand for the whole sample total; a filter can only search those eight.
-  const total = chips.length ? rows.length : EVENT_KPIS.total;
-  const pages = chips.length ? 1 : Math.ceil(total / rowsPerPage);
-  const pickedRows = CATALOG_EVENTS.filter((e) => selected.has(e.id));
+  const total = chips.length || showArchived ? rows.length : EVENT_KPIS.total + events.length - CATALOG_EVENTS.length;
+  const pages = chips.length || showArchived ? 1 : Math.ceil(total / rowsPerPage);
+  const pickedRows = events.filter((e) => selected.has(e.id));
   const allSelected = rows.length > 0 && rows.every((e) => selected.has(e.id));
 
   const toggle = (id: string) =>
@@ -225,13 +232,11 @@ export function EventsView() {
     });
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(rows.map((e) => e.id)));
   const samplePage = () => toast("Only page 1 has sample data", { description: "The other pages load once the admin APIs are connected." });
-  const exportRows = (list: CatalogEvent[]) => {
-    if (!list.length) return toast("No events to export");
-    downloadCsv("tixoza-events-sample.csv", [
-      ["Event ID", "Name", "Organizer", "Category", "Date", "Venue", "Location", "Sold", "Capacity", "Status"],
-      ...list.map((e) => [e.id, e.name, e.organizer, e.category, e.date, e.venue, e.location, e.sold, e.capacity, STATUS_LABEL[e.status]]),
-    ]);
-    toast.success(`Exported ${list.length} sample ${list.length === 1 ? "event" : "events"}`);
+  const archiveSelected = () => {
+    const ids = pickedRows.map((e) => e.id);
+    portalActions.archiveEvents(ids);
+    setSelected(new Set());
+    toast.success(`${ids.length} ${ids.length === 1 ? "event" : "events"} archived`);
   };
 
   return (
@@ -256,27 +261,27 @@ export function EventsView() {
           <p className={`mt-[5px] text-sm leading-5 ${SUB}`}>Manage, monitor, and maintain live and staged events across all active regional tiers.</p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <button type="button" onClick={() => exportRows(rows)} className={`${OUTLINE_BTN} h-[34px] px-3.5`}>
+          <button type="button" onClick={() => setModal({ type: "export", list: rows })} className={`${OUTLINE_BTN} h-[34px] px-3.5`}>
             <Download className="size-3.5" /> Export CSV
           </button>
-          <button type="button" onClick={() => comingSoon("Create event")} className="flex h-8 items-center gap-1.5 rounded-md bg-brand-accent px-3 text-xs font-semibold text-white hover:bg-[#b23546] cursor-pointer">
+          <Link href={ORGANIZER_NEW_EVENT} className="flex h-8 items-center gap-1.5 rounded-md bg-brand-accent px-3 text-xs font-semibold text-white hover:bg-[#b23546]">
             <Plus className="size-4" /> Create Event
-          </button>
+          </Link>
         </div>
       </section>
 
       {/* Catalog tabs */}
       <div className="mt-6 flex flex-wrap gap-[9px]">
-        <span className="flex h-[30px] items-center gap-2.5 rounded-md bg-brand-accent px-4 text-xs font-semibold text-white">
+        <button type="button" onClick={() => setShowArchived(false)} aria-pressed={!showArchived} className={`flex h-[30px] items-center gap-2.5 rounded-md px-4 text-xs font-semibold cursor-pointer ${showArchived ? "border border-[#E4E4E7] bg-white text-[#6C6C6C]" : "bg-brand-accent text-white"}`}>
           Catalog: {fmt(EVENT_KPIS.total)} Events
-          <span className="size-1.5 rounded-full bg-white" />
-        </span>
+          <span className={`size-1.5 rounded-full ${showArchived ? "bg-brand-accent" : "bg-white"}`} />
+        </button>
         <Link href={ORGANIZER_EVENT_REVIEW} className={`${OUTLINE_BTN} h-[30px] px-3.5`}>
           Review &amp; Approval
           <span className="ml-1 rounded-full bg-[#FFDADC] px-1.5 text-[11px] font-semibold leading-4 text-[#8A1C32]">{EVENT_KPIS.pendingReview}</span>
         </Link>
-        <button type="button" onClick={() => comingSoon("Archive")} className={`${OUTLINE_BTN} h-[30px] px-4`}>
-          Archived &amp; Purged
+        <button type="button" onClick={() => setShowArchived(true)} aria-pressed={showArchived} className={`${OUTLINE_BTN} h-[30px] px-4 ${showArchived ? "border-brand-accent text-brand-accent" : ""}`}>
+          Archived &amp; Purged{archived.length > 0 && ` (${archived.length})`}
         </button>
       </div>
 
@@ -386,13 +391,13 @@ export function EventsView() {
           <span className="text-xs font-semibold text-white">Events Selected</span>
           <span className="hidden text-xs text-zinc-400 sm:inline">| Apply batch status, tier routing, or manifest export</span>
           <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
-            <button type="button" onClick={() => comingSoon("Batch status change")} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
+            <button type="button" onClick={() => setModal({ type: "status" })} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
               <ArrowLeftRight className="size-3.5" /> Change Status
             </button>
-            <button type="button" onClick={() => exportRows(pickedRows)} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
+            <button type="button" onClick={() => setModal({ type: "export", list: pickedRows })} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
               <Download className="size-3.5" /> Export Selected
             </button>
-            <button type="button" onClick={() => comingSoon("Archive")} className="flex h-[26px] items-center gap-1 rounded bg-[#BA1A1A] px-2.5 text-xs font-medium text-white hover:bg-[#A11414] cursor-pointer">
+            <button type="button" onClick={archiveSelected} className="flex h-[26px] items-center gap-1 rounded bg-[#BA1A1A] px-2.5 text-xs font-medium text-white hover:bg-[#A11414] cursor-pointer">
               <Archive className="size-3.5" /> Archive
             </button>
             <button type="button" onClick={() => setSelected(new Set())} aria-label="Clear selection" className="ml-1 text-zinc-300 hover:text-white cursor-pointer">
@@ -466,9 +471,12 @@ export function EventsView() {
                     <span className={`size-1.5 rounded-full ${STATUS_DOT[e.status]}`} />
                     {STATUS_LABEL[e.status]}
                   </span>
-                  <button type="button" onClick={() => comingSoon(`${ACTION_LABEL[e.status]} event`)} className={`relative h-6 w-fit rounded px-2.5 text-xs font-semibold hover:bg-zinc-200 cursor-pointer xl:justify-self-end ${NAVY} bg-zinc-100`}>
-                    {ACTION_LABEL[e.status]}
-                  </button>
+                  <span className="flex items-center gap-0.5 xl:-mr-3 xl:justify-self-end">
+                    <Link href={e.status === "cancelled" ? ORGANIZER_FINANCE : `${ORGANIZER_EVENT_REVIEW}/${e.id}`} className={`relative grid h-6 w-fit place-items-center rounded bg-zinc-100 px-2.5 text-xs font-semibold hover:bg-zinc-200 ${NAVY}`}>
+                      {ACTION_LABEL[e.status]}
+                    </Link>
+                    {e.status !== "cancelled" && !showArchived && <RowMenu label={`More actions for ${e.name}`} className="h-6 w-3" items={[{ label: "Cancel Event", danger: true, onSelect: () => setModal({ type: "cancel", event: e }) }]} />}
+                  </span>
                 </div>
               </li>
             );
@@ -580,11 +588,25 @@ export function EventsView() {
             <button type="button" onClick={() => setShowCancelPreview(false)} className={`h-8 rounded-lg border border-[#E4E4E7] bg-zinc-100 px-4 text-xs font-semibold hover:bg-zinc-200 cursor-pointer ${NAVY}`}>
               Keep Event Live
             </button>
-            <button type="button" onClick={() => comingSoon("Event cancellation")} className="flex h-8 items-center gap-1.5 rounded-lg bg-[#BA1A1A] px-4 text-xs font-semibold text-white hover:bg-[#A11414] cursor-pointer">
+            <button type="button" onClick={() => setModal({ type: "cancel", event: events.find((e) => e.id === "EVT-74192") ?? events[0]! })} className="flex h-8 items-center gap-1.5 rounded-lg bg-[#BA1A1A] px-4 text-xs font-semibold text-white hover:bg-[#A11414] cursor-pointer">
               <Gavel className="size-3.5" /> Authorize Cancellation
             </button>
           </div>
         </section>
+      )}
+
+      {modal?.type === "status" && <ChangeStatusModal ids={pickedRows.map((e) => e.id)} onClose={() => setModal(null)} onDone={() => setSelected(new Set())} />}
+      {modal?.type === "cancel" && <CancelEventModal event={modal.event} onClose={() => setModal(null)} />}
+      {modal?.type === "export" && (
+        <ExportDataModal
+          filename="tixoza-events-sample.csv"
+          total={modal.list === rows ? total : modal.list.length}
+          onClose={() => setModal(null)}
+          rows={[
+            ["Event ID", "Name", "Organizer", "Category", "Date", "Venue", "Location", "Sold", "Capacity", "Status"],
+            ...modal.list.map((e) => [e.id, e.name, e.organizer, e.category, e.date, e.venue, e.location, e.sold, e.capacity, STATUS_LABEL[e.status]]),
+          ]}
+        />
       )}
 
       <div className="-mx-4 mt-[83px] hidden h-[33px] border-t-2 border-[#F1F1F3] sm:-mx-6 lg:block" aria-hidden />

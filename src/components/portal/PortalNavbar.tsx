@@ -5,18 +5,18 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bell, ChevronDown, CircleUserRound, Globe, LogOut } from "lucide-react";
+import { ChevronDown, CircleHelp, CircleUserRound, Globe, History, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { NotificationsMenu, useEscape } from "@/components/portal/HeaderDropdowns";
 import { logout } from "@/lib/api/auth";
-import { ORGANIZER_CATEGORIES, ORGANIZER_DASHBOARD, ORGANIZER_DIRECTORY, ORGANIZER_EVENTS, ORGANIZER_FINANCE, ORGANIZER_USERS } from "@/lib/organizer";
+import { ORGANIZER_BOOKINGS, ORGANIZER_CATEGORIES, ORGANIZER_DASHBOARD, ORGANIZER_DIRECTORY, ORGANIZER_EVENTS, ORGANIZER_FINANCE, ORGANIZER_USERS } from "@/lib/organizer";
 import { useCurrentUser } from "@/lib/session";
 
-/** Sections without an href aren't built yet and announce themselves as coming soon. */
 const NAV = [
   { label: "Dashboard", href: ORGANIZER_DASHBOARD },
   { label: "Users", href: ORGANIZER_USERS },
   { label: "Organizers", href: ORGANIZER_DIRECTORY },
   { label: "Events", href: ORGANIZER_EVENTS },
-  { label: "Bookings" },
+  { label: "Bookings", href: ORGANIZER_BOOKINGS },
   { label: "Finance", href: ORGANIZER_FINANCE, menu: true },
   { label: "More", href: ORGANIZER_CATEGORIES, menu: true },
 ] as const;
@@ -36,8 +36,9 @@ export function PortalNavbar() {
   const queryClient = useQueryClient();
   const user = useCurrentUser().data;
   const [menuOpen, setMenuOpen] = useState(false);
+  useEscape(menuOpen, () => setMenuOpen(false));
 
-  const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This section of the organizer portal isn't built yet." });
+  const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This page isn't part of the portal yet." });
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white print:hidden">
@@ -51,33 +52,21 @@ export function PortalNavbar() {
 
         <nav aria-label="Organizer portal" className="ml-[28px] hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
-            const active = "href" in item && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+            const active = (pathname === item.href || pathname.startsWith(`${item.href}/`));
             const cls = `flex h-[34px] items-center rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
               "menu" in item ? "mr-3" : ""
             } ${active ? "bg-[#FFF1F2] text-brand-accent" : "text-[#6C6C6C] hover:bg-zinc-50 hover:text-zinc-900"}`;
-            return "href" in item ? (
+            return (
               <Link key={item.label} href={item.href} className={cls} aria-current={active ? "page" : undefined}>
                 {item.label}
               </Link>
-            ) : (
-              <button key={item.label} type="button" className={cls} onClick={() => comingSoon(item.label)}>
-                {item.label}
-              </button>
             );
           })}
         </nav>
 
         {user && (
         <div className="ml-auto flex items-center gap-3 sm:gap-[13px]">
-          <button
-            type="button"
-            onClick={() => comingSoon("Notifications")}
-            className="relative grid size-9 place-items-center rounded-full text-zinc-600 hover:bg-zinc-50 cursor-pointer"
-            aria-label="Notifications"
-          >
-            <Bell className="size-[18px]" />
-            <span className="absolute right-2 top-1.5 size-2 rounded-full bg-brand-accent ring-2 ring-white" />
-          </button>
+          <NotificationsMenu />
           <span className="hidden h-6 border-l border-zinc-200 sm:block" aria-hidden />
 
           <div className="relative">
@@ -103,8 +92,27 @@ export function PortalNavbar() {
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />
                 <div role="menu" className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
                   <Link role="menuitem" href="/account" onClick={() => setMenuOpen(false)} className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent">
-                    <CircleUserRound className="size-4" /> My Account
+                    <CircleUserRound className="size-4" /> My Profile
                   </Link>
+                  {[
+                    { label: "Platform Settings", icon: Settings },
+                    { label: "Roles & Permissions", icon: ShieldCheck },
+                    { label: "Audit Log", icon: History },
+                    { label: "Help & Support", icon: CircleHelp },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      role="menuitem"
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        comingSoon(item.label);
+                      }}
+                      className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent cursor-pointer"
+                    >
+                      <item.icon className="size-4" /> {item.label}
+                    </button>
+                  ))}
                   <Link role="menuitem" href="/" onClick={() => setMenuOpen(false)} className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent">
                     <Globe className="size-4" /> Back to website
                   </Link>
@@ -118,9 +126,9 @@ export function PortalNavbar() {
                       queryClient.clear();
                       router.push("/");
                     }}
-                    className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-red-700 hover:bg-red-50 cursor-pointer"
                   >
-                    <LogOut className="size-4" /> Logout
+                    <LogOut className="size-4" /> Log out
                   </button>
                 </div>
               </>
@@ -133,16 +141,12 @@ export function PortalNavbar() {
       {/* Below lg the section links scroll sideways under the bar, like an app tab strip. */}
       <nav aria-label="Organizer portal sections" className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-2 [scrollbar-width:none] lg:hidden">
         {NAV.map((item) => {
-          const active = "href" in item && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+          const active = (pathname === item.href || pathname.startsWith(`${item.href}/`));
           const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[13px] ${active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600"}`;
-          return "href" in item ? (
+          return (
             <Link key={item.label} href={item.href} className={cls}>
               {item.label}
             </Link>
-          ) : (
-            <button key={item.label} type="button" className={cls} onClick={() => comingSoon(item.label)}>
-              {item.label}
-            </button>
           );
         })}
       </nav>

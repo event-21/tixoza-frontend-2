@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { notFound, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -37,8 +38,10 @@ import {
   BriefcaseMedical,
   X,
 } from "lucide-react";
-import { REVIEW_DETAIL as D, REVIEW_DOCUMENTS, REVIEW_GATES, REVIEW_TIERS, type ReviewDocument } from "@/data/organizerEventReviewDetail";
-import { ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS } from "@/lib/organizer";
+import { ApprovePublishModal, RejectSubmissionModal, RequestChangesModal } from "@/components/portal/modals/EventModals";
+import { REVIEW_DETAIL, REVIEW_DOCUMENTS, REVIEW_GATES, REVIEW_TIERS, type ReviewDocument } from "@/data/organizerEventReviewDetail";
+import { ORGANIZER_DIRECTORY, ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS } from "@/lib/organizer";
+import { portalActions, usePortalStore } from "@/lib/portalStore";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -47,14 +50,13 @@ const HEAD = "text-base font-semibold leading-6 text-black";
 const SUB = `text-[13px] leading-5 ${GREY}`;
 const TABLE_HEAD = "flex h-10 items-center rounded-lg bg-[#FFF1F2] px-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C6C6C]";
 const PINK_BTN = "flex items-center justify-center gap-1.5 rounded-md bg-[#FFF1F2] text-[11px] font-semibold hover:bg-[#FFE4E6] cursor-pointer";
-const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This needs the admin APIs." });
 
 const SPEC_ICON = { calendar: CalendarDays, clock: Clock, users: Users, door: DoorOpen } as const;
 const DOC_ICON: Record<ReviewDocument["icon"], React.ElementType> = { file: FileText, shield: ShieldHalf, fire: FireExtinguisher, sound: Volume2 };
 const POLICY_ICON = [RefreshCcw, ShieldAlert, BriefcaseMedical];
 const POLICY_TAG = [CircleCheck, Shield, Asterisk];
 
-function DocumentRow({ doc }: { doc: ReviewDocument }) {
+function DocumentRow({ doc, onRequestUpdate }: { doc: ReviewDocument; onRequestUpdate: () => void }) {
   const Icon = DOC_ICON[doc.icon];
   const flagged = doc.flagged;
   return (
@@ -73,10 +75,10 @@ function DocumentRow({ doc }: { doc: ReviewDocument }) {
           <span className="flex h-6 items-center gap-1 rounded-full bg-brand-accent px-2.5 text-[11px] font-semibold text-white">
             <CircleAlert className="size-3" /> Action Required / Expired
           </span>
-          <button type="button" onClick={() => comingSoon("File inspection")} className={`ml-2 h-6 rounded-md bg-white px-3 text-[11px] font-semibold hover:bg-zinc-50 cursor-pointer ${NAVY}`}>
+          <button type="button" onClick={() => toast(`${doc.title} preview`, { description: "Sample records have no file attached." })} className={`ml-2 h-6 rounded-md bg-white px-3 text-[11px] font-semibold hover:bg-zinc-50 cursor-pointer ${NAVY}`}>
             Inspect File
           </button>
-          <button type="button" onClick={() => comingSoon("Update request")} className="h-6 rounded-md bg-brand-accent px-3 text-[11px] font-semibold text-white hover:bg-[#b23546] cursor-pointer">
+          <button type="button" onClick={onRequestUpdate} className="h-6 rounded-md bg-brand-accent px-3 text-[11px] font-semibold text-white hover:bg-[#b23546] cursor-pointer">
             Request Update
           </button>
         </div>
@@ -85,10 +87,10 @@ function DocumentRow({ doc }: { doc: ReviewDocument }) {
           <span className="flex h-6 items-center gap-1 rounded-full bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#5B4B4F]">
             <CircleCheck className="size-3 text-brand-accent" /> Passed / Verified
           </span>
-          <button type="button" onClick={() => comingSoon("Document viewer")} className={`h-6 rounded-md bg-[#FFF1F2] px-3 text-[11px] font-semibold hover:bg-[#FFE4E6] cursor-pointer ${NAVY}`}>
+          <button type="button" onClick={() => toast(`${doc.title} preview`, { description: "Sample records have no file attached." })} className={`h-6 rounded-md bg-[#FFF1F2] px-3 text-[11px] font-semibold hover:bg-[#FFE4E6] cursor-pointer ${NAVY}`}>
             View Document
           </button>
-          <button type="button" onClick={() => comingSoon("Document download")} aria-label={`Download ${doc.title}`} className={`grid size-6 place-items-center rounded-md bg-[#FFF1F2] hover:bg-[#FFE4E6] cursor-pointer ${NAVY}`}>
+          <button type="button" onClick={() => toast("Download unavailable", { description: "Sample records have no file attached." })} aria-label={`Download ${doc.title}`} className={`grid size-6 place-items-center rounded-md bg-[#FFF1F2] hover:bg-[#FFE4E6] cursor-pointer ${NAVY}`}>
             <Download className="size-3" />
           </button>
         </div>
@@ -109,7 +111,44 @@ function SectionHead({ title, subtitle, children }: { title: string; subtitle: s
   );
 }
 
-export function EventReviewDetailView() {
+export function EventReviewDetailView({ id }: { id: string }) {
+  const router = useRouter();
+  const organizers = usePortalStore((s) => s.organizers);
+  const submission = usePortalStore((s) => s.submissions.find((x) => x.id === id));
+  const catalogEvent = usePortalStore((s) => s.events.find((x) => x.id === id));
+  // Held on first render: approving removes the row, and the page shouldn't 404 before the redirect.
+  const [target] = useState(() => submission ?? catalogEvent);
+  const [modal, setModal] = useState<"approve" | "reject" | "changes" | null>(null);
+  const compliance = useRef<HTMLElement>(null);
+  const isSample = id === REVIEW_DETAIL.id;
+
+  const D = useMemo(() => {
+    if (isSample || !target) return REVIEW_DETAIL;
+    const when = "time" in target ? target.time : target.dateNote;
+    return {
+      ...REVIEW_DETAIL,
+      id,
+      name: target.name,
+      statusLabel: submission ? "Pending Review" : "Catalog Event",
+      summary: [
+        { label: "Organizer", value: target.organizer, note: "Sample organizer", accent: true },
+        { label: "Schedule", value: target.date, note: when },
+        { label: "Venue & Capacity", value: target.venue, note: "Sample capacity" },
+        { label: "Submitted Timestamp", value: "submitted" in target ? target.submitted : "—", note: "Standard Direct Pipeline" },
+      ],
+      entity: { ...REVIEW_DETAIL.entity, name: target.organizer },
+      address: target.venue,
+    };
+  }, [id, isSample, submission, target]);
+
+  if (!isSample && !target) notFound();
+
+  const portfolio = organizers.find((o) => o.name === D.entity.name) ?? organizers[0]!;
+  const finish = (message: string) => {
+    portalActions.closeSubmission(id);
+    toast.success(message, { description: "Sample only. Nothing is published or sent." });
+    router.push(ORGANIZER_EVENT_REVIEW);
+  };
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [directive, setDirective] = useState(D.revisionDirective);
@@ -182,7 +221,7 @@ export function EventReviewDetailView() {
           <div className="text-base font-semibold leading-6 text-brand-accent">{D.alert.title}</div>
           <p className={`text-[13px] leading-5 ${GREY}`}>{D.alert.body}</p>
         </div>
-        <button type="button" onClick={() => comingSoon("Requirement resolution")} className="h-[26px] rounded-md bg-brand-accent px-3 text-[11px] font-semibold text-white hover:bg-[#b23546] cursor-pointer">
+        <button type="button" onClick={() => compliance.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="h-[26px] rounded-md bg-brand-accent px-3 text-[11px] font-semibold text-white hover:bg-[#b23546] cursor-pointer">
           Resolve Item
         </button>
       </section>
@@ -232,9 +271,9 @@ export function EventReviewDetailView() {
             <div className="text-[11px] leading-4 text-brand-accent">{D.entity.phone}</div>
             <div className={`text-[11px] leading-4 ${GREY}`}>{D.entity.email}</div>
           </div>
-          <button type="button" onClick={() => comingSoon("Entity portfolio")} className={`${PINK_BTN} mt-6 h-8 lg:mt-auto ${NAVY}`}>
+          <Link href={`${ORGANIZER_DIRECTORY}/${portfolio.id}`} className={`${PINK_BTN} mt-6 h-8 lg:mt-auto ${NAVY}`}>
             <Building className="size-3.5" /> Inspect Entity Portfolio
-          </button>
+          </Link>
         </aside>
       </div>
 
@@ -245,7 +284,7 @@ export function EventReviewDetailView() {
         </SectionHead>
         <ul className="mt-2">
           {REVIEW_DOCUMENTS.map((d) => (
-            <DocumentRow key={d.title} doc={d} />
+            <DocumentRow key={d.title} doc={d} onRequestUpdate={() => setModal("changes")} />
           ))}
         </ul>
       </section>
@@ -325,7 +364,7 @@ export function EventReviewDetailView() {
       </section>
 
       {/* Compliance */}
-      <section className={`${CARD} mt-[23px] p-6`}>
+      <section ref={compliance} className={`${CARD} mt-[23px] p-6`}>
         <SectionHead title="Statutory & Operational Compliance Checklist" subtitle="Gate-level verification matrix required before ticketing pipeline activation.">
           <span className="pt-1 text-[11px] font-semibold text-brand-accent">{D.blockedGate}</span>
         </SectionHead>
@@ -424,7 +463,7 @@ export function EventReviewDetailView() {
             />
           </label>
           <div className="mt-[22px] flex justify-end">
-            <button type="button" onClick={() => comingSoon("Revision request")} className="flex h-[30px] items-center gap-1.5 rounded-md bg-brand-accent px-4 text-[11px] font-semibold text-white hover:bg-[#b23546] cursor-pointer">
+            <button type="button" onClick={() => setModal("changes")} className="flex h-[30px] items-center gap-1.5 rounded-md bg-brand-accent px-4 text-[11px] font-semibold text-white hover:bg-[#b23546] cursor-pointer">
               <Send className="size-3.5" /> Send Revision Request
             </button>
           </div>
@@ -451,18 +490,40 @@ export function EventReviewDetailView() {
             Dual-authorized review pipeline active • Changes logged under immutable audit ID {D.auditId}
           </p>
           <div className="flex flex-wrap gap-x-6 gap-y-5">
-            <button type="button" onClick={() => comingSoon("Rejection")} className="flex h-9 items-center gap-1.5 rounded-md bg-[#FFDADC] px-4 text-[11px] font-semibold text-brand-accent hover:bg-[#FFC9CE] cursor-pointer">
+            <button type="button" onClick={() => setModal("reject")} className="flex h-9 items-center gap-1.5 rounded-md bg-[#FFDADC] px-4 text-[11px] font-semibold text-brand-accent hover:bg-[#FFC9CE] cursor-pointer">
               <X className="size-3.5" /> Reject Submission
             </button>
-            <button type="button" onClick={() => comingSoon("Change request")} className={`${PINK_BTN} h-9 px-4 ${NAVY}`}>
+            <button type="button" onClick={() => setModal("changes")} className={`${PINK_BTN} h-9 px-4 ${NAVY}`}>
               <SquarePlus className="size-3.5" /> Request Changes from Organizer
             </button>
-            <button type="button" onClick={() => comingSoon("Approval and publishing")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#b23546] cursor-pointer sm:w-[286px]">
+            <button type="button" onClick={() => setModal("approve")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#b23546] cursor-pointer sm:w-[286px]">
               <CircleCheckBig className="size-3.5" /> Approve Event &amp; Publish to Marketplace
             </button>
           </div>
         </div>
       </section>
+
+      {modal === "approve" && (
+        <ApprovePublishModal
+          subtitle={`${D.id} • ${D.name}`}
+          onClose={() => setModal(null)}
+          onConfirm={() => {
+            portalActions.setEventStatus([id], "published");
+            finish(`${D.name} approved and published`);
+          }}
+        />
+      )}
+      {modal === "reject" && <RejectSubmissionModal subtitle={`Organizer: ${D.entity.name} • ${D.id}`} onClose={() => setModal(null)} onConfirm={() => finish(`${D.name} rejected`)} />}
+      {modal === "changes" && (
+        <RequestChangesModal
+          defaultMessage={directive}
+          onClose={() => setModal(null)}
+          onConfirm={(note) => {
+            portalActions.requestChanges(id, note);
+            toast.success("Revision request recorded", { description: "Sample only. No email is sent." });
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 // so only these rows can be filtered or exported.
 
 export type EventCategory = "Cultural & Folk" | "Music Concert" | "EDM Festival" | "Standup Comedy" | "Food & Drink" | "Sports" | "Tech Conference";
-export type CatalogStatus = "published" | "draft" | "cancelled";
+export type CatalogStatus = "published" | "draft" | "suspended" | "cancelled";
 export type EventThumb = "comedy" | "tech" | "art";
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?q=80&w=120&auto=format&fit=crop`;
@@ -16,7 +16,7 @@ export interface CatalogEvent {
   thumb?: EventThumb;
   organizer: string;
   organizerNote: string;
-  category: EventCategory;
+  category: string;
   date: string;
   dateNote: string;
   year: number;

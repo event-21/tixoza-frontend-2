@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowUpDown,
@@ -15,7 +17,6 @@ import {
   ClipboardClock,
   Clock,
   Download,
-  EllipsisVertical,
   Gavel,
   Lock,
   RotateCw,
@@ -24,15 +25,18 @@ import {
   Store,
   TrendingUp,
 } from "lucide-react";
+import { OnboardOrganizerModal, ReactivateModal } from "@/components/portal/modals/AccountModals";
+import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
+import { RowMenu } from "@/components/portal/ui/RowMenu";
 import {
-  DIRECTORY_ORGANIZERS,
   ORGANIZER_KPIS,
   type DirectoryOrganizer,
   type OrganizerAccountStatus,
   type OrganizerTone,
   type VerificationStatus,
 } from "@/data/organizerDirectory";
-import { downloadCsv } from "@/lib/csv";
+import { ORGANIZER_DIRECTORY } from "@/lib/organizer";
+import { portalActions, usePortalStore } from "@/lib/portalStore";
 
 const GREY = "text-[#6C6C6C]";
 const CARD = "rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
@@ -41,7 +45,6 @@ const OUTLINE_BTN = "flex items-center justify-center gap-1.5 rounded-md border 
 const COLS = "xl:grid-cols-[48px_minmax(0,280fr)_minmax(0,120fr)_minmax(0,140fr)_minmax(0,150fr)_minmax(0,160fr)_minmax(0,159fr)_125px]";
 // Thousands grouping as in the design (84,920), not lakh grouping.
 const fmt = (n: number) => n.toLocaleString("en-US");
-const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This needs the admin APIs." });
 
 type Filter<T extends string> = "all" | T;
 type SortKey = "recent" | "oldest" | "name" | "bookings";
@@ -129,25 +132,26 @@ function FilterSelect<T extends string>({
   );
 }
 
-function OrganizerActions({ org }: { org: DirectoryOrganizer }) {
+function OrganizerActions({ org, onReactivate }: { org: DirectoryOrganizer; onReactivate: () => void }) {
+  const href = `${ORGANIZER_DIRECTORY}/${org.id}`;
   if (org.verification === "pending") {
     return (
-      <button type="button" onClick={() => comingSoon("KYC review")} className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-brand-accent px-[11px] text-xs font-medium text-white hover:bg-[#b23546] cursor-pointer">
+      <Link href={href} className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-brand-accent px-[11px] text-xs font-medium text-white hover:bg-[#b23546]">
         <ShieldCheck className="size-3.5" /> Review KYC
-      </button>
+      </Link>
     );
   }
   if (org.account === "suspended" && org.verification === "verified") {
     return (
-      <button type="button" onClick={() => comingSoon("Reactivate")} className={`${OUTLINE_BTN} h-[30px] whitespace-nowrap px-3`}>
+      <button type="button" onClick={onReactivate} className={`${OUTLINE_BTN} h-[30px] whitespace-nowrap px-3`}>
         <Lock className="size-3.5" /> Reactivate
       </button>
     );
   }
   return (
-    <button type="button" onClick={() => comingSoon("Organizer details")} className={`${OUTLINE_BTN} h-[30px] whitespace-nowrap px-3`}>
+    <Link href={href} className={`${OUTLINE_BTN} h-[30px] whitespace-nowrap px-3`}>
       View Details
-    </button>
+    </Link>
   );
 }
 
@@ -172,6 +176,9 @@ function PageButton({ children, active, disabled, outlined, onClick }: { childre
 }
 
 export function OrganizersView() {
+  const router = useRouter();
+  const organizers = usePortalStore((s) => s.organizers);
+  const [modal, setModal] = useState<{ type: "reactivate"; org: DirectoryOrganizer } | { type: "onboard" | "export" } | null>(null);
   const [filters, setFilters] = useState(DEFAULTS);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -179,7 +186,7 @@ export function OrganizersView() {
 
   const rows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    const matches = DIRECTORY_ORGANIZERS.filter(
+    const matches = organizers.filter(
       (o) =>
         (filters.verification === "all" || o.verification === filters.verification) &&
         (filters.account === "all" || o.account === filters.account) &&
@@ -190,7 +197,7 @@ export function OrganizersView() {
     if (filters.sort === "name") return matches.sort((a, b) => a.name.localeCompare(b.name));
     if (filters.sort === "bookings") return matches.sort((a, b) => b.bookings - a.bookings);
     return matches;
-  }, [filters]);
+  }, [filters, organizers]);
 
   // Unfiltered, the eight rows stand for the whole sample total; a filter can only search those eight.
   const filtered = filters.search.trim() !== "" || filters.verification !== "all" || filters.account !== "all" || filters.year !== "all";
@@ -210,16 +217,12 @@ export function OrganizersView() {
     setSelected(new Set());
   };
   const samplePage = () => toast("Only page 1 has sample data", { description: "The other pages load once the admin APIs are connected." });
-  const exportCsv = () => {
-    const picked = rows.filter((o) => selected.has(o.id));
-    const list = picked.length ? picked : rows;
-    if (!list.length) return toast("No organizers to export");
-    downloadCsv("tixoza-organizers-sample.csv", [
-      ["Organizer ID", "Name", "Email", "Events", "Bookings", "GMV", "Verification", "Account status"],
-      ...list.map((o) => [o.id, o.name, o.email, o.events, o.bookings, o.gmv, o.verification, o.account]),
-    ]);
-    toast.success(`Exported ${list.length} sample ${list.length === 1 ? "organizer" : "organizers"}`);
-  };
+  const exportList = rows.some((o) => selected.has(o.id)) ? rows.filter((o) => selected.has(o.id)) : rows;
+  const menuItems = (o: DirectoryOrganizer) => [
+    { label: "View details", onSelect: () => router.push(`${ORGANIZER_DIRECTORY}/${o.id}`) },
+    ...(o.account === "suspended" ? [{ label: "Reactivate", onSelect: () => setModal({ type: "reactivate", org: o }) }] : []),
+    { label: "Export", onSelect: () => setModal({ type: "export" }) },
+  ];
 
   return (
     <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-[57px] pt-6 font-['Roboto',sans-serif] sm:px-8">
@@ -242,12 +245,12 @@ export function OrganizersView() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <button type="button" onClick={exportCsv} className={`${OUTLINE_BTN} h-[34px] px-3.5 shadow-sm`}>
+          <button type="button" onClick={() => setModal({ type: "export" })} className={`${OUTLINE_BTN} h-[34px] px-3.5 shadow-sm`}>
             <Download className="size-3.5" /> Export CSV
           </button>
           <button
             type="button"
-            onClick={() => comingSoon("Organizer onboarding")}
+            onClick={() => setModal({ type: "onboard" })}
             className="flex h-8 items-center gap-1.5 rounded-md bg-brand-accent px-4 text-xs font-medium text-white hover:bg-[#b23546] cursor-pointer"
           >
             <Store className="size-4" /> Onboard Organizer
@@ -378,13 +381,13 @@ export function OrganizersView() {
               <div className="flex min-w-0 items-center gap-3">
                 <span className={`grid size-9 shrink-0 place-items-center rounded-md text-xs font-bold ${AVATAR[o.tone]}`}>{o.initials}</span>
                 <div className="min-w-0 xl:max-w-[200px]">
-                  <div className="text-sm font-semibold leading-5 text-black">{o.name}</div>
+                  <Link href={`${ORGANIZER_DIRECTORY}/${o.id}`} className="block text-sm font-semibold leading-5 text-black hover:text-brand-accent">
+                    {o.name}
+                  </Link>
                   <div className={`truncate text-xs leading-[19px] ${GREY}`}>{o.email}</div>
                 </div>
               </div>
-              <button type="button" onClick={() => comingSoon("Organizer actions")} aria-label={`More actions for ${o.name}`} className="col-start-3 row-start-1 grid size-6 place-items-center text-slate-600 hover:text-brand-accent xl:hidden cursor-pointer">
-                <EllipsisVertical className="size-4" />
-              </button>
+              <RowMenu label={`More actions for ${o.name}`} items={menuItems(o)} className="col-start-3 row-start-1 size-6 xl:hidden" />
               <div className="col-span-3 grid grid-cols-2 items-start gap-x-4 gap-y-3 pl-9 sm:grid-cols-4 xl:contents">
                 <span className={`col-span-2 w-fit rounded bg-slate-100 px-2 font-['Roboto_Mono',monospace] text-xs leading-[22px] sm:col-span-4 xl:col-span-1 ${GREY}`}>{o.id}</span>
                 <div className="xl:max-w-[108px]">
@@ -404,10 +407,8 @@ export function OrganizersView() {
                   {o.accountNote && <div className="mt-[3px] whitespace-nowrap text-[11px] leading-[18px] text-rose-600">{o.accountNote}</div>}
                 </div>
                 <div className="col-span-2 flex items-center justify-end gap-4 sm:col-span-4 xl:col-span-1 xl:-mr-2">
-                  <OrganizerActions org={o} />
-                  <button type="button" onClick={() => comingSoon("Organizer actions")} aria-label={`More actions for ${o.name}`} className="hidden size-4 place-items-center text-slate-600 hover:text-brand-accent xl:grid cursor-pointer">
-                    <EllipsisVertical className="size-4" />
-                  </button>
+                  <OrganizerActions org={o} onReactivate={() => setModal({ type: "reactivate", org: o })} />
+                  <RowMenu label={`More actions for ${o.name}`} items={menuItems(o)} className="hidden size-4 xl:grid" />
                 </div>
               </div>
             </li>
@@ -462,6 +463,31 @@ export function OrganizersView() {
           </nav>
         </div>
       </section>
+
+      {modal?.type === "onboard" && <OnboardOrganizerModal onClose={() => setModal(null)} />}
+      {modal?.type === "reactivate" && (
+        <ReactivateModal
+          subtitle={`${modal.org.name} • ${modal.org.id}`}
+          suspendedOn="Sample record"
+          reason={modal.org.accountNote ?? modal.org.verificationNote ?? "—"}
+          onClose={() => setModal(null)}
+          onConfirm={() => {
+            portalActions.reactivateOrganizer(modal.org.id);
+            toast.success(`${modal.org.name} reactivated`);
+          }}
+        />
+      )}
+      {modal?.type === "export" && (
+        <ExportDataModal
+          filename="tixoza-organizers-sample.csv"
+          total={exportList === rows ? total : exportList.length}
+          onClose={() => setModal(null)}
+          rows={[
+            ["Organizer ID", "Name", "Email", "Events", "Bookings", "GMV", "Verification", "Account status"],
+            ...exportList.map((o) => [o.id, o.name, o.email, o.events, o.bookings, o.gmv, o.verification, o.account]),
+          ]}
+        />
+      )}
     </div>
   );
 }

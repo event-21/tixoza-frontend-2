@@ -36,7 +36,7 @@ import {
   type ActivityStatus,
   type BookingRange,
 } from "@/data/organizerDashboard";
-import { ORGANIZER_EVENT_REVIEW, ORGANIZER_USERS } from "@/lib/organizer";
+import { ORGANIZER_BOOKINGS, ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS, ORGANIZER_USERS } from "@/lib/organizer";
 import { BookingActivityChart } from "./BookingActivityChart";
 
 const CARD = "rounded-xl border border-zinc-200 bg-white";
@@ -201,13 +201,12 @@ export function DashboardView() {
           >
             <UserSearch className="size-3.5" /> Manage Users
           </Link>
-          <button
-            type="button"
-            onClick={() => comingSoon("Bookings")}
-            className="flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-white px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+          <Link
+            href={ORGANIZER_BOOKINGS}
+            className="flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-white px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50"
           >
             <ReceiptText className="size-3.5" /> View Bookings
-          </button>
+          </Link>
         </div>
       </section>
 
@@ -279,13 +278,12 @@ export function DashboardView() {
               );
             })}
           </ul>
-          <button
-            type="button"
-            onClick={() => comingSoon("Events catalog")}
-            className="mt-8 flex h-[38px] items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3.5 text-[13px] font-medium text-brand-accent hover:bg-[#FFF1F2] cursor-pointer"
+          <Link
+            href={ORGANIZER_EVENTS}
+            className="mt-8 flex h-[38px] items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3.5 text-[13px] font-medium text-brand-accent hover:bg-[#FFF1F2]"
           >
             View All Events Catalog <ArrowRight className="size-3.5" />
-          </button>
+          </Link>
         </div>
       </section>
 

@@ -2,30 +2,33 @@
 
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AddCategoryModal, DeleteCategoryModal, EditCategoryModal } from "@/components/portal/modals/CategoryModals";
 import { Briefcase, ChevronDown, ChevronRight, Martini, Music, Palette, Plus, Search, Smile, Utensils } from "lucide-react";
-import { CATEGORIES_PER_PAGE, CATEGORY_TOTAL, EVENT_CATEGORIES, type CategoryIcon, type CategoryStatus } from "@/data/organizerCategories";
+import { CATEGORIES_PER_PAGE, CATEGORY_TOTAL, EVENT_CATEGORIES, type CategoryIcon, type CategoryStatus, type EventCategoryRow } from "@/data/organizerCategories";
+import { portalActions, usePortalStore } from "@/lib/portalStore";
 
 const GREY = "text-[#6C6C6C]";
 const INK = "text-zinc-900";
 const BOX = "rounded-xl border border-[#E7E7E9] bg-white";
 const COLS = "xl:grid-cols-[minmax(0,296fr)_minmax(0,467fr)_minmax(0,147fr)_minmax(0,105fr)_minmax(0,176fr)]";
-const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This needs the admin APIs." });
 
 const ICON: Record<CategoryIcon, React.ElementType> = { music: Music, comedy: Smile, workshops: Palette, food: Utensils, nightlife: Martini, business: Briefcase };
 
 const FILTERS = { search: "", status: "all" as "all" | CategoryStatus };
 
 export function CategoriesView() {
+  const categories = usePortalStore((s) => s.categories);
+  const [modal, setModal] = useState<{ type: "add" } | { type: "edit" | "delete"; category: EventCategoryRow } | null>(null);
   const [filters, setFilters] = useState(FILTERS);
 
   const rows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    return EVENT_CATEGORIES.filter((c) => (filters.status === "all" || c.status === filters.status) && (!q || [c.name, c.slug, c.description].some((v) => v.toLowerCase().includes(q))));
-  }, [filters]);
+    return categories.filter((c) => (filters.status === "all" || c.status === filters.status) && (!q || [c.name, c.slug, c.description].some((v) => v.toLowerCase().includes(q))));
+  }, [filters, categories]);
 
   // Unfiltered, the six rows are page 1 of the sample list; a filter can only search those six.
   const filtered = filters.search.trim() !== "" || filters.status !== "all";
-  const total = filtered ? rows.length : CATEGORY_TOTAL;
+  const total = filtered ? rows.length : CATEGORY_TOTAL + categories.length - EVENT_CATEGORIES.length;
   const pages = filtered ? 1 : Math.ceil(total / CATEGORIES_PER_PAGE);
   const samplePage = () => toast("Only page 1 has sample data", { description: "The other pages load once the admin APIs are connected." });
 
@@ -42,7 +45,7 @@ export function CategoriesView() {
           <h1 className={`text-2xl font-bold leading-[30px] tracking-tight ${INK}`}>Category Management</h1>
           <p className={`mt-[5px] text-sm leading-5 ${GREY}`}>Manage event categories.</p>
         </div>
-        <button type="button" onClick={() => comingSoon("Add category")} className="mt-1.5 flex h-9 items-center gap-2 rounded-lg bg-brand-accent px-4 text-sm font-medium text-white hover:bg-[#b23546] cursor-pointer">
+        <button type="button" onClick={() => setModal({ type: "add" })} className="mt-1.5 flex h-9 items-center gap-2 rounded-lg bg-brand-accent px-4 text-sm font-medium text-white hover:bg-[#b23546] cursor-pointer">
           <Plus className="size-4" /> Add Category
         </button>
       </section>
@@ -111,13 +114,16 @@ export function CategoriesView() {
                   {active ? "Active" : "Inactive"}
                 </span>
                 <div className="col-span-2 flex items-center justify-end gap-4 text-xs font-medium xl:col-span-1">
-                  <button type="button" onClick={() => comingSoon("Edit category")} className="text-zinc-600 hover:text-zinc-900 cursor-pointer">
+                  <button type="button" onClick={() => setModal({ type: "edit", category: c })} className="text-zinc-600 hover:text-zinc-900 cursor-pointer">
                     Edit
                   </button>
-                  <button type="button" onClick={() => comingSoon(active ? "Deactivate" : "Activate")} className={`cursor-pointer ${active ? "text-zinc-600 hover:text-zinc-900" : "text-emerald-700 hover:text-emerald-900"}`}>
+                  <button type="button" onClick={() => {
+                      portalActions.updateCategory(c.slug, { status: active ? "inactive" : "active" });
+                      toast.success(`${c.name} ${active ? "deactivated" : "activated"}`);
+                    }} className={`cursor-pointer ${active ? "text-zinc-600 hover:text-zinc-900" : "text-emerald-700 hover:text-emerald-900"}`}>
                     {active ? "Deactivate" : "Activate"}
                   </button>
-                  <button type="button" onClick={() => comingSoon("Delete category")} className="text-[#BA1A1A] hover:text-rose-900 cursor-pointer">
+                  <button type="button" onClick={() => setModal({ type: "delete", category: c })} className="text-[#BA1A1A] hover:text-rose-900 cursor-pointer">
                     Delete
                   </button>
                 </div>
@@ -171,6 +177,10 @@ export function CategoriesView() {
           <span>Edge Latency: 18ms</span>
         </p>
       </section>
+
+      {modal?.type === "add" && <AddCategoryModal onClose={() => setModal(null)} />}
+      {modal?.type === "edit" && <EditCategoryModal category={modal.category} onClose={() => setModal(null)} />}
+      {modal?.type === "delete" && <DeleteCategoryModal category={modal.category} onClose={() => setModal(null)} />}
 
       <div className="-mx-4 mt-[62px] hidden h-[32px] border-t border-zinc-200 bg-white sm:-mx-6 lg:block" aria-hidden />
     </div>

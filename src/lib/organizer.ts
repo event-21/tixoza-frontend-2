@@ -7,6 +7,8 @@ export const ORGANIZER_USERS = "/organizer/users";
 export const ORGANIZER_DIRECTORY = "/organizer/organizers";
 export const ORGANIZER_EVENTS = "/organizer/events";
 export const ORGANIZER_EVENT_REVIEW = "/organizer/events/review";
+export const ORGANIZER_BOOKINGS = "/organizer/bookings";
+export const ORGANIZER_NEW_EVENT = "/organizer/events/new";
 export const ORGANIZER_FINANCE = "/organizer/finance";
 export const ORGANIZER_CATEGORIES = "/organizer/categories";
 

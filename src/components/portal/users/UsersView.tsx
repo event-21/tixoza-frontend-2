@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   CalendarDays,
   ChevronDown,
   CircleCheck,
   Download,
-  EllipsisVertical,
   Gauge,
   Lock,
   RotateCcw,
@@ -18,15 +19,18 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { PORTAL_USERS, USER_KPIS, type AvatarTone, type PortalUser, type UserStatus } from "@/data/organizerUsers";
-import { downloadCsv } from "@/lib/csv";
+import { ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
+import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
+import { RowMenu } from "@/components/portal/ui/RowMenu";
+import { USER_KPIS, type AvatarTone, type PortalUser, type UserStatus } from "@/data/organizerUsers";
+import { ORGANIZER_USERS } from "@/lib/organizer";
+import { portalActions, usePortalStore } from "@/lib/portalStore";
 
 const NAVY = "text-[#131B2E]";
 const GREY = "text-[#6C6C6C]";
 const FILTER = "h-[34px] rounded-lg bg-[#FFF1F2] text-sm";
 // Thousands grouping as in the design (148,290), not lakh grouping.
 const fmt = (n: number) => n.toLocaleString("en-US");
-const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This needs the admin APIs." });
 
 type StatusFilter = "all" | UserStatus;
 type YearFilter = "all" | "2025" | "2024";
@@ -149,6 +153,9 @@ function PageButton({ children, active, disabled, onClick }: { children: React.R
 }
 
 export function UsersView() {
+  const router = useRouter();
+  const users = usePortalStore((s) => s.users);
+  const [modal, setModal] = useState<{ type: "suspend" | "reactivate"; user: PortalUser } | { type: "export" } | null>(null);
   const [filters, setFilters] = useState(DEFAULTS);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -156,13 +163,13 @@ export function UsersView() {
 
   const rows = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
-    return PORTAL_USERS.filter(
+    return users.filter(
       (u) =>
         (filters.status === "all" || u.status === filters.status) &&
         (filters.year === "all" || String(u.registeredYear) === filters.year) &&
         (!q || [u.name, u.email, userId(u)].some((v) => v.toLowerCase().includes(q))),
     ).sort(SORTERS[filters.sort]);
-  }, [filters]);
+  }, [filters, users]);
 
   // Unfiltered, the eight rows stand for the whole sample total; a filter can only search those eight.
   const filtered = filters.search.trim() !== "" || filters.status !== "all" || filters.year !== "all";
@@ -182,16 +189,13 @@ export function UsersView() {
     setSelected(new Set());
   };
   const samplePage = () => toast("Only page 1 has sample data", { description: "The other pages load once the admin APIs are connected." });
-  const exportCsv = () => {
-    const picked = rows.filter((u) => selected.has(u.id));
-    const list = picked.length ? picked : rows;
-    if (!list.length) return toast("No users to export");
-    downloadCsv("tixoza-users-sample.csv", [
-      ["User ID", "Name", "Email", "Registered", "Bookings", "GMV", "Status", "Reason"],
-      ...list.map((u) => [userId(u), u.name, u.email, `${u.registeredDate} ${u.registeredTime}`, u.bookings, u.gmv ?? "", u.status, u.suspensionReason ?? ""]),
-    ]);
-    toast.success(`Exported ${list.length} sample ${list.length === 1 ? "user" : "users"}`);
-  };
+  const exportList = rows.some((u) => selected.has(u.id)) ? rows.filter((u) => selected.has(u.id)) : rows;
+  const menuItems = (u: PortalUser) => [
+    { label: "View details", onSelect: () => router.push(`${ORGANIZER_USERS}/${userId(u)}`) },
+    u.status === "active" ? { label: "Suspend", danger: true, onSelect: () => setModal({ type: "suspend", user: u }) } : { label: "Reactivate", onSelect: () => setModal({ type: "reactivate", user: u }) },
+    { label: "Reset password", onSelect: () => toast.success(`Password reset sent to ${u.email}`, { description: "Sample only. No email is sent." }) },
+    { label: "Export", onSelect: () => setModal({ type: "export" }) },
+  ];
 
   return (
     <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-[35px] pt-[33px] font-['Roboto',sans-serif] sm:px-8">
@@ -213,7 +217,7 @@ export function UsersView() {
           </span>
           <button
             type="button"
-            onClick={exportCsv}
+            onClick={() => setModal({ type: "export" })}
             className="flex h-[41px] items-center gap-2 rounded-lg bg-white px-[15px] text-base font-semibold text-[#6B0F2A] shadow-[0_1px_6px_rgba(66,24,36,0.08)] hover:bg-[#FFF1F2] cursor-pointer"
           >
             <Download className="size-4" /> Export CSV
@@ -324,13 +328,13 @@ export function UsersView() {
               <div className="flex min-w-0 items-center gap-3">
                 <span className={`grid size-9 shrink-0 place-items-center rounded-full text-base font-bold ${AVATAR[u.tone]}`}>{u.initials}</span>
                 <div className="min-w-0">
-                  <div className={`truncate text-base font-semibold leading-5 ${NAVY}`}>{u.name}</div>
+                  <Link href={`${ORGANIZER_USERS}/${userId(u)}`} className={`block truncate text-base font-semibold leading-5 hover:text-brand-accent ${NAVY}`}>
+                    {u.name}
+                  </Link>
                   <div className={`truncate text-[13px] leading-[18px] ${GREY}`}>{u.email}</div>
                 </div>
               </div>
-              <button type="button" onClick={() => comingSoon("User actions")} aria-label={`Actions for ${u.name}`} className="col-start-3 row-start-1 grid size-6 place-items-center text-zinc-700 hover:text-brand-accent lg:hidden cursor-pointer">
-                <EllipsisVertical className="size-4" />
-              </button>
+              <RowMenu label={`Actions for ${u.name}`} items={menuItems(u)} className="col-start-3 row-start-1 size-6 lg:hidden" />
               <div className="col-span-3 grid grid-cols-2 items-start gap-x-4 gap-y-2 pl-9 lg:contents">
                 <span className="col-span-2 w-fit rounded bg-[#E4E8FF] lg:col-span-1 px-2.5 text-xs font-medium leading-[22px] tracking-[0.02em] text-brand-accent">{userId(u)}</span>
                 <div>
@@ -351,15 +355,13 @@ export function UsersView() {
                     {u.status === "suspended" && (
                       <button
                         type="button"
-                        onClick={() => comingSoon("Reactivate")}
+                        onClick={() => setModal({ type: "reactivate", user: u })}
                         className="h-[22px] rounded bg-[#D8E2FF] px-2 text-[11px] font-semibold text-[#04594A] hover:bg-[#C9D6FF] cursor-pointer"
                       >
                         Reactivate
                       </button>
                     )}
-                    <button type="button" onClick={() => comingSoon("User actions")} aria-label={`Actions for ${u.name}`} className="hidden size-5 place-items-center text-zinc-700 hover:text-brand-accent lg:grid cursor-pointer">
-                      <EllipsisVertical className="size-4" />
-                    </button>
+                    <RowMenu label={`Actions for ${u.name}`} items={menuItems(u)} className="hidden size-5 lg:grid" />
                   </span>
                 </div>
               </div>
@@ -431,6 +433,31 @@ export function UsersView() {
           <Lock className="size-3.5" /> Audit Trail Active
         </span>
       </section>
+
+      {modal?.type === "suspend" && <SuspendUserModal user={modal.user} onClose={() => setModal(null)} />}
+      {modal?.type === "reactivate" && (
+        <ReactivateModal
+          subtitle={`${modal.user.name} • ${userId(modal.user)}`}
+          suspendedOn="Sample record"
+          reason={modal.user.suspensionReason ?? "—"}
+          onClose={() => setModal(null)}
+          onConfirm={() => {
+            portalActions.reactivateUser(modal.user.id);
+            toast.success(`${modal.user.name} reactivated`);
+          }}
+        />
+      )}
+      {modal?.type === "export" && (
+        <ExportDataModal
+          filename="tixoza-users-sample.csv"
+          total={exportList === rows ? total : exportList.length}
+          onClose={() => setModal(null)}
+          rows={[
+            ["User ID", "Name", "Email", "Registered", "Bookings", "GMV", "Status", "Reason"],
+            ...exportList.map((u) => [userId(u), u.name, u.email, `${u.registeredDate} ${u.registeredTime}`, u.bookings, u.gmv ?? "", u.status, u.suspensionReason ?? ""]),
+          ]}
+        />
+      )}
     </div>
   );
 }
