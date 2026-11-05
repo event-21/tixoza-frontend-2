@@ -1,7 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import type { LabelValue } from "@/data/organizerDetails";
+
+interface LabelValue {
+  label: string;
+  value: string;
+}
 
 export const PAGE = "min-h-[calc(100vh-116px)] bg-[#FAF8FF] px-4 pb-14 pt-6 font-['Roboto',sans-serif] sm:px-6";
 export const OUTLINE = "flex h-10 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-900 hover:bg-zinc-50 cursor-pointer";

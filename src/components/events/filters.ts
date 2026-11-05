@@ -1,28 +1,29 @@
-import type { EventCategory } from "@/data/events";
 import type { EventListParams } from "@/lib/api/types";
 
 export type DatePreset = "today" | "tomorrow" | "weekend" | "month" | "custom";
 export type SortKey = "recommended" | "date" | "price-asc" | "price-desc";
 
-export const PRICE_MAX = 5000;
+/** Slider ceiling until events/meta answers. */
+export const DEFAULT_PRICE_CAP = 5000;
 
-/** `location` is sent as the API `location` (city) filter; "all" sends nothing. */
-export const LOCATION_LABELS = {
-  all: "All Cities",
-  ahmedabad: "Ahmedabad",
-  gandhinagar: "Gandhinagar",
-  surat: "Surat",
-  mumbai: "Mumbai",
-} as const;
-export type LocationKey = keyof typeof LOCATION_LABELS;
+/** Filter choices from events/meta; categories and cities are free text set by organizers. */
+export interface EventFacets {
+  categories: string[];
+  cities: string[];
+  priceCap: number;
+}
+
+export const EMPTY_FACETS: EventFacets = { categories: [], cities: [], priceCap: DEFAULT_PRICE_CAP };
 
 export interface EventFilters {
-  category: EventCategory | "all";
+  category: string;
   date: DatePreset | null;
   /** yyyy-mm-dd, used when date === "custom" */
   customDate: string;
-  location: LocationKey;
-  maxPrice: number;
+  /** A city from events/meta, or "all" */
+  location: string;
+  /** null = no price limit */
+  maxPrice: number | null;
 }
 
 export const DEFAULT_FILTERS: EventFilters = {
@@ -30,7 +31,7 @@ export const DEFAULT_FILTERS: EventFilters = {
   date: null,
   customDate: "",
   location: "all",
-  maxPrice: PRICE_MAX,
+  maxPrice: null,
 };
 
 export const DATE_LABELS: Record<Exclude<DatePreset, "custom">, string> = {
@@ -94,8 +95,8 @@ export function toListParams(filters: EventFilters, sort: SortKey, now = Date.no
   const range = dateRange(filters, now);
   return {
     category: filters.category === "all" ? undefined : filters.category,
-    location: filters.location === "all" ? undefined : LOCATION_LABELS[filters.location],
-    price_max: filters.maxPrice < PRICE_MAX ? filters.maxPrice : undefined,
+    location: filters.location === "all" ? undefined : filters.location,
+    price_max: filters.maxPrice ?? undefined,
     date_from: range?.[0],
     date_to: range?.[1],
     ordering: SORT_ORDERING[sort],
@@ -108,6 +109,6 @@ export function countActiveFilters(filters: EventFilters) {
     (filters.location !== "all" ? 1 : 0) +
     (filters.category !== "all" ? 1 : 0) +
     (filters.date ? 1 : 0) +
-    (filters.maxPrice < PRICE_MAX ? 1 : 0)
+    (filters.maxPrice !== null ? 1 : 0)
   );
 }

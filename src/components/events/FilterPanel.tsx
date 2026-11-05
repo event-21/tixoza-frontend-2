@@ -2,20 +2,19 @@
 
 import React, { useState } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
-import { CATEGORY_META, type EventCategory } from "@/data/events";
+import { categoryMeta } from "@/data/events";
 import { InlineCalendar } from "./InlineCalendar";
 import {
   DATE_LABELS,
-  LOCATION_LABELS,
-  PRICE_MAX,
   type DatePreset,
+  type EventFacets,
   type EventFilters,
-  type LocationKey,
 } from "./filters";
 
 interface FilterPanelProps {
   value: EventFilters;
   onChange: (next: EventFilters) => void;
+  facets: EventFacets;
 }
 
 const SectionLabel = ({ children, aside, className = "mb-2.5" }: { children: React.ReactNode; aside?: React.ReactNode; className?: string }) => (
@@ -38,12 +37,14 @@ function Radio({ checked }: { checked: boolean }) {
   );
 }
 
-export function FilterPanel({ value, onChange }: FilterPanelProps) {
+export function FilterPanel({ value, onChange, facets }: FilterPanelProps) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const set = <K extends keyof EventFilters>(key: K, v: EventFilters[K]) => onChange({ ...value, [key]: v });
 
-  const categories: (EventCategory | "all")[] = ["all", ...(Object.keys(CATEGORY_META) as EventCategory[])];
-  const pricePct = (value.maxPrice / PRICE_MAX) * 100;
+  const categories = ["all", ...facets.categories];
+  const locations = ["all", ...facets.cities];
+  const shownPrice = Math.min(value.maxPrice ?? facets.priceCap, facets.priceCap);
+  const pricePct = (shownPrice / facets.priceCap) * 100;
 
   return (
     <div className="divide-y divide-slate-100">
@@ -74,8 +75,8 @@ export function FilterPanel({ value, onChange }: FilterPanelProps) {
                     "All Categories"
                   ) : (
                     <>
-                      <span aria-hidden="true" className="mr-1">{CATEGORY_META[cat].emoji}</span>
-                      {CATEGORY_META[cat].label}
+                      <span aria-hidden="true" className="mr-1">{categoryMeta(cat).emoji}</span>
+                      {categoryMeta(cat).label}
                     </>
                   )}
                 </span>
@@ -147,7 +148,7 @@ export function FilterPanel({ value, onChange }: FilterPanelProps) {
         <legend className="sr-only">Location</legend>
         <SectionLabel className="mb-2.5 lg:mb-1.5">Location</SectionLabel>
         <div className="flex flex-col lg:gap-0">
-          {(Object.keys(LOCATION_LABELS) as LocationKey[]).map((loc) => {
+          {locations.map((loc) => {
             const checked = value.location === loc;
             return (
               <label
@@ -164,7 +165,7 @@ export function FilterPanel({ value, onChange }: FilterPanelProps) {
                   onChange={() => set("location", loc)}
                 />
                 <Radio checked={checked} />
-                {LOCATION_LABELS[loc]}
+                {loc === "all" ? "All Cities" : loc}
               </label>
             );
           })}
@@ -177,8 +178,7 @@ export function FilterPanel({ value, onChange }: FilterPanelProps) {
           className="mb-2.5 lg:mb-3"
           aside={
             <span className="text-xs font-semibold text-brand-accent">
-              ₹0 - ₹{value.maxPrice.toLocaleString("en-IN")}
-              {value.maxPrice === PRICE_MAX ? "+" : ""}
+              ₹0 - ₹{shownPrice.toLocaleString("en-IN")}
             </span>
           }
         >
@@ -187,18 +187,21 @@ export function FilterPanel({ value, onChange }: FilterPanelProps) {
         <input
           type="range"
           min={0}
-          max={PRICE_MAX}
+          max={facets.priceCap}
           step={250}
-          value={value.maxPrice}
-          onChange={(e) => set("maxPrice", Number(e.target.value))}
+          value={shownPrice}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            set("maxPrice", next >= facets.priceCap ? null : next);
+          }}
           aria-label="Maximum ticket price"
-          aria-valuetext={`Up to ₹${value.maxPrice}`}
+          aria-valuetext={`Up to ₹${shownPrice}`}
           className="range-brand w-full"
           style={{ "--range-pct": `${pricePct}%` } as React.CSSProperties}
         />
         <div className="mt-1 flex justify-between text-[10px] text-slate-400">
           <span>₹0 (Free)</span>
-          <span>₹5,000+</span>
+          <span>₹{facets.priceCap.toLocaleString("en-IN")}</span>
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Minus, Plus, Shield } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { formatDay, formatTime, type EventDetail, type TicketTier } from "@/data/eventDetails";
-import { priceOrder, pricingRules } from "@/lib/pricing";
+import { priceOrder } from "@/lib/pricing";
 
 export const MAX_TICKETS = 10;
 
@@ -30,9 +30,8 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
     );
   }
 
-  const rules = pricingRules(event);
   const maxQty = maxFor(tier);
-  const { subtotal, platformFee, taxes, total } = priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, null, rules);
+  const { subtotal, platformFee, total } = priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, event);
   // Sold-out or closed tiers don't count towards "Tickets from".
   const buyable = event.tiers.filter((t) => !t.unavailableReason);
   const lowestPrice = Math.min(...(buyable.length ? buyable : event.tiers).map((t) => t.price));
@@ -154,8 +153,8 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
           <dd className="font-semibold text-slate-900">{formatPrice(subtotal)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">{rules.taxRate ? "Taxes & Booking Fee (incl. GST)" : "Convenience Fee"}</dt>
-          <dd className="text-slate-700">{formatPrice(platformFee + taxes)}</dd>
+          <dt className="text-slate-500">Convenience Fee</dt>
+          <dd className="text-slate-700">{formatPrice(platformFee)}</dd>
         </div>
       </dl>
       <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-1.5">

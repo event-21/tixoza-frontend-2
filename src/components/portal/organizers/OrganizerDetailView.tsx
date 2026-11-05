@@ -2,116 +2,154 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { notFound, useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
 import { toast } from "sonner";
 import { Check, FileText } from "lucide-react";
-import { TextArea } from "@/components/portal/ui/Modal";
-import { Badge, Crumbs, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
-import { ORGANIZER_SAMPLE, ORGANIZER_SAMPLE_ID } from "@/data/organizerDetails";
+import { PublishOrganizerModal, ReactivateModal, SuspendUserModal, VerifyOrganizerModal } from "@/components/portal/modals/AccountModals";
+import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
+import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
 import { ORGANIZER_DIRECTORY, ORGANIZER_EVENTS } from "@/lib/organizer";
-import { portalActions, usePortalStore } from "@/lib/portalStore";
+import { displayId, organizerName, verificationOf, type KycDoc, type Person } from "@/lib/portal/peopleAdapters";
+import { downloadKycFile, isNotFound, openKycFile, useAdminUser } from "@/lib/portal/peopleQueries";
 
-const fmt = (n: number) => n.toLocaleString("en-US");
 const VERIFICATION = {
   pending: { label: "Pending", badge: "Pending Review", tone: "warning" },
   verified: { label: "Verified", badge: "Verified", tone: "success" },
-  rejected: { label: "Rejected", badge: "Rejected", tone: "danger" },
 } as const;
 
-export function OrganizerDetailView({ id }: { id: string }) {
-  const router = useRouter();
-  const organizer = usePortalStore((s) => s.organizers.find((o) => o.id === id));
-  const [note, setNote] = useState("");
-  const [notes, setNotes] = useState<string[]>([]);
-  if (!organizer) notFound();
+const PENDING_BTN = "disabled:cursor-not-allowed disabled:opacity-50";
 
-  const sample = id === ORGANIZER_SAMPLE_ID ? ORGANIZER_SAMPLE : null;
-  const kyc = VERIFICATION[organizer.verification];
-  const docs = sample?.documents ?? null;
-  const verifiedDocs = docs?.filter((d) => d.status === "verified").length;
-  const fallback = [
-    { label: "Legal Entity", value: organizer.name },
-    { label: "Account", value: organizer.account === "active" ? "Active" : "Suspended" },
-  ];
+function Unavailable({ children }: { children: React.ReactNode }) {
+  return <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">{children}</p>;
+}
 
-  const finish = (message: string) => {
-    toast.success(message);
-    router.push(ORGANIZER_DIRECTORY);
+function KycDocRow({ doc, verified }: { doc: KycDoc; verified: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const run = async (action: typeof openKycFile) => {
+    setBusy(true);
+    try {
+      await action(doc.id, doc.name);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "This document couldn't be loaded.");
+    } finally {
+      setBusy(false);
+    }
   };
+  const ok = doc.reviewed || verified;
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 px-3.5 py-2.5">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-zinc-100 text-zinc-500">
+          <FileText className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <div className="break-words text-[13px] font-semibold text-zinc-900">{doc.name}</div>
+          <div className="text-[11px] text-[#6C6C6C]">Uploaded {doc.uploadedAt}</div>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <Badge tone={ok ? "success" : "warning"}>{ok ? "Reviewed" : "Not reviewed"}</Badge>
+        <button type="button" disabled={busy || !doc.id} onClick={() => run(openKycFile)} className={`text-xs font-semibold text-brand-accent hover:underline cursor-pointer ${PENDING_BTN}`}>
+          View
+        </button>
+        <button type="button" disabled={busy || !doc.id} onClick={() => run(downloadKycFile)} className={`text-xs font-semibold text-brand-accent hover:underline cursor-pointer ${PENDING_BTN}`}>
+          Download
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function Business({ organizer }: { organizer: Person }) {
+  const info = organizer.organizer;
+  const rows = [
+    { label: "Legal Entity", value: organizerName(organizer) },
+    { label: "Contact", value: organizer.name },
+    { label: "Phone", value: info?.phone || organizer.phone || "—" },
+    { label: "Tax ID", value: info?.taxId || "—" },
+    { label: "City", value: info?.city || organizer.city || "—" },
+    { label: "Country", value: info?.country || "—" },
+    { label: "Address", value: info?.address || "—" },
+    { label: "About", value: info?.bio || "—" },
+  ];
+  return <KeyValues items={[...rows, { label: "Account", node: <Badge tone={organizer.status === "active" ? "success" : "danger"}>{organizer.status === "active" ? "Active" : "Suspended"}</Badge> }]} />;
+}
+
+export function OrganizerDetailView({ id }: { id: string }) {
+  const query = useAdminUser(id);
+  const [modal, setModal] = useState<"verify" | "suspend" | "reactivate" | "publish" | null>(null);
+  if (isNotFound(query.error)) notFound();
+
+  const organizer = query.data;
+  if (!organizer) {
+    return (
+      <div className={PAGE}>
+        <Crumbs items={[{ label: "Platform Ops" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: "Organizer" }]} />
+        <DataState query={query}>{null}</DataState>
+      </div>
+    );
+  }
+
+  const name = organizerName(organizer);
+  const verification = verificationOf(organizer);
+  const kyc = VERIFICATION[verification ?? "pending"];
+  const verified = verification === "verified";
+  const docs = organizer.docs;
+  const reviewedDocs = docs.filter((d) => d.reviewed || verified).length;
+  const payout = organizer.organizer?.payout;
+  const events = organizer.organizer?.events ?? null;
+  const profileId = organizer.organizer?.profileId;
+  const published = organizer.organizer?.published;
 
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform Ops" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: organizer.name }]} />
-      <DetailHeader title={organizer.name} subtitle={`${organizer.id} • ${organizer.email} • Registered ${sample?.registered ?? organizer.registeredYear}`}>
-        <button
-          type="button"
-          onClick={() => {
-            portalActions.setVerification(id, "pending", "Documents requested");
-            finish(`Documents requested from ${organizer.name}`);
-          }}
-          className={OUTLINE}
-        >
+      <Crumbs items={[{ label: "Platform Ops" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: name }]} />
+      <DetailHeader title={name} subtitle={`${displayId("ORG", organizer.id)} • ${organizer.email} • Registered ${organizer.registeredDate}`}>
+        <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} ${PENDING_BTN}`}>
           Request Documents
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            portalActions.setVerification(id, "rejected", "KYC rejected by admin");
-            finish(`KYC rejected for ${organizer.name}`);
-          }}
-          className={OUTLINE}
-        >
+        <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} ${PENDING_BTN}`}>
           Reject KYC
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            portalActions.setVerification(id, "verified");
-            finish(`KYC approved for ${organizer.name}`);
-          }}
-          className={SUCCESS}
-        >
-          <Check className="size-4" /> Approve KYC
-        </button>
+        {profileId && (
+          <button type="button" onClick={() => setModal("publish")} className={OUTLINE}>
+            {published ? "Unpublish" : "Publish"}
+          </button>
+        )}
+        {organizer.status === "active" ? (
+          <button type="button" onClick={() => setModal("suspend")} className={DANGER}>
+            Suspend
+          </button>
+        ) : (
+          <button type="button" onClick={() => setModal("reactivate")} className={OUTLINE}>
+            Reactivate
+          </button>
+        )}
+        {organizer.organizer && !verified && (
+          <button type="button" onClick={() => setModal("verify")} className={SUCCESS}>
+            <Check className="size-4" /> Approve KYC
+          </button>
+        )}
       </DetailHeader>
 
       <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Organizer summary">
-        <Stat label="Events Hosted" value={String(organizer.events)} note={organizer.eventsNote} />
-        <Stat label="Total Bookings" value={fmt(organizer.bookings)} note={sample?.bookingsNote ?? "Sample total"} />
-        <Stat label="Lifetime GMV" value={organizer.gmv} note={sample?.gmvNote ?? "Sample total"} />
-        <Stat label="KYC Status" value={kyc.label} note={docs ? `${verifiedDocs} of ${docs.length} docs verified` : (organizer.verificationNote ?? "No documents in sample")} tone="warning" />
+        <Stat label="Events Hosted" value={events === null ? "—" : events.toLocaleString("en-US")} note={events === null ? BACKEND_PENDING : "All time"} tone={events === null ? "warning" : "success"} />
+        <Stat label="Total Bookings" value={organizer.bookings === null ? "—" : organizer.bookings.toLocaleString("en-US")} note={organizer.bookings === null ? BACKEND_PENDING : "All time"} tone={organizer.bookings === null ? "warning" : "success"} />
+        <Stat label="Lifetime GMV" value={organizer.gmv ?? "—"} note={organizer.gmv ? "All time" : BACKEND_PENDING} tone={organizer.gmv ? "success" : "warning"} />
+        <Stat label="KYC Status" value={kyc.label} note={docs.length ? `${reviewedDocs} of ${docs.length} docs reviewed` : "No documents uploaded"} tone="warning" />
       </section>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_420px] lg:items-start">
         <div className="min-w-0 space-y-4">
           <Panel title="KYC Documents" action={<Badge tone={kyc.tone}>{kyc.badge}</Badge>}>
-            {docs ? (
+            {docs.length ? (
               <ul className="space-y-2.5 p-4">
-                {docs.map((d) => {
-                  const ok = d.status === "verified" || organizer.verification === "verified";
-                  return (
-                    <li key={d.name} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 px-3.5 py-2.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-zinc-100 text-zinc-500">
-                          <FileText className="size-4" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[13px] font-semibold text-zinc-900">{d.name}</div>
-                          <div className="text-[11px] text-[#6C6C6C]">{d.meta}</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Badge tone={ok ? "success" : "danger"}>{ok ? "Verified" : "Action Required"}</Badge>
-                        <button type="button" onClick={() => toast(`${d.name} preview`, { description: "Sample records have no file attached." })} className="text-xs font-semibold text-brand-accent hover:underline cursor-pointer">
-                          View
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
+                {docs.map((d) => (
+                  <KycDocRow key={d.id || d.name} doc={d} verified={verified} />
+                ))}
               </ul>
             ) : (
-              <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">No KYC documents have been uploaded yet.</p>
+              <Unavailable>No KYC documents have been uploaded yet.</Unavailable>
             )}
           </Panel>
 
@@ -123,78 +161,41 @@ export function OrganizerDetailView({ id }: { id: string }) {
               </Link>
             }
           >
-            {sample ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[560px] text-[13px]">
-                  <thead className="bg-zinc-50 text-[10px] uppercase tracking-[0.04em] text-[#6C6C6C]">
-                    <tr>
-                      {["Event", "Date", "Tickets Sold", "Status"].map((h, i) => (
-                        <th key={h} className={`py-2.5 text-left font-semibold ${i === 0 ? "px-5" : ""}`}>
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sample.events.map((e) => (
-                      <tr key={e.name} className="border-t border-zinc-100">
-                        <td className="px-5 py-3">
-                          <div className="font-medium text-zinc-900">{e.name}</div>
-                          <div className="text-[11px] text-[#6C6C6C]">{e.venue}</div>
-                        </td>
-                        <td>{e.date}</td>
-                        <td>{e.sold}</td>
-                        <td className="pr-5">
-                          <Badge tone={e.status === "Published" ? "success" : "neutral"}>{e.status}</Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">Event records for this sample organizer aren&apos;t available yet.</p>
-            )}
+            <Unavailable>A per-organizer event list isn&apos;t available from the API yet.</Unavailable>
           </Panel>
         </div>
 
         <div className="space-y-4">
           <Panel title="Business Information">
-            <KeyValues
-              items={[
-                ...(sample?.business ?? fallback.slice(0, 1)),
-                { label: "Account", node: <Badge tone={organizer.account === "active" ? "success" : "danger"}>{organizer.account === "active" ? "Active" : "Suspended"}</Badge> },
-              ]}
-            />
+            <Business organizer={organizer} />
           </Panel>
-          <Panel title="Payout Account">{sample ? <KeyValues items={sample.payout} /> : <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">Payout setup is pending.</p>}</Panel>
+          <Panel title="Payout Account">
+            {payout ? (
+              <KeyValues
+                items={[
+                  { label: "Account Holder", value: payout.holder || "—" },
+                  { label: "Bank", value: payout.bank || "—" },
+                  { label: "Account Number", value: payout.account || "—" },
+                  { label: "IFSC", value: payout.ifsc || "—" },
+                  { label: "Branch", value: payout.branch || "—" },
+                ]}
+              />
+            ) : (
+              <Unavailable>Payout setup is pending.</Unavailable>
+            )}
+          </Panel>
           <Panel title="Internal Notes">
             <div className="p-5">
-              {notes.map((n, i) => (
-                <p key={i} className="mb-2 whitespace-pre-wrap rounded-md bg-zinc-50 p-2.5 text-xs text-zinc-900">
-                  {n}
-                </p>
-              ))}
-              <label className="block text-[13px] font-medium text-zinc-800">
-                Add a note
-                <TextArea className="mt-1.5" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Visible only to admins..." />
-              </label>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!note.trim()) return toast("Write a note first");
-                  setNotes((list) => [note.trim(), ...list]);
-                  setNote("");
-                  toast("Note added for this visit", { description: "Notes aren't stored until the admin APIs are connected." });
-                }}
-                className={`${OUTLINE} mt-3`}
-              >
-                Save Note
-              </button>
+              <BackendNotice>Internal notes can&apos;t be saved yet. {BACKEND_PENDING}.</BackendNotice>
             </div>
           </Panel>
         </div>
       </div>
+
+      {modal === "verify" && <VerifyOrganizerModal organizer={organizer} onClose={() => setModal(null)} />}
+      {modal === "publish" && <PublishOrganizerModal organizer={organizer} onClose={() => setModal(null)} />}
+      {modal === "suspend" && <SuspendUserModal user={organizer} onClose={() => setModal(null)} />}
+      {modal === "reactivate" && <ReactivateModal user={organizer} onClose={() => setModal(null)} />}
     </div>
   );
 }

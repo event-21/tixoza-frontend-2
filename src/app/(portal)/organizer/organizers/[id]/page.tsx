@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminOnly } from "@/components/portal/OrganizerGate";
 import { OrganizerDetailView } from "@/components/portal/organizers/OrganizerDetailView";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <OrganizerDetailView id={decodeURIComponent(id)} />;
+  return (
+    <AdminOnly>
+      <OrganizerDetailView id={decodeURIComponent(id)} />
+    </AdminOnly>
+  );
 }

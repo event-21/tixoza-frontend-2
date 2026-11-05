@@ -1,78 +1,70 @@
 "use client";
 
 import React, { useState } from "react";
-import { notFound } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Ban, Send } from "lucide-react";
-import { CancelBookingModal } from "@/components/portal/modals/CancelBookingModal";
-import { Badge, Crumbs, DANGER, DetailHeader, OUTLINE, PAGE, Stat } from "@/components/portal/ui/DetailKit";
-import { deriveOrder, SAMPLE_BOOKING } from "@/data/organizerDetails";
-import type { BookingStatus } from "@/data/organizerBookings";
+import { CancelBookingModal, type RefundInput } from "@/components/portal/modals/CancelBookingModal";
+import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
+import { Crumbs, DANGER, DetailHeader, OUTLINE, Stat } from "@/components/portal/ui/DetailKit";
+import { createAdminRefund } from "@/lib/api/admin";
+import { refundOrganizerOrder, resendOrderTickets } from "@/lib/api/organizers";
 import { ORGANIZER_BOOKINGS } from "@/lib/organizer";
-import { portalActions, usePortalStore } from "@/lib/portalStore";
-import { OrderDetailPanels } from "./OrderDetailPanels";
+import { count, orderStatus, type OrderView } from "@/lib/portal/moneyAdapters";
+import { useMoneyRefresh } from "@/lib/portal/moneyQueries";
+import { OrderDetailPanels, OrderLoader } from "./OrderDetailPanels";
 
-const STATUS: Record<BookingStatus, { label: string; note: string; tone: "success" | "warning" | "danger" | "info" }> = {
-  confirmed: { label: "Confirmed", note: "E-tickets issued", tone: "success" },
-  pending: { label: "Pending Payment", note: "Awaiting confirmation", tone: "warning" },
-  cancelled: { label: "Cancelled", note: "Refund initiated", tone: "danger" },
-  checkedin: { label: "Checked-in", note: "Entered at gate", tone: "info" },
-};
+const failed = (err: unknown, fallback: string) => toast.error(err instanceof Error ? err.message : fallback);
 
-export function BookingDetailView({ id }: { id: string }) {
-  const booking = usePortalStore((s) => s.bookings.find((b) => b.id === id));
+/** The refund both detail pages offer. Only paid orders can be refunded. */
+export function useOrderRefund(order: OrderView, admin: boolean) {
+  const refresh = useMoneyRefresh();
+  return useMutation({
+    mutationFn: (input: RefundInput) => (admin ? createAdminRefund(order.code, { reason: input.reason, refund_on_behalf_of: input.refund_on_behalf_of! }) : refundOrganizerOrder(order.code, { reason: input.reason })),
+    onSuccess: () => {
+      toast.success(`Refund started for ${order.code}`);
+      void refresh();
+    },
+    onError: (err) => failed(err, "The refund didn't go through"),
+  });
+}
+
+function Booking({ order, admin }: { order: OrderView; admin: boolean }) {
   const [cancelling, setCancelling] = useState(false);
-  if (!booking) notFound();
-
-  const order =
-    id === SAMPLE_BOOKING.id
-      ? SAMPLE_BOOKING
-      : deriveOrder({
-          id,
-          amount: booking.amount,
-          event: booking.event,
-          organizer: booking.organizer,
-          date: booking.date,
-          tickets: booking.tickets,
-          customer: { name: booking.attendee, email: "—", phone: "—" },
-          subtitle: `Booked via Tixoza Web • ${booking.date} IST`,
-        });
-  const status = STATUS[booking.status];
-  const checkedIn = booking.status === "checkedin" ? order.ticketCount : 0;
+  const refund = useOrderRefund(order, admin);
+  const resend = useMutation({
+    mutationFn: () => resendOrderTickets(order.code),
+    onSuccess: () => toast.success(`E-tickets resent to ${order.email || order.buyer || "the buyer"}`),
+    onError: (err) => failed(err, "The tickets couldn't be resent"),
+  });
+  const status = orderStatus(order.status);
+  const paid = order.status === "paid";
 
   return (
-    <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform" }, { label: "Bookings", href: ORGANIZER_BOOKINGS }, { label: "All Bookings", href: ORGANIZER_BOOKINGS }, { label: id }]} />
-      <DetailHeader title={`Booking ${id}`} subtitle={order.subtitle}>
-        <button type="button" onClick={() => toast.success(`E-tickets resent to ${order.customer.name}`, { description: "Sample only. No email is sent." })} className={OUTLINE}>
-          <Send className="size-4" /> Resend E-Tickets
+    <>
+      <Crumbs items={[{ label: "Platform" }, { label: "Bookings", href: ORGANIZER_BOOKINGS }, { label: "All Bookings", href: ORGANIZER_BOOKINGS }, { label: order.code }]} />
+      <DetailHeader title={`Booking ${order.code}`} subtitle={`Booked ${order.date}`}>
+        <button type="button" onClick={() => resend.mutate()} disabled={admin || !paid || resend.isPending} title={admin ? BACKEND_PENDING : paid ? undefined : "Only paid orders have tickets to resend"} className={`${OUTLINE} disabled:cursor-not-allowed disabled:opacity-50`}>
+          <Send className="size-4" /> {resend.isPending ? "Sending…" : "Resend E-Tickets"}
         </button>
-        {booking.status !== "cancelled" && (
+        {paid && (
           <button type="button" onClick={() => setCancelling(true)} className={DANGER}>
-            <Ban className="size-4" /> Cancel Booking
+            <Ban className="size-4" /> Cancel &amp; Refund
           </button>
         )}
       </DetailHeader>
       <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Booking summary">
-        <Stat label="Amount Paid" value={order.amount} note={order.amountNote} />
-        <Stat label="Tickets" value={String(order.ticketCount)} note={order.ticketName} />
-        <Stat label="Booking Status" value={status.label} note={status.note} tone={status.tone === "info" ? "success" : status.tone} />
-        <Stat label="Check-in" value={`${checkedIn} / ${order.ticketCount}`} note={`Event on ${order.eventDay}`} tone="warning" />
+        <Stat label="Amount Paid" value={order.amount} note={order.paymentId || "No payment recorded"} />
+        <Stat label="Tickets" value={count(order.ticketCount)} note={order.tickets[0]?.name ?? "—"} />
+        <Stat label="Booking Status" value={status.label} note="Order status" tone={status.tone === "danger" ? "danger" : status.tone === "warning" ? "warning" : "success"} />
+        <Stat label="Check-in" value={`${order.checkedIn} / ${count(order.ticketCount)}`} note={`Event on ${order.eventDate}`} tone="warning" />
       </section>
-      <OrderDetailPanels order={order} timelineTitle="Booking Timeline" customerTitle="Attendee" profileLabel="View attendee profile" paymentStatus={<Badge tone={booking.status === "cancelled" ? "danger" : "success"}>{booking.status === "cancelled" ? "Refund initiated" : "Captured"}</Badge>} />
-      {cancelling && (
-        <CancelBookingModal
-          id={id}
-          tickets={order.ticketCount}
-          amount={order.amount}
-          attendee={order.customer.name}
-          onClose={() => setCancelling(false)}
-          onConfirm={() => {
-            portalActions.cancelBooking(id);
-            toast.success(`${id} cancelled`, { description: "Sample only. No refund is processed." });
-          }}
-        />
-      )}
-    </div>
+      <OrderDetailPanels order={order} timelineTitle="Booking Timeline" customerTitle="Attendee" />
+      {cancelling && <CancelBookingModal id={order.code} tickets={count(order.ticketCount)} amount={order.amount} attendee={order.buyer || order.email || "—"} admin={admin} pending={refund.isPending} onClose={() => setCancelling(false)} onConfirm={(input) => refund.mutateAsync(input)} />}
+    </>
   );
+}
+
+export function BookingDetailView({ id }: { id: string }) {
+  return <OrderLoader code={id}>{(order, admin) => <Booking order={order} admin={admin} />}</OrderLoader>;
 }

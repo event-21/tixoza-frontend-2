@@ -196,7 +196,7 @@ const STATES: Record<PassState, StateConfig> = {
       title: "Ticket Cancelled",
       titleCls: "tracking-[0.04em] whitespace-nowrap",
       accent: () => "Amount Recredited to Source • Pass Voided",
-      detail: (p) => `Txn ID: ${refundFor(p).txnId} • Order ${p.booking.bookingId}`,
+      detail: (p) => `Order ${p.booking.bookingId}`,
       detailCls: "max-w-[170px]",
       qrCls: "opacity-20 blur-[3px]",
     },
@@ -310,7 +310,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
       tierName: pass.tierName,
       amount: paidFor(pass),
       refundTo: refundFor(pass).source,
-      reference: `PAY-${digits}-TXN`,
+      reference: booking.bookingId,
     });
   };
 
@@ -520,7 +520,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   <div>
                     <dt className="text-[10px] uppercase tracking-[0.08em] text-slate-600">Venue &amp; Entry Point</dt>
                     <dd className="mt-0.5 text-base font-semibold text-slate-900">{venueTitle}</dd>
-                    <dd className="mt-0.5 text-xs text-brand-accent">Ahmedabad • {gateEntry}</dd>
+                    <dd className="mt-0.5 text-xs text-brand-accent">{event.city} • {gateEntry}</dd>
                   </div>
                 </div>
               </dl>
@@ -685,7 +685,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               <h2 id="venue-title" className="text-base font-semibold text-slate-900">
                 Venue &amp; Entry Protocol
               </h2>
-              <span className="text-[10px] font-medium text-brand-accent">Ahmedabad</span>
+              <span className="text-[10px] font-medium text-brand-accent">{event.city}</span>
             </div>
             <div className="mt-2.5 flex h-[143px] flex-col items-center justify-center rounded-xl bg-[#FDE8EE] px-4 text-center">
               <span className="grid size-10 place-items-center rounded-full bg-brand-accent text-white">

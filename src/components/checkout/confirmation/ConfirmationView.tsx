@@ -17,14 +17,13 @@ import {
   QrCode,
   Share2,
   ShieldCheck,
-  Tag,
   Ticket,
   Wallet,
 } from "lucide-react";
 import { formatPrice } from "@/data/events";
-import { formatTime, type EventDetail } from "@/data/eventDetails";
-import type { OrderLine } from "@/data/checkout";
-import type { PriceBreakdown } from "@/lib/pricing";
+import { formatTime } from "@/data/eventDetails";
+import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
+import type { CheckoutOrderView } from "@/lib/api/attendeeAdapters";
 import { directionsUrl } from "@/lib/eventLinks";
 import { AddToCalendarMenu } from "@/components/event-detail/AddToCalendarMenu";
 
@@ -34,21 +33,6 @@ const longDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" })
     .format(new Date(iso))
     .replace(/^(\w+) /, "$1, ");
-
-/** Stable, human-readable pass number derived from the booking ID */
-export const passIdFor = (bookingId: string) => {
-  const digits = bookingId.replace(/\D/g, "");
-  return `${digits.split("").reverse().join("").padEnd(4, "0").slice(0, 4)}-2026-TIX`;
-};
-
-interface ConfirmationViewProps {
-  event: EventDetail;
-  lines: OrderLine[];
-  price: PriceBreakdown;
-  promoCode: string | null;
-  bookingId: string;
-  methodLabel: string;
-}
 
 function Stepper() {
   return (
@@ -73,13 +57,15 @@ function Stepper() {
   );
 }
 
-export function ConfirmationView({ event, lines, price, promoCode, bookingId, methodLabel }: ConfirmationViewProps) {
+/** Shown only for an order the API says is paid; the screen above decides that, never the URL. */
+export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
+  const { event, lines, price, tickets, code: bookingId } = order;
   const [copied, setCopied] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
-  const [walletNote, setWalletNote] = useState(false);
+  const [passIndex, setPassIndex] = useState(0);
 
   const ticketCount = lines.reduce((n, l) => n + l.qty, 0);
-  const passId = passIdFor(bookingId);
+  const pass = tickets[passIndex] ?? tickets[0];
   const passLabel = `${ticketCount} ${ticketCount === 1 ? "Pass" : "Passes"}`;
   const venueTitle = event.venue.subArea ? `${event.venue.name}, ${event.venue.subArea}` : event.venue.name;
   const venueLine = event.venue.gates ? `${event.venue.address} • ${event.venue.gates}` : event.venue.address;
@@ -170,28 +156,48 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
             </button>
           </div>
 
-          {/* Scannable entry QR inside corner brackets */}
-          <div className="relative mx-auto mt-5 size-[207px]">
-            {(["left-0 top-0 border-l-2 border-t-2", "right-0 top-0 border-r-2 border-t-2", "left-0 bottom-0 border-l-2 border-b-2", "right-0 bottom-0 border-r-2 border-b-2"] as const).map(
-              (pos) => (
-                <span key={pos} className={`absolute size-5 border-brand-accent ${pos}`} aria-hidden="true" />
-              )
-            )}
-            <div className="absolute inset-[26px] grid place-items-center">
-              <QRCode
-                value={`TIXOZA|${bookingId}|${passId}|${event.id}`}
-                size={155}
-                level="M"
-                bgColor="#ffffff"
-                fgColor="#000000"
-                title={`Entry QR for booking ${bookingId}`}
-              />
+          {tickets.length > 1 && (
+            <div role="group" aria-label="Choose a pass" className="mt-3 flex flex-wrap justify-center gap-1.5">
+              {tickets.map((t, i) => (
+                <button
+                  key={t.uuid}
+                  type="button"
+                  aria-pressed={i === passIndex}
+                  onClick={() => setPassIndex(i)}
+                  className={`h-7 rounded-full px-3 text-[11px] font-medium transition-colors cursor-pointer ${
+                    i === passIndex ? "bg-brand-accent text-white" : "bg-rose-100/80 text-slate-700 hover:bg-rose-100"
+                  }`}
+                >
+                  Pass {i + 1}
+                </button>
+              ))}
             </div>
-          </div>
-          <p className="mt-2 text-center text-[10px] text-slate-500">Brightness adjusts automatically at turnstile scanner</p>
+          )}
+
+          {pass ? (
+            <>
+              {/* Scannable entry QR inside corner brackets */}
+              <div className="relative mx-auto mt-5 size-[207px]">
+                {(["left-0 top-0 border-l-2 border-t-2", "right-0 top-0 border-r-2 border-t-2", "left-0 bottom-0 border-l-2 border-b-2", "right-0 bottom-0 border-r-2 border-b-2"] as const).map(
+                  (pos) => (
+                    <span key={pos} className={`absolute size-5 border-brand-accent ${pos}`} aria-hidden="true" />
+                  )
+                )}
+                <div className="absolute inset-[26px] grid place-items-center">
+                  <QRCode value={pass.uuid} size={155} level="M" bgColor="#ffffff" fgColor="#000000" title={`Entry QR for ${pass.name}, booking ${bookingId}`} />
+                </div>
+              </div>
+              <p className="mt-2 text-center text-[11px] font-medium text-slate-700">{pass.name}</p>
+              <p className="mt-0.5 text-center text-[10px] text-slate-500">Turn your screen brightness up at the scanner</p>
+            </>
+          ) : (
+            <p role="status" className="mt-5 rounded-lg bg-rose-50 px-4 py-6 text-center text-xs leading-5 text-slate-600">
+              Your payment is confirmed and your passes are being issued. They&apos;ll appear in My Tickets shortly.
+            </p>
+          )}
 
           <Link
-            href="/tickets"
+            href={`/tickets/${encodeURIComponent(bookingId)}`}
             className="mt-5 flex h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] text-base font-semibold text-white transition hover:opacity-95 active:scale-[0.99]"
           >
             <Ticket className="size-[18px]" aria-hidden="true" />
@@ -201,33 +207,30 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => setWalletNote(true)}
-              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-[#FDE8EE] text-xs font-medium text-brand-accent transition hover:bg-rose-100 cursor-pointer"
+              disabled
+              title={BACKEND_PENDING}
+              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-[#FDE8EE] text-xs font-medium text-brand-accent opacity-50 cursor-not-allowed"
             >
               <CreditCard className="size-3.5" aria-hidden="true" />
               Apple Wallet
             </button>
             <button
               type="button"
-              onClick={() => setWalletNote(true)}
-              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-[#FDE8EE] text-xs font-medium text-brand-accent transition hover:bg-rose-100 cursor-pointer"
+              disabled
+              title={BACKEND_PENDING}
+              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-[#FDE8EE] text-xs font-medium text-brand-accent opacity-50 cursor-not-allowed"
             >
               <Wallet className="size-3.5" aria-hidden="true" />
               Google Wallet
             </button>
           </div>
-          {walletNote && (
-            <p role="status" className="mt-2 text-center text-[11px] text-slate-500">
-              Wallet passes unlock 4 hours before gates open — we&apos;ll notify you on WhatsApp.
-            </p>
-          )}
 
           <div className="mt-2.5 border-t border-dashed border-rose-200 pt-3 flex items-center justify-between gap-2 text-xs">
             <span className="flex items-center gap-1.5 text-slate-600">
               <BadgeCheck className="size-3.5 text-brand-accent" aria-hidden="true" />
               Verified by TixOZA Vault
             </span>
-            <span className="text-slate-500">Pass ID: {passId}</span>
+            {pass && <span className="text-slate-500">Pass ID: {pass.uuid.slice(0, 8).toUpperCase()}</span>}
           </div>
 
           <div className="mt-[18px] flex gap-3">
@@ -335,7 +338,6 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
                       </span>
                       <span className="text-xs text-slate-500">({formatPrice(l.tier.price)} each)</span>
                     </p>
-                    <p className="mt-0.5 pl-3.5 text-[13px] sm:text-sm leading-5 text-slate-600">{l.tier.perks ?? l.tier.description}</p>
                   </div>
                   <span className={`shrink-0 text-base font-semibold ${i === 0 ? "text-brand-accent" : "text-slate-900"}`}>
                     {formatPrice(l.tier.price * l.qty)}
@@ -355,28 +357,20 @@ export function ConfirmationView({ event, lines, price, promoCode, bookingId, me
               </div>
               {price.taxes > 0 && (
                 <div className="flex justify-between text-slate-600">
-                  <dt>Taxes (18% GST itemized)</dt>
+                  <dt>Taxes</dt>
                   <dd className="font-medium text-slate-900">+{formatPrice(price.taxes)}</dd>
                 </div>
               )}
               {price.discount > 0 && (
                 <div className="flex justify-between text-brand-accent">
-                  <dt className="flex items-center gap-1.5">
-                    <Tag className="size-3.5" aria-hidden="true" />
-                    Promo Code {promoCode}
-                  </dt>
+                  <dt>Discount</dt>
                   <dd>-{formatPrice(price.discount)}</dd>
                 </div>
               )}
             </dl>
 
             <div className="mt-3 mx-0 sm:mx-4 flex items-center justify-between border-t border-slate-200 pt-3">
-              <p className="flex items-center gap-2">
-                <span className="text-base font-semibold text-slate-900">Total Paid</span>
-                <span className="inline-flex h-[17px] items-center rounded-full bg-rose-100 px-2 text-[10px] text-brand-accent">
-                  Paid via {methodLabel}
-                </span>
-              </p>
+              <span className="text-base font-semibold text-slate-900">{price.total > 0 ? "Total Paid" : "Free Booking"}</span>
               <span className="text-2xl font-bold text-brand-accent">{formatPrice(price.total)}</span>
             </div>
 

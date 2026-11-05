@@ -1,7 +1,7 @@
 // Public events API + adapters to the card/detail shapes the UI already renders.
 import { categoryMeta, formatPrice, type EventCardData, type FeaturedEvent } from "@/data/events";
-import { formatTime, getEventDetail, type EventDetail, type EventHighlight, type TicketTier } from "@/data/eventDetails";
-import { ApiError, apiFetch } from "./client";
+import { formatTime, type EventDetail, type EventHighlight, type TicketTier } from "@/data/eventDetails";
+import { ApiError, apiFetch, seg } from "./client";
 import type { ApiEventCard, ApiEventDetail, CursorPage, EventListParams } from "./types";
 
 /** Public lists are cached on the server for a minute; the backend caches them for 2–5 min too. */
@@ -16,27 +16,25 @@ export const listEvents = (params: EventListParams = {}) =>
 /** Follows a `next` cursor link from a previous page. */
 export const listEventsPage = (url: string) => apiFetch<CursorPage<ApiEventCard>>(url);
 
-export const listTrending = (city?: string) =>
-  apiFetch<{ results: ApiEventCard[] }>("public/v1/events/trending/", { query: { city }, revalidate: REVALIDATE });
+export const listTrending = (city?: string, limit?: number) =>
+  apiFetch<{ results: ApiEventCard[] }>("public/v1/events/trending/", { query: { city, limit }, revalidate: REVALIDATE });
 
 export const listRelated = (slug: string) =>
-  apiFetch<{ results: ApiEventCard[] }>(`public/v1/events/${encodeURIComponent(slug)}/related/`, { revalidate: REVALIDATE });
+  apiFetch<{ results: ApiEventCard[] }>(`public/v1/events/${seg(slug)}/related/`, { revalidate: REVALIDATE });
 
 /** null when the event doesn't exist or isn't published (404). */
 export async function getEvent(slug: string) {
   try {
-    return await apiFetch<ApiEventDetail>(`public/v1/events/${encodeURIComponent(slug)}/`, { revalidate: REVALIDATE });
+    return await apiFetch<ApiEventDetail>(`public/v1/events/${seg(slug)}/`, { revalidate: REVALIDATE });
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
 }
 
-/** Mock records first (tickets/checkout demo still point at them), then the API by slug. */
+/** The API event by slug, in the shape the event and checkout pages render. */
 export async function resolveEventDetail(idOrSlug: string | undefined) {
   if (!idOrSlug) return null;
-  const mock = getEventDetail(idOrSlug);
-  if (mock) return mock;
   const event = await getEvent(idOrSlug);
   return event ? toEventDetail(event) : null;
 }

@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { EventsHero } from "@/components/events/EventsHero";
 import { FeaturedEvents } from "@/components/events/FeaturedEvents";
 import { EventsListing } from "@/components/events/EventsListing";
-import { listEvents, toFeaturedEvent } from "@/lib/api/events";
+import { toFeaturedEvent } from "@/lib/api/events";
+import { getFeaturedEvents } from "@/lib/api/platform";
 
 export const metadata: Metadata = {
   title: "Events | TixOza",
@@ -12,8 +13,11 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const featured = await listEvents({ is_featured: true, ordering: "start_at", page_size: 10 })
-    .then((r) => r.results.map(toFeaturedEvent))
+  // With nothing featured the API falls back to its top sellers, so those aren't labelled "Featured".
+  const featured = await getFeaturedEvents({ limit: 10 })
+    .then((r) =>
+      r.results.map(toFeaturedEvent).map((e) => (r.source === "top_selling" ? { ...e, badge: { label: "Top Selling", tone: "amber" as const } } : e)),
+    )
     .catch(() => []);
 
   return (

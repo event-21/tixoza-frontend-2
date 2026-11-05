@@ -17,24 +17,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Indian mobile: optional +91 / 0 prefix, then 10 digits starting 6-9 */
 const PHONE_RE = /^(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}$/;
 
-export function validateAttendee(a: Attendee, primary: boolean): AttendeeErrors {
+export function validateAttendee(a: Attendee): AttendeeErrors {
   const errors: AttendeeErrors = {};
-  if (!a.name.trim()) errors.name = "Enter the attendee's full legal name";
-  else if (!NAME_RE.test(a.name.trim())) errors.name = "Use letters only, as printed on the photo ID";
+  if (!a.name.trim()) errors.name = "Enter the name for the gate pass";
+  else if (!NAME_RE.test(a.name.trim())) errors.name = "Use letters only";
 
-  if (!a.email.trim()) {
-    if (primary) errors.email = "Email is required for the primary attendee";
-  } else if (!EMAIL_RE.test(a.email.trim())) errors.email = "Enter a valid email address";
+  if (!a.email.trim()) errors.email = "Email is required to receive your tickets";
+  else if (!EMAIL_RE.test(a.email.trim())) errors.email = "Enter a valid email address";
 
-  if (!a.phone.trim()) {
-    if (primary) errors.phone = "WhatsApp number is required to receive passes";
-  } else if (!PHONE_RE.test(a.phone.trim())) errors.phone = "Enter a valid 10-digit mobile number";
+  // Optional: the booking API has no phone field; it only prefills the payment window.
+  if (a.phone.trim() && !PHONE_RE.test(a.phone.trim())) errors.phone = "Enter a valid 10-digit mobile number";
 
   return errors;
 }
 
 interface AttendeeCardProps {
-  index: number;
   total: number;
   tierName: string;
   value: Attendee;
@@ -52,9 +49,8 @@ const inputClass = (invalid: boolean) =>
       : "border-slate-200 focus-visible:border-brand-accent focus-visible:ring-brand-accent/15"
   }`;
 
-export function AttendeeCard({ index, total, tierName, value, errors, showErrors, onChange, onBlur }: AttendeeCardProps) {
-  const primary = index === 0;
-  const id = (f: string) => `attendee-${index}-${f}`;
+export function AttendeeCard({ total, tierName, value, errors, showErrors, onChange, onBlur }: AttendeeCardProps) {
+  const id = (f: string) => `attendee-${f}`;
   const err = (f: keyof Attendee) => (showErrors[f] ? errors[f] : undefined);
   const nameValid = value.name.trim() !== "" && !errors.name;
 
@@ -87,24 +83,16 @@ export function AttendeeCard({ index, total, tierName, value, errors, showErrors
 
   return (
     <fieldset className="rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
-      <legend className="sr-only">
-        {primary ? "Primary attendee" : `Guest attendee ${index + 1}`}
-      </legend>
+      <legend className="sr-only">Ticket holder</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`grid size-[22px] shrink-0 place-items-center rounded-full text-[10px] font-bold ${
-              primary ? "bg-brand-accent text-white" : "bg-slate-100 text-slate-900"
-            }`}
-          >
-            {index + 1}
-          </span>
+          <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-brand-accent text-[10px] font-bold text-white">1</span>
           <div className="min-w-0 sm:flex sm:items-center">
             <h3 className="text-base font-semibold leading-5 text-slate-900 whitespace-nowrap">
-              {primary ? "Primary Attendee" : "Guest Attendee"}
+              Ticket Holder
             </h3>
-            <span className={`block sm:inline ${primary ? "sm:text-sm" : ""} text-[11px] sm:text-xs text-slate-500 sm:ml-3 whitespace-nowrap`}>
-              (Ticket {index + 1} of {total})
+            <span className="block sm:inline sm:text-sm text-[11px] text-slate-500 sm:ml-3 whitespace-nowrap">
+              ({total} {total === 1 ? "ticket" : "tickets"} on this booking)
             </span>
           </div>
         </div>
@@ -114,12 +102,12 @@ export function AttendeeCard({ index, total, tierName, value, errors, showErrors
       </div>
 
       <div className="mt-5">
-        {label("name", "Full Legal Name")}
+        {label("name", "Full Name")}
         <div className="relative mt-[7px]">
           <Input
             {...field("name")}
-            autoComplete={primary ? "name" : "off"}
-            placeholder="As printed on government photo ID"
+            autoComplete="name"
+            placeholder="Name to print on the gate pass"
             className={`${inputClass(Boolean(err("name")))} pr-11`}
           />
           {nameValid && (
@@ -129,34 +117,30 @@ export function AttendeeCard({ index, total, tierName, value, errors, showErrors
         {err("name") ? (
           error("name")
         ) : (
-          primary && <p className="mt-1 text-xs text-slate-600">Must match photo ID presented at gate turnstiles.</p>
+          <p className="mt-1 text-xs text-slate-600">Printed on your gate pass.</p>
         )}
       </div>
 
-      <div className={`grid gap-4 sm:grid-cols-2 ${primary ? "mt-[19px]" : "mt-[15px]"}`}>
+      <div className="grid gap-4 sm:grid-cols-2 mt-[19px]">
         <div>
-          {label("email", "Email Address", primary ? undefined : "(Optional)")}
+          {label("email", "Email Address")}
           <Input
             {...field("email")}
             type="email"
             inputMode="email"
-            autoComplete={primary ? "email" : "off"}
-            placeholder="Email for digital pass duplicate"
+            autoComplete="email"
+            placeholder="Your tickets are emailed here"
             className={`mt-[7px] ${inputClass(Boolean(err("email")))}`}
           />
           {error("email")}
         </div>
         <div>
-          {label(
-            "phone",
-            <>Phone Number{primary && <span className="font-normal"> (WhatsApp)</span>}</>,
-            primary ? undefined : "(WhatsApp Pass)"
-          )}
+          {label("phone", "Phone Number", "(Optional, for payment)")}
           <Input
             {...field("phone")}
             type="tel"
             inputMode="tel"
-            autoComplete={primary ? "tel" : "off"}
+            autoComplete="tel"
             placeholder="+91 XXXXX XXXXX"
             className={`mt-[7px] ${inputClass(Boolean(err("phone")))}`}
           />

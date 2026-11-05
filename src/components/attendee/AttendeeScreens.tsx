@@ -5,6 +5,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AccountView } from "@/components/account/AccountView";
+import { OrderActions } from "@/components/account/OrderActions";
 import { SettingsView } from "@/components/account/SettingsView";
 import { NotificationsView } from "@/components/notifications/NotificationsView";
 import { OrdersView } from "@/components/orders/OrdersView";
@@ -134,7 +135,13 @@ export function TicketPassScreen({ uuid }: { uuid: string }) {
   if (!t) return <Loading />;
 
   const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
-  return <GatePassView pass={ticketToPass(t, refund)} showPreview={false} />;
+  const pass = ticketToPass(t, refund);
+  return (
+    <>
+      <GatePassView key={`${pass.qrValue}-${pass.state}`} pass={pass} showPreview={false} />
+      <OrderActions code={t.order_code} />
+    </>
+  );
 }
 
 export function GatePassScreen({ orderCode, ticket }: { orderCode: string; ticket: number }) {
@@ -147,6 +154,23 @@ export function GatePassScreen({ orderCode, ticket }: { orderCode: string; ticke
 
   const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
   const pass = orderToPass(order.data, Math.max(0, ticket - 1), refund);
-  if (!pass) notFound();
-  return <GatePassView pass={pass} showPreview={false} />;
+  // Unpaid and cancelled-before-payment orders have no passes, but still have a state worth showing.
+  if (!pass) {
+    return (
+      <>
+        <div className="mx-auto max-w-2xl px-6 pt-16 pb-6 text-center">
+          <h1 className="text-xl font-bold text-slate-900">No passes for this order</h1>
+          <p className="mt-2 text-sm text-slate-500">Order {orderCode} has no tickets issued.</p>
+        </div>
+        <OrderActions code={orderCode} />
+      </>
+    );
+  }
+  return (
+    <>
+      {/* Keyed so a cancel or a switch of pass replaces the view's own state. */}
+      <GatePassView key={`${pass.qrValue}-${pass.state}`} pass={pass} showPreview={false} />
+      <OrderActions code={orderCode} />
+    </>
+  );
 }

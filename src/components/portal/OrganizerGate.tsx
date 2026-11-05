@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { StatusScreen } from "@/components/ui/StatusScreen";
-import { isOrganizer } from "@/lib/organizer";
+import { isAdmin, isOrganizer } from "@/lib/organizer";
 import { useAuthStatus, useCurrentUser } from "@/lib/session";
 
 const Spinner = () => (
@@ -49,4 +49,20 @@ export function OrganizerGate({ children }: { children: React.ReactNode }) {
     );
   }
   return <>{children}</>;
+}
+
+/** Inside OrganizerGate: pages that only make sense for platform admins. The API refuses these calls for anyone else too. */
+export function AdminOnly({ children }: { children: React.ReactNode }) {
+  const me = useCurrentUser();
+  if (me.isPending) return <Spinner />;
+  if (isAdmin(me.data)) return <>{children}</>;
+  return (
+    <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+      <span className="grid size-14 place-items-center rounded-full bg-[#FFF1F2]">
+        <ShieldAlert className="size-7 text-brand-accent" />
+      </span>
+      <h1 className="mt-5 text-xl font-semibold text-zinc-900">Admins only</h1>
+      <p className="mt-2 text-sm leading-6 text-zinc-500">This page is for TixOza platform admins.</p>
+    </div>
+  );
 }

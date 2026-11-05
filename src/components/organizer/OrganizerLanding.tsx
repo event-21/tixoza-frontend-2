@@ -15,9 +15,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
-
-/** Organizer onboarding lives outside this site; until its URL is decided, "Start Hosting" opens a mail to support. */
-export const ORGANIZER_SIGNUP_HREF = "mailto:support@tixoza.com?subject=I%20want%20to%20host%20an%20event%20on%20TixOza";
+import { StartHostingButton } from "./StartHostingButton";
 
 // Placeholders until the Figma assets are dropped into public/.
 const CONCERT_IMAGE =
@@ -114,12 +112,7 @@ export function OrganizerLanding() {
             Create events, sell tickets, and manage your attendees — all in one place.
           </p>
           <div className="mt-7 flex w-full gap-3 sm:w-auto sm:gap-4">
-            <a
-              href={ORGANIZER_SIGNUP_HREF}
-              className="inline-flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-brand-accent px-7 text-base font-semibold text-white transition-colors hover:bg-[#b23546] sm:flex-none"
-            >
-              Start Hosting <ArrowRight className="size-4" />
-            </a>
+            <StartHostingButton className="inline-flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-brand-accent px-7 text-base font-semibold text-white transition-colors hover:bg-[#b23546] sm:flex-none" />
             <Link
               href="/organizer/pricing"
               className="inline-flex h-[52px] flex-1 items-center justify-center rounded-full bg-[#FFD9DC] px-6 text-base font-semibold text-black transition-colors hover:bg-[#ffc9ce] sm:flex-none"

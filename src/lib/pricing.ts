@@ -1,39 +1,11 @@
-// Single source of truth for ticket pricing so event detail and checkout always agree.
-// API events: the event's convenience fee per paid ticket and no GST (backend rule).
-// Mock events keep the design figures (₹60/ticket + 2% → ₹6,397 → ₹180 fee, ₹128 tax) until checkout is on the API.
+// Pre-booking estimate for the event page and the checkout summary, built from the event's own API fields:
+// ticket price + the event's convenience fee per paid ticket. Once an order exists every amount comes from the API.
 
 import type { EventDetail } from "@/data/eventDetails";
 
+/** Design fixtures only (src/data/passes.ts). */
 export const PLATFORM_FEE_PER_TICKET = 60;
 export const TAX_RATE = 0.02;
-
-export interface PricingRules {
-  feePerTicket: number;
-  taxRate: number;
-}
-
-const MOCK_RULES: PricingRules = { feePerTicket: PLATFORM_FEE_PER_TICKET, taxRate: TAX_RATE };
-
-export function pricingRules(event: Pick<EventDetail, "convenienceFee">): PricingRules {
-  return event.convenienceFee === undefined ? MOCK_RULES : { feePerTicket: event.convenienceFee, taxRate: 0 };
-}
-
-export interface PromoCode {
-  code: string;
-  /** Shown after the saved amount, e.g. "festival savings" */
-  label: string;
-  /** Returns the discount in rupees for a given subtotal */
-  discount: (subtotal: number) => number;
-}
-
-export const PROMO_CODES: Record<string, PromoCode> = {
-  INDIE2026: { code: "INDIE2026", label: "festival savings", discount: (s) => Math.min(500, s) },
-  TIXOZA10: { code: "TIXOZA10", label: "member savings", discount: (s) => Math.min(300, Math.round(s * 0.1)) },
-};
-
-export function findPromo(input: string): PromoCode | null {
-  return PROMO_CODES[input.trim().toUpperCase()] ?? null;
-}
 
 export interface PriceBreakdown {
   subtotal: number;
@@ -43,15 +15,8 @@ export interface PriceBreakdown {
   total: number;
 }
 
-/** `ticketCount` = paid tickets; free tickets carry no fee. */
-export function priceOrder(
-  subtotal: number,
-  ticketCount: number,
-  promo?: PromoCode | null,
-  rules: PricingRules = MOCK_RULES,
-): PriceBreakdown {
-  const platformFee = rules.feePerTicket * ticketCount;
-  const taxes = Math.round(subtotal * rules.taxRate);
-  const discount = promo ? promo.discount(subtotal) : 0;
-  return { subtotal, platformFee, taxes, discount, total: subtotal + platformFee + taxes - discount };
+/** `paidTickets` = tickets with a price; free tickets carry no fee. */
+export function priceOrder(subtotal: number, paidTickets: number, event: Pick<EventDetail, "convenienceFee">): PriceBreakdown {
+  const platformFee = (event.convenienceFee ?? 0) * paidTickets;
+  return { subtotal, platformFee, taxes: 0, discount: 0, total: subtotal + platformFee };
 }

@@ -1,74 +1,133 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
 import { BadgeCheck, Loader2, MessageSquareText, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
 import { LoginModal } from "@/components/ui/LoginModal";
 import { formatPrice } from "@/data/events";
-import { CURRENT_USER, type CheckoutOrder } from "@/data/checkout";
-import { findPromo, priceOrder, pricingRules, type PromoCode } from "@/lib/pricing";
+import type { CheckoutSelection } from "@/data/checkout";
+import { createBooking } from "@/lib/api/attendee";
+import type { Profile } from "@/lib/api/auth";
+import { apiFieldErrors } from "@/lib/api/client";
+import { priceOrder } from "@/lib/pricing";
+import { useCurrentUser } from "@/lib/session";
 import { CheckoutSteps } from "./CheckoutSteps";
-import { AttendeeCard, validateAttendee, type Attendee } from "./AttendeeCard";
+import { AttendeeCard, validateAttendee, type Attendee, type AttendeeErrors } from "./AttendeeCard";
 import { OrderSummary } from "./OrderSummary";
+import { rememberBooking } from "./orderSession";
 
 type Touched = Partial<Record<keyof Attendee, boolean>>;
 
-export function CheckoutView({ order }: { order: CheckoutOrder }) {
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
+/** Needs the signed-in profile before the form can start, so its fields are prefilled once and stay editable. */
+export function CheckoutView({ selection }: { selection: CheckoutSelection }) {
+  const me = useCurrentUser();
+  if (me.isError) {
+    return (
+      <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+        <h1 className="text-lg font-semibold text-slate-900">Couldn&apos;t load your account</h1>
+        <p className="mt-1 text-sm text-slate-500">Please check your connection and try again.</p>
+        <button
+          type="button"
+          onClick={() => me.refetch()}
+          className="mt-5 h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!me.data) {
+    return (
+      <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
+        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
+      </div>
+    );
+  }
+  return <CheckoutForm key={me.data.id} selection={selection} user={me.data} />;
+}
+
+function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user: Profile }) {
   const router = useRouter();
-  const { event, lines } = order;
+  const { event, lines } = selection;
 
-  // One attendee slot per ticket, in order-line order (VIP seats first, as in the design).
-  const seatTiers = useMemo(() => lines.flatMap((l) => Array.from({ length: l.qty }, () => l.tier.name)), [lines]);
-  const ticketCount = seatTiers.length;
+  const ticketCount = lines.reduce((n, l) => n + l.qty, 0);
+  const paidTickets = lines.reduce((n, l) => n + (l.tier.price > 0 ? l.qty : 0), 0);
 
-  const [attendees, setAttendees] = useState<Attendee[]>(() =>
-    seatTiers.map((_, i) =>
-      i === 0
-        ? { name: CURRENT_USER.name, email: CURRENT_USER.email, phone: CURRENT_USER.phone }
-        : { name: order.guestNames[i - 1] ?? "", email: "", phone: "" }
-    )
-  );
-  const [touched, setTouched] = useState<Touched[]>(() => seatTiers.map(() => ({})));
+  const [buyer, setBuyer] = useState<Attendee>({ name: user.name ?? "", email: user.email ?? "", phone: user.phone ?? "" });
+  const [touched, setTouched] = useState<Touched>({});
+  const [serverErrors, setServerErrors] = useState<AttendeeErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const [promo, setPromo] = useState<PromoCode | null>(() => (order.initialPromo ? findPromo(order.initialPromo) : null));
-  const [paying, setPaying] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [focusErrorTick, setFocusErrorTick] = useState(0);
   const formRef = useRef<HTMLDivElement>(null);
 
+  const booking = useMutation({ mutationFn: createBooking });
+  // Stays on after success: the page is on its way out and a second click would reserve a second order.
+  const paying = booking.isPending || booking.isSuccess;
+
   const subtotal = lines.reduce((sum, l) => sum + l.tier.price * l.qty, 0);
-  const price = priceOrder(subtotal, ticketCount, promo, pricingRules(event));
-  const errors = attendees.map((a, i) => validateAttendee(a, i === 0));
-  const formValid = errors.every((e) => Object.keys(e).length === 0) && agreed;
+  const price = priceOrder(subtotal, paidTickets, event);
+  const errors = { ...validateAttendee(buyer), ...serverErrors };
+  const formValid = Object.keys(errors).length === 0 && agreed;
+  const refundPolicy = event.policies.find((p) => p.title === "Refund Policy")?.body;
 
   // After a failed submit, bring the first invalid field into view.
   useEffect(() => {
     if (!focusErrorTick) return;
-    const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(#promo)');
+    const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
     first?.scrollIntoView({ behavior: "smooth", block: "center" });
     first?.focus({ preventScroll: true });
   }, [focusErrorTick]);
 
   const handlePay = () => {
+    if (paying) return;
     setSubmitted(true);
     if (!formValid) {
       setFocusErrorTick((t) => t + 1);
       return;
     }
-    setPaying(true);
-    const items = lines.map((l) => `${l.tier.id}:${l.qty}`).join(",");
-    router.push(
-      `/checkout/payment?booking=${order.bookingId}&event=${encodeURIComponent(event.id)}&items=${items}${
-        promo ? `&promo=${promo.code}` : ""
-      }`
+    booking.mutate(
+      {
+        buyer_email: buyer.email.trim(),
+        buyer_name: buyer.name.trim(),
+        items: lines.map((l) => ({ ticket_type: l.tier.id, quantity: l.qty })),
+      },
+      {
+        onSuccess: (order) => {
+          rememberBooking(order, buyer.phone);
+          // Replace, so Back returns to the event instead of a form that would reserve again.
+          router.replace(`/checkout/payment?order=${encodeURIComponent(order.order_code)}`);
+        },
+        onError: (err) => {
+          const fields = apiFieldErrors(err);
+          if (fields.buyer_email || fields.buyer_name) {
+            setServerErrors({ email: fields.buyer_email, name: fields.buyer_name });
+            setFocusErrorTick((t) => t + 1);
+          } else {
+            toast.error(err instanceof Error ? err.message : "We couldn't reserve your tickets");
+          }
+        },
+      },
     );
   };
 
+  const tierNames = lines.map((l) => l.tier.name).join(" + ");
+
   return (
     <>
-      <CheckoutSteps current={1} bookingId={order.bookingId} />
+      <CheckoutSteps current={1} />
 
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[29px] pb-32 lg:pb-[51px]">
         <div
@@ -80,16 +139,18 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
             <section aria-label="Booking account" className="rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
               <div className="flex items-start gap-3 sm:gap-3">
                 <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent text-base font-semibold text-white">
-                  {CURRENT_USER.initials}
+                  {initialsOf(user.name || user.email)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-[17px] font-semibold leading-6 text-slate-900">{CURRENT_USER.name}</span>
-                      <span className="inline-flex h-[18px] items-center gap-1 rounded-full bg-rose-100 px-2 text-[11px] font-medium text-brand-accent">
-                        <BadgeCheck className="size-3" aria-hidden="true" />
-                        Verified Fast-Track
-                      </span>
+                      <span className="text-[17px] font-semibold leading-6 text-slate-900">{user.name || user.email}</span>
+                      {user.is_email_verified && (
+                        <span className="inline-flex h-[18px] items-center gap-1 rounded-full bg-rose-100 px-2 text-[11px] font-medium text-brand-accent">
+                          <BadgeCheck className="size-3" aria-hidden="true" />
+                          Verified
+                        </span>
+                      )}
                     </p>
                     <button
                       type="button"
@@ -100,82 +161,67 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
                     </button>
                   </div>
                   <p className="mt-0.5 text-sm sm:text-[15px] text-slate-700 break-words">
-                    {CURRENT_USER.email}
-                    <span className="hidden sm:inline"> • </span>
-                    <span className="block sm:inline">{CURRENT_USER.phone}</span>
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Attendee Account • Dynamic QR dispatched via WhatsApp &amp; Email
+                    {user.email}
+                    {user.phone && (
+                      <>
+                        <span className="hidden sm:inline"> • </span>
+                        <span className="block sm:inline">{user.phone}</span>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
               <div className="mt-[18px] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="flex items-center gap-1.5 font-medium text-slate-800">
                   <MessageSquareText className="size-3.5 text-brand-accent" aria-hidden="true" />
-                  Instant WhatsApp ticket sync enabled
+                  Tickets are emailed after payment and appear in My Tickets
                 </span>
-                <span className="text-rose-300">Automatic check-in badge ready</span>
               </div>
             </section>
 
-            {/* Attendees */}
+            {/* Buyer: the booking API takes one name and email for the whole order. */}
             <section aria-labelledby="attendees-title" className="mt-[30px]">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="attendees-title" className="text-base font-semibold text-slate-900">
                   Attendee Information
                 </h2>
                 <span className="text-xs font-semibold text-brand-accent">
-                  {ticketCount} {ticketCount === 1 ? "Ticket" : "Tickets"} Reserved
+                  {ticketCount} {ticketCount === 1 ? "Ticket" : "Tickets"} Selected
                 </span>
               </div>
               <p className="mt-3.5 text-xs leading-[21px] text-slate-500">
-                Please enter attendee names as per valid government ID. Digital dynamic QR passes will be dispatched 4
-                hours before gates open to prevent secondary scalping.
+                Your tickets aren&apos;t reserved until you continue to payment. Then they&apos;re held for you for about 20 minutes.
               </p>
 
-              <div className="mt-[29px] flex flex-col gap-4 sm:gap-[31px]">
-                {attendees.map((a, i) => (
-                  <AttendeeCard
-                    key={i}
-                    index={i}
-                    total={ticketCount}
-                    tierName={seatTiers[i]}
-                    value={a}
-                    errors={errors[i]}
-                    showErrors={submitted ? { name: true, email: true, phone: true } : touched[i]}
-                    onChange={(next) => setAttendees((prev) => prev.map((p, j) => (j === i ? next : p)))}
-                    onBlur={(f) => setTouched((prev) => prev.map((t, j) => (j === i ? { ...t, [f]: true } : t)))}
-                  />
-                ))}
+              <div className="mt-[29px]">
+                <AttendeeCard
+                  total={ticketCount}
+                  tierName={tierNames}
+                  value={buyer}
+                  errors={errors}
+                  showErrors={submitted ? { name: true, email: true, phone: true } : touched}
+                  onChange={(next) => {
+                    setBuyer(next);
+                    setServerErrors({});
+                  }}
+                  onBlur={(f) => setTouched((prev) => ({ ...prev, [f]: true }))}
+                />
               </div>
             </section>
-
           </div>
 
           {/* Summary: sticky on desktop; on mobile it sits between attendees and the policy box */}
           <aside aria-label="Order summary" className="lg:sticky lg:top-[76px] lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <OrderSummary
-              event={event}
-              lines={lines}
-              ticketCount={ticketCount}
-              price={price}
-              promo={promo}
-              onPromoChange={setPromo}
-              onPay={handlePay}
-              paying={paying}
-            />
+            <OrderSummary event={event} lines={lines} ticketCount={ticketCount} price={price} onPay={handlePay} paying={paying} />
           </aside>
 
           {/* Policy + consent */}
           <section aria-labelledby="policy-title" className="min-w-0 lg:col-start-1 rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
             <h2 id="policy-title" className="flex items-center gap-2 text-base font-semibold text-slate-900">
               <ShieldAlert className="size-[18px] text-brand-accent" aria-hidden="true" />
-              Cancellation &amp; Resale Policy
+              Cancellation &amp; Refund Policy
             </h2>
-            <p className="mt-[11px] sm:pl-[26px] text-xs leading-5 text-slate-600">
-              100% refund available up to 7 days before event commencement. Official face-value ticket resale supported
-              securely via TixOZA Fan-to-Fan Marketplace.
-            </p>
+            {refundPolicy && <p className="mt-[11px] sm:pl-[26px] text-xs leading-5 text-slate-600">{refundPolicy}</p>}
             <label className="mt-4 flex cursor-pointer items-start gap-3 text-xs leading-5 text-slate-800">
               <input
                 type="checkbox"
@@ -189,12 +235,12 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
                 I have read and agree to TixOZA&apos;s{" "}
                 <Link href="/terms" className="text-brand-accent underline">
                   Terms of Service
-                </Link>
-                , Event Safety Protocols, and{" "}
+                </Link>{" "}
+                and{" "}
                 <Link href="/refund-policy" className="text-brand-accent underline">
                   Refund Policy
                 </Link>
-                . I certify that all attendee details are accurate.
+                . I certify that my details are accurate.
               </span>
             </label>
             {submitted && !agreed && (
@@ -202,7 +248,6 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
                 Please accept the terms to continue
               </p>
             )}
-            <p className="mt-2 pl-7 text-[10px] text-slate-500">Physical government-issued photo ID required at the gate turnstile.</p>
           </section>
         </div>
       </div>
@@ -212,7 +257,7 @@ export function CheckoutView({ order }: { order: CheckoutOrder }) {
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] text-slate-500">
-              {ticketCount} {ticketCount === 1 ? "ticket" : "tickets"} • incl. taxes
+              {ticketCount} {ticketCount === 1 ? "ticket" : "tickets"} • incl. fees
             </p>
             <p className="text-lg font-bold leading-6 text-brand-accent">{formatPrice(price.total)}</p>
           </div>

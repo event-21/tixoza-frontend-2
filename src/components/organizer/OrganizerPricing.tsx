@@ -1,9 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Tag } from "lucide-react";
+import { ArrowLeft, Check, Tag } from "lucide-react";
 import type { PlatformFeeTier } from "@/lib/api/platform";
 import { FeeCalculator } from "./FeeCalculator";
-import { ORGANIZER_SIGNUP_HREF } from "./OrganizerLanding";
+import { StartHostingButton } from "./StartHostingButton";
 
 const CONTAINER = "w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px]";
 
@@ -86,12 +86,7 @@ export function OrganizerPricing({ tiers }: { tiers: PlatformFeeTier[] }) {
             ))}
           </ul>
 
-          <a
-            href={ORGANIZER_SIGNUP_HREF}
-            className="mt-7 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand-accent px-8 text-base font-semibold text-white transition-colors hover:bg-[#b23546] sm:w-auto"
-          >
-            Start Hosting <ArrowRight className="size-4" />
-          </a>
+          <StartHostingButton className="mt-7 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand-accent px-8 text-base font-semibold text-white transition-colors hover:bg-[#b23546] sm:w-auto" />
         </div>
 
         {tiers.length > 0 && <FeeCalculator tiers={tiers} />}

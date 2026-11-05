@@ -3,7 +3,7 @@ import { CalendarDays, CheckCircle2, Loader2, MapPin, TicketPercent } from "luci
 import { formatPrice } from "@/data/events";
 import { formatTime, type EventDetail } from "@/data/eventDetails";
 import type { OrderLine } from "@/data/checkout";
-import type { PriceBreakdown, PromoCode } from "@/lib/pricing";
+import type { PriceBreakdown } from "@/lib/pricing";
 
 const shortDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" })
@@ -16,12 +16,11 @@ interface PaymentSummaryProps {
   event: EventDetail;
   lines: OrderLine[];
   price: PriceBreakdown;
-  promo: PromoCode | null;
   buttonState: PayButtonState;
   onPay: () => void;
 }
 
-export function PaymentSummary({ event, lines, price, promo, buttonState, onPay }: PaymentSummaryProps) {
+export function PaymentSummary({ event, lines, price, buttonState, onPay }: PaymentSummaryProps) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
       {/* Event */}
@@ -35,7 +34,7 @@ export function PaymentSummary({ event, lines, price, promo, buttonState, onPay 
         </p>
         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600">
           <MapPin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
-          <span className="truncate">{event.venue.name}, Ahmedabad</span>
+          <span className="truncate">{[event.venue.name, event.city].filter(Boolean).join(", ")}</span>
         </p>
       </div>
 
@@ -67,15 +66,15 @@ export function PaymentSummary({ event, lines, price, promo, buttonState, onPay 
         </div>
         {price.taxes > 0 && (
           <div className="flex justify-between text-slate-500">
-            <dt>Taxes (18% GST itemized)</dt>
+            <dt>Taxes</dt>
             <dd className="font-medium text-slate-900">{formatPrice(price.taxes)}</dd>
           </div>
         )}
-        {promo && price.discount > 0 && (
+        {price.discount > 0 && (
           <div className="flex justify-between text-brand-accent">
             <dt className="flex items-center gap-1.5">
               <TicketPercent className="size-3.5" aria-hidden="true" />
-              Promo Discount ({promo.code})
+              Discount
             </dt>
             <dd className="font-medium">-{formatPrice(price.discount)}</dd>
           </div>
@@ -109,7 +108,7 @@ export function PaymentSummary({ event, lines, price, promo, buttonState, onPay 
             {buttonState === "processing" ? "Processing…" : buttonState === "paid" ? "Paid" : "Payment"}
           </button>
           <p className="mt-2 hidden lg:block text-center text-[11px] text-slate-500">
-            By clicking pay you agree to TixOZA Terms &amp; Ahmedabad Event Entry Rules.
+            By clicking pay you agree to the TixOZA Terms and the event entry rules.
           </p>
         </>
       )}

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { CheckCircle2, CircleSlash, Loader2, RotateCcw, Timer, XCircle } from "lucide-react";
+import { CheckCircle2, CircleSlash, Hourglass, Loader2, RotateCcw, Timer, XCircle } from "lucide-react";
+import { formatCountdown } from "./useCountdown";
 
-const PROCESS_STEPS = ["Initiating secure session", "Authorizing with your bank", "Confirming your seats"];
+const PROCESS_STEPS = ["Starting a secure payment", "Waiting for the payment window", "Confirming your seats"];
 
 const primaryBtn =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.98] cursor-pointer";
@@ -44,8 +45,7 @@ export function ProcessingPanel({ methodLabel, step }: { methodLabel: string; st
   return (
     <StatusShell tone="brand" icon={<Loader2 className="size-8 animate-spin" />} title="Processing your payment">
       <p className="mt-2 max-w-sm text-sm text-slate-500">
-        Completing payment via <span className="font-semibold text-slate-700">{methodLabel}</span>. Please don&apos;t
-        close or refresh this page.
+        Paying via <span className="font-semibold text-slate-700">{methodLabel}</span>. Please don&apos;t close this page.
       </p>
       <ol className="mt-7 w-full max-w-xs space-y-3 text-left">
         {PROCESS_STEPS.map((s, i) => {
@@ -69,14 +69,24 @@ export function ProcessingPanel({ methodLabel, step }: { methodLabel: string; st
   );
 }
 
-export function FailedPanel({ onRetry, onChangeMethod }: { onRetry: () => void; onChangeMethod: () => void }) {
+export function FailedPanel({
+  message,
+  reference,
+  onRetry,
+  onChangeMethod,
+}: {
+  message?: string;
+  reference?: string;
+  onRetry: () => void;
+  onChangeMethod: () => void;
+}) {
   return (
     <StatusShell tone="danger" icon={<XCircle className="size-9" />} title="Payment Failed">
       <p className="mt-2 max-w-md text-sm text-slate-500">
-        Your bank declined the transaction. No amount has been charged — if anything was debited, it is refunded
-        automatically within 5–7 working days.
+        {message || "The payment didn't go through."} If money left your account, your bank reverses a failed payment
+        automatically.
       </p>
-      <p className="mt-3 text-[11px] text-slate-400">Reference: BANK_DECLINED</p>
+      {reference && <p className="mt-3 text-[11px] text-slate-400">Reference: {reference}</p>}
       <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
         <button type="button" onClick={onRetry} className={primaryBtn}>
           <RotateCcw className="size-4" aria-hidden="true" />
@@ -90,41 +100,45 @@ export function FailedPanel({ onRetry, onChangeMethod }: { onRetry: () => void; 
   );
 }
 
-const HOLD_SECONDS = 10 * 60;
-
-export function CancelledPanel({ eventId, onResume }: { eventId: string; onResume: () => void }) {
-  const [left, setLeft] = useState(HOLD_SECONDS);
-  useEffect(() => {
-    const started = Date.now();
-    const id = window.setInterval(() => {
-      setLeft(Math.max(0, HOLD_SECONDS - Math.floor((Date.now() - started) / 1000)));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const mm = String(Math.floor(left / 60)).padStart(2, "0");
-  const ss = String(left % 60).padStart(2, "0");
-
+export function CancelledPanel({ eventId, secondsLeft, onResume }: { eventId: string; secondsLeft: number | null; onResume: () => void }) {
   return (
     <StatusShell tone="warning" icon={<CircleSlash className="size-9" />} title="Payment Cancelled">
       <p className="mt-2 max-w-md text-sm text-slate-500">
-        You closed the payment window before it completed. Nothing has been charged.
+        You closed the payment window before it finished. If you didn&apos;t complete a payment, nothing was charged.
       </p>
-      <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-xs text-amber-800">
-        <Timer className="size-3.5" aria-hidden="true" />
-        {left > 0 ? (
-          <>
-            Seats held for <span className="font-semibold tabular-nums">{mm}:{ss}</span>
-          </>
-        ) : (
-          "Seat hold expired — availability may have changed"
-        )}
-      </p>
+      {secondsLeft !== null && (
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-xs text-amber-800">
+          <Timer className="size-3.5" aria-hidden="true" />
+          Seats held for <span className="font-semibold tabular-nums">{formatCountdown(secondsLeft)}</span>
+        </p>
+      )}
       <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
         <button type="button" onClick={onResume} className={primaryBtn}>
           Resume Payment
         </button>
-        <Link href={`/events/${eventId}`} className={secondaryBtn}>
+        <Link href={eventId ? `/events/${eventId}` : "/events"} className={secondaryBtn}>
           Back to Event
+        </Link>
+      </div>
+    </StatusShell>
+  );
+}
+
+/** The gateway said yes but the backend hasn't confirmed yet: not a failure, and not a success either. */
+export function StillConfirmingPanel({ onCheckAgain }: { onCheckAgain: () => void }) {
+  return (
+    <StatusShell tone="warning" icon={<Hourglass className="size-8" />} title="Still confirming your payment">
+      <p className="mt-2 max-w-md text-sm text-slate-500">
+        This is taking longer than usual. Please don&apos;t pay again. Your tickets will appear in My Tickets and reach your
+        email as soon as the payment is confirmed.
+      </p>
+      <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+        <button type="button" onClick={onCheckAgain} className={primaryBtn}>
+          <RotateCcw className="size-4" aria-hidden="true" />
+          Check Again
+        </button>
+        <Link href="/tickets" className={secondaryBtn}>
+          Go to My Tickets
         </Link>
       </div>
     </StatusShell>

@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { EventCard } from "@/components/events/EventCard";
 import { formatPrice, type EventCardData } from "@/data/events";
 import { type EventDetail } from "@/data/eventDetails";
-import { priceOrder, pricingRules } from "@/lib/pricing";
+import { trackEventVisit } from "@/lib/api/platform";
+import { priceOrder } from "@/lib/pricing";
+import { EventReviews } from "./EventReviews";
 import { TicketPanel } from "./TicketPanel";
 import {
   AboutSection,
@@ -17,14 +19,22 @@ import {
   TicketInfoSection,
 } from "./EventSections";
 
-export function EventDetailView({ event, related = [] }: { event: EventDetail; related?: EventCardData[] }) {
+/** `reviewsFor` is the event's uuid: the reviews API takes that, not the slug. */
+export function EventDetailView({ event, related = [], reviewsFor }: { event: EventDetail; related?: EventCardData[]; reviewsFor?: string }) {
   const [tierId, setTierId] = useState(() => (event.tiers.find((t) => !t.unavailableReason) ?? event.tiers[0])?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
-  const rules = pricingRules(event);
-  const total = tier ? priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, null, rules).total : 0;
+  const total = tier ? priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, event).total : 0;
+
+  // The ref survives Strict Mode's double effect, so a visit counts once.
+  const tracked = useRef<string | null>(null);
+  useEffect(() => {
+    if (tracked.current === event.id) return;
+    tracked.current = event.id;
+    void trackEventVisit(event.id);
+  }, [event.id]);
 
   const panel = (
     <TicketPanel
@@ -46,6 +56,7 @@ export function EventDetailView({ event, related = [] }: { event: EventDetail; r
           <LocationSection event={event} />
           <OrganizerSection event={event} />
           <TicketInfoSection event={event} />
+          {reviewsFor && <EventReviews eventId={reviewsFor} />}
           <ContactCard event={event} />
           {related.length > 0 && (
             <section aria-labelledby="related-title" className="mt-12 sm:mt-16">
@@ -80,7 +91,7 @@ export function EventDetailView({ event, related = [] }: { event: EventDetail; r
             <p className="text-lg font-bold leading-6 text-brand-accent">
               {tier ? formatPrice(total) : "Coming soon"}
               {tier && (
-                <span className="ml-1 text-[11px] font-normal text-slate-400">{rules.taxRate ? "incl. GST" : "incl. fees"}</span>
+                <span className="ml-1 text-[11px] font-normal text-slate-400">incl. fees</span>
               )}
             </p>
           </div>

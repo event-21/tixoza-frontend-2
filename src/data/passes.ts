@@ -2,7 +2,6 @@
 import { getBookings, type Booking, type BookingTab } from "./bookings";
 import { CURRENT_USER, buildOrder } from "./checkout";
 import type { EventDetail } from "./eventDetails";
-import { PLATFORM_FEE_PER_TICKET, TAX_RATE } from "@/lib/pricing";
 
 export type PassState = "valid" | "scanned" | "cancelled" | "refunded" | "expired";
 
@@ -98,25 +97,20 @@ export function getPass(ticketId: string): GatePass | null {
   };
 }
 
-/** What the attendee paid for one pass: face value + per-ticket fee + tax share. */
-export const paidFor = (pass: GatePass) => pass.price + PLATFORM_FEE_PER_TICKET + Math.round(pass.price * TAX_RATE);
+/** Face value of this pass. The order total with fees belongs to the API's order detail, not to a per-pass estimate. */
+export const paidFor = (pass: GatePass) => pass.price;
 
 /** Gate admission window stays open 2.5 hours past the scheduled end; the pass expires after that. */
 const ADMISSION_GRACE_MS = 150 * 60_000;
 export const expiresAt = (pass: GatePass) =>
   new Date(new Date(pass.event.endsAt).getTime() + ADMISSION_GRACE_MS).toISOString();
 
-/**
- * Refund settlement details for one pass: face value + per-ticket fee + tax share,
- * returned to the card on file. Source/reference are placeholders until the payments API.
- */
+/** Refund details for one pass. The API gives no bank or gateway reference, so the order code stands in for one. */
 export function refundFor(pass: GatePass) {
-  const digits = digitsOf(pass.booking.bookingId);
-  const seat = pass.ticketId.split("-A")[1] ?? "1";
   return {
     amount: pass.refundAmount ?? paidFor(pass),
-    source: "HDFC Bank **** 4819",
-    reference: `RF-${digits}-88${seat}`,
-    txnId: `REF-${digits}-TXN`,
+    source: "original payment method",
+    reference: pass.booking.bookingId,
+    txnId: pass.booking.bookingId,
   };
 }

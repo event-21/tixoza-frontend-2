@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CATEGORY_META } from "@/data/events";
+import { categoryMeta } from "@/data/events";
 import { listEvents, listEventsPage, toEventCard } from "@/lib/api/events";
+import { getEventsMeta } from "@/lib/api/platform";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventCard } from "./EventCard";
@@ -13,11 +14,12 @@ import { FilterPanel } from "./FilterPanel";
 import {
   DATE_LABELS,
   DEFAULT_FILTERS,
-  LOCATION_LABELS,
-  PRICE_MAX,
+  DEFAULT_PRICE_CAP,
+  EMPTY_FACETS,
   SORT_OPTIONS,
   countActiveFilters,
   toListParams,
+  type EventFacets,
   type EventFilters,
   type SortKey,
 } from "./filters";
@@ -25,6 +27,7 @@ import {
 const PAGE_SIZE = 9;
 /** Scrolled navbar height (60px) + 16px breathing room */
 const NAVBAR_OFFSET = 76;
+const PRICE_STEP = 250;
 
 export function EventsListing() {
   const [applied, setApplied] = useState<EventFilters>(DEFAULT_FILTERS);
@@ -41,6 +44,19 @@ export function EventsListing() {
     getNextPageParam: (last) => last.next,
   });
   const shown = useMemo(() => query.data?.pages.flatMap((p) => p.results.map(toEventCard)) ?? [], [query.data]);
+
+  // A failed meta call only costs the filter choices; the list still works.
+  const meta = useQuery({ queryKey: ["events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000, retry: false });
+  const facets = useMemo<EventFacets>(() => {
+    if (!meta.data) return EMPTY_FACETS;
+    const { categories, cities, city_counts, price_max } = meta.data;
+    return {
+      categories,
+      // city_counts covers upcoming events only, so it never offers a city with nothing to show.
+      cities: city_counts?.length ? city_counts.map((c) => c.city) : cities,
+      priceCap: price_max > 0 ? Math.ceil(price_max / PRICE_STEP) * PRICE_STEP : DEFAULT_PRICE_CAP,
+    };
+  }, [meta.data]);
 
   const activeCount = countActiveFilters(applied);
 
@@ -113,10 +129,10 @@ export function EventsListing() {
 
   const chips: { key: string; label: string; onRemove?: () => void }[] = [
     ...(applied.location !== "all"
-      ? [{ key: "location", label: LOCATION_LABELS[applied.location], onRemove: () => commit({ ...applied, location: "all" }) }]
+      ? [{ key: "location", label: applied.location, onRemove: () => commit({ ...applied, location: "all" }) }]
       : []),
     ...(applied.category !== "all"
-      ? [{ key: "category", label: CATEGORY_META[applied.category].label.split(" ")[0], onRemove: () => commit({ ...applied, category: "all" }) }]
+      ? [{ key: "category", label: categoryMeta(applied.category).label.split(" ")[0], onRemove: () => commit({ ...applied, category: "all" }) }]
       : []),
     ...(applied.date
       ? [{
@@ -128,8 +144,8 @@ export function EventsListing() {
           onRemove: () => commit({ ...applied, date: null, customDate: "" }),
         }]
       : []),
-    ...(applied.maxPrice < PRICE_MAX
-      ? [{ key: "price", label: `Up to ₹${applied.maxPrice.toLocaleString("en-IN")}`, onRemove: () => commit({ ...applied, maxPrice: PRICE_MAX }) }]
+    ...(applied.maxPrice !== null
+      ? [{ key: "price", label: `Up to ₹${applied.maxPrice.toLocaleString("en-IN")}`, onRemove: () => commit({ ...applied, maxPrice: null }) }]
       : []),
   ];
 
@@ -163,7 +179,7 @@ export function EventsListing() {
         {filterHeader(activeCount, clearAll)}
         <div className="mt-4 mb-[13px] h-px bg-slate-100" />
         {/* Desktop filters apply instantly on every change */}
-        <FilterPanel value={applied} onChange={commit} />
+        <FilterPanel value={applied} onChange={commit} facets={facets} />
       </aside>
 
       <div className="min-w-0">
@@ -172,7 +188,7 @@ export function EventsListing() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900">
-                {applied.location === "all" ? "Upcoming Events" : `Upcoming Events in ${LOCATION_LABELS[applied.location]}`}
+                {applied.location === "all" ? "Upcoming Events" : `Upcoming Events in ${applied.location}`}
               </h2>
               <p className="mt-1 text-xs text-slate-500" aria-live="polite">
                 {query.isPending ? (
@@ -352,7 +368,7 @@ export function EventsListing() {
           </button>
         }
       >
-        <FilterPanel value={draft} onChange={setDraft} />
+        <FilterPanel value={draft} onChange={setDraft} facets={facets} />
       </BottomSheet>
     </section>
   );

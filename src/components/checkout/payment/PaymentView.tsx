@@ -1,143 +1,245 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, SlidersHorizontal } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Timer } from "lucide-react";
 import { formatPrice } from "@/data/events";
-import { PAYMENT_METHOD_LABELS, type CheckoutOrder, type PaymentMethodId } from "@/data/checkout";
-import { findPromo, priceOrder, pricingRules } from "@/lib/pricing";
+import { PAYMENT_METHOD_LABELS, type PaymentMethodId } from "@/data/checkout";
+import { createPayment } from "@/lib/api/attendee";
+import { CLOSED_ORDER, orderStatus, orderToCheckout } from "@/lib/api/attendeeAdapters";
+import { ApiError } from "@/lib/api/client";
+import { useOrder } from "@/lib/attendeeQueries";
+import { useCurrentUser } from "@/lib/session";
+import { CheckoutNotice } from "../CheckoutNotice";
 import { CheckoutSteps } from "../CheckoutSteps";
+import { idempotencyKeyFor, patchOrderSession, readOrderSession } from "../orderSession";
 import { PaymentMethods } from "./PaymentMethods";
 import { PaymentSummary, type PayButtonState } from "./PaymentSummary";
-import { CancelledPanel, FailedPanel, ProcessingPanel } from "./PaymentStatus";
+import { CancelledPanel, FailedPanel, ProcessingPanel, StillConfirmingPanel } from "./PaymentStatus";
+import { loadRazorpay, type RazorpayCheckout } from "./razorpay";
+import { formatCountdown, useCountdown } from "./useCountdown";
 
-type Mode = "select" | "processing" | "success" | "failed" | "cancelled";
+type Mode = "select" | "processing" | "confirming" | "timeout" | "failed" | "cancelled";
 
-const PREVIEW_TABS: { mode: Mode; label: string }[] = [
-  { mode: "select", label: "1. Method Selection" },
-  { mode: "processing", label: "2. Processing" },
-  { mode: "success", label: "3. Success" },
-  { mode: "failed", label: "4. Failed / Retry" },
-  { mode: "cancelled", label: "5. Cancelled" },
-];
+const POLL_MS = 2_000;
+const POLL_TIMEOUT_MS = 60_000;
 
-/** Simulated gateway timings until Razorpay is integrated */
-const STEP_MS = 900;
+/** Razorpay's own method ids; "razorpay" leaves the choice to its window. */
+const PREFILL_METHOD: Record<PaymentMethodId, string | undefined> = {
+  razorpay: undefined,
+  upi: "upi",
+  card: "card",
+  netbanking: "netbanking",
+  wallet: "wallet",
+};
 
-interface PaymentViewProps {
-  order: CheckoutOrder;
-  /** Promo code string; resolved client-side because PromoCode holds functions */
-  promoCode: string | null;
-  /** Shows the design's state switcher (demo orders and non-production builds) */
-  showPreview: boolean;
-}
+const CLOSED_COPY: Record<string, { title: string; text: string }> = {
+  expired: { title: "Your reservation expired", text: "The seats were released. Pick your tickets again to book." },
+  cancelled: { title: "This order was cancelled", text: "No tickets were issued for it. Pick your tickets again to book." },
+  refund_pending: { title: "This order was cancelled", text: "Its refund is on the way. You can follow it from My Tickets." },
+  refund_failed: { title: "This order was cancelled", text: "Its refund needs attention. Please contact support from the Help Center." },
+  refunded: { title: "This order was refunded", text: "The refund has been processed. You can see it in My Tickets." },
+};
 
-export function PaymentView({ order, promoCode, showPreview }: PaymentViewProps) {
+export function PaymentView({ code }: { code: string }) {
   const router = useRouter();
-  const { event, lines } = order;
-  const promo = promoCode ? findPromo(promoCode) : null;
-  const [mode, setMode] = useState<Mode>("select");
+  const queryClient = useQueryClient();
+  const order = useOrder(code);
+  const me = useCurrentUser();
+  const [session] = useState(() => readOrderSession(code));
+
+  // A refresh after the gateway said yes must not offer to pay again.
+  const [mode, setMode] = useState<Mode>(session.submitted ? "confirming" : "select");
+  const [pollRun, setPollRun] = useState(0);
   const [method, setMethod] = useState<PaymentMethodId>("razorpay");
   const [step, setStep] = useState(0);
-  const timers = useRef<number[]>([]);
+  const [failure, setFailure] = useState<{ message?: string; reference?: string }>({});
+  const starting = useRef(false);
+  /** The attempt already ended, so the dismiss that follows closing the window changes nothing. */
+  const settled = useRef(false);
+  const checkout = useRef<RazorpayCheckout | null>(null);
 
-  const ticketCount = lines.reduce((n, l) => n + l.qty, 0);
-  const subtotal = lines.reduce((sum, l) => sum + l.tier.price * l.qty, 0);
-  const price = priceOrder(subtotal, ticketCount, promo, pricingRules(event));
+  const { data, refetch } = order;
+  const view = useMemo(() => (data ? orderToCheckout(data, session.booking) : null), [data, session.booking]);
+  const status = view?.status;
+  const secondsLeft = useCountdown(view?.expiresAt);
 
-  const clearTimers = () => {
-    timers.current.forEach((t) => window.clearTimeout(t));
-    timers.current = [];
+  useEffect(() => () => checkout.current?.close(), []);
+
+  useEffect(() => {
+    if (status !== "paid") return;
+    queryClient.invalidateQueries({ queryKey: ["attendee", "orders"] });
+    router.replace(`/checkout/confirmation?order=${encodeURIComponent(code)}`);
+  }, [status, code, router, queryClient]);
+
+  // The browser's word is never enough: only the order, marked paid by the webhook, confirms a payment.
+  useEffect(() => {
+    if (mode !== "confirming") return;
+    let stopped = false;
+    let timer = 0;
+    const deadline = Date.now() + POLL_TIMEOUT_MS;
+    const tick = async () => {
+      const result = await refetch();
+      if (stopped) return;
+      const latest = result.data ? orderStatus(result.data) : "";
+      if (latest === "paid" || CLOSED_ORDER.includes(latest)) return;
+      if (Date.now() >= deadline) setMode("timeout");
+      else timer = window.setTimeout(tick, POLL_MS);
+    };
+    void tick();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [mode, pollRun, refetch]);
+
+  const fail = (message?: string, reference?: string) => {
+    setFailure({ message, reference });
+    setMode("failed");
   };
-  useEffect(() => clearTimers, []);
 
-  const confirmationUrl = () =>
-    `/checkout/confirmation?booking=${order.bookingId}&event=${encodeURIComponent(event.id)}&items=${lines
-      .map((l) => `${l.tier.id}:${l.qty}`)
-      .join(",")}&method=${method}${promo ? `&promo=${promo.code}` : ""}`;
-
-  const goTo = (next: Mode) => {
-    clearTimers();
-    if (next === "success") {
-      setMode("success");
-      router.push(confirmationUrl());
-      return;
-    }
-    setStep(next === "processing" ? 1 : 0);
-    setMode(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const startPayment = () => {
-    clearTimers();
-    setMode("processing");
+  const startPayment = async () => {
+    if (starting.current || !view) return;
+    starting.current = true;
+    settled.current = false;
     setStep(0);
+    setMode("processing");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    timers.current = [
-      window.setTimeout(() => setStep(1), STEP_MS),
-      window.setTimeout(() => setStep(2), STEP_MS * 2),
-      window.setTimeout(() => {
-        setMode("success");
-        router.push(confirmationUrl());
-      }, STEP_MS * 3),
-    ];
+    try {
+      const intent = await createPayment(code, idempotencyKeyFor(code));
+      // Free orders are confirmed by this call; the page's paid check takes over from here.
+      if (intent.status?.toLowerCase() === "paid") {
+        await refetch();
+        return;
+      }
+      const key = intent.provider_id ?? intent.provider_key;
+      if (!key || !intent.payment_id) return fail("The payment couldn't be started. Please try again.");
+
+      await loadRazorpay();
+      if (!window.Razorpay) return fail("The payment window couldn't be loaded. Please try again.");
+      setStep(1);
+      const rzp = new window.Razorpay({
+        key,
+        order_id: intent.payment_id,
+        // The Razorpay order fixes what's charged. The pay response's amount has no documented unit, the order total does.
+        amount: Math.round(view.price.total * 100),
+        currency: intent.currency ?? "INR",
+        name: "TixOza",
+        description: `Order ${code}`,
+        prefill: { name: view.buyerName, email: view.buyerEmail, contact: session.phone ?? me.data?.phone ?? undefined, method: PREFILL_METHOD[method] },
+        theme: { color: "#C73F50" },
+        handler: () => {
+          settled.current = true;
+          patchOrderSession(code, { submitted: true });
+          setStep(2);
+          setMode("confirming");
+        },
+        modal: {
+          ondismiss: () => {
+            if (settled.current) return;
+            setMode("cancelled");
+            // A payment finished just before closing still lands here through the paid check.
+            void refetch();
+          },
+        },
+      });
+      rzp.on("payment.failed", (response) => {
+        settled.current = true;
+        fail(response.error?.description, response.error?.code);
+        rzp.close();
+      });
+      checkout.current = rzp;
+      rzp.open();
+    } catch (err) {
+      fail(err instanceof Error ? err.message : undefined);
+      // An expired or closed order answers 400; re-reading it swaps this panel for the honest state.
+      if (err instanceof ApiError && err.status < 500) void refetch();
+    } finally {
+      starting.current = false;
+    }
   };
+
+  if (order.error instanceof ApiError && order.error.status === 404) {
+    return <CheckoutNotice title="We couldn't find this order" text="It may belong to another account. Check My Tickets for your bookings." href="/tickets" label="Go to My Tickets" />;
+  }
+  if (order.isError && !view) {
+    return (
+      <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+        <h1 className="text-lg font-semibold text-slate-900">Couldn&apos;t load your order</h1>
+        <p className="mt-1 text-sm text-slate-500">Please check your connection and try again.</p>
+        <button
+          type="button"
+          onClick={() => order.refetch()}
+          className="mt-5 h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!view) {
+    return (
+      <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
+        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  const eventHref = view.event.id ? `/events/${view.event.id}` : "/events";
+  const closed = status ? CLOSED_COPY[status] : undefined;
+  if (closed) {
+    return (
+      <CheckoutNotice {...closed} href={status === "cancelled" || status === "expired" ? eventHref : "/tickets"} label={status === "cancelled" || status === "expired" ? "Back to Event" : "Go to My Tickets"}>
+        {session.submitted && (
+          <p className="mt-4 text-xs text-slate-500">
+            If money left your account for this order, contact us from the Help Center with order {code}.
+          </p>
+        )}
+      </CheckoutNotice>
+    );
+  }
+
+  const confirming = mode === "confirming" || mode === "timeout";
+  // Checked here as well as on the server so nobody opens a payment window for seats that are gone.
+  if (secondsLeft === 0 && !confirming && mode !== "processing") {
+    return <CheckoutNotice {...CLOSED_COPY.expired} href={eventHref} label="Back to Event" />;
+  }
 
   const buttonState: PayButtonState =
-    mode === "select" ? "idle" : mode === "processing" ? "processing" : mode === "success" ? "paid" : "hidden";
+    status === "paid" ? "paid" : mode === "select" ? "idle" : mode === "processing" || mode === "confirming" ? "processing" : "hidden";
 
   return (
     <>
-      <CheckoutSteps current={mode === "success" ? 3 : 2} bookingId={order.bookingId} />
+      <CheckoutSteps current={2} bookingId={view.code} />
 
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[29px] pb-32 lg:pb-[51px]">
-        {showPreview && (
-          <div className="mb-6 sm:mb-[31px] flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-900">
-              <SlidersHorizontal className="size-3.5 text-brand-accent" aria-hidden="true" />
-              Preview Checkout State
-            </p>
-            <div
-              role="tablist"
-              aria-label="Preview checkout state"
-              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0"
-            >
-              {PREVIEW_TABS.map((t) => (
-                <button
-                  key={t.mode}
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === t.mode}
-                  onClick={() => goTo(t.mode)}
-                  className={`h-[27px] shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors cursor-pointer ${
-                    mode === t.mode ? "bg-brand-accent text-white" : "bg-rose-100/80 text-slate-700 hover:bg-rose-100"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
+        {secondsLeft !== null && !confirming && (
+          <p role="timer" className="mb-5 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-1.5 text-xs text-amber-800">
+            <Timer className="size-3.5" aria-hidden="true" />
+            Seats held for <span className="font-semibold tabular-nums">{formatCountdown(secondsLeft)}</span>
+          </p>
         )}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,708px)_491px] xl:gap-[41px]">
           <div className="min-w-0">
             {mode === "select" && <PaymentMethods value={method} onChange={setMethod} />}
             {mode === "processing" && <ProcessingPanel methodLabel={PAYMENT_METHOD_LABELS[method]} step={step} />}
-            {mode === "success" && <ProcessingPanel methodLabel={PAYMENT_METHOD_LABELS[method]} step={3} />}
-            {mode === "failed" && <FailedPanel onRetry={startPayment} onChangeMethod={() => goTo("select")} />}
-            {mode === "cancelled" && <CancelledPanel eventId={event.id} onResume={() => goTo("select")} />}
+            {mode === "confirming" && <ProcessingPanel methodLabel={PAYMENT_METHOD_LABELS[method]} step={2} />}
+            {mode === "timeout" && (
+              <StillConfirmingPanel
+                onCheckAgain={() => {
+                  setPollRun((n) => n + 1);
+                  setMode("confirming");
+                }}
+              />
+            )}
+            {mode === "failed" && <FailedPanel message={failure.message} reference={failure.reference} onRetry={startPayment} onChangeMethod={() => setMode("select")} />}
+            {mode === "cancelled" && <CancelledPanel eventId={view.event.id} secondsLeft={secondsLeft} onResume={() => setMode("select")} />}
           </div>
 
           <aside aria-label="Payment summary" className="lg:sticky lg:top-[76px]">
-            <PaymentSummary
-              event={event}
-              lines={lines}
-              price={price}
-              promo={promo}
-              buttonState={buttonState}
-              onPay={startPayment}
-            />
+            <PaymentSummary event={view.event} lines={view.lines} price={view.price} buttonState={buttonState} onPay={startPayment} />
           </aside>
         </div>
       </div>
@@ -148,7 +250,7 @@ export function PaymentView({ order, promoCode, showPreview }: PaymentViewProps)
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[11px] text-slate-500">Pay via {PAYMENT_METHOD_LABELS[method]}</p>
-              <p className="text-lg font-bold leading-6 text-brand-accent">{formatPrice(price.total)}</p>
+              <p className="text-lg font-bold leading-6 text-brand-accent">{formatPrice(view.price.total)}</p>
             </div>
             <button
               type="button"

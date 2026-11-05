@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminOnly } from "@/components/portal/OrganizerGate";
 import { UsersView } from "@/components/portal/users/UsersView";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function OrganizerUsersPage() {
-  return <UsersView />;
+  return (
+    <AdminOnly>
+      <UsersView />
+    </AdminOnly>
+  );
 }

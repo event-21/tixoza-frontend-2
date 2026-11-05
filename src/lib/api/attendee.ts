@@ -2,8 +2,9 @@
 // List shapes were checked against https://tixoza.com/api/ with a test account; order/ticket fields
 // marked "per docs" come from the Postman collection because the test account has no orders yet.
 import { setTokens, getTokens } from "@/lib/auth/tokens";
+import { bookingSchema, changePasswordSchema, checked, profileUpdateSchema } from "@/lib/validation";
 import type { Profile } from "./auth";
-import { apiFetch } from "./client";
+import { apiFetch, seg, type PageResult } from "./client";
 
 /* ------------------------------------------------------------------ */
 /* Profile                                                              */
@@ -13,7 +14,7 @@ export type ProfileUpdate = Partial<Pick<Profile, "name" | "email" | "phone" | "
 
 /** 400 "Email already in use." / "Phone already in use." */
 export const updateMe = (patch: ProfileUpdate) =>
-  apiFetch<Profile>("accounts/me/", { method: "PATCH", body: patch, auth: "required" });
+  apiFetch<Profile>("accounts/me/", { method: "PATCH", body: checked(profileUpdateSchema, patch), auth: "required" });
 
 /**
  * Signs out every session, this one included; the response's token pair belongs to a new session,
@@ -22,7 +23,7 @@ export const updateMe = (patch: ProfileUpdate) =>
 export async function changePassword(oldPassword: string, newPassword: string) {
   const tokens = await apiFetch<{ access: string; refresh: string }>("accounts/password/change/", {
     method: "POST",
-    body: { old_password: oldPassword, new_password: newPassword },
+    body: checked(changePasswordSchema, { old_password: oldPassword, new_password: newPassword }),
     auth: "required",
   });
   if (tokens?.access && getTokens()) setTokens({ access: tokens.access, refresh: tokens.refresh });
@@ -49,7 +50,7 @@ export const listSessions = () => apiFetch<ApiSession[]>("accounts/sessions/", {
 
 /** 204. Revokes that device's access and refresh tokens at once; 404 if not yours or already signed out. */
 export const revokeSession = (id: string) =>
-  apiFetch<null>(`accounts/sessions/${encodeURIComponent(id)}/`, { method: "DELETE", auth: "required" });
+  apiFetch<null>(`accounts/sessions/${seg(id)}/`, { method: "DELETE", auth: "required" });
 
 /** Signs out every device except this one; `revoked` can be 0. */
 export const revokeOtherSessions = () =>
@@ -89,7 +90,7 @@ export const saveEvent = (eventId: string) =>
 
 /** Path takes the event UUID, not the saved-item id. */
 export const unsaveEvent = (eventId: string) =>
-  apiFetch<null>(`attendee/saved/${encodeURIComponent(eventId)}/`, { method: "DELETE", auth: "required" });
+  apiFetch<null>(`attendee/saved/${seg(eventId)}/`, { method: "DELETE", auth: "required" });
 
 /* ------------------------------------------------------------------ */
 /* Orders                                                               */
@@ -127,13 +128,6 @@ export interface ApiOrderListItem {
   refund_initiated_at: string | null;
   refund_type: string | null;
   refund_amount: string | null;
-}
-
-export interface PageResult<T> {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: T[];
 }
 
 export const listOrders = (tab: OrderTab, pageSize = 100) =>
@@ -193,7 +187,7 @@ export interface ApiOrderDetail {
 }
 
 export const getOrder = (code: string) =>
-  apiFetch<ApiOrderDetail>(`attendee/orders/${encodeURIComponent(code)}/`, { auth: "required" });
+  apiFetch<ApiOrderDetail>(`attendee/orders/${seg(code)}/`, { auth: "required" });
 
 /** One ticket with its order and event. The order-detail ticket fields plus the ones below. */
 export interface ApiTicketDetail {
@@ -220,7 +214,7 @@ export interface ApiTicketDetail {
 
 /** `uuid` is the ticket's uuid (= its QR value). 404 if unknown or not in one of your orders. */
 export const getTicket = (uuid: string) =>
-  apiFetch<ApiTicketDetail>(`attendee/tickets/${encodeURIComponent(uuid)}/`, { auth: "required" });
+  apiFetch<ApiTicketDetail>(`attendee/tickets/${seg(uuid)}/`, { auth: "required" });
 
 /** Per docs */
 export interface ApiRefundPreview {
@@ -231,4 +225,84 @@ export interface ApiRefundPreview {
 }
 
 export const getRefundPreview = (code: string) =>
-  apiFetch<ApiRefundPreview>(`attendee/orders/${encodeURIComponent(code)}/refund/preview/`, { auth: "required" });
+  apiFetch<ApiRefundPreview>(`attendee/orders/${seg(code)}/refund/preview/`, { auth: "required" });
+
+/* ------------------------------------------------------------------ */
+/* Booking and payment                                                  */
+/* ------------------------------------------------------------------ */
+
+export interface BookingInput {
+  buyer_email: string;
+  buyer_name?: string;
+  items: { ticket_type: string; quantity: number }[];
+  promo_code?: string;
+}
+
+export interface ApiBooking {
+  order_code: string;
+  total_amount: string;
+  ticket_amount: string;
+  convenience_fee: string;
+  promo_discount: string;
+  tax_amount: string;
+  items: ApiOrderItem[];
+  /** The reservation holds for about 20 minutes. */
+  expires_at: string;
+}
+
+/** Reserves the tickets and creates the order. Prices come from this response, never from the client. */
+export const createBooking = (input: BookingInput) =>
+  apiFetch<ApiBooking>("attendee/book/", { method: "POST", auth: "required", body: checked(bookingSchema, input) });
+
+/** First call (201) returns `provider_id`, a repeat (200) `provider_key`; a free order is paid at once. */
+export interface ApiPaymentIntent {
+  order_code: string;
+  status: string;
+  amount: string | number;
+  payment_id?: string;
+  payment_provider?: string;
+  client_secret?: string;
+  provider_id?: string;
+  provider_key?: string;
+  currency?: string;
+  redirect_url?: string;
+}
+
+/** The key makes a retry return the same payment intent instead of a second charge. Keep it for the whole attempt. */
+export const createPayment = (code: string, idempotencyKey: string, returnUrl?: string) =>
+  apiFetch<ApiPaymentIntent>(`attendee/orders/${seg(code)}/pay/`, {
+    method: "POST",
+    auth: "required",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: returnUrl ? { return_url: returnUrl } : {},
+  });
+
+/* ------------------------------------------------------------------ */
+/* Cancellation                                                         */
+/* ------------------------------------------------------------------ */
+
+export interface ApiCancelResult {
+  refund_request_id: string;
+  order_code: string;
+  status: string;
+  refund_percentage: number;
+  estimated_refund: string | number;
+  message: string;
+}
+
+/** Cancels the whole order; single tickets can't be cancelled. */
+export const cancelOrder = (code: string, reason?: string) =>
+  apiFetch<ApiCancelResult>(`attendee/orders/${seg(code)}/cancel/`, { method: "POST", auth: "required", body: reason ? { reason } : {} });
+
+export interface ApiRefundStatus {
+  refund_request_id: string;
+  status: "pending" | "approved" | "processing" | "completed" | "failed" | "rejected";
+  refund_type: "user_cancellation" | "organizer_specific" | "organizer_bulk" | "admin";
+  breakdown: Record<string, string | number>;
+  created_at: string;
+  completed_at: string | null;
+}
+
+/** 404 when the order has no refund. */
+export const getRefundStatus = (code: string) =>
+  apiFetch<ApiRefundStatus>(`attendee/orders/${seg(code)}/refund/status/`, { auth: "required" });

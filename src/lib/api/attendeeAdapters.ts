@@ -3,11 +3,13 @@ import { format, formatDistanceStrict } from "date-fns";
 import type { DeviceSession, NextPass } from "@/data/account";
 import type { Booking, BookingTab } from "@/data/bookings";
 import { categoryMeta, formatCardDate, formatPrice } from "@/data/events";
-import type { EventDetail } from "@/data/eventDetails";
+import { formatTime, type EventDetail } from "@/data/eventDetails";
+import type { OrderLine } from "@/data/checkout";
 import type { PaymentOrder } from "@/data/orders";
 import type { GatePass, PassState } from "@/data/passes";
 import type { SavedEvent, SavedGroup } from "@/data/saved";
-import type { ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket } from "./attendee";
+import type { PriceBreakdown } from "@/lib/pricing";
+import type { ApiBooking, ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket } from "./attendee";
 
 const PLACEHOLDER_IMAGE =
   "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop";
@@ -64,7 +66,7 @@ export function orderToBooking(o: ApiOrderListItem, tab: BookingTab): Booking {
     ticketsLabel: `${qty} ${qty === 1 ? "Ticket" : "Tickets"}${o.ticket_summary ? ` (${o.ticket_summary})` : ""}`,
     total: money(o.total_amount),
     tab,
-    refund: o.refund_amount !== null ? money(o.refund_amount) : undefined,
+    refund: o.refund_amount != null ? money(o.refund_amount) : undefined,
     event: eventShell({
       slug: o.event_slug,
       title: o.event_title,
@@ -196,13 +198,13 @@ function buildPass(p: {
 
 /** One gate pass per ticket in the order; `index` picks the ticket. */
 export function orderToPass(o: ApiOrderDetail, index: number, refundAmount?: number): GatePass | null {
-  const ticket = o.tickets[index];
+  const ticket = o.tickets?.[index];
   if (!ticket) return null;
   const item = o.items.find((i) => i.ticket_type === ticket.ticket_type);
   return buildPass({
     ticket,
     uuid: ticket.uuid ?? ticket.id ?? `${o.order_code}-${index + 1}`,
-    tierName: ticket.ticket_type_name ?? ticket.name ?? item?.name ?? o.items[0]?.name ?? "Ticket",
+    tierName: (ticket as { ticket_name?: string }).ticket_name ?? ticket.ticket_type_name ?? ticket.name ?? item?.name ?? o.items[0]?.name ?? "Ticket",
     orderCode: o.order_code,
     attendee: o.buyer_name || o.buyer_email,
     ed: o.event_details,
@@ -290,8 +292,15 @@ const UNPAID_REASON: Record<string, string> = {
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "user_cancel" → "Cancelled by You"; unknown types are just humanised */
-const REFUND_TYPE: Record<string, string> = { user_cancel: "Cancelled by You" };
+/** Unknown types are just humanised */
+const REFUND_TYPE: Record<string, string> = {
+  user_cancellation: "Cancelled by You",
+  organizer_specific: "Refunded by the Organizer",
+  organizer_bulk: "Event Cancelled",
+  admin: "Refunded by TixOza",
+};
+
+export const refundTypeLabel = (type: string) => REFUND_TYPE[type] ?? capitalize(type.replace(/_/g, " "));
 
 /**
  * Orders / Payments card. The list API has no payment method, invoice number or failure reason,
@@ -299,7 +308,7 @@ const REFUND_TYPE: Record<string, string> = { user_cancel: "Cancelled by You" };
  */
 export function orderToPaymentOrder(o: ApiOrderListItem): PaymentOrder {
   const qty = o.quantity || o.items.reduce((n, i) => n + i.quantity, 0);
-  const refunded = o.status === "refunded" || o.refund_amount !== null;
+  const refunded = o.status === "refunded" || o.refund_amount != null;
   const status = o.status === "paid" && !refunded ? "paid" : refunded ? "refunded" : "failed";
   const concluded = new Date(o.event_end_at || o.event_start_at).getTime() < Date.now();
   const tiers = o.ticket_summary || o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ");
@@ -328,7 +337,7 @@ export function orderToPaymentOrder(o: ApiOrderListItem): PaymentOrder {
     return {
       ...common,
       itemsLabel: "Ticket Details",
-      itemsExtra: o.refund_type ? (REFUND_TYPE[o.refund_type] ?? capitalize(o.refund_type.replace(/_/g, " "))) : "Refund Initiated",
+      itemsExtra: o.refund_type ? refundTypeLabel(o.refund_type) : "Refund Initiated",
       itemsExtraHighlight: true,
       paymentLabel: "Refund Status",
       paymentMethod: "To original payment method",
@@ -356,5 +365,124 @@ export function orderToPaymentOrder(o: ApiOrderListItem): PaymentOrder {
     paymentMethod: "Paid online (Razorpay)",
     paymentNote: breakdown,
     amount: money(o.total_amount),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Checkout, confirmation, reviews                                      */
+/* ------------------------------------------------------------------ */
+
+/** Unpaid and still waiting for payment. */
+export const AWAITING_PAYMENT = ["pending", "reserved"];
+/** Can't be paid any more. */
+export const CLOSED_ORDER = ["cancelled", "expired", "refund_pending", "refund_failed", "refunded"];
+
+export const orderStatus = (o: { status?: string }) => (o.status ?? "").toLowerCase();
+
+/** The figures booking returns and order detail doesn't; kept from the booking response. */
+export type BookingAmounts = Partial<Pick<ApiBooking, "ticket_amount" | "convenience_fee" | "promo_discount" | "tax_amount" | "expires_at">>;
+
+export interface CheckoutOrderView {
+  /** Order uuid, what reviews refer to */
+  id: string;
+  code: string;
+  status: string;
+  event: EventDetail;
+  lines: OrderLine[];
+  price: PriceBreakdown;
+  /** Issued passes; the uuid is the QR value */
+  tickets: { uuid: string; name: string }[];
+  buyerName: string;
+  buyerEmail: string;
+  expiresAt?: string;
+}
+
+/** OrderDetail fields the shared type leaves out; `payment_breakdown` is the schema's PaymentBreakdown. */
+type OrderExtras = {
+  event_title?: string;
+  event_slug?: string;
+  start_at?: string;
+  end_at?: string;
+  expires_at?: string;
+  payment_breakdown?: { convenience_fee?: string; promo_discount?: string; tax_amount?: string } | null;
+};
+
+const firstAmount = (...values: (string | number | null | undefined)[]) => {
+  const found = values.find((v) => v !== undefined && v !== null && v !== "");
+  return found === undefined || found === null ? null : money(found);
+};
+
+/** Everything the payment and confirmation screens show. Amounts are the API's; nothing is priced here. */
+export function orderToCheckout(o: ApiOrderDetail, booking?: BookingAmounts): CheckoutOrderView {
+  const extra = o as ApiOrderDetail & OrderExtras;
+  const ed = (o.event_details ?? {}) as Partial<ApiEventDetails>;
+  const venue = (ed.venue ?? {}) as Partial<ApiEventDetails["venue"]>;
+  const startsAt = ed.start_at ?? extra.start_at ?? "";
+  const endsAt = ed.end_at ?? extra.end_at ?? startsAt;
+  const event = eventShell({
+    slug: ed.slug ?? extra.event_slug ?? "",
+    title: ed.title ?? extra.event_title ?? "Your event",
+    image: ed.image ?? null,
+    startsAt,
+    endsAt,
+    venue: venue.venue ?? "",
+    address: venue.address,
+    city: joinUnique(venue.city, venue.country),
+    coords: ed.venue ? coordsOf(ed.venue) : undefined,
+  });
+  if (startsAt) event.scheduleNote = `${formatTime(startsAt)} – ${formatTime(endsAt)} IST`;
+
+  const items = o.items ?? [];
+  const lines: OrderLine[] = items.map((i) => ({
+    tier: { id: i.ticket_type || i.name, name: i.name, description: "", price: money(i.unit_price), area: i.name },
+    qty: i.quantity,
+  }));
+
+  const total = money(o.total_amount);
+  const breakdown = extra.payment_breakdown ?? {};
+  const subtotal = firstAmount(o.ticket_amount, booking?.ticket_amount) ?? items.reduce((sum, i) => sum + money(i.unit_price) * i.quantity, 0);
+  const taxes = firstAmount(breakdown.tax_amount, booking?.tax_amount) ?? 0;
+  const discount = firstAmount(breakdown.promo_discount, booking?.promo_discount) ?? 0;
+  // total_amount = ticket_amount + convenience_fee is the backend's rule, so the remainder is the fee.
+  const platformFee = firstAmount(o.convenience_fee, breakdown.convenience_fee, booking?.convenience_fee) ?? Math.max(0, total - subtotal - taxes + discount);
+
+  return {
+    id: o.id,
+    code: o.order_code,
+    status: orderStatus(o),
+    event,
+    lines,
+    price: { subtotal, platformFee, taxes, discount, total },
+    tickets: (o.tickets ?? []).flatMap((t) => {
+      if (!t.uuid) return [];
+      const item = items.find((i) => i.ticket_type === t.ticket_type);
+      return [{ uuid: t.uuid, name: (t as { ticket_name?: string }).ticket_name ?? t.ticket_type_name ?? t.name ?? item?.name ?? "Ticket" }];
+    }),
+    buyerName: o.buyer_name,
+    buyerEmail: o.buyer_email,
+    expiresAt: extra.expires_at ?? booking?.expires_at,
+  };
+}
+
+/** A paid order whose event is over: the point where a review makes sense. */
+export function canReview(o: ApiOrderDetail, now = Date.now()) {
+  const end = (o.event_details ?? ({} as Partial<ApiEventDetails>)).end_at ?? (o as ApiOrderDetail & OrderExtras).end_at;
+  return orderStatus(o) === "paid" && !!end && Date.parse(end) < now;
+}
+
+export interface ReviewKpis {
+  average: number;
+  total: number;
+  /** [stars, percent] from 5 down to 1 */
+  distribution: [number, number][];
+}
+
+/** The KPI body isn't in the backend schema; these keys come from the samples behind the mock API. */
+export function toReviewKpis(raw: Record<string, unknown> | undefined): ReviewKpis {
+  const percentages = (raw?.rating_percentages ?? {}) as Record<string, unknown>;
+  return {
+    average: money(raw?.average_rating as string | number | undefined),
+    total: money(raw?.total_reviews as string | number | undefined),
+    distribution: [5, 4, 3, 2, 1].map((stars) => [stars, money(percentages[`${stars}_star`] as string | number | undefined)]),
   };
 }

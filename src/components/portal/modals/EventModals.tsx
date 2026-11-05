@@ -2,46 +2,67 @@
 
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, ArrowLeftRight, Check, RotateCcw, X } from "lucide-react";
+import { AlertCircle, ArrowLeftRight, Check, X } from "lucide-react";
+import { BACKEND_PENDING, BackendNotice } from "@/components/portal/ui/DataState";
 import { Field, Modal, ModalButton, SelectInput, StatTile, TextArea } from "@/components/portal/ui/Modal";
-import type { CatalogEvent, CatalogStatus } from "@/data/organizerEvents";
-import { portalActions } from "@/lib/portalStore";
+import { count, REJECT_STATUS, statusMeta } from "@/lib/portal/eventsAdapters";
+import { reportBulk, useCancelEvent, useChangeEventStatus, type Named } from "@/lib/portal/eventsQueries";
+import { reasonSchema, validate } from "@/lib/validation";
 
-const STATUS_CHOICES: { value: CatalogStatus; label: string; note: string; tag: string; tagCls: string }[] = [
+interface StatusChoice {
+  value: string;
+  label: string;
+  note: string;
+  tag: string;
+  tagCls: string;
+}
+
+// "cancelled" stays out of the admin list: the API doesn't say that status refunds orders the way the cancel route does.
+const ADMIN_STATUSES: StatusChoice[] = [
   { value: "published", label: "Published", note: "Visible to buyers and open for booking", tag: "Live", tagCls: "bg-emerald-50 text-emerald-700" },
   { value: "draft", label: "Draft / Staging", note: "Hidden — organizer can keep editing", tag: "Draft", tagCls: "bg-zinc-100 text-zinc-600" },
-  { value: "suspended", label: "Suspended", note: "Paused for policy review, bookings frozen", tag: "Hold", tagCls: "bg-amber-50 text-amber-700" },
+  { value: "unpublished", label: "Unpublished", note: "Taken off the marketplace", tag: "Hold", tagCls: "bg-amber-50 text-amber-700" },
+];
+const ORGANIZER_STATUSES: StatusChoice[] = [
+  { value: "pending_approval", label: "Submit for Review", note: "Sends the event to the TixOza team for approval", tag: "Review", tagCls: "bg-[#FFDADC] text-[#8A1C32]" },
+  { value: "draft", label: "Draft / Staging", note: "Hidden — you can keep editing", tag: "Draft", tagCls: "bg-zinc-100 text-zinc-600" },
 ];
 
-export function ChangeStatusModal({ ids, onClose, onDone }: { ids: string[]; onClose: () => void; onDone: () => void }) {
-  const [status, setStatus] = useState<CatalogStatus>("published");
-  const [note, setNote] = useState("");
-  const count = ids.length;
-  const apply = () => {
-    portalActions.setEventStatus(ids, status);
-    toast.success(`${count} ${count === 1 ? "event" : "events"} updated`);
-    onDone();
-    onClose();
-  };
+export function ChangeStatusModal({ events, role, onClose, onDone }: { events: Named[]; role: "admin" | "organizer"; onClose: () => void; onDone: (failedIds: string[]) => void }) {
+  const choices = role === "admin" ? ADMIN_STATUSES : ORGANIZER_STATUSES;
+  const [status, setStatus] = useState(choices[0]!.value);
+  const change = useChangeEventStatus();
+  const n = events.length;
+  const apply = () =>
+    change.mutate(
+      { events, status },
+      {
+        onSuccess: (result) => {
+          reportBulk(result, "updated");
+          onDone(result.failed.map((f) => f.item.id));
+          onClose();
+        },
+      },
+    );
   return (
     <Modal
       title="Change Status"
-      subtitle={`${count} ${count === 1 ? "event" : "events"} selected`}
+      subtitle={`${n} ${n === 1 ? "event" : "events"} selected`}
       icon={ArrowLeftRight}
       width={540}
       onClose={onClose}
       footer={
         <>
           <ModalButton onClick={onClose}>Cancel</ModalButton>
-          <ModalButton variant="primary" onClick={apply}>
-            Apply to {count} {count === 1 ? "Event" : "Events"}
+          <ModalButton variant="primary" onClick={apply} disabled={change.isPending}>
+            {change.isPending ? "Applying..." : `Apply to ${n} ${n === 1 ? "Event" : "Events"}`}
           </ModalButton>
         </>
       }
     >
       <fieldset className="space-y-2.5">
         <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C6C6C]">New status</legend>
-        {STATUS_CHOICES.map((c) => (
+        {choices.map((c) => (
           <label key={c.value} className={`flex items-center gap-3 rounded-lg border px-3.5 py-2.5 cursor-pointer ${status === c.value ? "border-brand-accent bg-[#FFF1F2]" : "border-zinc-200"}`}>
             <input type="radio" name="event-status" checked={status === c.value} onChange={() => setStatus(c.value)} className="size-4 accent-brand-accent" />
             <span className="min-w-0 flex-1">
@@ -52,28 +73,41 @@ export function ChangeStatusModal({ ids, onClose, onDone }: { ids: string[]; onC
           </label>
         ))}
       </fieldset>
-      <Field label="Note to organizers (optional)">
-        <TextArea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Reason will be shared via email..." />
+      <Field label="Note to organizers (optional)" hint={BACKEND_PENDING}>
+        <TextArea rows={2} disabled title={BACKEND_PENDING} placeholder="Reason will be shared via email..." />
       </Field>
     </Modal>
   );
 }
 
-const rupeeCompact = (n: number) => (n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : `₹${(n / 1e5).toFixed(1)} L`);
-const AVERAGE_TICKET = 1170;
+const CANCEL_REASONS = ["Venue / safety issue", "Organizer request", "Permit revoked", "Force majeure"];
 
-export function CancelEventModal({ event, onClose }: { event: CatalogEvent; onClose: () => void }) {
-  const [reason, setReason] = useState("Venue / safety issue");
-  const [message, setMessage] = useState("");
+export function CancelEventModal({ event, onClose, onDone }: { event: Named & { sold: number | null }; onClose: () => void; onDone?: () => void }) {
+  const [reason, setReason] = useState(CANCEL_REASONS[0]!);
+  const [details, setDetails] = useState("");
+  const [error, setError] = useState("");
+  const cancelEvent = useCancelEvent();
   const cancel = () => {
-    portalActions.setEventStatus([event.id], "cancelled");
-    toast.success(`${event.name} cancelled`, { description: "Sample only. No refunds or messages are sent." });
-    onClose();
+    const full = details.trim() ? `${reason}: ${details.trim()}` : reason;
+    const result = validate(reasonSchema, full);
+    if (!result.ok) return setError(result.errors._ ?? "Check the reason");
+    setError("");
+    cancelEvent.mutate(
+      { id: event.id, reason: result.data },
+      {
+        onSuccess: () => {
+          toast.success(`${event.name} cancelled`, { description: "Refunds have been started for all paid orders." });
+          onDone?.();
+          onClose();
+        },
+        onError: (err) => setError(err instanceof Error ? err.message : "The event couldn't be cancelled"),
+      },
+    );
   };
   return (
     <Modal
       title={`Cancel “${event.name}”?`}
-      subtitle="All ticket holders will be refunded automatically."
+      subtitle="Every paid order will be refunded. This can't be undone."
       icon={AlertCircle}
       tone="red"
       width={520}
@@ -81,32 +115,35 @@ export function CancelEventModal({ event, onClose }: { event: CatalogEvent; onCl
       footer={
         <>
           <ModalButton onClick={onClose}>Keep Event Live</ModalButton>
-          <ModalButton variant="danger" onClick={cancel}>
-            Authorize Cancellation
+          <ModalButton variant="danger" onClick={cancel} disabled={cancelEvent.isPending}>
+            {cancelEvent.isPending ? "Cancelling..." : "Authorize Cancellation"}
           </ModalButton>
         </>
       }
     >
-      <div className="grid grid-cols-3 gap-2.5">
-        <StatTile label="Tickets sold" value={event.sold.toLocaleString("en-US")} />
-        <StatTile label="Refund amount" value={rupeeCompact(event.sold * AVERAGE_TICKET)} />
-        <StatTile label="Attendees notified" value={Math.round(event.sold * 0.7).toLocaleString("en-US")} />
+      <p className="rounded-lg bg-[#FFF1F2] px-3.5 py-3 text-[13px] leading-5 text-[#BE123C]">
+        Cancelling stops sales, cancels the event, and refunds <b className="font-semibold">all orders</b> to their original payment methods.
+      </p>
+      <div className="grid grid-cols-2 gap-2.5">
+        <StatTile label="Tickets sold" value={count(event.sold)} />
+        <StatTile label="Refund amount" value="All paid orders" />
       </div>
       <Field label="Cancellation reason" required>
-        <SelectInput value={reason} onChange={(e) => setReason(e.target.value)} options={["Venue / safety issue", "Organizer request", "Permit revoked", "Force majeure"]} />
+        <SelectInput value={reason} onChange={(e) => setReason(e.target.value)} options={CANCEL_REASONS} />
       </Field>
-      <Field label="Message to attendees">
-        <TextArea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="We regret to inform you..." />
+      <Field label="More detail">
+        <TextArea value={details} maxLength={400} onChange={(e) => setDetails(e.target.value)} placeholder="Added to the reason on record..." />
       </Field>
+      {error && (
+        <p role="alert" className="text-[13px] text-[#BA1A1A]">
+          {error}
+        </p>
+      )}
     </Modal>
   );
 }
 
-const APPROVAL_CHECKS = ["Organizer KYC verified", "Venue permit & fire NOC uploaded", "Ticket tiers & pricing reviewed", "Poster & listing content approved"];
-
-export function ApprovePublishModal({ subtitle, onConfirm, onClose }: { subtitle: string; onConfirm: () => void; onClose: () => void }) {
-  const [publish, setPublish] = useState("Immediately");
-  const [placement, setPlacement] = useState("None");
+export function ApprovePublishModal({ subtitle, pending, onConfirm, onClose }: { subtitle: string; pending: boolean; onConfirm: () => void; onClose: () => void }) {
   return (
     <Modal
       title="Approve & publish this event?"
@@ -118,41 +155,18 @@ export function ApprovePublishModal({ subtitle, onConfirm, onClose }: { subtitle
       footer={
         <>
           <ModalButton onClick={onClose}>Cancel</ModalButton>
-          <ModalButton
-            variant="success"
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
-          >
-            Approve &amp; Publish
+          <ModalButton variant="success" onClick={onConfirm} disabled={pending}>
+            {pending ? "Publishing..." : "Approve & Publish"}
           </ModalButton>
         </>
       }
     >
-      <ul className="space-y-1.5 rounded-lg bg-emerald-50 px-3.5 py-3 text-[13px] font-medium text-emerald-700">
-        {APPROVAL_CHECKS.map((c) => (
-          <li key={c} className="flex items-center gap-2">
-            <Check className="size-3.5" /> {c}
-          </li>
-        ))}
-      </ul>
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Publish">
-          <SelectInput value={publish} onChange={(e) => setPublish(e.target.value)} options={["Immediately", "Schedule"]} />
-        </Field>
-        <Field label="Featured placement">
-          <SelectInput value={placement} onChange={(e) => setPlacement(e.target.value)} options={["None", "Homepage hero", "City spotlight"]} />
-        </Field>
-      </div>
+      <p className="rounded-lg bg-emerald-50 px-3.5 py-3 text-[13px] font-medium leading-5 text-emerald-700">The event goes live on the marketplace immediately and opens for booking.</p>
     </Modal>
   );
 }
 
-export function RejectSubmissionModal({ subtitle, onConfirm, onClose }: { subtitle: string; onConfirm: () => void; onClose: () => void }) {
-  const [reason, setReason] = useState("Policy / statutory violation");
-  const [explanation, setExplanation] = useState("");
-  const [resubmit, setResubmit] = useState(false);
+export function RejectSubmissionModal({ subtitle, pending, onConfirm, onClose }: { subtitle: string; pending: boolean; onConfirm: () => void; onClose: () => void }) {
   return (
     <Modal
       title="Reject submission"
@@ -164,79 +178,58 @@ export function RejectSubmissionModal({ subtitle, onConfirm, onClose }: { subtit
       footer={
         <>
           <ModalButton onClick={onClose}>Cancel</ModalButton>
-          <ModalButton
-            variant="danger"
-            disabled={!explanation.trim()}
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
-          >
-            Reject Submission
+          <ModalButton variant="danger" onClick={onConfirm} disabled={pending}>
+            {pending ? "Rejecting..." : "Reject Submission"}
           </ModalButton>
         </>
       }
     >
-      <Field label="Rejection reason" required>
-        <SelectInput value={reason} onChange={(e) => setReason(e.target.value)} options={["Policy / statutory violation", "Missing documents", "Unverified organizer", "Prohibited content"]} />
-      </Field>
-      <Field label="Explanation for organizer" required hint="Shown to organizer in dashboard and email.">
-        <TextArea rows={4} value={explanation} onChange={(e) => setExplanation(e.target.value)} placeholder="Explain what is not compliant..." />
-      </Field>
-      <label className="flex items-center gap-2 text-[13px] text-zinc-800">
-        <input type="checkbox" checked={resubmit} onChange={(e) => setResubmit(e.target.checked)} className="size-4 accent-brand-accent" />
-        Allow organizer to resubmit
-      </label>
+      <p className="text-[13px] leading-5 text-zinc-800">
+        The event moves to <b className="font-semibold">{statusMeta(REJECT_STATUS).label}</b> and stays off the marketplace.
+      </p>
+      <BackendNotice>The API has no rejection reason yet, so the organizer won&apos;t get an explanation from here. Contact them directly.</BackendNotice>
     </Modal>
   );
 }
 
-const FIX_ITEMS = ["Fire NOC document expired", "Poster contains unverified sponsor logo", "Refund policy text missing"];
-
-export function RequestChangesModal({ defaultMessage = "", onConfirm, onClose }: { defaultMessage?: string; onConfirm: (note: string) => void; onClose: () => void }) {
-  const [items, setItems] = useState<string[]>(FIX_ITEMS.slice(0, 2));
-  const [message, setMessage] = useState(defaultMessage);
-  const [deadline, setDeadline] = useState("48 hours");
-  const toggle = (item: string) => setItems((list) => (list.includes(item) ? list.filter((i) => i !== item) : [...list, item]));
+/** Plain yes/no for deletes and other irreversible steps. */
+export function ConfirmModal({
+  title,
+  subtitle,
+  confirmLabel,
+  pending,
+  tone = "red",
+  onConfirm,
+  onClose,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  confirmLabel: string;
+  pending: boolean;
+  tone?: "red" | "amber";
+  onConfirm: () => void;
+  onClose: () => void;
+  children?: React.ReactNode;
+}) {
   return (
     <Modal
-      title="Request changes from organizer"
-      subtitle={`Organizer gets ${deadline.replace(" hours", "h").replace(" hour", "h")} to respond before SLA escalates.`}
-      icon={RotateCcw}
-      tone="amber"
-      width={560}
+      title={title}
+      subtitle={subtitle}
+      icon={AlertCircle}
+      tone={tone}
+      width={480}
       onClose={onClose}
       footer={
         <>
           <ModalButton onClick={onClose}>Cancel</ModalButton>
-          <ModalButton
-            variant="primary"
-            disabled={!items.length && !message.trim()}
-            onClick={() => {
-              onConfirm(items[0] ?? "Changes requested");
-              onClose();
-            }}
-          >
-            Send Revision Request
+          <ModalButton variant={tone === "red" ? "danger" : "primary"} onClick={onConfirm} disabled={pending}>
+            {pending ? "Working..." : confirmLabel}
           </ModalButton>
         </>
       }
     >
-      <fieldset className="space-y-2">
-        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C6C6C]">Items to fix</legend>
-        {FIX_ITEMS.map((item) => (
-          <label key={item} className="flex items-center gap-2.5 rounded-md border border-zinc-200 px-3 py-2 text-[13px] text-zinc-800 cursor-pointer">
-            <input type="checkbox" checked={items.includes(item)} onChange={() => toggle(item)} className="size-4 accent-brand-accent" />
-            {item}
-          </label>
-        ))}
-      </fieldset>
-      <Field label="Message">
-        <TextArea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Please upload a valid Fire NOC and..." />
-      </Field>
-      <Field label="Response deadline">
-        <SelectInput value={deadline} onChange={(e) => setDeadline(e.target.value)} options={["24 hours", "48 hours", "72 hours"]} />
-      </Field>
+      {children}
     </Modal>
   );
 }

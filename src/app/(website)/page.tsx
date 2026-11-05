@@ -6,6 +6,7 @@ import { FeaturedEventBanner } from "@/components/home/FeaturedEventBanner";
 import { WhyExperienceLive } from "@/components/home/WhyExperienceLive";
 import { TrendingNearYou } from "@/components/home/TrendingNearYou";
 import { listEvents, listTrending, toEventCard } from "@/lib/api/events";
+import { getFeaturedEvents } from "@/lib/api/platform";
 import type { ApiEventCard } from "@/lib/api/types";
 
 /** yyyy-mm-dd in India, for the API's date_from */
@@ -15,14 +16,15 @@ const todayIst = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slic
 const orEmpty = (p: Promise<ApiEventCard[]>) => p.catch(() => [] as ApiEventCard[]);
 
 export default async function HomePage() {
-  const [events, trending] = await Promise.all([
+  const [events, trending, featured] = await Promise.all([
     // Upcoming only: the list API also returns events that have already ended.
     orEmpty(listEvents({ ordering: "start_at", date_from: todayIst(), page_size: 8 }).then((r) => r.results)),
-    orEmpty(listTrending().then((r) => r.results)),
+    orEmpty(listTrending(undefined, 4).then((r) => r.results)),
+    orEmpty(getFeaturedEvents({ limit: 1 }).then((r) => r.results)),
   ]);
   const cards = events.map(toEventCard);
   // Trending is empty until visits/sales come in; fall back to the latest events.
-  const trendingCards = trending.length ? trending.slice(0, 4).map(toEventCard) : cards.slice(0, 4);
+  const trendingCards = trending.length ? trending.map(toEventCard) : cards.slice(0, 4);
 
   return (
     <div className="w-full bg-white">
@@ -35,8 +37,8 @@ export default async function HomePage() {
       {/* Events You'll Love Section */}
       <EventsYouLove events={cards} />
 
-      {/* Featured Event Banner (Coldplay Tour) */}
-      <FeaturedEventBanner />
+      {/* Featured Event Banner */}
+      <FeaturedEventBanner event={featured[0] ? toEventCard(featured[0]) : null} />
 
       {/* Why Experience Live with TixOZA */}
       <WhyExperienceLive />

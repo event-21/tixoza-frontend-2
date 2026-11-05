@@ -6,7 +6,8 @@ const STEPS = ["Tickets", "Details", "Payment"] as const;
 interface CheckoutStepsProps {
   /** 0-based index of the active step */
   current: number;
-  bookingId: string;
+  /** The order code; there is none until the booking is made */
+  bookingId?: string;
 }
 
 export function CheckoutSteps({ current, bookingId }: CheckoutStepsProps) {
@@ -55,11 +56,13 @@ export function CheckoutSteps({ current, bookingId }: CheckoutStepsProps) {
             );
           })}
         </ol>
-        <p className="text-xs text-slate-700">
-          <span className="hidden sm:inline">Booking ID: </span>
-          <span className="sm:hidden">ID: </span>
-          <span className="font-semibold text-brand-accent">{bookingId}</span>
-        </p>
+        {bookingId && (
+          <p className="text-xs text-slate-700">
+            <span className="hidden sm:inline">Booking ID: </span>
+            <span className="sm:hidden">ID: </span>
+            <span className="font-semibold text-brand-accent">{bookingId}</span>
+          </p>
+        )}
       </div>
     </div>
   );

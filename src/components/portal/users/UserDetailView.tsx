@@ -1,36 +1,59 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
-import { ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
-import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
+import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
+import { DataState } from "@/components/portal/ui/DataState";
 import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
-import { USER_SAMPLE, USER_SAMPLE_ID, type UserHistoryRow } from "@/data/organizerDetails";
-import { ORGANIZER_FINANCE, ORGANIZER_USERS } from "@/lib/organizer";
-import { portalActions, usePortalStore } from "@/lib/portalStore";
+import { downloadCsv } from "@/lib/csv";
+import { ORGANIZER_USERS } from "@/lib/organizer";
+import { displayId, type Person } from "@/lib/portal/peopleAdapters";
+import { isNotFound, useAdminUser } from "@/lib/portal/peopleQueries";
+import { useCurrentUser } from "@/lib/session";
 
-const HISTORY_TONE: Record<UserHistoryRow["status"], "success" | "warning" | "danger"> = { Confirmed: "success", Refunded: "warning", Cancelled: "danger" };
+const count = (value: number | null) => (value === null ? "—" : value.toLocaleString("en-US"));
+
+function exportUser(u: Person) {
+  downloadCsv(`tixoza-user-${u.id}.csv`, [
+    ["User ID", "Name", "Email", "Phone", "City", "Registered", "Bookings", "GMV", "Status"],
+    [u.id, u.name, u.email, u.phone, u.city, u.registeredDate, u.bookings ?? "", u.gmv ?? "", u.status],
+  ]);
+  toast.success("Exported 1 row");
+}
+
+function Unavailable({ children }: { children: React.ReactNode }) {
+  return <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">{children}</p>;
+}
 
 export function UserDetailView({ id }: { id: string }) {
-  const numericId = Number(id.replace(/^USR-/, ""));
-  const user = usePortalStore((s) => s.users.find((u) => u.id === numericId));
-  const [modal, setModal] = useState<"suspend" | "reactivate" | "export" | null>(null);
-  if (!user) notFound();
+  const query = useAdminUser(id);
+  const meId = String(useCurrentUser().data?.id ?? "");
+  const [modal, setModal] = useState<"suspend" | "reactivate" | "reset" | null>(null);
+  if (isNotFound(query.error)) notFound();
 
-  const sample = user.id === USER_SAMPLE_ID ? USER_SAMPLE : null;
+  const user = query.data;
+  if (!user) {
+    return (
+      <div className={PAGE}>
+        <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ORGANIZER_USERS }, { label: "User" }]} />
+        <DataState query={query}>{null}</DataState>
+      </div>
+    );
+  }
+
   const suspended = user.status === "suspended";
+  const emailStatus = user.emailVerified === null ? "—" : user.emailVerified ? "Email verified" : "Email not verified";
 
   return (
     <div className={PAGE}>
       <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ORGANIZER_USERS }, { label: user.name }]} />
-      <DetailHeader title={user.name} subtitle={`USR-${user.id} • Registered ${user.registeredDate}, ${user.registeredTime}`}>
-        <button type="button" onClick={() => toast.success(`Password reset sent to ${user.email}`, { description: "Sample only. No email is sent." })} className={OUTLINE}>
+      <DetailHeader title={user.name} subtitle={`${displayId("USR", user.id)} • Registered ${[user.registeredDate, user.registeredTime].filter(Boolean).join(", ")}`}>
+        <button type="button" onClick={() => setModal("reset")} className={OUTLINE}>
           Reset Password
         </button>
-        <button type="button" onClick={() => setModal("export")} className={OUTLINE}>
+        <button type="button" onClick={() => exportUser(user)} className={OUTLINE}>
           <Download className="size-4" /> Export Data
         </button>
         {suspended ? (
@@ -38,9 +61,11 @@ export function UserDetailView({ id }: { id: string }) {
             Reactivate
           </button>
         ) : (
-          <button type="button" onClick={() => setModal("suspend")} className={DANGER}>
-            Suspend User
-          </button>
+          user.id !== meId && (
+            <button type="button" onClick={() => setModal("suspend")} className={DANGER}>
+              Suspend User
+            </button>
+          )
         )}
       </DetailHeader>
 
@@ -52,118 +77,40 @@ export function UserDetailView({ id }: { id: string }) {
             <div className="mt-2">
               <Badge tone={suspended ? "danger" : "success"}>{suspended ? "Suspended" : "Active"}</Badge>
             </div>
-            {user.suspensionReason && <p className="mt-1.5 text-xs font-medium text-rose-700">{user.suspensionReason}</p>}
           </div>
           <KeyValues
             columns={1}
             items={[
               { label: "Email", value: user.email },
-              { label: "Phone", value: sample?.phone ?? "—" },
-              { label: "City", value: sample?.city ?? "—" },
-              { label: "Last Login", value: sample?.lastLogin ?? "—" },
-              { label: "Verification", value: sample?.verification ?? "—" },
-              { label: "Signup Source", value: sample?.signup ?? "—" },
+              { label: "Phone", value: user.phone || "—" },
+              { label: "City", value: user.city || "—" },
+              { label: "Role", value: user.role || "—" },
+              { label: "Last Login", value: user.lastLogin },
+              { label: "Verification", value: emailStatus },
             ]}
           />
         </section>
 
         <div className="min-w-0 space-y-4">
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="User summary">
-            <Stat label="Total Bookings" value={String(user.bookings)} note={sample?.stats.bookingsNote ?? "Sample total"} />
-            <Stat label="Lifetime GMV" value={user.gmv ?? "₹0"} note={sample?.stats.gmvNote ?? "Sample total"} />
-            <Stat label="Refunds" value={sample?.stats.refunds ?? "—"} note={sample?.stats.refundsNote ?? "No sample record"} tone="warning" />
-            <Stat label="Events Attended" value={sample?.stats.attended ?? "—"} note={sample?.stats.attendedNote ?? "No sample record"} />
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="User summary">
+            <Stat label="Total Bookings" value={count(user.bookings)} note={user.bookings === null ? "Not in the API yet" : "All time"} tone={user.bookings === null ? "warning" : "success"} />
+            <Stat label="Lifetime GMV" value={user.gmv ?? "—"} note={user.gmv ? "All time" : "Not in the API yet"} tone={user.gmv ? "success" : "warning"} />
+            <Stat label="Events Attended" value={count(user.eventsAttended)} note={user.eventsAttended === null ? "Not in the API yet" : "Checked-in events"} tone={user.eventsAttended === null ? "warning" : "success"} />
           </section>
 
-          <Panel
-            title="Booking History"
-            action={
-              <Link href={ORGANIZER_FINANCE} className="text-xs font-medium text-brand-accent hover:underline">
-                View all →
-              </Link>
-            }
-          >
-            {sample ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-[13px]">
-                  <thead className="bg-zinc-50 text-[10px] uppercase tracking-[0.04em] text-[#6C6C6C]">
-                    <tr>
-                      {["Order", "Event", "Date", "Amount", "Status", ""].map((h, i) => (
-                        <th key={h || i} className={`py-2.5 text-left font-semibold ${i === 0 ? "px-5" : ""}`}>
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sample.history.map((h) => (
-                      <tr key={h.order} className="border-t border-zinc-100">
-                        <td className="px-5 py-3">
-                          <div className="font-semibold text-zinc-900">{h.order}</div>
-                          <div className="text-[11px] text-[#6C6C6C]">{h.tickets}</div>
-                        </td>
-                        <td className="pr-4">{h.event}</td>
-                        <td className="whitespace-nowrap pr-4">{h.date}</td>
-                        <td className="pr-4">{h.amount}</td>
-                        <td className="pr-4">
-                          <Badge tone={HISTORY_TONE[h.status]}>{h.status}</Badge>
-                        </td>
-                        <td className="pr-5 text-right">
-                          <Link href={`${ORGANIZER_FINANCE}/transactions/${h.order}`} className="text-xs font-semibold text-brand-accent hover:underline">
-                            View
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">Booking records for this sample user aren&apos;t available yet.</p>
-            )}
+          <Panel title="Booking History">
+            <Unavailable>A per-user booking list isn&apos;t available from the API yet.</Unavailable>
           </Panel>
 
           <Panel title="Activity Log">
-            {sample ? (
-              <ul className="space-y-3 p-5 text-[13px]">
-                {sample.activity.map((a) => (
-                  <li key={a.label} className="flex items-center justify-between gap-4">
-                    <span className="text-zinc-800">• {a.label}</span>
-                    <span className="shrink-0 text-xs text-[#6C6C6C]">{a.time}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">Activity for this sample user isn&apos;t available yet.</p>
-            )}
+            <Unavailable>A per-user activity log isn&apos;t available from the API yet.</Unavailable>
           </Panel>
         </div>
       </div>
 
       {modal === "suspend" && <SuspendUserModal user={user} onClose={() => setModal(null)} />}
-      {modal === "reactivate" && (
-        <ReactivateModal
-          subtitle={`${user.name} • USR-${user.id}`}
-          suspendedOn="Sample record"
-          reason={user.suspensionReason ?? "—"}
-          onClose={() => setModal(null)}
-          onConfirm={() => {
-            portalActions.reactivateUser(user.id);
-            toast.success(`${user.name} reactivated`);
-          }}
-        />
-      )}
-      {modal === "export" && (
-        <ExportDataModal
-          filename={`tixoza-user-${user.id}-sample.csv`}
-          total={1}
-          onClose={() => setModal(null)}
-          rows={[
-            ["User ID", "Name", "Email", "Registered", "Bookings", "GMV", "Status"],
-            [`USR-${user.id}`, user.name, user.email, user.registeredDate, user.bookings, user.gmv ?? "", user.status],
-          ]}
-        />
-      )}
+      {modal === "reactivate" && <ReactivateModal user={user} onClose={() => setModal(null)} />}
+      {modal === "reset" && <PasswordResetModal user={user} onClose={() => setModal(null)} />}
     </div>
   );
 }

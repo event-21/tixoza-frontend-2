@@ -4,8 +4,10 @@
 // queryClient.clear() and a save/unsave invalidate the right caches.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  cancelOrder,
   getOrder,
   getRefundPreview,
+  getRefundStatus,
   getTicket,
   listOrders,
   listSaved,
@@ -16,6 +18,7 @@ import {
   unsaveEvent,
   type OrderTab,
 } from "@/lib/api/attendee";
+import { createReview, listMyReviews, updateReview, type Review } from "@/lib/api/reviews";
 import { useSignedIn } from "@/lib/session";
 
 export const SAVED_KEY = ["attendee", "saved"] as const;
@@ -87,5 +90,45 @@ export function useRefundPreview(code: string, enabled: boolean) {
     queryFn: () => getRefundPreview(code),
     enabled: useSignedIn() && enabled,
     retry: false,
+  });
+}
+
+const REFUND_IN_PROGRESS = ["pending", "approved", "processing"];
+
+/** 404 means the order has no refund. The endpoint syncs with the gateway, so it's re-read until the refund settles. */
+export function useRefundStatus(code: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["attendee", "refund-status", code],
+    queryFn: () => getRefundStatus(code),
+    enabled: useSignedIn() && enabled,
+    retry: false,
+    refetchInterval: (query) => (REFUND_IN_PROGRESS.includes(query.state.data?.status ?? "") ? 15_000 : false),
+  });
+}
+
+/** Order, tickets, lists and refund state all change, so everything under "attendee" is refreshed. */
+export function useCancelOrder(code: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reason?: string) => cancelOrder(code, reason),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attendee"] }),
+  });
+}
+
+const MY_REVIEWS_KEY = ["attendee", "reviews"] as const;
+
+export function useMyReviews(enabled: boolean) {
+  return useQuery({ queryKey: MY_REVIEWS_KEY, queryFn: listMyReviews, enabled: useSignedIn() && enabled });
+}
+
+export function useSaveReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, order, ...fields }: { id?: Review["id"]; order: string; rating: number; title: string; body: string }) =>
+      id === undefined ? createReview({ order, ...fields }) : updateReview(id, fields),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MY_REVIEWS_KEY });
+      queryClient.invalidateQueries({ queryKey: ["reviews"] });
+    },
   });
 }
