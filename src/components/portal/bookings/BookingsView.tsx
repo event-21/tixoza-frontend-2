@@ -8,7 +8,7 @@ import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { Pager } from "@/components/portal/finance/Pager";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ORGANIZER_BOOKINGS } from "@/lib/organizer";
-import { count, countBy, dayKey, ORDER_STATUS, orderStatus, toOrderRow, type OrderGroup, type Tone } from "@/lib/portal/moneyAdapters";
+import { count, countBy, dayKey, ORDER_STATUS, orderStatus, plural, toOrderRow, type OrderGroup, type Tone } from "@/lib/portal/moneyAdapters";
 import { useAdminOrders, useMoneyRefresh, useOrganizerOrders } from "@/lib/portal/moneyQueries";
 import { usePortalRole } from "@/lib/session";
 import { AdminTicketsPanel } from "./AdminTicketsPanel";
@@ -136,7 +136,7 @@ export function BookingsView() {
             <p className={`mt-0.5 text-[13px] leading-[18px] ${GREY}`}>Orders in every status</p>
             <div className="mt-[31px] flex flex-wrap items-center gap-2 text-[11px] font-medium leading-4">
               <span className={`flex items-center gap-1.5 ${GREY}`}>
-                <span className="size-2 rounded-full bg-brand-accent" /> Across {count(events.length)} events
+                <span className="size-2 rounded-full bg-brand-accent" /> Across {plural(events.length, "event")}
               </span>
             </div>
           </div>
@@ -187,7 +187,7 @@ export function BookingsView() {
               </button>
             )}
           </div>
-          <p className={`text-xs ${GREY}`}>Today: {count(newToday)} new bookings</p>
+          <p className={`text-xs ${GREY}`}>Today: {plural(newToday, "new booking")}</p>
         </section>
 
         {view === "tickets" ? (
@@ -225,7 +225,7 @@ export function BookingsView() {
                   ))}
                 </div>
                 <p className={`mt-2.5 pl-2 text-[11px] font-medium leading-4 ${GREY}`} aria-live="polite">
-                  Showing {visible.length} of {count(rows.length)} bookings
+                  Showing {visible.length} of {plural(rows.length, "booking")}
                 </p>
               </div>
             </div>
@@ -293,7 +293,7 @@ export function BookingsView() {
             </DataState>
             <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 xl:h-[54px] xl:py-0">
               <p className={`text-[11px] ${GREY}`}>
-                Showing {visible.length ? (current - 1) * PER_PAGE + 1 : 0} to {(current - 1) * PER_PAGE + visible.length} of {count(rows.length)} bookings
+                Showing {visible.length ? (current - 1) * PER_PAGE + 1 : 0} to {(current - 1) * PER_PAGE + visible.length} of {plural(rows.length, "booking")}
               </p>
               <Pager page={current} pages={pages} onPage={setPage} />
             </div>

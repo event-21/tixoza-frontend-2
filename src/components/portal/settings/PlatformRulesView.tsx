@@ -94,7 +94,7 @@ function RuleModal({ rule, others, onClose }: { rule: RuleRow | null; others: Ru
           {errors.percentage}
         </p>
       )}
-      {clash && <BackendNotice>This range overlaps {rangeLabel(clash)}. Which rule wins isn&apos;t documented, so fees for those prices could change unexpectedly.</BackendNotice>}
+      {clash && <BackendNotice>This range overlaps {rangeLabel(clash)}, so fees for those prices could change unexpectedly.</BackendNotice>}
     </Modal>
   );
 }
@@ -128,7 +128,7 @@ export function PlatformRulesView() {
         </button>
       </section>
       <div className="mt-4">
-        <BackendNotice>Changing these rules changes the fees on tickets. Avoid overlapping ranges: how the backend picks between overlapping rules isn&apos;t documented.</BackendNotice>
+        <BackendNotice>Changing these rules changes the fees on tickets. Avoid overlapping ranges: a price that falls in two ranges could get either fee.</BackendNotice>
       </div>
       <Panel title="Rules" className="mt-4">
         <DataState query={query} empty={!rows.length} emptyLabel="No fee rules yet">

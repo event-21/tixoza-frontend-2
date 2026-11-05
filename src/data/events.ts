@@ -49,6 +49,8 @@ export interface EventCardData {
   image: string;
   /** API events: UUID for the saved-events API; cards without it keep a local-only heart */
   uuid?: string;
+  /** Past its end time: shown with an Ended badge and nothing to book */
+  ended?: boolean;
 }
 
 /** Category meta for any category string; API categories are free text, so unknown ones get a generic badge. */
@@ -144,10 +146,10 @@ const fmtParts = (iso: string, opts: Intl.DateTimeFormatOptions) =>
 const part = (parts: Intl.DateTimeFormatPart[], type: string) =>
   parts.find((p) => p.type === type)?.value ?? "";
 
-/** "OCT 20, TUE" */
+/** "OCT 20, 2026, TUE" */
 export function formatCardDate(iso: string) {
-  const p = fmtParts(iso, { month: "short", day: "2-digit", weekday: "short" });
-  return `${part(p, "month")} ${part(p, "day")}, ${part(p, "weekday")}`.toUpperCase();
+  const p = fmtParts(iso, { year: "numeric", month: "short", day: "2-digit", weekday: "short" });
+  return `${part(p, "month")} ${part(p, "day")}, ${part(p, "year")}, ${part(p, "weekday")}`.toUpperCase();
 }
 
 /** "10:00 AM" */
@@ -156,10 +158,10 @@ export function formatCardTime(iso: string) {
   return `${part(p, "hour")}:${part(p, "minute")} ${part(p, "dayPeriod").toUpperCase()}`;
 }
 
-/** "Sat, Oct 25 • 07:30 PM" */
+/** "Sat, Oct 25, 2026 • 07:30 PM" */
 export function formatLongDate(iso: string) {
-  const p = fmtParts(iso, { month: "short", day: "2-digit", weekday: "short" });
-  return `${part(p, "weekday")}, ${part(p, "month")} ${part(p, "day")} • ${formatCardTime(iso)}`;
+  const p = fmtParts(iso, { year: "numeric", month: "short", day: "2-digit", weekday: "short" });
+  return `${part(p, "weekday")}, ${part(p, "month")} ${part(p, "day")}, ${part(p, "year")} • ${formatCardTime(iso)}`;
 }
 
 export function formatPrice(price: number) {

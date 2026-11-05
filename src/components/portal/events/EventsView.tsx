@@ -28,7 +28,8 @@ import {
 import { downloadCsv } from "@/lib/csv";
 import { ORGANIZER_EVENT_REVIEW, ORGANIZER_NEW_EVENT, organizerEventManage } from "@/lib/organizer";
 import { count, EVENT_STATUSES, PENDING_STATUS, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
-import { reportBulk, useAdminFilteredEvents, useChangeEventStatus, useDeleteEvents, useEventRows, useEventsMeta } from "@/lib/portal/eventsQueries";
+import { reportBulk, useAdminFilteredEvents, useChangeEventStatus, useDeleteEvents, useEventRows, useEventsMeta, useMyOrganizer } from "@/lib/portal/eventsQueries";
+import { plural } from "@/lib/portal/moneyAdapters";
 import { usePortalRole } from "@/lib/session";
 
 const GREY = "text-[#6C6C6C]";
@@ -36,7 +37,8 @@ const SUB = "text-[#5B4B4F]";
 const NAVY = "text-[#131B2E]";
 const CARD = "rounded-xl border border-[#E7E7EA] bg-white";
 const OUTLINE_BTN = "flex items-center justify-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white text-xs font-medium text-[#6C6C6C] hover:bg-zinc-50 cursor-pointer";
-const COLS = "xl:grid-cols-[40px_minmax(0,261fr)_minmax(0,166fr)_minmax(0,131fr)_minmax(0,154fr)_minmax(0,154fr)_minmax(0,110fr)_116px_64px]";
+// Columns start at lg, not at the design's xl: desktop windows between the two have to line up with the header too.
+const COLS = "lg:grid-cols-[32px_minmax(0,215fr)_minmax(0,120fr)_minmax(0,120fr)_minmax(0,100fr)_minmax(0,130fr)_minmax(0,120fr)_116px_64px] xl:grid-cols-[40px_minmax(0,261fr)_minmax(0,166fr)_minmax(0,131fr)_minmax(0,154fr)_minmax(0,154fr)_minmax(0,110fr)_116px_64px]";
 const WINE = "#6B0F2A";
 // Thousands grouping as in the design (28,450), not lakh grouping.
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -120,17 +122,24 @@ function EventThumbnail({ event }: { event: EventRow }) {
   );
 }
 
+/** The column headers take over from lg up. */
+function CellLabel({ children }: { children: React.ReactNode }) {
+  return <span className={`mb-0.5 block text-[10px] font-semibold uppercase tracking-[0.06em] lg:hidden ${GREY}`}>{children}</span>;
+}
+
 function TicketsCell({ event }: { event: EventRow }) {
-  if (event.sold === null) {
+  if (event.sold === null || event.capacity === null) {
     return (
-      <div className="xl:pr-6">
-        <span className={`text-xs leading-[18px] ${GREY}`}>{event.capacity === null ? "—" : `— / ${fmt(event.capacity)}`}</span>
+      <div className="lg:pr-3 xl:pr-6">
+        <CellLabel>Tickets Sold</CellLabel>
+        <span className={`text-xs leading-[18px] ${GREY}`}>{event.sold !== null ? `${fmt(event.sold)} sold` : event.capacity !== null ? `${fmt(event.capacity)} capacity` : "Capacity not set"}</span>
       </div>
     );
   }
   const pct = event.capacity ? Math.min((event.sold / event.capacity) * 100, 100) : 0;
   return (
-    <div className="xl:pr-6">
+    <div className="lg:pr-3 xl:pr-6">
+      <CellLabel>Tickets Sold</CellLabel>
       <div className="flex items-center justify-between gap-2 text-xs leading-[18px]">
         <span className={`font-semibold ${NAVY}`}>
           {fmt(event.sold)} / {count(event.capacity)}
@@ -169,6 +178,9 @@ export function EventsView() {
   const admin = role === "admin";
   const catalog = useEventRows();
   const meta = useEventsMeta();
+  // Organizers' rows don't name the organizer: every one of them is theirs.
+  const myName = useMyOrganizer().data?.organization_name;
+  const organizerOf = (e: EventRow) => (e.organizer !== "—" ? e.organizer : myName || "Unknown organizer");
   const [modal, setModal] = useState<ModalState>(null);
   const [filters, setFilters] = useState(DEFAULTS);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -317,7 +329,7 @@ export function EventsView() {
       {/* Catalog tabs */}
       <div className="mt-6 flex flex-wrap gap-[9px]">
         <span className="flex h-[30px] items-center gap-2.5 rounded-md bg-brand-accent px-4 text-xs font-semibold text-white">
-          Catalog: {fmt(all.length)} Events
+          Catalog: {plural(all.length, "Event")}
           <span className="size-1.5 rounded-full bg-white" />
         </span>
         {admin && (
@@ -421,7 +433,7 @@ export function EventsView() {
             <span className={`text-xs ${GREY}`}>None</span>
           )}
           <p className={`ml-auto text-xs ${GREY}`} aria-live="polite">
-            Showing <b className={`font-semibold ${NAVY}`}>{total ? `${firstRow}–${lastRow}` : "0"}</b> of <b className={`font-semibold ${NAVY}`}>{fmt(total)}</b> events
+            Showing <b className={`font-semibold ${NAVY}`}>{total ? `${firstRow}–${lastRow}` : "0"}</b> of <b className={`font-semibold ${NAVY}`}>{fmt(total)}</b> {total === 1 ? "event" : "events"}
           </p>
         </div>
       </section>
@@ -430,7 +442,7 @@ export function EventsView() {
       {selected.size > 0 && (
         <section aria-label="Batch actions" className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#283044] px-4 py-2.5 shadow-[0_3px_8px_rgba(19,27,46,0.18)] xl:h-[46px] xl:py-0">
           <span className="grid size-5 place-items-center rounded-full bg-[#6B0F2A] text-[11px] font-semibold text-white">{selected.size}</span>
-          <span className="text-xs font-semibold text-white">Events Selected</span>
+          <span className="text-xs font-semibold text-white">{selected.size === 1 ? "Event" : "Events"} Selected</span>
           <span className="hidden text-xs text-zinc-400 sm:inline">| Apply batch status or export</span>
           <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
             <button type="button" onClick={() => setModal({ type: "status", rows: pickedRows })} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
@@ -456,7 +468,7 @@ export function EventsView() {
 
       {/* Table */}
       <section className={`${CARD} mt-6 overflow-hidden`} aria-label="Events">
-        <div className={`hidden h-[46px] items-center border-b-2 border-[#EEEEF0] bg-[#FAFAFA] pl-4 pr-3 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} xl:grid ${COLS}`}>
+        <div className={`hidden h-[46px] items-center border-b-2 border-[#EEEEF0] bg-[#FAFAFA] pl-4 pr-3 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} lg:grid ${COLS}`}>
           <input type="checkbox" aria-label="Select all events" checked={allSelected} onChange={toggleAll} className="size-4 accent-brand-accent" />
           <span>Event &amp; Venue Details</span>
           <span>Organizer</span>
@@ -476,12 +488,12 @@ export function EventsView() {
             return (
               <li
                 key={e.id}
-                className={`grid grid-cols-[28px_1fr] items-center gap-x-2 gap-y-3 border-b-2 border-[#EEEEF0] px-4 py-3 last:border-b-0 xl:gap-0 xl:py-[13.5px] xl:pl-4 xl:pr-3 ${COLS} ${
+                className={`grid grid-cols-[28px_1fr] items-center gap-x-2 gap-y-3 border-b-2 border-[#EEEEF0] px-4 py-3 last:border-b-0 lg:gap-0 lg:py-[13.5px] lg:pl-4 lg:pr-3 ${COLS} ${
                   isSelected ? "bg-[#FFF7F8]" : cancelled ? "bg-[#FFFCFC]" : ""
                 }`}
               >
                 <input type="checkbox" aria-label={`Select ${e.name}`} checked={isSelected} onChange={() => toggle(e.id)} className="size-4 accent-brand-accent" />
-                <div className="flex min-w-0 items-center gap-2.5 xl:pr-6">
+                <div className="flex min-w-0 items-center gap-2.5 lg:pr-3 xl:pr-6">
                   <EventThumbnail event={e} />
                   <div className="min-w-0">
                     <div title={e.name} className={`truncate text-sm font-semibold leading-5 ${cancelled ? "text-zinc-500 line-through" : NAVY}`}>
@@ -494,29 +506,40 @@ export function EventsView() {
                     </div>
                   </div>
                 </div>
-                <div className="col-span-2 grid grid-cols-2 items-start gap-x-4 gap-y-3 pl-9 sm:grid-cols-4 xl:contents">
-                  <div className="min-w-0 xl:pr-3">
+                <div className="col-span-2 grid grid-cols-2 items-start gap-x-4 gap-y-3 pl-9 sm:grid-cols-4 lg:contents">
+                  <div className="min-w-0 lg:pr-3">
+                    <CellLabel>Organizer</CellLabel>
                     <div className={`flex items-center gap-1 text-[13px] font-semibold leading-[18px] ${NAVY}`}>
-                      <span title={e.organizer} className="truncate">
-                        {e.organizer}
+                      <span title={organizerOf(e)} className="truncate">
+                        {organizerOf(e)}
                       </span>
                     </div>
                   </div>
-                  <span className={`flex h-[22px] w-fit items-center whitespace-nowrap rounded-full bg-zinc-100 px-2 text-xs font-semibold ${NAVY}`}>{e.category || "—"}</span>
+                  <div className="min-w-0 lg:pr-2">
+                    <CellLabel>Category</CellLabel>
+                    <span title={e.category || undefined} className={`flex h-[22px] w-fit max-w-full items-center rounded-full bg-zinc-100 px-2 text-xs font-semibold ${NAVY}`}>
+                      <span className="truncate">{e.category || "Uncategorized"}</span>
+                    </span>
+                  </div>
                   <div>
-                    <div className={`text-[13px] font-medium leading-[18px] ${cancelled ? GREY : NAVY}`}>{e.date}</div>
+                    <CellLabel>Event Date</CellLabel>
+                    <div className={`text-[13px] font-medium leading-[18px] ${cancelled ? GREY : NAVY}`}>{e.date === "—" ? "Date not set" : e.date}</div>
                     <div className={`text-xs leading-4 ${cancelled ? "text-zinc-400" : GREY}`}>{e.dateNote}</div>
                   </div>
-                  <div className="xl:pr-7">
-                    <div className={`text-[13px] font-medium leading-4 ${cancelled ? GREY : NAVY}`}>{e.venue || "—"}</div>
+                  <div className="min-w-0 lg:pr-3 xl:pr-7">
+                    <CellLabel>City / Venue</CellLabel>
+                    <div className={`break-words text-[13px] font-medium leading-4 ${cancelled ? GREY : NAVY}`}>{e.venue || "Venue not set"}</div>
                     <div className={`text-xs leading-4 ${cancelled ? "text-zinc-400" : GREY}`}>{e.location}</div>
                   </div>
                   <TicketsCell event={e} />
-                  <span className={`flex h-[21px] w-fit items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-semibold ${status.pill}`}>
-                    <span className={`size-1.5 rounded-full ${status.dot}`} />
-                    {status.label}
-                  </span>
-                  <span className="flex items-center gap-0.5 xl:-mr-3 xl:justify-self-end">
+                  <div>
+                    <CellLabel>Status</CellLabel>
+                    <span className={`flex h-[21px] w-fit items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-semibold ${status.pill}`}>
+                      <span className={`size-1.5 rounded-full ${status.dot}`} />
+                      {status.label}
+                    </span>
+                  </div>
+                  <span className="flex items-center gap-0.5 lg:-mr-3 lg:justify-self-end">
                     <Link href={destination(e)} className={`relative grid h-6 w-fit place-items-center rounded bg-zinc-100 px-2.5 text-xs font-semibold hover:bg-zinc-200 ${NAVY}`}>
                       {admin ? (e.status === PENDING_STATUS ? "Review" : "View") : "Manage"}
                     </Link>
@@ -541,7 +564,7 @@ export function EventsView() {
           <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-xs ${GREY}`}>
             <span>
               Showing <b className={`font-semibold ${NAVY}`}>{firstRow}</b> to <b className={`font-semibold ${NAVY}`}>{lastRow}</b> of{" "}
-              <b className={`font-semibold ${NAVY}`}>{fmt(total)}</b> entries
+              <b className={`font-semibold ${NAVY}`}>{fmt(total)}</b> {total === 1 ? "entry" : "entries"}
             </span>
             <label className="flex items-center gap-1.5">
               Rows:

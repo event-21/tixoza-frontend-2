@@ -20,7 +20,7 @@ import {
 } from "@/lib/api/organizers";
 import { getEventsMeta } from "@/lib/api/platform";
 import { useCurrentUser, usePortalRole } from "@/lib/session";
-import { PENDING_STATUS, toEventDetail, toEventRow, toTicketRow } from "./eventsAdapters";
+import { PENDING_STATUS, reviewNeeds, savedEventChecklist, toEventDetail, toEventRow, toTicketRow } from "./eventsAdapters";
 
 export const EVENTS_KEY = ["portal", "events"] as const;
 
@@ -93,8 +93,8 @@ export function useCategoryCounts(categories: string[]) {
   });
 }
 
-export const useTicketTypes = (eventId: string) =>
-  useQuery({ queryKey: [...EVENTS_KEY, "tickets", eventId], queryFn: () => listTicketTypes(eventId), select: (rows) => rows.map(toTicketRow) });
+export const useTicketTypes = (eventId: string, enabled = true) =>
+  useQuery({ queryKey: [...EVENTS_KEY, "tickets", eventId], queryFn: () => listTicketTypes(eventId), select: (rows) => rows.map(toTicketRow), enabled });
 export const useScanners = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "scanners", eventId], queryFn: () => listScanners(eventId) });
 export const useInvitations = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "invitations", eventId], queryFn: () => listInvitations(eventId) });
 export const useCheckinStats = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "checkin", eventId], queryFn: () => getEventCheckinStats(eventId) });
@@ -144,10 +144,21 @@ export function reportBulk({ done, failed }: BulkResult, verb: string) {
   toast.error(`${done.length} of ${total} ${noun} ${verb}`, { description: `${first.item.name}: ${first.message}${more}` });
 }
 
+/** List rows don't carry what the checklist needs, so the list's submit actions load it first. */
+async function submitForReview(id: string) {
+  const [event, tiers] = await Promise.all([getMyEvent(id), listTicketTypes(id)]);
+  const needs = reviewNeeds(savedEventChecklist(toEventDetail(event), tiers.length > 0));
+  if (needs.length) throw new Error(`Add ${needs.join(", ")} first`);
+  return updateEvent(id, { status: PENDING_STATUS });
+}
+
 export function useChangeEventStatus() {
   const role = usePortalRole();
   return useEventWrite(({ events, status }: { events: Named[]; status: string }) =>
-    settle(events, (id) => (role === "admin" ? updateAdminEvent(id, { status: status as AdminEventUpdate["status"] }) : updateEvent(id, { status: status as "draft" | "pending_approval" }))),
+    settle(events, (id) => {
+      if (role === "admin") return updateAdminEvent(id, { status: status as AdminEventUpdate["status"] });
+      return status === PENDING_STATUS ? submitForReview(id) : updateEvent(id, { status: "draft" });
+    }),
   );
 }
 

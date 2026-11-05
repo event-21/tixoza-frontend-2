@@ -9,7 +9,6 @@ import { OrderActions } from "@/components/account/OrderActions";
 import { SettingsView } from "@/components/account/SettingsView";
 import { NotificationsView } from "@/components/notifications/NotificationsView";
 import { OrdersView } from "@/components/orders/OrdersView";
-import { NOTIFICATIONS } from "@/data/notifications";
 import { SavedEventsView } from "@/components/saved/SavedEventsView";
 import { GatePassView } from "@/components/tickets/GatePassView";
 import { TicketsView } from "@/components/tickets/TicketsView";
@@ -115,11 +114,9 @@ export function SettingsScreen() {
   return <SettingsView user={me.data} />;
 }
 
-/** Notifications feed. Local data until the notifications API is live. */
+/** No notifications API exists yet, so the feed is empty rather than filled with samples. */
 export function NotificationsScreen() {
-  const me = useCurrentUser();
-  const userRef = me.data?.id.replace(/-/g, "").slice(0, 8).toUpperCase() ?? "";
-  return <NotificationsView notifications={NOTIFICATIONS} userName={displayName(me.data)} userRef={userRef} />;
+  return <NotificationsView notifications={[]} />;
 }
 
 /** `ticket` (1-based) picks a pass when the order has several tickets. */

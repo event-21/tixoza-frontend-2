@@ -4,6 +4,9 @@ import { formatTime, type EventDetail, type EventHighlight, type TicketTier } fr
 import { ApiError, apiFetch, seg } from "./client";
 import type { ApiEventCard, ApiEventDetail, CursorPage, EventListParams } from "./types";
 
+/** An event counts as ended once end_at has passed; going by start_at would drop events still running. */
+export const hasEnded = (endAt: string, now = Date.now()) => Date.parse(endAt) < now;
+
 /** Public lists are cached on the server for a minute; the backend caches them for 2–5 min too. */
 const REVALIDATE = 60;
 
@@ -57,6 +60,7 @@ export function toEventCard(e: ApiEventCard): EventCardData {
     price: e.price,
     image: e.image ?? PLACEHOLDER_IMAGE,
     uuid: e.id,
+    ended: hasEnded(e.end_at),
   };
 }
 
@@ -84,7 +88,7 @@ function refundPolicy(e: ApiEventDetail) {
 
 export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail {
   const fee = money(e.convenience_fee);
-  const isPast = Date.parse(e.end_at) < now;
+  const isPast = hasEnded(e.end_at, now);
   const availability = new Map(e.availability?.by_type.map((a) => [a.ticket_type_id, a]));
 
   const tiers: TicketTier[] = e.ticket_types.map((t) => {
@@ -109,7 +113,7 @@ export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail 
   });
 
   const totals = e.availability?.totals;
-  const sellingFast = !!totals && totals.available > 0 && totals.available / Math.max(totals.capacity, 1) <= 0.2;
+  const sellingFast = !isPast && !!totals && totals.available > 0 && totals.available / Math.max(totals.capacity, 1) <= 0.2;
   const salesEnds = e.ticket_types.map((t) => t.sales_end).filter((d): d is string => !!d);
   const salesCloseAt = salesEnds.length ? salesEnds.reduce((a, b) => (Date.parse(a) > Date.parse(b) ? a : b)) : e.start_at;
   const facilities = realItems(e.facilities);
@@ -137,7 +141,7 @@ export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail 
       spot: e.venue.venue || e.venue.city,
       spotNote: e.venue.address,
       tags: [e.venue.city, e.is_refundable ? "Refundable" : "Non-refundable"],
-      ...(latitude !== null && longitude !== null && { coords: [latitude, longitude] as [number, number] }),
+      ...(Number.isFinite(latitude) && Number.isFinite(longitude) && { coords: [latitude, longitude] as [number, number] }),
     },
     organizer: {
       name,

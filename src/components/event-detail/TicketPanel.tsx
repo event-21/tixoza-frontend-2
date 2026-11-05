@@ -37,6 +37,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
   const lowestPrice = Math.min(...(buyable.length ? buyable : event.tiers).map((t) => t.price));
   const checkoutHref = `/checkout?event=${encodeURIComponent(event.id)}&tier=${tier.id}&qty=${quantity}`;
   const blocked = tier.unavailableReason;
+  const ended = !!event.isPast;
 
   return (
     <div>
@@ -77,6 +78,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
                   name={`tier-${event.id}`}
                   className="sr-only"
                   checked={checked}
+                  disabled={ended}
                   onChange={() => {
                     onTierChange(t.id);
                     onQuantityChange(Math.min(quantity, maxFor(t)));
@@ -123,7 +125,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
           <button
             type="button"
             onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
-            disabled={quantity <= 1}
+            disabled={!!blocked || quantity <= 1}
             aria-label="Decrease quantity"
             className="grid size-8 lg:size-7 place-items-center rounded-full text-slate-500 transition hover:bg-rose-100 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
           >
@@ -135,7 +137,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
           <button
             type="button"
             onClick={() => onQuantityChange(Math.min(maxQty, quantity + 1))}
-            disabled={quantity >= maxQty}
+            disabled={!!blocked || quantity >= maxQty}
             aria-label="Increase quantity"
             className="grid size-8 lg:size-7 place-items-center rounded-full bg-white text-slate-900 shadow-sm transition hover:text-brand-accent disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
@@ -180,7 +182,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
       )}
 
       <p className="mt-4 text-center text-[11px] text-slate-500">
-        Sales close: <span className="text-slate-700">{formatDay(event.salesCloseAt)}, {formatTime(event.salesCloseAt)}</span>
+        {ended ? "This event has ended" : <>Sales close: <span className="text-slate-700">{formatDay(event.salesCloseAt)}, {formatTime(event.salesCloseAt)}</span></>}
       </p>
       <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-brand-accent">
         <Shield className="size-3" aria-hidden="true" />

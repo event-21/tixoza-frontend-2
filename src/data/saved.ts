@@ -14,6 +14,7 @@ export interface SavedEvent {
   /** ISO timestamp with IST offset */
   startsAt: string;
   venue: string;
+  city?: string;
   priceLabel: string;
   price: number;
   image: string;

@@ -325,7 +325,7 @@ function AdminDashboard() {
           <div className="flex flex-col gap-3 border-b border-zinc-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className={CARD_HEAD}>Booking Activity</h2>
-              <p className={CARD_SUB}>{count(total)} bookings in this period</p>
+              <p className={CARD_SUB}>{plural(total, "booking")} in this period</p>
             </div>
             <div role="tablist" aria-label="Range" className="flex w-fit rounded border border-zinc-200 bg-zinc-100 p-0.5">
               {RANGES.map((r) => (

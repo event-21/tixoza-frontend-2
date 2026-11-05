@@ -1,51 +1,49 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { formatLongDate, type EventCardData } from "@/data/events";
 
-interface HeroSlide {
-  id: number;
-  image: string;
-  title: string;
-  director: string;
-  adText: string;
+const eventLine = (e: EventCardData) => `${formatLongDate(e.startsAt)} | ${e.venue}`;
+
+/** Stands in when no current event can be promoted; carries no date, so it can't go stale. */
+function BrandBanner() {
+  return (
+    <section aria-label="Welcome to TixOza" className="w-full max-w-[1240px] mx-auto px-4 xl:px-0 pt-3 mb-6 xl:mb-[30px]">
+      <div className="flex min-h-[200px] sm:min-h-[260px] flex-col items-center justify-center rounded-[20px] border-[0.5px] border-[#C73F50] bg-[linear-gradient(118deg,#421824_0%,#C73F50_100%)] px-6 py-8 text-center shadow-lg">
+        <h2 className="text-white text-2xl sm:text-4xl font-black font-['Martel_Sans'] leading-tight">Discover &amp; book unforgettable live events</h2>
+        <p className="mt-2 max-w-[560px] text-sm sm:text-base font-semibold font-['Martel_Sans'] text-white/90">
+          Concerts, sports, comedy, workshops and festivals around you.
+        </p>
+        <Link
+          href="/events"
+          className="mt-5 flex h-10 items-center gap-2 rounded-[10px] bg-white px-5 text-sm font-bold text-brand-deep transition hover:bg-rose-50 active:scale-95"
+        >
+          Explore Events
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
 }
 
-const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1400&auto=format&fit=crop",
-    title: "5 - 6 Oct | Mumbai",
-    director: "Priti & Aman",
-    adText: "Abhishek",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1400&auto=format&fit=crop",
-    title: "25 Oct | Ahmedabad",
-    director: "Alan Walker & Team",
-    adText: "Walkerworld India",
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=1400&auto=format&fit=crop",
-    title: "28 - 29 Oct | Gujarat",
-    director: "Karnavati Cultural Club",
-    adText: "Grand Garba 2026",
-  },
-];
-
-export function HeroSection() {
-  const [currentIndex, setCurrentIndex] = useState(0);
+/** Current events, each opening its page. `undefined` while a selected city's events load. */
+export function HeroSection({ events }: { events?: EventCardData[] }) {
+  const slides = events ?? [];
+  const [index, setCurrentIndex] = useState(0);
+  // The list changes with the city, so an old position may no longer exist.
+  const currentIndex = slides.length ? index % slides.length : 0;
   const [isHovered, setIsHovered] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const isDragging = useRef<boolean>(false);
   const dragStartX = useRef<number>(0);
 
-  const totalSlides = HERO_SLIDES.length;
+  const totalSlides = slides.length;
+  const hasPeeks = totalSlides > 1;
+  /** A drag that moved the carousel shouldn't also open the banner under the pointer. */
+  const dragged = useRef(false);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % totalSlides);
@@ -57,22 +55,23 @@ export function HeroSection() {
 
   // Autoplay
   useEffect(() => {
-    if (isHovered) return;
+    if (isHovered || !hasPeeks) return;
     const interval = setInterval(() => {
       nextSlide();
     }, 5000);
     return () => clearInterval(interval);
-  }, [isHovered, nextSlide]);
+  }, [isHovered, hasPeeks, nextSlide]);
 
   // Keyboard navigation
   useEffect(() => {
+    if (!hasPeeks) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") prevSlide();
       if (e.key === "ArrowRight") nextSlide();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [nextSlide, prevSlide]);
+  }, [hasPeeks, nextSlide, prevSlide]);
 
   // Touch Swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -86,6 +85,7 @@ export function HeroSection() {
   const handleTouchEnd = () => {
     if (!touchStartX.current || !touchEndX.current) return;
     const distance = touchStartX.current - touchEndX.current;
+    dragged.current = Math.abs(distance) > 35;
     if (distance > 35) {
       nextSlide();
     } else if (distance < -35) {
@@ -108,6 +108,7 @@ export function HeroSection() {
   const handleMouseUp = (e: React.MouseEvent) => {
     if (!isDragging.current) return;
     const distance = dragStartX.current - e.clientX;
+    dragged.current = Math.abs(distance) > 60;
     if (distance > 60) {
       nextSlide();
     } else if (distance < -60) {
@@ -121,13 +122,19 @@ export function HeroSection() {
     setIsHovered(false);
   };
 
-  const leftIndex = (currentIndex - 1 + totalSlides) % totalSlides;
-  const centerIndex = currentIndex;
-  const rightIndex = (currentIndex + 1) % totalSlides;
+  if (events && !totalSlides) return <BrandBanner />;
+  if (!events) {
+    return <div className="mx-4 md:mx-auto mt-3 mb-6 xl:mb-[30px] aspect-video md:aspect-auto md:h-[394px] md:w-[700px] animate-pulse rounded-[20px] bg-slate-100" aria-hidden="true" />;
+  }
 
-  const leftSlide = HERO_SLIDES[leftIndex];
-  const centerSlide = HERO_SLIDES[centerIndex];
-  const rightSlide = HERO_SLIDES[rightIndex];
+  const leftSlide = slides[(currentIndex - 1 + totalSlides) % totalSlides];
+  const centerSlide = slides[currentIndex];
+  const rightSlide = slides[(currentIndex + 1) % totalSlides];
+  const centerHref = `/events/${centerSlide.id}`;
+  const openUnlessDragged = (e: React.MouseEvent) => {
+    if (dragged.current) e.preventDefault();
+    dragged.current = false;
+  };
 
   return (
     <section
@@ -144,11 +151,17 @@ export function HeroSection() {
     >
       {/* MOBILE NATIVE APP VIEW (Screen < md) */}
       <div className="block md:hidden px-4">
-        <div className="relative aspect-video w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg">
+        <Link
+          href={centerHref}
+          onClick={openUnlessDragged}
+          draggable={false}
+          className="relative block aspect-video w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg"
+        >
           <img
             key={`mobile-${centerSlide.id}`}
             src={centerSlide.image}
             alt={centerSlide.title}
+            draggable={false}
             className="w-full h-full object-cover animate-fadeIn"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
@@ -158,21 +171,16 @@ export function HeroSection() {
             <h2 className="text-white text-xl sm:text-2xl font-black font-['Martel_Sans'] leading-tight">
               {centerSlide.title}
             </h2>
-            <p className="text-white text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">
-              Directed &amp; Designed by - <span className="font-black">{centerSlide.director}</span>
-            </p>
-            <p className="text-white text-[11px] sm:text-xs font-semibold font-['Martel_Sans']">
-              Ad - <span className="font-black">{centerSlide.adText}</span>
-            </p>
+            <p className="text-white text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{eventLine(centerSlide)}</p>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* DESKTOP & TABLET 3-PANEL 3D CAROUSEL CONTAINER (Screen >= md) — all banners use the 16:9 YouTube banner template ratio (2560x1440) */}
       <div className="hidden md:block relative h-[394px] w-[2032px] left-1/2 -translate-x-1/2 rounded-[20px]">
 
         {/* Left Peek Banner (Clickable, 10px gap from center banner) */}
-        <button
+        {hasPeeks && <button
           onClick={prevSlide}
           type="button"
           aria-label="Previous slide"
@@ -190,14 +198,20 @@ export function HeroSection() {
           <div className="absolute bottom-4 left-6 text-white font-['Martel_Sans'] drop-shadow-md">
             <span className="text-sm font-bold opacity-90">{leftSlide.title}</span>
           </div>
-        </button>
+        </button>}
 
         {/* Center Main Active Banner: 700px wide at 16:9 (~394px tall), border-radius 20px, border 0.5px #C73F50 */}
-        <div className="w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100">
+        <Link
+          href={centerHref}
+          onClick={openUnlessDragged}
+          draggable={false}
+          className="block w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100"
+        >
           <img
             key={`center-${centerSlide.id}`}
             src={centerSlide.image}
             alt={centerSlide.title}
+            draggable={false}
             className="w-full h-full object-cover group-hover/main:scale-105 transition-transform duration-700 animate-fadeIn"
           />
 
@@ -209,17 +223,12 @@ export function HeroSection() {
             <h2 className="text-white text-2xl sm:text-3xl font-black font-['Martel_Sans'] leading-tight">
               {centerSlide.title}
             </h2>
-            <p className="text-white text-sm sm:text-base font-semibold font-['Martel_Sans'] leading-tight">
-              Directed &amp; Designed by - <span className="font-black">{centerSlide.director}</span>
-            </p>
-            <p className="text-white text-xs sm:text-sm font-semibold font-['Martel_Sans']">
-              Ad - <span className="font-black">{centerSlide.adText}</span>
-            </p>
+            <p className="text-white text-sm sm:text-base font-semibold font-['Martel_Sans'] leading-tight">{eventLine(centerSlide)}</p>
           </div>
-        </div>
+        </Link>
 
         {/* Right Peek Banner (Clickable, 10px gap from center banner) */}
-        <button
+        {hasPeeks && <button
           onClick={nextSlide}
           type="button"
           aria-label="Next slide"
@@ -237,16 +246,16 @@ export function HeroSection() {
           <div className="absolute bottom-4 right-6 text-white font-['Martel_Sans'] drop-shadow-md text-right">
             <span className="text-sm font-bold opacity-90">{rightSlide.title}</span>
           </div>
-        </button>
+        </button>}
 
       </div>
 
       {/* Interactive Carousel Pagination Dots */}
-      <nav
+      {hasPeeks && <nav
         aria-label="Carousel Pagination"
         className="flex items-center justify-center gap-0 mt-2 md:mt-1"
       >
-        {HERO_SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === currentIndex;
           return (
             <button
@@ -267,7 +276,7 @@ export function HeroSection() {
             </button>
           );
         })}
-      </nav>
+      </nav>}
     </section>
   );
 }

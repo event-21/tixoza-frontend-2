@@ -8,7 +8,6 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
-  Landmark,
   MapPin,
   Mic,
   Navigation,
@@ -169,10 +168,11 @@ export function DateTimeSection({ event }: { event: EventDetail }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Location with illustrated venue map                                  */
+/* Location, with a map when the venue has coordinates                  */
 /* ------------------------------------------------------------------ */
 export function LocationSection({ event }: { event: EventDetail }) {
   const directions = directionsUrl(event);
+  const { coords } = event.venue;
 
   return (
     <section aria-labelledby="location-title" className="border-t border-rose-100 pt-5 pb-9">
@@ -191,41 +191,15 @@ export function LocationSection({ event }: { event: EventDetail }) {
       <p className="mt-3 text-sm font-medium text-slate-900">{event.venue.name}</p>
       <p className="mt-0.5 text-[11px] text-slate-500">{event.venue.address}</p>
 
-      <div className="relative mt-4 h-[230px] sm:h-[288px] overflow-hidden rounded-xl bg-[#E8EBFB]">
-        {/* Stylised street plan: decorative only */}
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 288" preserveAspectRatio="none" aria-hidden="true">
-          <rect x="220" y="44" width="110" height="60" rx="4" fill="#F1F3FD" />
-          <rect x="460" y="44" width="110" height="60" rx="4" fill="#F1F3FD" />
-          <rect x="250" y="200" width="110" height="60" rx="4" fill="#F1F3FD" />
-          <path d="M42 26 L120 18 L160 60 L120 120 L40 110 Z" fill="#DCE0F7" />
-          <path d="M470 196 L640 210 L690 260 L470 262 Z" fill="#DCE0F7" />
-          <path d="M120 0 L240 288" stroke="#fff" strokeWidth="10" />
-          <path d="M430 0 L530 288" stroke="#fff" strokeWidth="10" opacity="0.9" />
-          <path d="M600 0 L760 288" stroke="#fff" strokeWidth="10" />
-          <path d="M0 165 L800 165" stroke="#fff" strokeWidth="12" />
-          <path d="M415 0 L415 288" stroke="#fff" strokeWidth="9" />
-        </svg>
-
-        <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-[42%] flex-col items-center">
-          <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand-accent text-white shadow-md ring-4 ring-white/60">
-            <Landmark className="size-4" aria-hidden="true" />
-          </span>
-          <div className="-mt-3 w-[min(250px,80vw)] rounded-xl bg-white px-4 pt-5 pb-3 text-center shadow-lg">
-            <p className="text-[13px] font-semibold text-slate-900">{event.venue.spot}</p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-500">{event.venue.spotNote}</p>
-            <p className="mt-2.5 flex items-center justify-center gap-3 text-[10px] text-brand-accent">
-              <span className="flex items-center gap-1">
-                <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
-                {event.venue.tags[0]}
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="size-1.5 rounded-full bg-brand-deep" aria-hidden="true" />
-                {event.venue.tags[1]}
-              </span>
-            </p>
-          </div>
-        </div>
-      </div>
+      {coords && (
+        <iframe
+          title={`Map of ${event.venue.name}`}
+          src={`https://www.google.com/maps?q=${coords[0]},${coords[1]}&output=embed`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="mt-4 h-[230px] sm:h-[288px] w-full rounded-xl border-0 bg-[#E8EBFB]"
+        />
+      )}
     </section>
   );
 }

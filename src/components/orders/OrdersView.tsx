@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   CalendarDays,
   CircleCheck,
   CircleX,
@@ -336,13 +335,9 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-[11px] gap-y-2">
             <h1 className="text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.02em] text-black">Orders / Payments</h1>
-            <span className="flex h-[18px] items-center gap-1 rounded-full bg-rose-50 px-2 text-[10px] font-medium text-brand-accent">
-              <BadgeCheck className="size-3" aria-hidden="true" />
-              Ahmedabad Region
-            </span>
           </div>
           <p className="max-w-[620px] text-sm leading-[15px] text-[#6C6C6C]">
-            Review your past ticket bookings, transactions, official GST invoices, and payment statuses across Ahmedabad events.
+            Review your ticket bookings, transactions, receipts, and payment statuses.
           </p>
         </div>
         <div className="-mx-4 flex gap-[7px] overflow-x-auto px-4 py-1 scrollbar-none sm:mx-0 sm:px-0 lg:mt-[11px]">

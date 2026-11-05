@@ -43,7 +43,7 @@ const CONFIG: Record<StatusCode, StatusConfig> = {
 const QUICK_LINKS = [
   { href: "/events", label: "Browse Events", icon: CalendarSearch },
   { href: "/tickets", label: "My Tickets", icon: Ticket },
-  { href: "tel:+917940008800", label: "Helpdesk", icon: CircleHelp },
+  { href: "/help", label: "Helpdesk", icon: CircleHelp },
 ];
 
 const primary =

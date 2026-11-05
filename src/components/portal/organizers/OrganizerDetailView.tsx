@@ -84,7 +84,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
   if (!organizer) {
     return (
       <div className={PAGE}>
-        <Crumbs items={[{ label: "Platform Ops" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: "Organizer" }]} />
+        <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: "Organizer" }]} />
         <DataState query={query}>{null}</DataState>
       </div>
     );
@@ -103,7 +103,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
 
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform Ops" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: name }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: name }]} />
       <DetailHeader title={name} subtitle={`${displayId("ORG", organizer.id)} • ${organizer.email} • Registered ${organizer.registeredDate}`}>
         <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} ${PENDING_BTN}`}>
           Request Documents
@@ -136,7 +136,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
         <Stat label="Events Hosted" value={events === null ? "—" : events.toLocaleString("en-US")} note={events === null ? BACKEND_PENDING : "All time"} tone={events === null ? "warning" : "success"} />
         <Stat label="Total Bookings" value={organizer.bookings === null ? "—" : organizer.bookings.toLocaleString("en-US")} note={organizer.bookings === null ? BACKEND_PENDING : "All time"} tone={organizer.bookings === null ? "warning" : "success"} />
         <Stat label="Lifetime GMV" value={organizer.gmv ?? "—"} note={organizer.gmv ? "All time" : BACKEND_PENDING} tone={organizer.gmv ? "success" : "warning"} />
-        <Stat label="KYC Status" value={kyc.label} note={docs.length ? `${reviewedDocs} of ${docs.length} docs reviewed` : "No documents uploaded"} tone="warning" />
+        <Stat label="KYC Status" value={kyc.label} note={docs.length ? `${reviewedDocs} of ${docs.length} ${docs.length === 1 ? "doc" : "docs"} reviewed` : "No documents uploaded"} tone="warning" />
       </section>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_420px] lg:items-start">
@@ -161,7 +161,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
               </Link>
             }
           >
-            <Unavailable>A per-organizer event list isn&apos;t available from the API yet.</Unavailable>
+            <Unavailable>A per-organizer event list isn&apos;t available yet.</Unavailable>
           </Panel>
         </div>
 
@@ -186,7 +186,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
           </Panel>
           <Panel title="Internal Notes">
             <div className="p-5">
-              <BackendNotice>Internal notes can&apos;t be saved yet. {BACKEND_PENDING}.</BackendNotice>
+              <BackendNotice>Saving internal notes is coming soon.</BackendNotice>
             </div>
           </Panel>
         </div>

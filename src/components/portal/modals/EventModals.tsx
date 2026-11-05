@@ -187,7 +187,7 @@ export function RejectSubmissionModal({ subtitle, pending, onConfirm, onClose }:
       <p className="text-[13px] leading-5 text-zinc-800">
         The event moves to <b className="font-semibold">{statusMeta(REJECT_STATUS).label}</b> and stays off the marketplace.
       </p>
-      <BackendNotice>The API has no rejection reason yet, so the organizer won&apos;t get an explanation from here. Contact them directly.</BackendNotice>
+      <BackendNotice>Rejection reasons aren&apos;t available yet, so the organizer won&apos;t get an explanation from here. Contact them directly.</BackendNotice>
     </Modal>
   );
 }

@@ -2,14 +2,73 @@
 
 import React, { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ImageOff, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImageOff, Plus, Trash2, Upload } from "lucide-react";
 import { ConfirmModal } from "@/components/portal/modals/EventModals";
 import { OUTLINE, Panel } from "@/components/portal/ui/DetailKit";
-import { addEventAttachments, removeEventAttachment, reorderEventAttachments } from "@/lib/api/organizers";
-import type { AttachmentRow, EventDetailData } from "@/lib/portal/eventsAdapters";
+import { addEventAttachments, removeEventAttachment, reorderEventAttachments, updateEvent } from "@/lib/api/organizers";
+import { posterProblem, type AttachmentRow, type EventDetailData } from "@/lib/portal/eventsAdapters";
 import { toastError, useEventWrite } from "@/lib/portal/eventsQueries";
 
+function PosterPanel({ event }: { event: EventDetailData }) {
+  const input = useRef<HTMLInputElement>(null);
+  const upload = useEventWrite((file: File) => updateEvent(event.id, {}, file));
+  const label = event.image ? "Replace Poster" : "Upload Poster";
+
+  const pick = (file: File | undefined) => {
+    if (!file) return;
+    const problem = posterProblem(file);
+    if (problem) return void toast.error(problem);
+    upload.mutate(file, {
+      onSuccess: () => toast.success(event.image ? "Poster replaced" : "Poster uploaded"),
+      onError: (err) => toastError(err),
+    });
+  };
+
+  return (
+    <Panel
+      title="Event Poster"
+      action={
+        <button type="button" disabled={upload.isPending} onClick={() => input.current?.click()} className={`${OUTLINE} h-9 disabled:cursor-not-allowed disabled:opacity-50`}>
+          <Upload className="size-4" /> {upload.isPending ? "Uploading..." : label}
+        </button>
+      }
+    >
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png"
+        aria-label="Event poster"
+        className="sr-only"
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      <div className="p-5">
+        {event.image ? (
+          <img src={event.image} alt={`${event.name} poster`} className="h-56 w-full rounded-lg border border-zinc-200 object-contain" />
+        ) : (
+          <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-4 text-center">
+            <ImageOff className="size-6 text-zinc-400" />
+            <p className="text-[13px] font-medium text-zinc-900">No poster yet</p>
+            <p className="text-[11px] text-[#6C6C6C]">JPG/PNG • 1920×1080 • max 5 MB. A poster is needed to submit for review.</p>
+          </div>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
 export function MediaTab({ event }: { event: EventDetailData }) {
+  return (
+    <div className="space-y-4">
+      <PosterPanel event={event} />
+      <GalleryPanel event={event} />
+    </div>
+  );
+}
+
+function GalleryPanel({ event }: { event: EventDetailData }) {
   const input = useRef<HTMLInputElement>(null);
   const [removing, setRemoving] = useState<AttachmentRow | null>(null);
   const add = useEventWrite((files: File[]) => addEventAttachments(event.id, files));

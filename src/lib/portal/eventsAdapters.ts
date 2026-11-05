@@ -59,6 +59,14 @@ export const toIstInput = (iso: string) => {
 };
 export const fromIstInput = (value: string) => (value ? `${value}:00+05:30` : "");
 
+/** Same limits on the create form and the Media tab. */
+const MAX_POSTER_BYTES = 5 * 1024 * 1024;
+export function posterProblem(file: File) {
+  if (!["image/jpeg", "image/png"].includes(file.type)) return "Poster must be a JPG or PNG";
+  if (file.size > MAX_POSTER_BYTES) return "Poster must be 5 MB or smaller";
+  return "";
+}
+
 /* Status */
 
 export interface StatusMeta {
@@ -235,6 +243,37 @@ export function toEventDetail(raw: unknown): EventDetailData {
   };
 }
 
+/* Submit for Review */
+
+export interface ReviewFacts {
+  title: string;
+  category: string;
+  description: string;
+  startAt: string;
+  endAt: string;
+  venue: string;
+  address: string;
+  city: string;
+  hasTier: boolean;
+  hasPoster: boolean;
+}
+
+/** The one rule for submitting an event: the Create, Edit and Manage screens and the Events list all read it. */
+export function reviewChecklist(f: ReviewFacts) {
+  const datesValid = !!f.startAt && !!f.endAt && Date.parse(f.endAt) > Date.parse(f.startAt);
+  return [
+    { label: "Basic information", need: "basic information", done: !!(f.title.trim() && f.category && f.description.trim()) },
+    { label: "Date & venue", need: "the date and venue", done: !!(datesValid && f.venue.trim() && f.address.trim() && f.city) },
+    { label: "At least 1 ticket tier", need: "a ticket tier", done: f.hasTier },
+    { label: "Poster uploaded", need: "a poster", done: f.hasPoster },
+  ];
+}
+
+export const savedEventChecklist = (e: EventDetailData, hasTier: boolean) =>
+  reviewChecklist({ title: e.name, category: e.category, description: e.description, startAt: e.startAt, endAt: e.endAt, venue: e.venue, address: e.address, city: e.city, hasTier, hasPoster: !!e.image });
+
+export const reviewNeeds = (checklist: ReturnType<typeof reviewChecklist>) => checklist.filter((item) => !item.done).map((item) => item.need);
+
 /* Manage tabs */
 
 export interface InvitationRow {
@@ -327,7 +366,10 @@ export function toTicketCheck(raw: unknown, fallback: string): TicketCheck {
 
 /* Categories */
 
+/** What the API has seen so far plus the standard list. `current` comes first, as stored, so an edit doesn't rename it. */
 export const categoryOptions = (live: string[] | undefined, current = "") => {
-  const names = live?.length ? live : [...EVENT_CATEGORIES];
-  return [...new Set([...(current ? [current] : []), ...names])];
+  const names = [...(current ? [current] : []), ...[...(live ?? []), ...EVENT_CATEGORIES].map((name) => titleCase(name.trim())).filter(Boolean)];
+  const byKey = new Map<string, string>();
+  for (const name of names) if (!byKey.has(name.toLowerCase())) byKey.set(name.toLowerCase(), name);
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
 };

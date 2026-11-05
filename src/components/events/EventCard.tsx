@@ -61,6 +61,12 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
           </div>
         </div>
 
+        {event.ended && (
+          <span className="absolute left-2 sm:left-[10px] bottom-2 sm:bottom-[10px] rounded-[3px] bg-slate-900/85 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide text-white">
+            Ended
+          </span>
+        )}
+
         {/* Favorite Heart Button */}
         <button
           type="button"
@@ -113,13 +119,15 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
             </span>
           </div>
 
-          <Link
-            href={`/events/${event.id}`}
-            className="relative z-[2] px-2.5 sm:px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[10px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
-          >
-            <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
-            <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />
-          </Link>
+          {!event.ended && (
+            <Link
+              href={`/events/${event.id}`}
+              className="relative z-[2] px-2.5 sm:px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[10px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
+            >
+              <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
+              <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />
+            </Link>
+          )}
         </div>
       </div>
     </div>

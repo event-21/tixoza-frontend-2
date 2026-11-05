@@ -13,8 +13,9 @@ import { Field, SelectInput, TextArea, TextInput } from "@/components/portal/ui/
 import { apiFieldErrors } from "@/lib/api/client";
 import { createEvent, createTicketType, updateEvent } from "@/lib/api/organizers";
 import { ORGANIZER_EVENTS, ORGANIZER_PROFILE, organizerEventManage } from "@/lib/organizer";
-import { categoryOptions, count, CURRENCY, formatDate, fromIstParts, IST, toIstParts, type EventDetailData } from "@/lib/portal/eventsAdapters";
-import { EVENTS_KEY, useEventsMeta, useMyEvent, useMyOrganizer } from "@/lib/portal/eventsQueries";
+import { categoryOptions, CURRENCY, formatDate, fromIstParts, IST, posterProblem, reviewChecklist, toIstParts, type EventDetailData } from "@/lib/portal/eventsAdapters";
+import { EVENTS_KEY, useEventsMeta, useMyEvent, useMyOrganizer, useTicketTypes } from "@/lib/portal/eventsQueries";
+import { plural } from "@/lib/portal/moneyAdapters";
 import { usePortalRole } from "@/lib/session";
 import { eventCreateSchema, ticketCreateSchema, validate, ValidationError, type EventInput, type TicketInput } from "@/lib/validation";
 
@@ -26,12 +27,13 @@ interface Tier {
   saleEnds: string;
 }
 
-const MAX_POSTER_BYTES = 5 * 1024 * 1024;
 const CITIES = ["Ahmedabad", "Mumbai", "Delhi", "Bengaluru", "Vadodara", "Gandhinagar"];
 const VISIBILITY = { Public: "public", Private: "private" } as const;
 /** These fields email ticket holders when they change on an event with sales. */
 const NOTIFYING_FIELDS: (keyof EventInput)[] = ["start_at", "end_at", "venue", "address", "city"];
 const FORM_FIELDS = new Set(["title", "description", "category", "venue", "address", "city", "start_at", "end_at", "capacity", "image", "privacy_type"]);
+/** Form keys whose API field has another name, so a server error clears when its input changes. */
+const API_FIELD: Record<string, string> = { startDate: "start_at", startTime: "start_at", endDate: "end_at", endTime: "end_at", visibility: "privacy_type" };
 
 const eventDate = (iso: string) => (iso ? formatDate(`${iso}T00:00:00+05:30`) : "Date to be confirmed");
 
@@ -65,11 +67,17 @@ function tierInput(t: Tier, startDate: string): TicketInput {
   };
 }
 
-function tierError(t: Tier, startDate: string) {
-  if (t.price === "") return "Enter a price";
-  if (t.quantity === "") return "Enter a quantity";
-  const result = validate(ticketCreateSchema, tierInput(t, startDate));
-  return result.ok ? undefined : Object.values(result.errors)[0];
+/** By field. The event-relative checks live here because the schema can't see the event. A blank `startDate` is flagged on its own field. */
+function tierErrors(t: Tier, startDate: string) {
+  const errors: Record<string, string> = validate(ticketCreateSchema, tierInput(t, startDate)).errors;
+  const found: { name?: string; price?: string; quantity?: string; saleEnds?: string } = {};
+  if (errors.name) found.name = errors.name;
+  if (t.price === "" || errors.price) found.price = t.price === "" ? "Enter a price" : errors.price;
+  if (t.quantity === "" || errors.quantity) found.quantity = t.quantity === "" ? "Enter a quantity" : errors.quantity;
+  // Sales open as soon as the tier is saved, so "after sale start" means not in the past here.
+  if (t.saleEnds && startDate && t.saleEnds > startDate) found.saleEnds = "Sale end can't be after the event starts";
+  else if (t.saleEnds && t.saleEnds < toIstParts(new Date().toISOString()).date) found.saleEnds = "Sale end can't be in the past";
+  return found;
 }
 
 function initialForm(event?: EventDetailData) {
@@ -106,41 +114,47 @@ function EventForm({ event }: { event?: EventDetailData }) {
   const [poster, setPoster] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [checkedTiers, setCheckedTiers] = useState<number[]>([]);
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notifyPrompt, setNotifyPrompt] = useState<{ submit: boolean } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const savedTiers = useTicketTypes(event?.id ?? "", editing);
 
   const categories = categoryOptions(meta.data?.categories, form.category);
   const cities = form.city && !CITIES.includes(form.city) ? [form.city, ...CITIES] : CITIES;
   const unverified = organizer.data?.is_verified === false;
 
+  const clearServerError = (field: string) => setServerErrors((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== field)));
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
-    setErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => field !== key)));
+    clearServerError(API_FIELD[key] ?? key);
   };
   const setTier = (id: number, patch: Partial<Tier>) => setTiers((list) => list.map((t) => (t.id === id ? { ...t, ...patch } : t)));
 
   const usedTiers = tiers.filter(hasContent);
-  const validTiers = usedTiers.filter((t) => !tierError(t, form.startDate));
-  const tierTotal = validTiers.reduce((sum, t) => sum + Number(t.quantity), 0);
+  const errorsOf = (t: Tier) => tierErrors(t, form.startDate);
+  const validTiers = usedTiers.filter((t) => !Object.keys(errorsOf(t)).length);
+  // Counts every row with a usable quantity, so a typo in a tier's name doesn't blank the capacity.
+  const tierTotal = usedTiers.reduce((sum, t) => sum + (Number.isInteger(Number(t.quantity)) && Number(t.quantity) > 0 ? Number(t.quantity) : 0), 0);
   const capacity = form.capacity || (tierTotal ? String(tierTotal) : "");
 
-  const hasBasics = !!(form.title.trim() && form.category && form.description.trim());
   const startAt = fromIstParts(form.startDate, form.startTime);
   const endAt = fromIstParts(form.endDate, form.endTime);
-  const datesValid = !!startAt && !!endAt && Date.parse(endAt) > Date.parse(startAt);
-  const hasVenue = !!(datesValid && form.venue.trim() && form.address.trim() && form.city);
-  const hasTier = editing || validTiers.length > 0;
+  const hasTier = editing ? !!savedTiers.data?.length : validTiers.length > 0;
   const hasPoster = !!poster || !!event?.image;
-  const canSubmit = hasBasics && hasVenue && hasTier && hasPoster && !admin;
+  const checklist = reviewChecklist({ title: form.title, category: form.category, description: form.description, startAt, endAt, venue: form.venue, address: form.address, city: form.city, hasTier, hasPoster });
+  const canSubmit = checklist.every((item) => item.done) && !admin;
 
   const pickPoster = (file: File | undefined) => {
     if (!file) return;
-    if (!["image/jpeg", "image/png"].includes(file.type)) return toast("Poster must be a JPG or PNG");
-    if (file.size > MAX_POSTER_BYTES) return toast("Poster must be 5 MB or smaller");
+    const problem = posterProblem(file);
+    if (problem) return toast(problem);
+    clearServerError("image");
     setPoster(file);
   };
 
@@ -159,29 +173,60 @@ function EventForm({ event }: { event?: EventDetailData }) {
     privacy_type: VISIBILITY[form.visibility],
   });
 
-  /** Inline errors for everything the API would refuse; returns false when any exist. */
-  const check = (input: EventInput) => {
-    const result = validate(eventCreateSchema, input);
-    const next: Record<string, string> = { ...result.errors };
-    if (next.start_at && !form.startDate) next.start_at = "Pick a start date and time";
-    if (next.end_at && !form.endDate) next.end_at = "Pick an end date and time";
+  /** Inline errors for everything the API would refuse. */
+  const validationErrors = () => {
+    const next: Record<string, string> = { ...validate(eventCreateSchema, buildInput()).errors };
+    // Optional in the schema, because a patch can leave them out; this form requires them.
+    if (!form.category) next.category = "Select a category";
+    if (!form.city) next.city = "Select a city";
+    if (!startAt) next.start_at = "Pick a start date and time";
+    if (!endAt) next.end_at = "Pick an end date and time";
+    else if (startAt && Date.parse(endAt) <= Date.parse(startAt)) next.end_at = "End time must be after the start time";
     if (!editing) {
       for (const t of usedTiers) {
-        const message = tierError(t, form.startDate);
+        const message = Object.values(errorsOf(t))[0];
         if (message) next[`tier.${t.id}`] = message;
       }
-      if (form.capacity && Number(form.capacity) < tierTotal) next.capacity = `Capacity is below the ${count(tierTotal)} tickets in your tiers`;
+      if (form.capacity && Number(form.capacity) < tierTotal) next.capacity = `Capacity is below the ${plural(tierTotal, "ticket")} in your tiers`;
     }
-    setErrors(next);
+    return next;
+  };
+
+  // Derived rather than stored after the first failed save, so a fixed field clears at once. That also covers errors that
+  // depend on other fields, like a capacity that the tiers now fill in.
+  const errors = { ...(submitted ? validationErrors() : {}), ...serverErrors };
+
+  /** Returns false, and brings the first error into view, when the form can't be saved. */
+  const check = () => {
+    const next = validationErrors();
+    setSubmitted(true);
+    setServerErrors({});
     setFormError("");
-    return !Object.keys(next).length;
+    const invalid = Object.keys(next);
+    if (!invalid.length) return true;
+    const badTier = usedTiers.find((t) => next[`tier.${t.id}`]);
+    if (badTier) setEditingTier(badTier.id);
+    requestAnimationFrame(() => page.current?.querySelector('[role="alert"]')?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    return false;
+  };
+
+  /** Leaves the tier being edited, unless it's invalid: then it stays open with its errors showing. */
+  const closeTier = () => {
+    const open = tiers.find((t) => t.id === editingTier);
+    if (!open) return true;
+    if (Object.keys(errorsOf(open)).length) {
+      setCheckedTiers((ids) => [...ids, open.id]);
+      return false;
+    }
+    setEditingTier(null);
+    return true;
   };
 
   /** Fields go next to their inputs; anything else, like "pending verification", goes in the banner. */
   const showFailure = (err: unknown) => {
     const fields = err instanceof ValidationError ? err.fields : apiFieldErrors(err);
     const known = Object.fromEntries(Object.entries(fields).filter(([key]) => FORM_FIELDS.has(key)));
-    setErrors(known);
+    setServerErrors(known);
     if (!Object.keys(known).length || Object.keys(known).length < Object.keys(fields).length) setFormError(err instanceof Error ? err.message : "The event couldn't be saved");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -192,7 +237,7 @@ function EventForm({ event }: { event?: EventDetailData }) {
     const organizerId = organizer.data?.id;
     if (!organizerId) return setFormError(organizer.isError ? "Your organizer profile couldn't be loaded. Refresh and try again." : "Your organizer profile is still loading. Try again in a moment.");
     const input = buildInput();
-    if (!check(input)) return;
+    if (!check()) return;
     setBusy(true);
     let id: string;
     try {
@@ -213,7 +258,7 @@ function EventForm({ event }: { event?: EventDetailData }) {
     }
     await refresh();
     if (failed.length) {
-      toast.error(`Event saved, but ${failed.length} of ${validTiers.length} ticket tiers failed`, {
+      toast.error(`Event saved, but ${failed.length} of ${plural(validTiers.length, "ticket tier")} failed`, {
         description: `${failed[0]!.tier.name}: ${failed[0]!.message}. Add them under Tickets${submit ? ", then submit for review" : ""}.`,
         duration: 15_000,
       });
@@ -271,9 +316,8 @@ function EventForm({ event }: { event?: EventDetailData }) {
 
   const save = (submit: boolean) => {
     if (!editing) return create(submit);
-    const input = buildInput();
-    if (!check(input)) return;
-    const notifies = NOTIFYING_FIELDS.some((key) => key in changes(input));
+    if (!check()) return;
+    const notifies = NOTIFYING_FIELDS.some((key) => key in changes(buildInput()));
     if (notifies && event!.sold !== 0) return setNotifyPrompt({ submit });
     return saveEdit(submit);
   };
@@ -282,7 +326,7 @@ function EventForm({ event }: { event?: EventDetailData }) {
   const showSubmit = !editing || event!.status === "draft";
 
   return (
-    <div className={PAGE}>
+    <div ref={page} className={PAGE}>
       <Crumbs items={[{ label: "Platform" }, { label: "Event Management", href: ORGANIZER_EVENTS }, { label: editing ? "Edit Event" : "Create Event" }]} />
       <DetailHeader title={editing ? "Edit Event" : "Create Event"} subtitle={editing ? "Update your event's details." : "Save a draft, then submit it for review when it's ready."}>
         <button type="button" onClick={() => router.push(backHref)} className="h-10 px-3 text-sm font-medium text-[#6C6C6C] hover:text-zinc-900 cursor-pointer">
@@ -305,10 +349,10 @@ function EventForm({ event }: { event?: EventDetailData }) {
       </DetailHeader>
 
       <div className="mt-4 space-y-2.5">
-        {admin && <BackendNotice>Admins can&apos;t create events yet: the API only lets an organizer create their own. Sign in as the organizer, or ask for an admin create route.</BackendNotice>}
+        {admin && <BackendNotice>Admins can&apos;t create events yet. Sign in as the organizer to create one.</BackendNotice>}
         {unverified && !formError && (
           <BackendNotice>
-            Your organizer profile is pending verification, so the server won&apos;t accept new events or tickets yet.{" "}
+            Your organizer profile is pending verification, so new events and tickets can&apos;t be saved yet.{" "}
             <Link href={ORGANIZER_PROFILE} className="font-semibold underline">
               Check your profile
             </Link>
@@ -361,14 +405,14 @@ function EventForm({ event }: { event?: EventDetailData }) {
                 <FieldError message={errors.start_at} />
               </Field>
               <Field label="Start Time" required className="sm:col-span-3">
-                <TextInput type="time" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} />
+                <TextInput type="time" value={form.startTime} aria-invalid={!!errors.start_at} onChange={(e) => set("startTime", e.target.value)} />
               </Field>
               <Field label="End Date" required className="sm:col-span-3">
                 <TextInput type="date" value={form.endDate} aria-invalid={!!errors.end_at} min={form.startDate} onChange={(e) => set("endDate", e.target.value)} />
                 <FieldError message={errors.end_at} />
               </Field>
               <Field label="End Time" required className="sm:col-span-3">
-                <TextInput type="time" value={form.endTime} onChange={(e) => set("endTime", e.target.value)} />
+                <TextInput type="time" value={form.endTime} aria-invalid={!!errors.end_at} onChange={(e) => set("endTime", e.target.value)} />
               </Field>
               <Field label="Venue Name" required className="sm:col-span-3">
                 <TextInput value={form.venue} aria-invalid={!!errors.venue} onChange={(e) => set("venue", e.target.value)} />
@@ -409,6 +453,7 @@ function EventForm({ event }: { event?: EventDetailData }) {
                 <button
                   type="button"
                   onClick={() => {
+                    if (!closeTier()) return;
                     const id = Date.now();
                     setTiers((list) => [...list, { id, name: "", price: "", quantity: "", saleEnds: "" }]);
                     setEditingTier(id);
@@ -431,26 +476,41 @@ function EventForm({ event }: { event?: EventDetailData }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {tiers.map((t) => (
+                    {tiers.map((t) => {
+                      const shown = checkedTiers.includes(t.id) || (submitted && hasContent(t)) ? errorsOf(t) : {};
+                      const remove = () => {
+                        setTiers((list) => list.filter((x) => x.id !== t.id));
+                        if (editingTier === t.id) setEditingTier(null);
+                      };
+                      return (
                       <React.Fragment key={t.id}>
                         {editingTier === t.id ? (
-                          <tr className="border-t border-zinc-100">
+                          <tr className="border-t border-zinc-100 align-top">
                             <td className="px-5 py-2">
-                              <TextInput aria-label="Tier name" value={t.name} onChange={(e) => setTier(t.id, { name: e.target.value })} placeholder="Tier name" />
+                              <TextInput aria-label="Tier name" value={t.name} aria-invalid={!!shown.name} onChange={(e) => setTier(t.id, { name: e.target.value })} placeholder="Tier name" />
+                              <FieldError message={shown.name} />
                             </td>
-                            <td className="pr-2">
-                              <TextInput aria-label="Price" type="number" min={0} value={t.price} onChange={(e) => setTier(t.id, { price: e.target.value })} />
+                            <td className="py-2 pr-2">
+                              <TextInput aria-label="Price" type="number" min={0} value={t.price} aria-invalid={!!shown.price} onChange={(e) => setTier(t.id, { price: e.target.value })} />
+                              <FieldError message={shown.price} />
                             </td>
-                            <td className="pr-2">
-                              <TextInput aria-label="Quantity" type="number" min={1} value={t.quantity} onChange={(e) => setTier(t.id, { quantity: e.target.value })} />
+                            <td className="py-2 pr-2">
+                              <TextInput aria-label="Quantity" type="number" min={1} value={t.quantity} aria-invalid={!!shown.quantity} onChange={(e) => setTier(t.id, { quantity: e.target.value })} />
+                              <FieldError message={shown.quantity} />
                             </td>
-                            <td className="pr-2">
-                              <TextInput aria-label="Sale ends" type="date" value={t.saleEnds} onChange={(e) => setTier(t.id, { saleEnds: e.target.value })} />
+                            <td className="py-2 pr-2">
+                              <TextInput aria-label="Sale ends" type="date" max={form.startDate || undefined} value={t.saleEnds} aria-invalid={!!shown.saleEnds} onChange={(e) => setTier(t.id, { saleEnds: e.target.value })} />
+                              <FieldError message={shown.saleEnds} />
                             </td>
-                            <td className="pr-5 text-right">
-                              <button type="button" onClick={() => setEditingTier(null)} className="text-xs font-semibold text-brand-accent hover:underline cursor-pointer">
-                                Done
-                              </button>
+                            <td className="py-4 pr-5 text-right">
+                              <span className="flex items-center justify-end gap-3">
+                                <button type="button" onClick={closeTier} className="text-xs font-semibold text-brand-accent hover:underline cursor-pointer">
+                                  Done
+                                </button>
+                                <button type="button" onClick={remove} aria-label={`Remove ${t.name || "tier"}`} className="text-zinc-400 hover:text-[#BA1A1A] cursor-pointer">
+                                  <Trash2 className="size-3.5" />
+                                </button>
+                              </span>
                             </td>
                           </tr>
                         ) : (
@@ -461,17 +521,17 @@ function EventForm({ event }: { event?: EventDetailData }) {
                             <td>{t.saleEnds ? eventDate(t.saleEnds) : "Event start"}</td>
                             <td className="pr-5 text-right">
                               <span className="flex items-center justify-end gap-3">
-                                <button type="button" onClick={() => setEditingTier(t.id)} className="text-xs font-semibold text-brand-accent hover:underline cursor-pointer">
+                                <button type="button" onClick={() => closeTier() && setEditingTier(t.id)} className="text-xs font-semibold text-brand-accent hover:underline cursor-pointer">
                                   Edit
                                 </button>
-                                <button type="button" onClick={() => setTiers((list) => list.filter((x) => x.id !== t.id))} aria-label={`Remove ${t.name || "tier"}`} className="text-zinc-400 hover:text-[#BA1A1A] cursor-pointer">
+                                <button type="button" onClick={remove} aria-label={`Remove ${t.name || "tier"}`} className="text-zinc-400 hover:text-[#BA1A1A] cursor-pointer">
                                   <Trash2 className="size-3.5" />
                                 </button>
                               </span>
                             </td>
                           </tr>
                         )}
-                        {errors[`tier.${t.id}`] && (
+                        {editingTier !== t.id && errors[`tier.${t.id}`] && (
                           <tr>
                             <td colSpan={5} className="px-5 pb-2">
                               <FieldError message={errors[`tier.${t.id}`]} />
@@ -479,7 +539,8 @@ function EventForm({ event }: { event?: EventDetailData }) {
                           </tr>
                         )}
                       </React.Fragment>
-                    ))}
+                      );
+                    })}
                     {!tiers.length && (
                       <tr>
                         <td colSpan={5} className="px-5 py-8 text-center text-[#6C6C6C]">
@@ -574,10 +635,9 @@ function EventForm({ event }: { event?: EventDetailData }) {
           </Panel>
           <Panel title="Checklist">
             <ul className="space-y-2.5 p-5">
-              <CheckItem done={hasBasics} label="Basic information" />
-              <CheckItem done={hasVenue} label="Date & venue" />
-              {!editing && <CheckItem done={hasTier} label="At least 1 ticket tier" />}
-              <CheckItem done={hasPoster} label="Poster uploaded" />
+              {checklist.map((item) => (
+                <CheckItem key={item.label} done={item.done} label={item.label} />
+              ))}
             </ul>
           </Panel>
         </div>
@@ -586,7 +646,7 @@ function EventForm({ event }: { event?: EventDetailData }) {
       {notifyPrompt && (
         <ConfirmModal
           title="Email ticket holders?"
-          subtitle={event!.sold ? `${count(event!.sold)} tickets sold` : "This event may have sold tickets"}
+          subtitle={event!.sold ? `${plural(event!.sold, "ticket")} sold` : "This event may have sold tickets"}
           confirmLabel="Save & Notify"
           tone="amber"
           pending={busy}

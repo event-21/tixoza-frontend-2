@@ -1,23 +1,35 @@
 "use client";
 
-import React from "react";
+import React, { createContext, useContext } from "react";
 import { WebsiteNavbar } from "@/components/layouts/WebsiteNavbar";
 import { WebsiteFooter } from "@/components/layouts/WebsiteFooter";
 import { MobileBottomNav } from "@/components/layouts/MobileBottomNav";
 import { MockModeBadge } from "@/components/providers/MockModeBadge";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { Toaster } from "@/components/ui/sonner";
+
+/**
+ * True inside a layout that already draws its navbar and footer. The root 404/401 pages bring their own chrome for
+ * unmatched URLs, but notFound() from a page renders them inside that page's layout.
+ */
+export const ChromeContext = createContext(false);
 
 /** Navbar + footer + mobile tab bar. Used by the website layout and by root-level status pages (404/401). */
 export function SiteChrome({ children }: { children: React.ReactNode }) {
+  const hasChrome = useContext(ChromeContext);
+  if (hasChrome) return <>{children}</>;
   return (
     <QueryProvider>
-      <div className="flex flex-col min-h-screen bg-white">
-        <WebsiteNavbar />
-        <main className="flex-1">{children}</main>
-        <WebsiteFooter />
-        <MobileBottomNav />
-        <MockModeBadge />
-      </div>
+      <ChromeContext.Provider value>
+        <div className="flex flex-col min-h-screen bg-white">
+          <WebsiteNavbar />
+          <main className="flex-1">{children}</main>
+          <WebsiteFooter />
+          <MobileBottomNav />
+          <MockModeBadge />
+          <Toaster position="top-center" />
+        </div>
+      </ChromeContext.Provider>
     </QueryProvider>
   );
 }

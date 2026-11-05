@@ -248,7 +248,7 @@ export function OrganizersView() {
       <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-[720px]">
           <nav aria-label="Breadcrumb" className={`flex items-center gap-1 text-xs leading-4 ${GREY}`}>
-            Platform Ops
+            Platform
             <ChevronRight className="size-3" />
             <span className="font-medium text-brand-accent">Organizers</span>
             <ChevronRight className="size-3" />
@@ -396,10 +396,10 @@ export function OrganizersView() {
                 <div className="col-span-3 grid grid-cols-2 items-start gap-x-4 gap-y-3 pl-9 sm:grid-cols-4 xl:contents">
                   <span className={`col-span-2 w-fit rounded bg-slate-100 px-2 font-['Roboto_Mono',monospace] text-xs leading-[22px] sm:col-span-4 xl:col-span-1 ${GREY}`}>{orgId(o)}</span>
                   <div className="text-xs font-semibold leading-[18px] text-black xl:max-w-[108px]" title={BACKEND_PENDING}>
-                    {o.organizer?.events == null ? "—" : `${fmt(o.organizer.events)} events`}
+                    {o.organizer?.events == null ? "—" : `${fmt(o.organizer.events)} ${o.organizer.events === 1 ? "event" : "events"}`}
                   </div>
                   <div className="text-xs font-semibold leading-[18px] text-black" title={BACKEND_PENDING}>
-                    {o.bookings === null ? "—" : `${fmt(o.bookings)} bookings`}
+                    {o.bookings === null ? "—" : `${fmt(o.bookings)} ${o.bookings === 1 ? "booking" : "bookings"}`}
                   </div>
                   <div>{verification ? <Pill {...VERIFICATION[verification]} /> : <span className={`text-xs ${GREY}`}>—</span>}</div>
                   <div>

@@ -15,7 +15,7 @@ const contentSecurityPolicy = [
   // Event posters come from organizer uploads and several image hosts.
   "img-src 'self' data: blob: https:",
   `connect-src 'self' ${apiOrigin} https://*.razorpay.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

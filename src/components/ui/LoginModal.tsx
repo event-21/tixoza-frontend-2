@@ -7,10 +7,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
+import { toast } from "sonner";
 import { getMe, login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
 import { ME_QUERY_KEY } from "@/lib/session";
+import { emailSchema } from "@/lib/validation";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -24,8 +26,23 @@ interface LoginModalProps {
 
 const UNVERIFIED = /verify your email/i;
 
-const errorText = (err: unknown) =>
-  err instanceof ApiError ? err.message : "Something went wrong. Please check your connection and try again.";
+/** The token endpoint's wording for a wrong email or password; it doesn't say which, and neither should we. */
+const WRONG_CREDENTIALS = /no active account|given credentials/i;
+
+const errorText = (err: unknown) => {
+  if (!(err instanceof ApiError)) return "Something went wrong. Please check your connection and try again.";
+  return WRONG_CREDENTIALS.test(err.message) ? "Incorrect email or password" : err.message;
+};
+
+/** Inline message under a field; `id` is the input's id. */
+function FieldError({ id, errors }: { id: string; errors: Record<string, string> }) {
+  if (!errors[id]) return null;
+  return (
+    <p id={`${id}-error`} className="text-[11px] leading-4 text-red-600">
+      {errors[id]}
+    </p>
+  );
+}
 
 /** Success screen shown instead of the form, e.g. "check your inbox". */
 interface Notice {
@@ -58,6 +75,8 @@ export function LoginModal({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** By input id */
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /** Login was refused because the email isn't verified yet */
   const [needsVerification, setNeedsVerification] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -74,6 +93,7 @@ export function LoginModal({
   // The next opening starts clean; the typed email is kept for convenience.
   const close = useCallback(() => {
     setError(null);
+    setFieldErrors({});
     setNotice(null);
     setNeedsVerification(false);
     setResent(false);
@@ -102,18 +122,36 @@ export function LoginModal({
   const switchMode = (next: Mode) => {
     setMode(next);
     setError(null);
+    setFieldErrors({});
     setNeedsVerification(false);
   };
+
+  const validateFields = () => {
+    const errors: Record<string, string> = {};
+    if (!email.trim()) errors["auth-email"] = "Enter your email";
+    else if (!emailSchema.safeParse(email).success) errors["auth-email"] = "Enter a valid email address";
+    if (mode === "login" && !password) errors["auth-password"] = "Enter your password";
+    if (mode === "signup") {
+      if (!fullName.trim()) errors["auth-name"] = "Enter your full name";
+      if (phone.trim() && !/^[0-9+ ]{7,15}$/.test(phone.trim())) errors["auth-phone"] = "Enter a valid phone number";
+      if (password.length < 8) errors["auth-password"] = "Use at least 8 characters";
+      if (password !== confirmPassword) errors["auth-confirm"] = "Passwords do not match";
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const invalidProps = (id: string) => ({
+    "aria-invalid": !!fieldErrors[id],
+    "aria-describedby": fieldErrors[id] ? `${id}-error` : undefined,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setNeedsVerification(false);
 
-    if (mode === "signup" && password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
+    if (!validateFields()) return;
 
     setBusy(true);
     try {
@@ -129,6 +167,7 @@ export function LoginModal({
         const me = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: getMe }).catch(() => null);
         onSuccess?.();
         close();
+        toast.success("Logged in successfully");
         if (isOrganizer(me)) router.push(ORGANIZER_DASHBOARD);
       } else if (mode === "signup") {
         await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim() });
@@ -263,7 +302,16 @@ export function LoginModal({
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4" aria-busy={busy}>
+          <form
+            onSubmit={handleSubmit}
+            onChange={(e) => {
+              const { id } = e.target;
+              if (fieldErrors[id]) setFieldErrors(Object.fromEntries(Object.entries(fieldErrors).filter(([key]) => key !== id)));
+            }}
+            noValidate
+            className="space-y-3.5 sm:space-y-4"
+            aria-busy={busy}
+          >
 
             {isSignup ? (
               /* ================== SIGNUP / REGISTER FIELDS ================== */
@@ -279,6 +327,7 @@ export function LoginModal({
                         id="auth-name"
                         type="text"
                         required
+                        {...invalidProps("auth-name")}
                         autoComplete="name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
@@ -286,6 +335,7 @@ export function LoginModal({
                         className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
                       />
                     </div>
+                    <FieldError id="auth-name" errors={fieldErrors} />
                   </div>
 
                   <div className="space-y-1 text-left">
@@ -297,6 +347,7 @@ export function LoginModal({
                         id="auth-email"
                         type="email"
                         required
+                        {...invalidProps("auth-email")}
                         autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -304,6 +355,7 @@ export function LoginModal({
                         className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
                       />
                     </div>
+                    <FieldError id="auth-email" errors={fieldErrors} />
                   </div>
                 </div>
 
@@ -318,13 +370,14 @@ export function LoginModal({
                       type="tel"
                       autoComplete="tel"
                       inputMode="tel"
-                      pattern="[0-9+ ]{7,15}"
+                      {...invalidProps("auth-phone")}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="Enter your phone number"
                       className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
                     />
                   </div>
+                  <FieldError id="auth-phone" errors={fieldErrors} />
                 </div>
 
                 {/* Row 3: Password & Confirm Password (2 columns on sm+) */}
@@ -339,6 +392,7 @@ export function LoginModal({
                         type={showPassword ? "text" : "password"}
                         required
                         minLength={8}
+                        {...invalidProps("auth-password")}
                         autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -358,6 +412,7 @@ export function LoginModal({
                         )}
                       </button>
                     </div>
+                    <FieldError id="auth-password" errors={fieldErrors} />
                   </div>
 
                   <div className="space-y-1 text-left">
@@ -369,6 +424,7 @@ export function LoginModal({
                         id="auth-confirm"
                         type={showConfirmPassword ? "text" : "password"}
                         required
+                        {...invalidProps("auth-confirm")}
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
@@ -388,6 +444,7 @@ export function LoginModal({
                         )}
                       </button>
                     </div>
+                    <FieldError id="auth-confirm" errors={fieldErrors} />
                   </div>
                 </div>
               </>
@@ -404,6 +461,7 @@ export function LoginModal({
                       id="auth-email"
                       type="email"
                       required
+                      {...invalidProps("auth-email")}
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -411,6 +469,7 @@ export function LoginModal({
                       className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
                     />
                   </div>
+                  <FieldError id="auth-email" errors={fieldErrors} />
                 </div>
 
                 {!isForgot && (
@@ -425,6 +484,7 @@ export function LoginModal({
                           id="auth-password"
                           type={showPassword ? "text" : "password"}
                           required
+                          {...invalidProps("auth-password")}
                           autoComplete="current-password"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
@@ -444,6 +504,7 @@ export function LoginModal({
                           )}
                         </button>
                       </div>
+                      <FieldError id="auth-password" errors={fieldErrors} />
                     </div>
 
                     {/* Remember Me & Forgot Password */}

@@ -103,6 +103,19 @@ export function toListParams(filters: EventFilters, sort: SortKey, now = Date.no
   };
 }
 
+/**
+ * The API can't filter on end_at, so a single list could bury upcoming events behind ended ones. Splitting at today gives
+ * two lists that never overlap; the caller then puts each event in its section by end_at.
+ */
+export function splitAtToday(params: EventListParams, now = Date.now()) {
+  const today = toIso(istDay(now));
+  const { date_from: from, date_to: to } = params;
+  return {
+    fromToday: to && to <= today ? null : { ...params, date_from: from && from > today ? from : today },
+    beforeToday: from && from >= today ? null : { ...params, date_to: to && to < today ? to : today, ordering: "-start_at" as const },
+  };
+}
+
 /** Number of filters that differ from the defaults. */
 export function countActiveFilters(filters: EventFilters) {
   return (

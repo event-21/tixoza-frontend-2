@@ -2,7 +2,7 @@
 
 For the backend developer. This lists what the frontend needs changed on the API, most urgent first.
 
-**Status of the frontend:** every route in the OpenAPI export is wired, apart from the exclusions in section 8. Where an API is missing, the button is disabled and marked "Waiting for a backend API", and no fake data is shown. Admin screens were tested against stubs built from `/api/schema/`, not with a real admin account.
+**Status of the frontend:** every route in the OpenAPI export is wired, apart from the exclusions in section 9. Where an API is missing, the button is disabled and marked "Waiting for a backend API", and no fake data is shown. Admin screens were tested against stubs built from `/api/schema/`, not with a real admin account.
 
 **How this was checked:** unauthenticated GET and OPTIONS requests to `https://tixoza.com/api/`, the schema at `/api/schema/`, and the Apifox export. No login and no writes were made against production, so anything that needs a login is marked "please confirm".
 
@@ -208,7 +208,29 @@ Adding these fields avoids many requests:
 
 ---
 
-## 8. Routes the frontend deliberately doesn't call
+## 8. Added after the QA report
+
+The frontend now blocks these in the browser, but each rule must also be enforced on the server.
+
+| Area | Needed |
+|---|---|
+| Events list | `status=upcoming` and `status=past` or `end_after`/`end_before` on `public/v1/events/`, plus a total count. Trending and featured should exclude ended events. |
+| Search | `q` doesn't match organizer names. Add the organization name if organizers should be searchable. |
+| `events/meta` | `city_counts` comes back empty live, so the city popup shows no counts. Confirm the expected data. |
+| Ticket tiers | Refuse `price < 0` and `quantity < 1`. Confirm whether sale end may equal event start. |
+| Submit for review | Refuse `status=pending_approval` when an event has no `image` or no ticket tier. Confirm an image-only multipart PATCH works. |
+| Withdrawals | Refuse when `payout_status` isn't `verified`. Always return `withdrawable_balance` and `total_withdrawn`, and expose the minimum payout. |
+| Organizer profile | Validate `tax_id` (PAN or GSTIN), payout names, account number and IFSC. Existing bad rows need a data cleanup. |
+| Scanners | Return 400 on a duplicate name within an event. Existing duplicates need a cleanup decision. |
+| Organizer events list | Add `total_tickets_sold`. |
+| Attendee notifications | `GET accounts/me/notifications/`, `POST .../{id}/read/`, `POST .../read-all/` |
+| Account deletion | Delete route with a confirmation step. The fake flow was removed and Settings links to `/help`. |
+| Account status | `is_active` on `UserProfile` |
+| Coordinates | Live events have null `latitude`/`longitude`, so no map shows. Code Summit's stored address also has a pincode that doesn't match Indore. |
+
+---
+
+## 9. Routes the frontend deliberately doesn't call
 
 | Route | Reason |
 |---|---|

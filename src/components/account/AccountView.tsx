@@ -11,27 +11,20 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
-  CircleCheck,
-  FileX2,
   Heart,
   IdCard,
-  Landmark,
   Laptop,
-  Mail,
   MapPin,
-  MessageSquareText,
   Pencil,
   QrCode,
   ReceiptText,
   RectangleEllipsis,
   RotateCcwKey,
   Settings,
-  ShieldCheck,
   ShieldHalf,
   Smartphone,
   TabletSmartphone,
   Ticket,
-  TriangleAlert,
   Wallet,
   AlarmClock,
 } from "lucide-react";
@@ -43,7 +36,7 @@ import { sessionToDevice } from "@/lib/api/attendeeAdapters";
 import { ApiError } from "@/lib/api/client";
 import { useRevokeOtherSessions, useRevokeSession, useSessions } from "@/lib/attendeeQueries";
 import { ME_QUERY_KEY } from "@/lib/session";
-import { ChangePasswordDialog, DeleteAccountDialog, EditProfileDialog, GateProtocolDialog, type Profile } from "./AccountDialogs";
+import { ChangePasswordDialog, EditProfileDialog, type Profile } from "./AccountDialogs";
 
 const ist = (opts: Intl.DateTimeFormatOptions) => (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", ...opts }).format(new Date(iso));
@@ -60,10 +53,10 @@ const SECTIONS = [
   { id: "alerts", label: "Alert Preferences", icon: BellRing },
   { id: "security", label: "Security & Login", icon: ShieldHalf },
 ] as const;
-type SectionId = (typeof SECTIONS)[number]["id"] | "delete";
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 /** Sections hidden for now (with their menu links). Remove an id to show it again. */
-const HIDDEN_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(["alerts", "delete"]);
+const HIDDEN_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(["alerts"]);
 const isShown = (id: SectionId) => !HIDDEN_SECTIONS.has(id);
 const MENU_SECTIONS = SECTIONS.filter((s) => isShown(s.id));
 
@@ -94,7 +87,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
   const revokeOthers = useRevokeOtherSessions();
   const sessions = sessionsQuery.data?.map((s) => sessionToDevice(s)) ?? [];
   const [active, setActive] = useState<SectionId>("personal");
-  const [dialog, setDialog] = useState<"edit" | "password" | "delete" | "protocol" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "password" | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   const initials = profile.name
@@ -106,7 +99,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
 
   // Highlight the menu entry for the section currently in view.
   useEffect(() => {
-    const els = [...MENU_SECTIONS.map((s) => s.id), "delete"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const els = MENU_SECTIONS.map((s) => s.id).map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
@@ -157,12 +150,12 @@ export function AccountView({ user, summary }: AccountViewProps) {
             </span>
           </div>
           <p className="mt-[7px] text-sm leading-5 text-slate-600">
-            Manage your verified credentials, stadium entry wristbands, connected devices, and live event alerts.
+            Manage your personal details, tickets, and signed-in devices.
           </p>
         </div>
         <span className="flex h-[30px] w-fit shrink-0 items-center gap-2 rounded-full bg-[#FFF0F4] px-4 text-xs font-semibold text-brand-accent">
-          <BadgeCheck className="size-4" aria-hidden="true" />
-          {user.is_email_verified ? "Verified Account" : "Email not verified"}
+          {user.is_email_verified && <BadgeCheck className="size-4" aria-hidden="true" />}
+          {user.is_email_verified ? "Email Verified" : "Email not verified"}
         </span>
       </div>
 
@@ -173,9 +166,11 @@ export function AccountView({ user, summary }: AccountViewProps) {
           <section aria-label="Profile summary" className={`${card} px-4 sm:px-6 pt-6 pb-6 text-center`}>
             <div className="relative mx-auto size-20">
               <span className="grid size-20 place-items-center rounded-full bg-[#C64251] text-[26px] font-semibold text-white">{initials}</span>
-              <span className="absolute -right-0.5 bottom-0.5 grid size-[22px] place-items-center rounded-full border-2 border-white bg-green-500 text-white">
-                <Check className="size-3 stroke-[3]" aria-label="Verified" />
-              </span>
+              {user.is_email_verified && (
+                <span className="absolute -right-0.5 bottom-0.5 grid size-[22px] place-items-center rounded-full border-2 border-white bg-green-500 text-white">
+                  <Check className="size-3 stroke-[3]" aria-label="Email verified" />
+                </span>
+              )}
             </div>
             <p className="mt-[11px] text-lg font-semibold leading-6 text-slate-900">{profile.name}</p>
             <span className="mx-auto mt-1.5 flex h-[18px] w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[10px] font-medium text-brand-deep">
@@ -250,38 +245,8 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 </li>
               ))}
             </ul>
-            {isShown("delete") && (
-              <>
-                <div className="mx-3 mt-[9px] border-t border-slate-100" />
-                <button
-                  type="button"
-                  onClick={() => jump("delete")}
-                  className="mt-1.5 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
-                >
-                  <FileX2 className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="flex-1">Delete Account</span>
-                  <ArrowRight className="size-4 text-brand-accent" aria-hidden="true" />
-                </button>
-              </>
-            )}
           </nav>
 
-          <section aria-labelledby="stadium-title" className="rounded-2xl bg-[#FFF2F2] px-[13px] pt-[13px] pb-2.5">
-            <h2 id="stadium-title" className="flex items-center gap-2 text-base font-semibold leading-6 text-brand-accent">
-              <Landmark className="size-[18px]" aria-hidden="true" />
-              Narendra Modi Stadium Pass
-            </h2>
-            <p className="mt-[9px] text-xs leading-[17.5px] text-slate-600">
-              Next entry scan scheduled for Ahmedabad T20 Showdown. E-pass auto-syncs with your phone wallet 4 hours prior to toss.
-            </p>
-            <button
-              type="button"
-              onClick={() => setDialog("protocol")}
-              className="mt-[11px] text-[10px] font-semibold leading-3 text-brand-accent hover:text-brand-deep cursor-pointer"
-            >
-              Read Stadium Gate Protocol →
-            </button>
-          </section>
         </aside>
 
         {/* Right column */}
@@ -291,52 +256,35 @@ export function AccountView({ user, summary }: AccountViewProps) {
               <div className="min-w-0">
                 <h2 id="personal-title" className={heading}>
                   <IdCard className="size-5 text-brand-accent" aria-hidden="true" />
-                  Personal Identification
+                  Personal Details
                 </h2>
-                <p className={sub}>Verified records used for stadium entry wristbands, festival box-office pickups, and QR e-tickets.</p>
+                <p className={sub}>The contact details on your TixOza account.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setDialog("edit")}
                 className="shrink-0 text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
               >
-                Request Change
+                Edit Details
               </button>
             </div>
             <div className="mt-2 border-t border-slate-100" />
             <div className="mt-[25px] grid gap-3 sm:grid-cols-2 xl:grid-cols-3 xl:gap-4">
               <IdentityCard
-                label="Legal Name"
+                label="Full Name"
                 value={profile.name}
-                corner={<ShieldCheck className="size-4 text-brand-accent" aria-label="Protected" />}
-                meta={
-                  <>
-                    <CircleCheck className="size-3.5 text-emerald-600" aria-hidden="true" />
-                    Matches Govt Photo ID
-                  </>
-                }
               />
               <IdentityCard
                 label="Email Address"
                 value={profile.email}
                 corner={user.is_email_verified ? <VerifiedPill /> : undefined}
-                meta={
-                  <>
-                    <Mail className="size-3.5 text-emerald-600" aria-hidden="true" />
-                    Primary Ticket Destination
-                  </>
-                }
+                meta={user.is_email_verified ? undefined : "Not verified yet"}
               />
               <IdentityCard
                 label="Contact Phone"
                 value={phone}
                 corner={user.is_phone_verified ? <VerifiedPill /> : undefined}
-                meta={
-                  <>
-                    <MessageSquareText className="size-3.5 text-emerald-600" aria-hidden="true" />
-                    SMS &amp; WhatsApp Fast Pass
-                  </>
-                }
+                meta={user.phone && !user.is_phone_verified ? "Not verified yet" : undefined}
               />
             </div>
           </section>
@@ -344,15 +292,15 @@ export function AccountView({ user, summary }: AccountViewProps) {
           <section id="records" aria-labelledby="records-title" className={sectionCard}>
             <h2 id="records-title" className={heading}>
               <Archive className="size-5 text-brand-accent" aria-hidden="true" />
-              Ticketing &amp; Commercial Records
+              Ticketing &amp; Orders
             </h2>
-            <p className={sub}>Active festival wristbands, saved artist tours, transaction history, and official GST invoices.</p>
+            <p className={sub}>Your tickets, saved events, and order history.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 xl:gap-4">
               <RecordCard
                 icon={Ticket}
                 pill={<span className="rounded-full bg-brand-accent px-2 py-0.5 text-[10px] leading-3 font-medium text-white">{summary.activeTickets} Active</span>}
                 title="My Tickets"
-                text="View upcoming passes, download QR tickets, and check venue entry gates and parking slots."
+                text="View your upcoming passes and download QR tickets."
                 href="/tickets"
                 cta="View All Tickets"
               />
@@ -360,7 +308,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 icon={Heart}
                 pill={<span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 text-slate-700">{summary.savedEvents} Saved</span>}
                 title="Saved Events"
-                text="Curated shortlist of concerts, live comedy tours, and weekend food festivals in Ahmedabad."
+                text="The events you bookmarked to come back to later."
                 href="/saved"
                 cta="View Saved Events"
               />
@@ -368,7 +316,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 icon={Wallet}
                 pill={<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] leading-3 font-medium text-emerald-700">Razorpay Secured</span>}
                 title="Orders & Invoices"
-                text="Saved payment methods (UPI, Cards), billing addresses, and downloadable GST tax invoices."
+                text="Your payments, refunds, and downloadable receipts."
                 href="/account/orders"
                 cta="Manage Payments"
               />
@@ -538,38 +486,6 @@ export function AccountView({ user, summary }: AccountViewProps) {
             </ul>
           </section>
 
-          {isShown("delete") && (
-          <section
-            id="delete"
-            aria-labelledby="delete-title"
-            className="scroll-mt-24 flex flex-col gap-4 rounded-2xl border border-rose-100 bg-[#FFF2F2] px-4 py-6 sm:flex-row sm:items-center sm:px-6 sm:py-9"
-          >
-            <div className="flex flex-1 gap-3 sm:gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-red-700">
-                <TriangleAlert className="size-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 id="delete-title" className="text-lg font-semibold leading-6 text-red-700">
-                  Delete Account
-                </h2>
-                <p className="mt-0.5 max-w-[440px] text-xs leading-[14.5px] text-slate-600">
-                  Permanently delete your TixOZA account, saved passes, and booking history. Once deleted, this action cannot be undone and any
-                  active tickets will be invalidated without a refund.
-                </p>
-                <p className="mt-[7px] text-xs font-semibold leading-4 text-slate-600">
-                  Requires 2-step OTP confirmation sent to your registered mobile number ({phone}).
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setDialog("delete")}
-              className="h-[34px] shrink-0 rounded-full bg-red-700 px-[15px] text-xs font-semibold text-white transition hover:bg-red-800 active:scale-[0.98] cursor-pointer"
-            >
-              Delete Account
-            </button>
-          </section>
-          )}
         </div>
       </div>
 
@@ -601,8 +517,6 @@ export function AccountView({ user, summary }: AccountViewProps) {
           queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
         }}
       />
-      <DeleteAccountDialog open={dialog === "delete"} phone={phone} onClose={() => setDialog(null)} />
-      <GateProtocolDialog open={dialog === "protocol"} onClose={() => setDialog(null)} />
     </div>
   );
 }
@@ -611,7 +525,7 @@ function VerifiedPill() {
   return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] leading-3 font-semibold text-emerald-700">Verified</span>;
 }
 
-function IdentityCard({ label, value, corner, meta }: { label: string; value: string; corner: React.ReactNode; meta: React.ReactNode }) {
+function IdentityCard({ label, value, corner, meta }: { label: string; value: string; corner?: React.ReactNode; meta?: string }) {
   return (
     <div className="min-w-0 rounded-xl bg-[#FFF2F2] px-4 pt-[17px] pb-4 sm:h-[93px]">
       <div className="flex items-center justify-between gap-2">
@@ -621,7 +535,7 @@ function IdentityCard({ label, value, corner, meta }: { label: string; value: st
       <p className="mt-0.5 truncate text-base font-semibold leading-6 text-slate-900" title={value}>
         {value}
       </p>
-      <p className="mt-1 flex items-center gap-1.5 text-xs leading-4 text-slate-600">{meta}</p>
+      {meta && <p className="mt-1 text-xs leading-4 text-slate-600">{meta}</p>}
     </div>
   );
 }

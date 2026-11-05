@@ -177,7 +177,7 @@ function Queue() {
 
       {/* KPIs */}
       <section className="mt-[26px] grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Review metrics">
-        <Kpi label="Pending Review" value={queue.data?.length ?? "—"} unit="events" icon={ClipboardClock} iconCls="text-[#6B0F2A]" pillCls="bg-[#FFDADC] text-[#640023]" dotCls="bg-[#640023]">
+        <Kpi label="Pending Review" value={queue.data?.length ?? "—"} unit={queue.data?.length === 1 ? "event" : "events"} icon={ClipboardClock} iconCls="text-[#6B0F2A]" pillCls="bg-[#FFDADC] text-[#640023]" dotCls="bg-[#640023]">
           Action Required
         </Kpi>
         <Kpi label="Changes Requested" value="—" unit="submissions" icon={FilePenLine} iconCls="text-[#B45309]" pillCls="bg-amber-50 text-[#92400E]" dotCls="bg-amber-500">
@@ -222,7 +222,7 @@ function Queue() {
         </button>
         <p className={`flex items-center gap-2 text-[11px] font-medium xl:ml-auto xl:pr-1 ${NAVY}`} aria-live="polite">
           <span className="size-1.5 rounded-full bg-[#6B0F2A]" />
-          Showing {range} of {total} submissions
+          Showing {range} of {total} {total === 1 ? "submission" : "submissions"}
         </p>
       </section>
 
@@ -296,7 +296,7 @@ function Queue() {
         </DataState>
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 xl:h-[50px] xl:py-0">
           <p className={`text-[13px] ${GREY}`}>
-            Showing {range} of {total} queue submissions
+            Showing {range} of {total} queue {total === 1 ? "submission" : "submissions"}
           </p>
           <nav aria-label="Pagination" className="flex items-center gap-1 text-xs font-medium">
             <button type="button" disabled={current === 1} onClick={() => setPage(current - 1)} className={`px-2 ${current === 1 ? "text-zinc-400" : `${NAVY} cursor-pointer`}`}>

@@ -13,7 +13,6 @@ import {
   Heart,
   Settings,
   LogOut,
-  X,
   CircleUserRound,
   ReceiptText,
   Bell,
@@ -22,11 +21,13 @@ import {
 import { LoginModal } from "@/components/ui/LoginModal";
 import { isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
 import { CitySelectModal } from "@/components/ui/CitySelectModal";
+import { HeaderSearch } from "@/components/layouts/HeaderSearch";
 import { useOrders, useSavedEvents } from "@/lib/attendeeQueries";
 import { useQueryClient } from "@tanstack/react-query";
 import { logout } from "@/lib/api/auth";
 import { useCurrentUser, useSignedIn } from "@/lib/session";
 import { onLoginRequest } from "@/lib/loginPrompt";
+import { ALL_CITIES, useSelectedCity } from "@/lib/selectedCity";
 
 interface WebsiteNavbarProps {
   initialLoggedIn?: boolean;
@@ -37,7 +38,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   const router = useRouter();
   const signedIn = useSignedIn();
   const isLoggedIn = signedIn || initialLoggedIn;
-  const [selectedCity, setSelectedCity] = useState("Ahmedabad");
+  const [selectedCity, setSelectedCity] = useSelectedCity();
   const [isCityModalOpen, setIsCityModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -53,7 +54,6 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
       }),
     [],
   );
-  const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -73,17 +73,6 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
     email: me?.email ?? "",
     organizer: isOrganizer(me),
   };
-
-  const cities = [
-    "Ahmedabad",
-    "Mumbai",
-    "Delhi NCR",
-    "Bengaluru",
-    "Pune",
-    "Hyderabad",
-    "Kolkata",
-    "Jaipur",
-  ];
 
   return (
     <>
@@ -128,7 +117,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#c73f50]/40 text-xs font-semibold text-slate-900 shadow-2xs active:scale-95 transition-all cursor-pointer"
             >
               <MapPin className="w-3.5 h-3.5 text-[#c73f50] stroke-[2.2]" />
-              <span className="max-w-[85px] truncate">{selectedCity}</span>
+              <span className="max-w-[85px] truncate">{selectedCity ?? ALL_CITIES}</span>
               <ChevronDown className="w-3 h-3 text-[#c73f50]" />
             </button>
 
@@ -151,26 +140,11 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
         {/* Expandable Full-Width Mobile Search Bar */}
         {isMobileSearchOpen && (
           <div className="w-full mt-2.5 pt-2 border-t border-rose-200/60 animate-slideDown">
-            <div className="w-full h-9 bg-white rounded-full border border-[#c73f50] flex items-center px-3.5 shadow-2xs focus-within:ring-1 focus-within:ring-[#c73f50]/30 transition-all">
-              <Search className="w-4 h-4 text-[#c73f50] mr-2 shrink-0" />
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for movies, events, plays & activities..."
-                className="w-full bg-transparent text-xs text-neutral-900 placeholder-neutral-500 outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="text-neutral-400 hover:text-neutral-600 p-1"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+            <HeaderSearch
+              autoFocus
+              className="w-full h-9 bg-white rounded-full border border-[#c73f50] flex items-center px-3.5 shadow-2xs focus-within:ring-1 focus-within:ring-[#c73f50]/30 transition-all"
+              inputClassName="text-xs text-neutral-900 placeholder-neutral-500"
+            />
           </div>
         )}
 
@@ -211,7 +185,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 <MapPin className="size-6 shrink-0 text-brand-accent stroke-[1.8]" />
               </span>
               <span className="whitespace-nowrap [font-family:'Roboto',Helvetica] text-base font-normal leading-[normal] tracking-[0] text-black">
-                {selectedCity}
+                {selectedCity ?? ALL_CITIES}
               </span>
               <span className="ml-0.5 flex size-5 items-center justify-center shrink-0" aria-hidden="true">
                 <ChevronDown className="size-5 text-brand-accent" />
@@ -219,16 +193,10 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
             </button>
 
             {/* 3. Search Bar */}
-            <div className="h-9 w-[237px] rounded-full border border-brand-accent bg-white flex items-center pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-brand-accent/25 transition-shadow shrink-0">
-              <Search className="size-4 text-neutral-500 mr-2.5 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for events, venues, artists.."
-                className="w-full bg-transparent [font-family:'Roboto',Helvetica] text-xs font-normal text-neutral-800 placeholder-neutral-500 outline-none"
-              />
-            </div>
+            <HeaderSearch
+              className="h-9 w-[237px] rounded-full border border-brand-accent bg-white flex items-center pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-brand-accent/25 transition-shadow shrink-0"
+              inputClassName="[font-family:'Roboto',Helvetica] text-xs font-normal text-neutral-800 placeholder-neutral-500"
+            />
           </div>
 
           {/* Center Group: Navigation Links */}

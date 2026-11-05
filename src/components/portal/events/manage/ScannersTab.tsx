@@ -65,6 +65,8 @@ export function ScannersTab({ eventId }: { eventId: string }) {
     e.preventDefault();
     const result = validate(scannerSchema, { name });
     if (!result.ok) return setError(result.errors.name ?? "Enter a name");
+    const key = result.data.name.toLowerCase();
+    if (rows.some((s) => s.name.trim().toLowerCase() === key)) return setError(`This event already has a scanner called “${result.data.name}”`);
     setError("");
     create.mutate(result.data, {
       onSuccess: (scanner) => {
@@ -84,7 +86,15 @@ export function ScannersTab({ eventId }: { eventId: string }) {
       <Panel title="Add a gate scanner">
         <form onSubmit={submit} className="flex flex-wrap items-start gap-3 p-5">
           <Field label="Scanner name" className="min-w-0 flex-1 basis-60">
-            <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Gate B" />
+            <TextInput
+              value={name}
+              aria-invalid={!!error}
+              onChange={(e) => {
+                setName(e.target.value);
+                setError("");
+              }}
+              placeholder="e.g. Gate B"
+            />
             {error && (
               <span role="alert" className="mt-1 block text-[11px] font-medium text-[#BA1A1A]">
                 {error}

@@ -183,7 +183,7 @@ function Detail({ event }: { event: EventDetailData }) {
           <p className={`mt-3 ${SUB}`}>No attachments.</p>
         )}
         <div className="mt-3.5">
-          <BackendNotice>Compliance documents and the review checklist aren&apos;t in the API yet, so there is nothing to verify here.</BackendNotice>
+          <BackendNotice>Compliance documents and the review checklist aren&apos;t available yet, so there is nothing to verify here.</BackendNotice>
         </div>
       </section>
 

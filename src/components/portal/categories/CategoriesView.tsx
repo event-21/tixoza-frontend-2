@@ -41,7 +41,7 @@ function Categories() {
       </section>
 
       <div className="mt-4">
-        <BackendNotice>Categories are free text on each event for now, so this list is read-only. Adding, editing and removing categories needs a backend API.</BackendNotice>
+        <BackendNotice>Categories are set on each event for now, so this list is read-only. Adding, editing and removing them is coming soon.</BackendNotice>
       </div>
 
       {/* Filters */}

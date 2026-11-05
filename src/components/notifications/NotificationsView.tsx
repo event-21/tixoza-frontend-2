@@ -4,12 +4,10 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   BellRing,
   CheckCheck,
   ChevronRight,
   Clock,
-  Download,
   IndianRupee,
   LockKeyhole,
   ReceiptText,
@@ -18,7 +16,6 @@ import {
 } from "lucide-react";
 import type { AppNotification, NotificationKind } from "@/data/notifications";
 import { formatTime } from "@/data/eventDetails";
-import { downloadCreditNotePdf } from "@/lib/ticketPdf";
 
 type Filter = "all" | "unread";
 
@@ -61,37 +58,13 @@ function iconStyle(n: AppNotification) {
   return "bg-[#FFF1F2] text-[#6C6C6C]";
 }
 
-/** The design's invoice notification belongs to order TX-89241 (2 × ₹599, UPI). */
-const downloadInvoice = (userName: string) =>
-  downloadCreditNotePdf({
-    kind: "invoice",
-    noteNo: "INV-2026-89241",
-    bookingId: "TX-89241",
-    eventTitle: "Ahmedabad Indie Nights 2026",
-    attendeeName: userName,
-    tierName: "2 Tickets (Phase 2 General Admission)",
-    amount: 1198,
-    refundTo: "UPI (GPay ****9876)",
-    reference: "Booked 12 Oct 2026, 4:15 PM",
-  });
-
 const Dot = () => (
   <span className="text-[#6C6C6C]" aria-hidden="true">
     •
   </span>
 );
 
-function NotificationRow({
-  n,
-  today,
-  userName,
-  onRead,
-}: {
-  n: AppNotification;
-  today: boolean;
-  userName: string;
-  onRead: (id: string) => void;
-}) {
+function NotificationRow({ n, today, onRead }: { n: AppNotification; today: boolean; onRead: (id: string) => void }) {
   const Icon = ICONS[n.kind];
   const link = n.link;
   const linkCls = "flex items-center gap-0.5 font-medium text-brand-accent transition hover:text-brand-deep";
@@ -122,17 +95,10 @@ function NotificationRow({
             {link && (
               <>
                 <Dot />
-                {link.download ? (
-                  <button type="button" onClick={() => downloadInvoice(userName)} className={`${linkCls} cursor-pointer`}>
-                    <Download className="size-3" aria-hidden="true" />
-                    {link.label}
-                  </button>
-                ) : (
-                  <Link href={link.href ?? "#"} className={linkCls}>
-                    {link.label}
-                    <ArrowRight className="size-3" aria-hidden="true" />
-                  </Link>
-                )}
+                <Link href={link.href} className={linkCls}>
+                  {link.label}
+                  <ArrowRight className="size-3" aria-hidden="true" />
+                </Link>
               </>
             )}
           </p>
@@ -142,19 +108,7 @@ function NotificationRow({
   );
 }
 
-function Group({
-  label,
-  items,
-  today,
-  userName,
-  onRead,
-}: {
-  label: string;
-  items: AppNotification[];
-  today: boolean;
-  userName: string;
-  onRead: (id: string) => void;
-}) {
+function Group({ label, items, today, onRead }: { label: string; items: AppNotification[]; today: boolean; onRead: (id: string) => void }) {
   if (!items.length) return null;
   return (
     <section aria-label={label}>
@@ -169,23 +123,14 @@ function Group({
       </div>
       <ul>
         {items.map((n) => (
-          <NotificationRow key={n.id} n={n} today={today} userName={userName} onRead={onRead} />
+          <NotificationRow key={n.id} n={n} today={today} onRead={onRead} />
         ))}
       </ul>
     </section>
   );
 }
 
-export function NotificationsView({
-  notifications,
-  userName,
-  userRef,
-}: {
-  notifications: AppNotification[];
-  userName: string;
-  /** Short account reference for the footer line */
-  userRef: string;
-}) {
+export function NotificationsView({ notifications }: { notifications: AppNotification[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
 
@@ -260,19 +205,9 @@ export function NotificationsView({
       {/* Heading + filter */}
       <div className="mt-8 flex flex-col gap-5 sm:mt-[41px] lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="flex h-[18px] items-center rounded-full bg-[#FFD9DC] px-2 text-[10px] font-bold uppercase leading-3 tracking-[0.04em] text-[#3B0613]">
-              Live Feed
-            </span>
-            <span className="size-1 rounded-full bg-[#E6BFC3]" aria-hidden="true" />
-            <span className="flex items-center gap-1 text-[10px] leading-3 text-[#6C6C6C]">
-              <span className="size-1.5 rounded-full bg-[#AE0000]" aria-hidden="true" />
-              Syncing live from Ahmedabad Box Office
-            </span>
-          </div>
-          <h1 className="mt-2.5 text-[30px] font-bold leading-10 tracking-[-0.02em] text-black sm:text-4xl">Notifications</h1>
+          <h1 className="text-[30px] font-bold leading-10 tracking-[-0.02em] text-black sm:text-4xl">Notifications</h1>
           <p className="mt-1.5 max-w-[610px] text-sm leading-[23px] text-[#6C6C6C]">
-            Stay updated with your ticket bookings, gate access alerts, venue updates, and payment receipts across Ahmedabad.
+            Updates about your ticket bookings, events, and payments.
           </p>
         </div>
 
@@ -295,28 +230,21 @@ export function NotificationsView({
 
       {/* Feed */}
       <div className="mt-8 overflow-hidden rounded-sm border-t border-[#FFF8F8] bg-white shadow-[0_1px_4px_rgba(15,23,42,0.05)] lg:mt-12">
-        <Group label="Today" items={todayItems} today userName={userName} onRead={markRead} />
-        <Group label="Earlier" items={earlierItems} today={false} userName={userName} onRead={markRead} />
+        <Group label="Today" items={todayItems} today onRead={markRead} />
+        <Group label="Earlier" items={earlierItems} today={false} onRead={markRead} />
         {!shown.length && (
           <div className="flex flex-col items-center px-6 py-14 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-[#FFF1F2] text-brand-accent">
               <CheckCheck className="size-6" aria-hidden="true" />
             </span>
-            <p className="mt-4 text-base font-semibold text-black">You&apos;re all caught up</p>
-            <p className="mt-1 text-sm text-[#6C6C6C]">No unread notifications right now.</p>
+            <p className="mt-4 text-base font-semibold text-black">{items.length ? "You're all caught up" : "No notifications yet"}</p>
+            <p className="mt-1 max-w-sm text-sm text-[#6C6C6C]">
+              {items.length ? "No unread notifications right now." : "Your bookings and payments are always up to date in My Tickets and Orders / Payments."}
+            </p>
           </div>
         )}
       </div>
 
-      <div className="mt-10 flex flex-col gap-1.5 rounded-xl bg-[#FFF1F2] px-4 py-3 text-[10px] leading-3 sm:mt-[60px] sm:min-h-[38px] sm:flex-row sm:items-center sm:justify-between sm:py-0">
-        <p className="flex items-start gap-1.5 text-[#6C6C6C] sm:items-center">
-          <BadgeCheck className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
-          You are all caught up on older event notifications. Notifications older than 90 days are automatically archived.
-        </p>
-        <p className="pl-5 text-black sm:pl-0">
-          User: {userName} (#{userRef})
-        </p>
-      </div>
     </div>
   );
 }

@@ -49,6 +49,7 @@ export const reasonSchema = text("Reason", 500, 5);
 export const uuidSchema = z.uuid("Invalid id");
 const moneySchema = z.coerce.number("Enter a valid amount").min(0, "Amount can't be negative").max(10_000_000, "Amount is too large").multipleOf(0.01, "Use at most 2 decimals");
 const isoDate = (label: string) => z.string().trim().refine((v) => !Number.isNaN(Date.parse(v)), `${label} isn't a valid date`);
+const lettered = (label: string) => text(label, 120, 3).refine((v) => /\p{L}/u.test(v), `${label} must contain letters`);
 const coordinate = (label: string, limit: number) =>
   z.string().trim().regex(/^-?\d{1,3}(\.\d{1,6})?$/, `${label} takes up to 6 decimals`).refine((v) => Math.abs(Number(v)) <= limit, `${label} is out of range`);
 
@@ -56,12 +57,15 @@ const coordinate = (label: string, limit: number) =>
 /* Accounts                                                             */
 /* ------------------------------------------------------------------ */
 
+/** Letters from any script, spaces, hyphens and dots, e.g. "Vallabh Vidyanagar", "St. Thomas Mount", "Navi-Mumbai". */
+export const citySchema = z.string().trim().max(100, "City is too long").regex(/^\p{L}[\p{L}\p{M} .-]*$/u, "Use letters, spaces, hyphens or dots only");
+
 export const profileUpdateSchema = z.object({
   name: text("Name", 150).optional(),
   email: emailSchema.optional(),
   phone: phoneSchema.nullable().optional(),
   dob: z.iso.date("Enter a valid date").nullable().optional(),
-  city: z.string().trim().max(100).nullable().optional(),
+  city: citySchema.nullable().optional(),
   timezone: z.string().trim().max(64).nullable().optional(),
 });
 
@@ -77,12 +81,17 @@ export const onboardSchema = z.object({ organization_name: text("Organization na
 
 export const payoutAccountSchema = z.object({
   account_type: z.literal("bank_account"),
-  account_holder_name: text("Account holder name", 120, 2),
-  bank_name: text("Bank name", 120, 2),
+  account_holder_name: lettered("Account holder name"),
+  bank_name: lettered("Bank name"),
   account_number: z.string().trim().regex(/^\d{9,18}$/, "Account number must be 9 to 18 digits"),
   ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC, e.g. SBIN0002181"),
-  branch_name: text("Branch name", 120),
+  branch_name: lettered("Branch name"),
 });
+
+const PAN = /^[A-Z]{5}\d{4}[A-Z]$/;
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+/** Empty is allowed: it clears the field. */
+const taxIdSchema = z.string().trim().toUpperCase().refine((v) => !v || PAN.test(v) || GSTIN.test(v), "Enter a valid PAN (ABCDE1234F) or GSTIN (22ABCDE1234F1Z5)");
 
 export const orgUpdateSchema = z
   .object({
@@ -92,7 +101,7 @@ export const orgUpdateSchema = z
     address: text("Address", 300),
     city: text("City", 100),
     country: text("Country", 100),
-    tax_id: z.string().trim().max(32),
+    tax_id: taxIdSchema,
     payout_account: payoutAccountSchema,
   })
   .partial();
@@ -143,8 +152,8 @@ export type EventInput = z.input<typeof eventCreateSchema>;
 const ticketFields = z.object({
   name: text("Ticket name", 120),
   description: z.string().trim().max(500, "Description is too long (max 500)").optional(),
-  price: moneySchema,
-  quantity: z.coerce.number("Enter a quantity").int("Quantity must be a whole number").min(0, "Quantity can't be negative").max(1_000_000),
+  price: z.coerce.number("Enter a valid price").min(0, "Price can't be negative").max(10_000_000, "Price is too large").multipleOf(0.01, "Use at most 2 decimals"),
+  quantity: z.coerce.number("Enter a quantity").int("Quantity must be a whole number").min(0, "Quantity can't be negative").max(1_000_000, "Quantity is too large"),
   is_active: z.boolean().optional(),
   sales_start: isoDate("Sales start").optional(),
   sales_end: isoDate("Sales end").optional(),
@@ -153,7 +162,8 @@ const ticketFields = z.object({
 const salesWindow = (v: { sales_start?: string; sales_end?: string }) => !v.sales_start || !v.sales_end || Date.parse(v.sales_end) > Date.parse(v.sales_start);
 const SALES_WINDOW = { path: ["sales_end"], message: "Sales end must be after sales start" };
 
-export const ticketCreateSchema = ticketFields.refine(salesWindow, SALES_WINDOW);
+/** An existing tier may be sold down to 0, but a new one needs tickets to sell. */
+export const ticketCreateSchema = ticketFields.refine((v) => v.quantity >= 1, { path: ["quantity"], message: "Quantity must be at least 1" }).refine(salesWindow, SALES_WINDOW);
 export const ticketUpdateSchema = ticketFields.partial().refine(salesWindow, SALES_WINDOW);
 export type TicketInput = z.input<typeof ticketCreateSchema>;
 

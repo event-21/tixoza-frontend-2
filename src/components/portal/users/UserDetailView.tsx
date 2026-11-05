@@ -93,17 +93,17 @@ export function UserDetailView({ id }: { id: string }) {
 
         <div className="min-w-0 space-y-4">
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="User summary">
-            <Stat label="Total Bookings" value={count(user.bookings)} note={user.bookings === null ? "Not in the API yet" : "All time"} tone={user.bookings === null ? "warning" : "success"} />
-            <Stat label="Lifetime GMV" value={user.gmv ?? "—"} note={user.gmv ? "All time" : "Not in the API yet"} tone={user.gmv ? "success" : "warning"} />
-            <Stat label="Events Attended" value={count(user.eventsAttended)} note={user.eventsAttended === null ? "Not in the API yet" : "Checked-in events"} tone={user.eventsAttended === null ? "warning" : "success"} />
+            <Stat label="Total Bookings" value={count(user.bookings)} note={user.bookings === null ? "Not available yet" : "All time"} tone={user.bookings === null ? "warning" : "success"} />
+            <Stat label="Lifetime GMV" value={user.gmv ?? "—"} note={user.gmv ? "All time" : "Not available yet"} tone={user.gmv ? "success" : "warning"} />
+            <Stat label="Events Attended" value={count(user.eventsAttended)} note={user.eventsAttended === null ? "Not available yet" : "Checked-in events"} tone={user.eventsAttended === null ? "warning" : "success"} />
           </section>
 
           <Panel title="Booking History">
-            <Unavailable>A per-user booking list isn&apos;t available from the API yet.</Unavailable>
+            <Unavailable>A per-user booking list isn&apos;t available yet.</Unavailable>
           </Panel>
 
           <Panel title="Activity Log">
-            <Unavailable>A per-user activity log isn&apos;t available from the API yet.</Unavailable>
+            <Unavailable>A per-user activity log isn&apos;t available yet.</Unavailable>
           </Panel>
         </div>
       </div>

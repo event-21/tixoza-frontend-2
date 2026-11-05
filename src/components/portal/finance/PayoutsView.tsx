@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useDeferredValue, useMemo, useState } from "react";
+import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ChevronDown, HandCoins, RefreshCcw, Search, Trash2 } from "lucide-react";
 import { Badge, Crumbs, OUTLINE, PAGE, Panel, Stat } from "@/components/portal/ui/DetailKit";
-import { DataState } from "@/components/portal/ui/DataState";
+import { BackendNotice, DataState } from "@/components/portal/ui/DataState";
 import { Field, ModalButton, StatTile, TextInput } from "@/components/portal/ui/Modal";
 import { approveWithdrawal, failWithdrawal, processWithdrawal, rejectWithdrawal, settleWithdrawal } from "@/lib/api/admin";
 import { ApiError, apiFieldErrors } from "@/lib/api/client";
-import { createWithdrawal, deleteWithdrawal, type WithdrawalRefusal } from "@/lib/api/organizers";
-import { ORGANIZER_FINANCE } from "@/lib/organizer";
+import { createWithdrawal, deleteWithdrawal, type OrganizerProfile, type WithdrawalRefusal } from "@/lib/api/organizers";
+import { ORGANIZER_FINANCE, ORGANIZER_PROFILE } from "@/lib/organizer";
 import { inr, inrOf, organizerBalance, shortId, toWithdrawalRow, WITHDRAWAL_ACTIONS, WITHDRAWAL_STATUS, type WithdrawalAction, type WithdrawalRow } from "@/lib/portal/moneyAdapters";
 import { useAdminWithdrawals, useMoneyRefresh, useMyOrganizer, useOrganizerBalance, useWithdrawals } from "@/lib/portal/moneyQueries";
 import { maskTail } from "@/lib/security";
@@ -137,6 +138,23 @@ const refusalOf = (err: unknown): WithdrawalRefusal | null => {
   return "balance" in body ? body : null;
 };
 
+const ACCOUNT_PROBLEM = {
+  not_started: "Add your bank details to receive withdrawals.",
+  pending: "Your payout account is waiting for verification, so withdrawals are paused.",
+  failed: "Your payout account failed verification. Check your bank details and save them again.",
+};
+
+/** Blocks on what `payout_status` says. If the status is missing, only a missing account blocks: the server decides the rest. */
+function accountProblem(organizer: OrganizerProfile | undefined) {
+  if (!organizer) return "";
+  const status = organizer.payout_status;
+  if (!organizer.payout_account) return status === "verified" ? "" : ACCOUNT_PROBLEM.not_started;
+  return !status || status === "verified" ? "" : ACCOUNT_PROBLEM[status];
+}
+
+/** Only a number that ends in digits can be masked into something a person recognises. */
+const payoutTarget = (account: OrganizerProfile["payout_account"]) => (account && /\d{4}$/.test(account.account_number ?? "") ? `${account.bank_name ?? ""} ${maskTail(account.account_number)}`.trim() : "");
+
 function OrganizerPayouts() {
   const balance = useOrganizerBalance(true);
   const list = useWithdrawals(true);
@@ -149,7 +167,12 @@ function OrganizerPayouts() {
   const [removing, setRemoving] = useState<WithdrawalRow | null>(null);
   const money = organizerBalance(balance.data);
   const rows = useMemo(() => (list.data ?? []).map(toWithdrawalRow), [list.data]);
-  const account = organizer.data?.payout_account;
+  const paidTo = payoutTarget(organizer.data?.payout_account);
+  // Withdrawable is what the server checks against; the balance is still an upper bound if it's missing.
+  const limit = money.withdrawable ?? money.balance;
+  const noFunds = limit !== null && limit <= 0 ? "You have nothing to withdraw yet. Earnings become withdrawable after your events end." : "";
+  const accountIssue = accountProblem(organizer.data);
+  const blocked = accountIssue || noFunds;
 
   const create = useMutation({
     mutationFn: (value: number) => createWithdrawal({ amount: value }),
@@ -180,6 +203,7 @@ function OrganizerPayouts() {
     e.preventDefault();
     const checked = validate(withdrawalSchema, { amount });
     if (!checked.ok) return setFieldError(checked.errors.amount ?? "Enter a valid amount");
+    if (limit !== null && checked.data.amount > limit) return setFieldError(`That's above your withdrawable balance of ${inr(limit)}`);
     setFieldError("");
     setRefusal(null);
     setConfirming(checked.data.amount);
@@ -196,6 +220,15 @@ function OrganizerPayouts() {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[360px_1fr] lg:items-start">
         <Panel title="Request a Withdrawal">
           <form onSubmit={request} noValidate className="space-y-3 p-5">
+            {accountIssue && (
+              <BackendNotice>
+                {accountIssue}{" "}
+                <Link href={ORGANIZER_PROFILE} className="font-semibold underline">
+                  Complete your payout account
+                </Link>
+              </BackendNotice>
+            )}
+            {noFunds && <BackendNotice>{noFunds}</BackendNotice>}
             <Field label="Amount (₹)" required>
               <TextInput
                 inputMode="decimal"
@@ -236,7 +269,8 @@ function OrganizerPayouts() {
                 </dl>
               </div>
             )}
-            <ModalButton type="submit" variant="primary" className="w-full" disabled={create.isPending}>
+            {paidTo && !accountIssue && <p className="text-xs text-[#6C6C6C]">Paid to {paidTo}</p>}
+            <ModalButton type="submit" variant="primary" className="w-full" disabled={create.isPending || balance.isPending || organizer.isPending || !!blocked} title={blocked || undefined}>
               <HandCoins className="size-4" /> {create.isPending ? "Requesting…" : "Request Withdrawal"}
             </ModalButton>
           </form>
@@ -285,7 +319,7 @@ function OrganizerPayouts() {
         <ConfirmActionModal title="Request this withdrawal?" subtitle="An admin reviews every request before any money moves." confirmLabel="Request Withdrawal" tone="amber" pending={create.isPending} onClose={() => setConfirming(null)} onConfirm={() => create.mutateAsync(confirming).catch(() => undefined)}>
           <div className="grid grid-cols-2 gap-2.5">
             <StatTile label="Amount" value={inr(confirming)} />
-            <StatTile label="Paid to" value={account ? `${account.bank_name} ${maskTail(account.account_number)}` : "Your payout account"} />
+            <StatTile label="Paid to" value={paidTo || "Your payout account"} />
           </div>
         </ConfirmActionModal>
       )}

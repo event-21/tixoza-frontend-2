@@ -7,7 +7,7 @@ import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, Hand
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ORGANIZER_FINANCE, ORGANIZER_PAYOUTS, ORGANIZER_PLATFORM_RULES, ORGANIZER_REFUNDS } from "@/lib/organizer";
-import { ACCOUNT_TYPES, count, dayKey, inr, organizerBalance, pickNumber, revenueSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
+import { ACCOUNT_TYPES, count, dayKey, inr, organizerBalance, pickNumber, plural, revenueSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
 import { useLedgerBalances, useLedgerEntries, useMoneyRefresh, useOrganizerBalance, usePassbook, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
 import { usePortalRole } from "@/lib/session";
 import { Pager } from "./Pager";
@@ -213,7 +213,7 @@ export function FinanceView() {
             cards={[
               { label: "Organizer Balances", icon: Upload, value: inr(money.organizers), note: "Pending payout" },
               { label: "Escrow", icon: Banknote, value: inr(money.escrow), note: "Refunds in flight" },
-              { label: "Refunds", icon: RotateCcw, value: analytics.data ? inr(refunded) : "—", note: refundCount === null ? "Across the platform" : `${count(refundCount)} refunds` },
+              { label: "Refunds", icon: RotateCcw, value: analytics.data ? inr(refunded) : "—", note: refundCount === null ? "Across the platform" : plural(refundCount, "refund") },
             ]}
           />
         ) : (
@@ -294,7 +294,7 @@ export function FinanceView() {
                 </label>
               </div>
               <p className={`mt-2.5 pl-2 text-[11px] font-medium leading-4 ${GREY}`} aria-live="polite">
-                Showing {rows.length} of {count(total)} entries
+                Showing {rows.length} of {plural(total, "entry", "entries")}
               </p>
             </div>
           </div>

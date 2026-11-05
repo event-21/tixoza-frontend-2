@@ -41,8 +41,8 @@ export function DataState({
   return <>{children}</>;
 }
 
-/** Shown where the UI exists but the backend has no endpoint yet (docs/BACKEND_REQUIREMENTS.md). */
-export const BACKEND_PENDING = "Waiting for a backend API";
+/** Shown where the UI exists but the backend has no endpoint yet (docs/BACKEND_REQUIREMENTS.md). Users read this: no developer wording. */
+export const BACKEND_PENDING = "Coming soon";
 
 export function BackendNotice({ children }: { children: React.ReactNode }) {
   return <p className="rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] leading-5 text-amber-900">{children}</p>;

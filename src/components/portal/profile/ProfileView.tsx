@@ -18,6 +18,7 @@ import { useCurrentUser, usePortalRole } from "@/lib/session";
 import { kycFileSchema, orgUpdateSchema, payoutAccountSchema, validate } from "@/lib/validation";
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : "That didn't work. Please try again.");
+const without = (errors: Record<string, string>, field: string) => Object.fromEntries(Object.entries(errors).filter(([key]) => key !== field));
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -42,7 +43,14 @@ function AccountPanel() {
       <KeyValues
         items={[
           { label: "Name", value: me?.name || "—" },
-          { label: "Email", value: me?.email || "—" },
+          {
+            label: "Email",
+            node: (
+              <span title={me?.email} className="block truncate">
+                {me?.email || "—"}
+              </span>
+            ),
+          },
           { label: "Phone", value: me?.phone || "—" },
           { label: "City", value: me?.city || "—" },
           { label: "Role", value: me?.role || "—" },
@@ -146,7 +154,14 @@ function EditOrgModal({ org, onClose }: { org: OrganizerProfile; onClose: () => 
         const Control = f.multiline ? TextArea : TextInput;
         return (
           <Field key={f.key} label={f.label} required={f.key === "organization_name"}>
-            <Control value={values[f.key]} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} aria-invalid={!!errors[f.key]} />
+            <Control
+              value={values[f.key]}
+              onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => {
+                setValues((v) => ({ ...v, [f.key]: e.target.value }));
+                setErrors((current) => without(current, f.key));
+              }}
+              aria-invalid={!!errors[f.key]}
+            />
             <FieldError message={errors[f.key]} />
           </Field>
         );
@@ -220,7 +235,10 @@ function PayoutModal({ org, onClose }: { org: OrganizerProfile; onClose: () => v
         <Field key={f.key} label={f.label} required hint={f.key === "account_number" && current ? "Enter the full number again to save any change." : undefined}>
           <TextInput
             value={values[f.key]}
-            onChange={(e) => setValues((v) => ({ ...v, [f.key]: f.key === "ifsc" ? e.target.value.toUpperCase() : e.target.value }))}
+            onChange={(e) => {
+              setValues((v) => ({ ...v, [f.key]: f.key === "ifsc" ? e.target.value.toUpperCase() : e.target.value }));
+              setErrors((current) => without(current, f.key));
+            }}
             aria-invalid={!!errors[f.key]}
             autoComplete="off"
             inputMode={f.key === "account_number" ? "numeric" : undefined}
@@ -437,7 +455,7 @@ export function ProfileView() {
   const admin = usePortalRole() === "admin";
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Portal", href: ORGANIZER_DASHBOARD }, { label: "My Profile" }]} />
+      <Crumbs items={[{ label: "Platform", href: ORGANIZER_DASHBOARD }, { label: "My Profile" }]} />
       {admin ? (
         <div className="mt-5 max-w-2xl">
           <AccountPanel />

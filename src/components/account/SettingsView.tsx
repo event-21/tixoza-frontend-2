@@ -5,8 +5,6 @@ import Link from "next/link";
 import { formatDistanceStrict } from "date-fns";
 import {
   ChevronRight,
-  CircleCheck,
-  FileX2,
   KeyRound,
   Laptop,
   LogOut,
@@ -14,7 +12,6 @@ import {
   RotateCcwKey,
   ShieldUser,
   Smartphone,
-  SmartphoneNfc,
   Tablet,
   TriangleAlert,
 } from "lucide-react";
@@ -26,7 +23,7 @@ import { ApiError } from "@/lib/api/client";
 import { useRevokeOtherSessions, useRevokeSession, useSessions } from "@/lib/attendeeQueries";
 import { ME_QUERY_KEY } from "@/lib/session";
 import type { DeviceSession } from "@/data/account";
-import { ChangePasswordDialog, DeleteAccountDialog } from "./AccountDialogs";
+import { ChangePasswordDialog } from "./AccountDialogs";
 
 const ink = "text-[#131B2E]";
 
@@ -44,9 +41,8 @@ export function SettingsView({ user }: { user: ApiProfile }) {
   const revokeOthers = useRevokeOtherSessions();
   // Current device first, then most recently used.
   const sessions = (sessionsQuery.data?.map((s) => sessionToDevice(s)) ?? []).sort((a, b) => Number(!!b.current) - Number(!!a.current));
-  const [dialog, setDialog] = useState<"password" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"password" | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const phone = user.phone || "Not added";
 
   const flash = (msg: string) => {
     setNote(msg);
@@ -78,7 +74,7 @@ export function SettingsView({ user }: { user: ApiProfile }) {
         <div className="min-w-0">
           <h1 className={`text-[30px] font-bold leading-10 tracking-[-0.02em] sm:text-4xl ${ink}`}>Settings</h1>
           <p className="mt-[7px] text-sm leading-5 text-[#574144]">
-            Manage your account security credentials, active login sessions, and privacy preferences.
+            Manage your password and the devices signed in to your account.
           </p>
         </div>
         <span className="flex min-h-[22px] w-fit max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full bg-[#FFF1F2] px-3 py-1 text-[10px] leading-3 lg:py-0">
@@ -115,10 +111,6 @@ export function SettingsView({ user }: { user: ApiProfile }) {
               <h3 className={`text-base font-semibold leading-5 ${ink}`}>Password</h3>
               <p className="mt-[5px] text-xs leading-4 text-[#574144]">
                 {passwordAge} <span className="tracking-[0.18em]">(••••••••••••)</span>
-              </p>
-              <p className="mt-2 flex items-center gap-1 text-[10px] leading-3 text-[#6C6C6C]">
-                <CircleCheck className="size-3 text-[#059669]" aria-hidden="true" />
-                Strong multi-character credential active
               </p>
             </div>
           </div>
@@ -246,23 +238,16 @@ export function SettingsView({ user }: { user: ApiProfile }) {
               Delete Account
             </h2>
             <p className="mt-[5px] max-w-[640px] text-sm leading-5 text-[#6C6C6C]">
-              Permanently delete your TixOZA account, personal data, saved event bookmarks, and active ticketing history. Once deleted, this
-              action cannot be undone and any digital passes in your wallet will become invalid.
-            </p>
-            <p className="mt-[13px] flex items-start gap-1.5 text-[10px] leading-3 text-[#574144]">
-              <SmartphoneNfc className="size-3 shrink-0 text-[#BA1A1A]" aria-hidden="true" />
-              Safety requirement: Requires OTP verification sent to registered mobile ({phone}).
+              Account deletion isn&apos;t available online yet. To request it, contact our support team.
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setDialog("delete")}
-          className="ml-[60px] flex h-9 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white px-6 text-xs font-semibold text-[#BA1A1A] shadow-[0_2px_8px_rgba(15,23,42,0.05)] transition hover:bg-red-50 sm:ml-0"
+        <Link
+          href="/help"
+          className="ml-[60px] flex h-9 w-fit shrink-0 items-center gap-2 rounded-full bg-white px-6 text-xs font-semibold text-[#BA1A1A] shadow-[0_2px_8px_rgba(15,23,42,0.05)] transition hover:bg-red-50 sm:ml-0"
         >
-          <FileX2 className="size-4" aria-hidden="true" />
-          Delete Account
-        </button>
+          Contact Support
+        </Link>
       </section>
 
       {note && (
@@ -282,7 +267,6 @@ export function SettingsView({ user }: { user: ApiProfile }) {
           queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
         }}
       />
-      <DeleteAccountDialog open={dialog === "delete"} phone={phone} onClose={() => setDialog(null)} />
     </div>
   );
 }

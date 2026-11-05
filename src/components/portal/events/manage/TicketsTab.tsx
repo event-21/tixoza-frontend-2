@@ -12,7 +12,7 @@ import { apiFieldErrors } from "@/lib/api/client";
 import { createTicketType, deleteTicketType, updateTicketType } from "@/lib/api/organizers";
 import { count, formatDateTime, fromIstInput, rupees, toIstInput, type TicketRow } from "@/lib/portal/eventsAdapters";
 import { toastError, useEventWrite, useTicketTypes } from "@/lib/portal/eventsQueries";
-import { ticketCreateSchema, validate, type TicketInput } from "@/lib/validation";
+import { ticketCreateSchema, ticketUpdateSchema, validate, type TicketInput } from "@/lib/validation";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -36,30 +36,46 @@ function blank(ticket?: TicketRow) {
   };
 }
 
-function TicketModal({ eventId, ticket, onClose }: { eventId: string; ticket?: TicketRow; onClose: () => void }) {
+const API_FIELD: Record<string, string> = { salesStart: "sales_start", salesEnd: "sales_end", maxPerOrder: "max_per_order" };
+
+function TicketModal({ eventId, eventStart, ticket, onClose }: { eventId: string; eventStart: string; ticket?: TicketRow; onClose: () => void }) {
   const [form, setForm] = useState(() => blank(ticket));
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    const field = API_FIELD[key] ?? key;
+    setServerErrors((current) => Object.fromEntries(Object.entries(current).filter(([k]) => k !== field)));
+  };
   const save = useEventWrite((input: TicketInput | Partial<TicketInput>) => (ticket ? updateTicketType(eventId, ticket.id, input) : createTicketType(eventId, input as TicketInput)));
 
-  const submit = () => {
-    const input: TicketInput = {
-      name: form.name,
-      description: form.description,
-      price: form.price,
-      quantity: form.quantity,
-      is_active: form.isActive,
-      sales_start: fromIstInput(form.salesStart) || undefined,
-      sales_end: fromIstInput(form.salesEnd) || undefined,
-      max_per_order: form.maxPerOrder || undefined,
-    };
-    const result = validate(ticketCreateSchema, input);
-    const next: Record<string, string> = { ...result.errors };
+  const salesEnd = fromIstInput(form.salesEnd);
+  const input: TicketInput = {
+    name: form.name,
+    description: form.description,
+    price: form.price,
+    quantity: form.quantity,
+    is_active: form.isActive,
+    sales_start: fromIstInput(form.salesStart) || undefined,
+    // The API wants this before the event start, and an empty value already means the event start.
+    sales_end: salesEnd && !(!ticket && Date.parse(salesEnd) === Date.parse(eventStart)) ? salesEnd : undefined,
+    max_per_order: form.maxPerOrder || undefined,
+  };
+
+  const validationErrors = () => {
+    const next: Record<string, string> = { ...validate(ticket ? ticketUpdateSchema : ticketCreateSchema, input).errors };
     // z.coerce reads an empty box as 0, which would make a blank price free.
     if (form.price === "") next.price = "Enter a price";
     if (form.quantity === "") next.quantity = "Enter a quantity";
-    setErrors(next);
-    if (Object.keys(next).length) return;
+    if (salesEnd && eventStart && Date.parse(salesEnd) > Date.parse(eventStart)) next.sales_end = "Sales end can't be after the event starts";
+    return next;
+  };
+  const errors = { ...(submitted ? validationErrors() : {}), ...serverErrors };
+
+  const submit = () => {
+    setSubmitted(true);
+    setServerErrors({});
+    if (Object.keys(validationErrors()).length) return;
 
     let payload: Partial<TicketInput> = input;
     if (ticket) {
@@ -82,7 +98,7 @@ function TicketModal({ eventId, ticket, onClose }: { eventId: string; ticket?: T
       },
       onError: (err) => {
         const fields = apiFieldErrors(err);
-        setErrors(fields);
+        setServerErrors(fields);
         if (!Object.keys(fields).length || fields.non_field_errors) toastError(err);
       },
     });
@@ -118,7 +134,7 @@ function TicketModal({ eventId, ticket, onClose }: { eventId: string; ticket?: T
           <FieldError message={errors.price} />
         </Field>
         <Field label="Quantity" required>
-          <TextInput type="number" min={0} value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />
+          <TextInput type="number" min={ticket ? 0 : 1} value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />
           <FieldError message={errors.quantity} />
         </Field>
         <Field label="Max per order">
@@ -144,7 +160,7 @@ function TicketModal({ eventId, ticket, onClose }: { eventId: string; ticket?: T
   );
 }
 
-export function TicketsTab({ eventId }: { eventId: string }) {
+export function TicketsTab({ eventId, eventStart }: { eventId: string; eventStart: string }) {
   const tickets = useTicketTypes(eventId);
   const [modal, setModal] = useState<{ type: "form"; ticket?: TicketRow } | { type: "delete"; ticket: TicketRow } | null>(null);
   const remove = useEventWrite((id: string) => deleteTicketType(eventId, id));
@@ -204,7 +220,7 @@ export function TicketsTab({ eventId }: { eventId: string }) {
         </div>
       </DataState>
 
-      {modal?.type === "form" && <TicketModal eventId={eventId} ticket={modal.ticket} onClose={() => setModal(null)} />}
+      {modal?.type === "form" && <TicketModal eventId={eventId} eventStart={eventStart} ticket={modal.ticket} onClose={() => setModal(null)} />}
       {modal?.type === "delete" && (
         <ConfirmModal
           title={`Delete “${modal.ticket.name}”?`}

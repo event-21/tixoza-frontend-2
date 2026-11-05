@@ -49,7 +49,7 @@ export function inr(value: number | null | undefined) {
 
 export const inrOf = (value: unknown) => inr(parseMoney(value));
 export const count = (value: number | null | undefined) => (value === null || value === undefined ? DASH : value.toLocaleString("en-US"));
-export const plural = (value: number, noun: string) => `${count(value)} ${noun}${value === 1 ? "" : "s"}`;
+export const plural = (value: number, noun: string, many = `${noun}s`) => `${count(value)} ${value === 1 ? noun : many}`;
 
 const asDate = (iso: string) => {
   const date = new Date(iso);
@@ -408,13 +408,19 @@ export const settlementFigures = (s: unknown) => ({
   escrow: pickNumber(s, "escrow", "escrow_balance", "escrow_total", "refunds_in_flight", "escrow.balance", "escrow.total"),
 });
 
-export const organizerBalance = (b: unknown) => ({
-  balance: pickNumber(b, "balance", "current_balance", "available_balance"),
-  withdrawable: pickNumber(b, "withdrawable_balance", "withdrawable", "available_for_withdrawal"),
-  earned: pickNumber(b, "total_earned", "total_credits", "total_credit", "lifetime_earnings", "summary.total_credits"),
-  withdrawn: pickNumber(b, "total_withdrawn", "total_debits", "total_debit", "summary.total_debits"),
-  refunds: pickNumber(b, "total_refunds", "total_refunded", "summary.total_refunds"),
-});
+export const organizerBalance = (b: unknown) => {
+  const balance = pickNumber(b, "balance", "current_balance", "available_balance");
+  const earned = pickNumber(b, "total_earned", "total_credits", "total_credit", "lifetime_earnings", "summary.total_credits");
+  return {
+    balance,
+    // A zero balance has nothing to withdraw. Withdrawn is only implied to be 0 if nothing was earned either: earnings that
+    // left a zero balance went somewhere, so that stays unknown rather than a wrong ₹0.
+    withdrawable: pickNumber(b, "withdrawable_balance", "withdrawable", "available_for_withdrawal") ?? (balance === 0 ? 0 : null),
+    earned,
+    withdrawn: pickNumber(b, "total_withdrawn", "total_debits", "total_debit", "summary.total_debits") ?? (balance === 0 && !earned ? 0 : null),
+    refunds: pickNumber(b, "total_refunds", "total_refunded", "summary.total_refunds"),
+  };
+};
 
 export const organizerKpis = (k: unknown) => ({
   revenue: pickNumber(k, "total_revenue", "revenue", "gross_revenue", "net_revenue"),

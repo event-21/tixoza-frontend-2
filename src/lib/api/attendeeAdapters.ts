@@ -9,6 +9,7 @@ import type { PaymentOrder } from "@/data/orders";
 import type { GatePass, PassState } from "@/data/passes";
 import type { SavedEvent, SavedGroup } from "@/data/saved";
 import type { PriceBreakdown } from "@/lib/pricing";
+import { hasEnded } from "./events";
 import type { ApiBooking, ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket } from "./attendee";
 
 const PLACEHOLDER_IMAGE =
@@ -106,10 +107,11 @@ export function savedToSavedEvent(item: ApiSavedEvent): SavedEvent {
     href: `/events/${e.slug}`,
     title: e.title,
     tag: categoryMeta(e.category).label,
-    label: formatCardDate(e.start_at),
+    label: hasEnded(e.end_at) ? "Ended" : formatCardDate(e.start_at),
     group: GROUP_BY_CATEGORY[e.category.toLowerCase()] ?? "festival",
     startsAt: e.start_at,
     venue: joinUnique(venueName, city),
+    city,
     priceLabel: price === null ? "Tickets" : "Tickets from",
     price: price ?? 0,
     image: e.image ?? PLACEHOLDER_IMAGE,

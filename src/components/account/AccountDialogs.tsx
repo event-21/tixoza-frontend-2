@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, CheckCircle2, Eye, EyeOff, TriangleAlert } from "lucide-react";
+import { Check, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { citySchema, validate } from "@/lib/validation";
 
 export interface Profile {
   name: string;
@@ -53,9 +54,11 @@ export function EditProfileDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (draft.name.trim().length < 2) return setError("Enter your full name as on your photo ID");
+    if (draft.name.trim().length < 2) return setError("Enter your full name");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) return setError("Enter a valid email address");
     if (draft.city.trim().length < 2) return setError("Enter your city");
+    const city = validate(citySchema, draft.city);
+    if (!city.ok) return setError(Object.values(city.errors)[0] ?? "Enter a valid city");
     setBusy(true);
     try {
       await onSave({ name: draft.name.trim(), email: draft.email.trim(), city: draft.city.trim() });
@@ -70,9 +73,8 @@ export function EditProfileDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <form onSubmit={submit} noValidate>
         <h2 className="text-base font-semibold text-slate-900">Edit Profile Details</h2>
-        <p className="mt-1 text-xs text-slate-500">Your legal name must match the photo ID you carry to venues.</p>
         <label htmlFor="profile-name" className={label}>
-          Legal name
+          Full name
         </label>
         <Input id="profile-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className={field} autoComplete="name" />
         <label htmlFor="profile-email" className={label}>
@@ -225,126 +227,6 @@ export function ChangePasswordDialog({
           </button>
         </form>
       )}
-    </Dialog>
-  );
-}
-
-export function DeleteAccountDialog({ open, phone, onClose }: { open: boolean; phone: string; onClose: () => void }) {
-  const [step, setStep] = useState<"confirm" | "otp" | "done">("confirm");
-  const [agreed, setAgreed] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) {
-      setStep("confirm");
-      setAgreed(false);
-      setOtp("");
-      setError(null);
-    }
-  }
-
-  // Keep the country code and last two digits visible: +91 ••••• •••10
-  const masked = `${phone.slice(0, 4)}${phone.slice(4, -2).replace(/\d/g, "•")}${phone.slice(-2)}`;
-
-  const verify = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(otp)) return setError("Enter the 6-digit code sent to your phone");
-    setError(null);
-    // Placeholder: the account API will verify the OTP and schedule deletion.
-    setStep("done");
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      {step === "confirm" && (
-        <div>
-          <span className="grid size-10 place-items-center rounded-lg bg-red-50 text-red-700">
-            <TriangleAlert className="size-5" aria-hidden="true" />
-          </span>
-          <h2 className="mt-3 text-base font-semibold text-red-700">Delete your TixOZA account?</h2>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-600">
-            <li>Saved passes, booking history and invoices will be erased.</li>
-            <li>Active tickets are invalidated without a refund.</li>
-            <li>This cannot be undone.</li>
-          </ul>
-          <label className="mt-4 flex items-start gap-2 text-xs text-slate-800 cursor-pointer">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-red-700" />I
-            understand that my account and active tickets will be permanently deleted.
-          </label>
-          <button
-            type="button"
-            disabled={!agreed}
-            onClick={() => setStep("otp")}
-            className="mt-5 h-11 w-full rounded-full bg-red-700 text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Send OTP to {masked}
-          </button>
-        </div>
-      )}
-      {step === "otp" && (
-        <form onSubmit={verify} noValidate>
-          <h2 className="text-base font-semibold text-slate-900">Enter verification code</h2>
-          <p className="mt-1 text-xs text-slate-500">We sent a 6-digit code to {masked}.</p>
-          <label htmlFor="delete-otp" className="sr-only">
-            Verification code
-          </label>
-          <Input
-            id="delete-otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-            className={`${field} mt-4 text-center text-lg tracking-[0.5em]`}
-            autoFocus
-          />
-          {error && <ErrorText>{error}</ErrorText>}
-          <button type="submit" className="mt-5 h-11 w-full rounded-full bg-red-700 text-sm font-semibold text-white cursor-pointer">
-            Confirm Deletion
-          </button>
-          <button type="button" onClick={() => setStep("confirm")} className="mt-2 h-9 w-full text-xs text-slate-600 hover:text-slate-900 cursor-pointer">
-            Back
-          </button>
-        </form>
-      )}
-      {step === "done" && (
-        <div className="py-2 text-center">
-          <span className="mx-auto grid size-12 place-items-center rounded-full bg-red-50 text-red-700">
-            <CheckCircle2 className="size-6" aria-hidden="true" />
-          </span>
-          <h2 className="mt-4 text-base font-semibold text-slate-900">Deletion request received</h2>
-          <p className="mt-1.5 text-sm text-slate-500">We&apos;ve emailed a confirmation. Your account will be removed once the request is processed.</p>
-          <button type="button" onClick={onClose} className={primary}>
-            Close
-          </button>
-        </div>
-      )}
-    </Dialog>
-  );
-}
-
-const PROTOCOL = [
-  "Gates open 3 hours before the first ball; arrive early for security screening.",
-  "Carry the photo ID matching the attendee name on your pass.",
-  "Bags larger than A4, power banks, outside food and flags with poles are not allowed.",
-  "Keep your QR pass ready; it refreshes every 15 seconds so screenshots won't scan.",
-  "Re-entry is not permitted once your pass has been scanned.",
-];
-
-export function GateProtocolDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <h2 className="text-base font-semibold text-slate-900">Narendra Modi Stadium Gate Protocol</h2>
-      <ol className="mt-3 list-decimal space-y-2 pl-4 text-xs leading-5 text-slate-600">
-        {PROTOCOL.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ol>
-      <button type="button" onClick={onClose} className={primary}>
-        Got it
-      </button>
     </Dialog>
   );
 }

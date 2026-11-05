@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-type FilterId = "all" | "month" | "music";
 type SortId = "soonest" | "latest" | "price";
 
 const SORTS: { id: SortId; label: string }[] = [
@@ -23,13 +22,33 @@ const SORTS: { id: SortId; label: string }[] = [
   { id: "price", label: "Price: Low to High" },
 ];
 
-const FILTER_MONTH = "2026-10";
+interface SavedFilter {
+  id: string;
+  label: string;
+  match: (e: SavedEvent) => boolean;
+}
 
-const FILTERS: { id: FilterId; label: string; match: (e: SavedEvent) => boolean }[] = [
-  { id: "all", label: "All", match: () => true },
-  { id: "month", label: "October 2026", match: (e) => e.startsAt.startsWith(FILTER_MONTH) },
-  { id: "music", label: "Music & Festivals", match: (e) => e.group !== "comedy" },
-];
+/** "April 2026" in IST */
+const monthOf = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", month: "long", year: "numeric" }).format(new Date(iso));
+
+/** One chip per month and category actually in the list, soonest month first. */
+function filtersFor(events: SavedEvent[]): SavedFilter[] {
+  const byDate = [...events].sort(SORTERS.soonest);
+  const months = [...new Set(byDate.map((e) => monthOf(e.startsAt)))];
+  const tags = [...new Set(events.map((e) => e.tag))];
+  return [
+    { id: "all", label: "All", match: () => true },
+    ...months.map((m) => ({ id: `month:${m}`, label: m, match: (e: SavedEvent) => monthOf(e.startsAt) === m })),
+    ...tags.map((t) => ({ id: `tag:${t}`, label: t, match: (e: SavedEvent) => e.tag === t })),
+  ];
+}
+
+/** " in Indore and Surat", " across 3 cities", or nothing when the API gave no city. */
+function whereText(events: SavedEvent[]) {
+  const cities = [...new Set(events.map((e) => e.city).filter(Boolean))];
+  if (!cities.length) return "";
+  return cities.length > 2 ? ` across ${cities.length} cities` : ` in ${cities.join(" and ")}`;
+}
 
 const SORTERS: Record<SortId, (a: SavedEvent, b: SavedEvent) => number> = {
   soonest: (a, b) => a.startsAt.localeCompare(b.startsAt),
@@ -105,11 +124,13 @@ function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => voi
 export function SavedEventsView({ events, userName }: { events: SavedEvent[]; userName: string }) {
   const [saved, setSaved] = useState(events);
   const toggle = useToggleSaved();
-  const [filter, setFilter] = useState<FilterId>("all");
+  const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState<SortId>("soonest");
   const [removed, setRemoved] = useState<SavedEvent | null>(null);
 
-  const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
+  const filters = filtersFor(saved);
+  // Removing the last event of a month takes its chip away.
+  const active = filters.find((f) => f.id === filter) ?? filters[0];
   const list = saved.filter(active.match).sort(SORTERS[sort]);
   const count = saved.length;
 
@@ -152,7 +173,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
         </nav>
         <p className="hidden sm:flex h-6 items-center gap-2 rounded-full bg-[#FDECF2] px-3 text-xs font-medium text-slate-900">
           <span className="size-1.5 rounded-full bg-brand-deep" aria-hidden="true" />
-          Curated for {userName}
+          Saved by {userName}
         </p>
       </div>
 
@@ -170,8 +191,9 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
           </div>
           <h1 className="mt-[12px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">Saved Events</h1>
           <p className="mt-[10px] max-w-[610px] text-sm leading-5 text-[#6C6C6C]">
-            You have {count} bookmarked {count === 1 ? "experience" : "experiences"} across Ahmedabad. Instant reservations and tier tickets
-            are synchronized with your account.
+            {count === 0
+              ? "You haven't saved any events yet."
+              : `You have ${count} bookmarked ${count === 1 ? "event" : "events"}${whereText(saved)}, saved to your account.`}
           </p>
         </div>
 
@@ -181,8 +203,8 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
             aria-label="Filter saved events"
             className="-mx-4 flex gap-1 overflow-x-auto px-4 py-1 scrollbar-none sm:mx-0 sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
           >
-            {FILTERS.map((f) => {
-              const on = f.id === filter;
+            {filters.map((f) => {
+              const on = f.id === active.id;
               return (
                 <button
                   key={f.id}

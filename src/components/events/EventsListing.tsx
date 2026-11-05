@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { categoryMeta } from "@/data/events";
 import { listEvents, listEventsPage, toEventCard } from "@/lib/api/events";
 import { getEventsMeta } from "@/lib/api/platform";
+import type { EventListParams } from "@/lib/api/types";
+import { useSelectedCity } from "@/lib/selectedCity";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventCard } from "./EventCard";
@@ -18,6 +21,7 @@ import {
   EMPTY_FACETS,
   SORT_OPTIONS,
   countActiveFilters,
+  splitAtToday,
   toListParams,
   type EventFacets,
   type EventFilters,
@@ -29,21 +33,39 @@ const PAGE_SIZE = 9;
 const NAVBAR_OFFSET = 76;
 const PRICE_STEP = 250;
 
-export function EventsListing() {
-  const [applied, setApplied] = useState<EventFilters>(DEFAULT_FILTERS);
-  const [draft, setDraft] = useState<EventFilters>(DEFAULT_FILTERS);
-  const [sort, setSort] = useState<SortKey>("recommended");
-  const [sheetOpen, setSheetOpen] = useState(false);
-
-  // Filtering, sorting and paging happen on the server (cursor pagination, no total count).
-  const params = useMemo(() => toListParams(applied, sort), [applied, sort]);
-  const query = useInfiniteQuery({
-    queryKey: ["events", params],
+function useEventPages(section: string, params: EventListParams | null) {
+  return useInfiniteQuery({
+    queryKey: ["events", section, params],
     queryFn: ({ pageParam }) => (pageParam ? listEventsPage(pageParam) : listEvents({ ...params, page_size: PAGE_SIZE })),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next,
+    enabled: !!params,
   });
-  const shown = useMemo(() => query.data?.pages.flatMap((p) => p.results.map(toEventCard)) ?? [], [query.data]);
+}
+
+/** `search` is the q in the URL; the header's search box sets it. */
+export function EventsListing({ search = "" }: { search?: string }) {
+  const router = useRouter();
+  const [selectedCity, setSelectedCity] = useSelectedCity();
+  const [filters, setFilters] = useState<EventFilters>(DEFAULT_FILTERS);
+  const [draft, setDraft] = useState<EventFilters>(DEFAULT_FILTERS);
+  const [sort, setSort] = useState<SortKey>("recommended");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // The city lives in the shared selection, so the navbar and this list can't disagree.
+  const applied = useMemo(() => ({ ...filters, location: selectedCity ?? "all" }), [filters, selectedCity]);
+
+  // Filtering, sorting and paging happen on the server (cursor pagination, no total count).
+  const { fromToday, beforeToday } = useMemo(
+    () => splitAtToday({ ...toListParams(applied, sort), q: search || undefined }),
+    [applied, sort, search],
+  );
+  const query = useEventPages("from-today", fromToday);
+  const earlier = useEventPages("before-today", beforeToday);
+  const fromTodayCards = useMemo(() => query.data?.pages.flatMap((p) => p.results.map(toEventCard)) ?? [], [query.data]);
+  const beforeTodayCards = useMemo(() => earlier.data?.pages.flatMap((p) => p.results.map(toEventCard)) ?? [], [earlier.data]);
+  // end_at decides: an event that started days ago can still be running, one that started this morning can be over.
+  const shown = useMemo(() => [...beforeTodayCards, ...fromTodayCards].filter((e) => !e.ended), [beforeTodayCards, fromTodayCards]);
+  const past = useMemo(() => [...fromTodayCards, ...beforeTodayCards].filter((e) => e.ended), [beforeTodayCards, fromTodayCards]);
 
   // A failed meta call only costs the filter choices; the list still works.
   const meta = useQuery({ queryKey: ["events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000, retry: false });
@@ -61,10 +83,15 @@ export function EventsListing() {
   const activeCount = countActiveFilters(applied);
 
   const commit = (next: EventFilters) => {
-    setApplied(next);
+    setFilters(next);
     setDraft(next);
+    setSelectedCity(next.location === "all" ? null : next.location);
   };
-  const clearAll = () => commit(DEFAULT_FILTERS);
+  const clearSearch = () => router.push("/events");
+  const clearAll = () => {
+    commit(DEFAULT_FILTERS);
+    if (search) clearSearch();
+  };
 
   // Sticky offset for the desktop sidebar. When it fits, it pins 16px below the scrolled
   // navbar (60px). When it is taller than the viewport, a negative top lets it scroll with
@@ -128,6 +155,7 @@ export function EventsListing() {
   }, [hasMore, loadingMore, shown.length, fetchNextPage]);
 
   const chips: { key: string; label: string; onRemove?: () => void }[] = [
+    ...(search ? [{ key: "search", label: `“${search}”`, onRemove: clearSearch }] : []),
     ...(applied.location !== "all"
       ? [{ key: "location", label: applied.location, onRemove: () => commit({ ...applied, location: "all" }) }]
       : []),
@@ -190,8 +218,9 @@ export function EventsListing() {
               <h2 className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900">
                 {applied.location === "all" ? "Upcoming Events" : `Upcoming Events in ${applied.location}`}
               </h2>
+              {search && <p className="mt-0.5 truncate text-sm text-slate-700">Results for “{search}”</p>}
               <p className="mt-1 text-xs text-slate-500" aria-live="polite">
-                {query.isPending ? (
+                {query.isLoading ? (
                   "Loading events…"
                 ) : (
                   <>
@@ -290,7 +319,7 @@ export function EventsListing() {
         </div>
 
         {/* Results grid */}
-        {query.isPending ? (
+        {query.isLoading ? (
           <div className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]">
             {Array.from({ length: 6 }, (_, i) => <EventCardSkeleton key={i} />)}
           </div>
@@ -324,15 +353,28 @@ export function EventsListing() {
             <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">
               <SearchX className="size-6" />
             </span>
-            <h3 className="mt-4 text-base font-semibold text-slate-900">No events match these filters</h3>
-            <p className="mt-1 max-w-xs text-sm text-slate-500">Try a different date, widen the price range or pick another category.</p>
-            <button
-              type="button"
-              onClick={clearAll}
-              className="mt-5 h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer"
-            >
-              Reset filters
-            </button>
+            {chips.length > 0 ? (
+              <>
+                <h3 className="mt-4 text-base font-semibold text-slate-900">
+                  {search ? `No upcoming events match “${search}”` : "No events match these filters"}
+                </h3>
+                <p className="mt-1 max-w-xs text-sm text-slate-500">
+                  {search ? "Check the spelling, or search for an event, venue or city." : "Try a different date, widen the price range or pick another category."}
+                </p>
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="mt-5 h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer"
+                >
+                  {search && chips.length === 1 ? "Clear search" : "Reset filters"}
+                </button>
+              </>
+            ) : (
+              <>
+                <h3 className="mt-4 text-base font-semibold text-slate-900">No upcoming events right now</h3>
+                <p className="mt-1 max-w-xs text-sm text-slate-500">New events are on their way. Check back soon.</p>
+              </>
+            )}
           </div>
         )}
 
@@ -345,6 +387,32 @@ export function EventsListing() {
                 ? "Scroll on the events to load more"
                 : shown.length === 1 ? "Showing 1 event" : `Showing all ${shown.length} events`}
           </p>
+        )}
+
+        {/* Ended events: for reference only, nothing to book */}
+        {past.length > 0 && (
+          <section aria-labelledby="past-events-title" className="mt-8 sm:mt-10 border-t border-slate-200 pt-6 sm:pt-8">
+            <h2 id="past-events-title" className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900">
+              Past events
+            </h2>
+            <div className="mt-4 sm:mt-[22px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]">
+              {past.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+            {earlier.hasNextPage && (
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  disabled={earlier.isFetchingNextPage}
+                  onClick={() => earlier.fetchNextPage()}
+                  className="h-10 rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50 cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                >
+                  {earlier.isFetchingNextPage ? "Loading…" : "Show more past events"}
+                </button>
+              </div>
+            )}
+          </section>
         )}
       </div>
 
