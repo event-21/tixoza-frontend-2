@@ -13,7 +13,6 @@ import {
   History,
   HandCoins,
   MessageSquareText,
-  PlusCircle,
   ReceiptText,
   RefreshCcw,
   Ticket,
@@ -22,18 +21,15 @@ import {
   Wallet,
 } from "lucide-react";
 import { BackendNotice, BACKEND_PENDING } from "@/components/portal/ui/DataState";
-import { ADMIN_BOOKINGS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS, ADMIN_FINANCE, ORGANIZER_NEW_EVENT, ADMIN_PAYOUTS, ADMIN_REFUNDS, ADMIN_USERS } from "@/lib/organizer";
+import { ADMIN_BOOKINGS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS, ADMIN_PAYOUTS, ADMIN_REFUNDS, ADMIN_USERS } from "@/lib/organizer";
 import {
   bookingSeries,
   count,
   countBy,
   dateTime,
   inr,
-  monthlySeries,
   orderStatus,
   plural,
-  organizerBalance,
-  organizerKpis,
   settlementFigures,
   toOrderRow,
   type BookingRange,
@@ -45,17 +41,11 @@ import {
   useAdminOrders,
   useAdminUsers,
   useAdminWithdrawals,
-  useMonthlySales,
   useMoneyRefresh,
-  useMyEvents,
-  useOrganizerBalance,
-  useOrganizerKpis,
   usePendingRefunds,
-  useRecentOrders,
   useRefundAnalytics,
   useSettlement,
 } from "@/lib/portal/moneyQueries";
-import { usePortalRole } from "@/lib/session";
 import { BookingActivityChart } from "./BookingActivityChart";
 
 const CARD = "rounded-xl border border-zinc-200 bg-white";
@@ -244,7 +234,7 @@ function SomeFailed({ queries }: { queries: Loadable[] }) {
   return queries.some((q) => q.isError) ? <BackendNotice>Some figures couldn&apos;t be loaded, so they show “—”. Use refresh to try again.</BackendNotice> : null;
 }
 
-function AdminDashboard() {
+export function DashboardView() {
   const users = useAdminUsers(true);
   const events = useAdminEvents(true);
   const orders = useAdminOrders(true);
@@ -343,76 +333,4 @@ function AdminDashboard() {
       <RecentOrders title="Recent Bookings" subtitle="Latest orders across the platform." rows={recent} pending={orders.isPending} failed={orders.isError} />
     </div>
   );
-}
-
-function OrganizerDashboard() {
-  const kpis = useOrganizerKpis(true);
-  const monthly = useMonthlySales(true);
-  const balance = useOrganizerBalance(true);
-  const recent = useRecentOrders(true);
-  const events = useMyEvents(true);
-  const queries = [kpis, monthly, balance, recent, events];
-  const { refresh, refreshing } = useRefreshing(queries);
-
-  const k = organizerKpis(kpis.data);
-  const money = organizerBalance(balance.data);
-  const points = useMemo(() => monthlySeries(monthly.data), [monthly.data]);
-  const rows = useMemo(() => (recent.data?.results ?? []).slice(0, RECENT).map(toOrderRow), [recent.data]);
-  const statuses = countBy(events.data, (e) => e.status);
-  const totalSold = points.reduce((sum, p) => sum + p.bookings, 0);
-
-  return (
-    <div className="space-y-6 px-4 pb-10 pt-6 font-['Roboto',sans-serif] sm:px-6 sm:pb-[55px]">
-      <Header onRefresh={refresh} refreshing={refreshing} />
-      <SomeFailed queries={queries} />
-
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Key metrics">
-        <Kpi label="Total Revenue" icon={Banknote} value={inr(k.revenue)} />
-        <Kpi label="Tickets Sold" icon={Ticket} value={count(k.tickets)} />
-        <Kpi label="Total Events" icon={Users} value={count(k.events ?? events.data?.length)} compact>
-          {k.upcoming !== null && (
-            <span className="flex h-[21px] items-center gap-1.5 rounded bg-zinc-100 px-2 font-medium text-zinc-700">
-              <span className="size-1.5 rounded-full bg-emerald-600" />
-              {count(k.upcoming)} upcoming
-            </span>
-          )}
-        </Kpi>
-        <Kpi label="Balance" icon={Wallet} value={inr(money.balance)}>
-          {money.withdrawable !== null && <span>{inr(money.withdrawable)} withdrawable</span>}
-        </Kpi>
-      </section>
-
-      <QuickOps>
-        <Link href={ORGANIZER_NEW_EVENT} className={QUICK_MAIN}>
-          <PlusCircle className="size-3.5" /> Create Event
-        </Link>
-        <Link href={ADMIN_BOOKINGS} className={QUICK}>
-          <ReceiptText className="size-3.5" /> View Bookings
-        </Link>
-        <Link href={ADMIN_FINANCE} className={QUICK}>
-          <Wallet className="size-3.5" /> Passbook
-        </Link>
-        <Link href={ADMIN_PAYOUTS} className={QUICK}>
-          <HandCoins className="size-3.5" /> Payouts
-        </Link>
-      </QuickOps>
-
-      <section className="grid grid-cols-1 gap-6 lg:mb-[22px] lg:grid-cols-[1fr_394px] lg:items-start">
-        <div className={`${CARD} min-w-0 px-5 pb-5 pt-[19px] lg:min-h-[361px]`}>
-          <div className="border-b border-zinc-100 pb-3">
-            <h2 className={CARD_HEAD}>Monthly Ticket Sales</h2>
-            <p className={CARD_SUB}>Tickets sold per month across your events</p>
-          </div>
-          {totalSold ? <BookingActivityChart points={points} monthly unit="tickets" /> : <EmptyChart label={monthly.isPending ? "Loading…" : monthly.isError ? "Ticket sales couldn't be loaded." : "No ticket sales yet."} />}
-        </div>
-        <EventOverview statuses={statuses} total={events.data ? events.data.length : null} />
-      </section>
-
-      <RecentOrders title="Recent Orders" subtitle="Latest orders for your events." rows={rows} pending={recent.isPending} failed={recent.isError} />
-    </div>
-  );
-}
-
-export function DashboardView() {
-  return usePortalRole() === "admin" ? <AdminDashboard /> : <OrganizerDashboard />;
 }

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { StatusScreen } from "@/components/ui/StatusScreen";
-import { isAdmin, isOrganizer } from "@/lib/organizer";
+import { isAdmin, isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
 import { useAuthStatus, useCurrentUser } from "@/lib/session";
 
 const Spinner = () => (
@@ -13,7 +13,7 @@ const Spinner = () => (
   </div>
 );
 
-/** Organizer portal pages: signed-out users get the 401 login screen, attendees a "not an organizer" notice. */
+/** Admin portal gate: signed-out users get the 401 login screen, attendees a "not an organizer" notice (organizers and admins pass on to AdminOnly). */
 export function OrganizerGate({ children }: { children: React.ReactNode }) {
   const status = useAuthStatus();
   const me = useCurrentUser();
@@ -40,7 +40,7 @@ export function OrganizerGate({ children }: { children: React.ReactNode }) {
             : `${me.data?.email ?? "This account"} is an attendee account. Become an organizer to host events on TixOza.`}
         </p>
         <Link
-          href="/organizer"
+          href={ORGANIZER_DASHBOARD}
           className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-accent px-6 text-sm font-semibold text-white hover:bg-[#b23546]"
         >
           Become an organizer

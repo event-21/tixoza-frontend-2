@@ -9,17 +9,20 @@ import { ChevronDown, CircleHelp, CircleUserRound, Globe, History, LogOut, Setti
 import { NotificationsMenu, useEscape } from "@/components/portal/HeaderDropdowns";
 import { logout } from "@/lib/api/auth";
 import { ADMIN_BOOKINGS, ADMIN_CATEGORIES, ADMIN_DASHBOARD, ADMIN_ORGANIZERS, ADMIN_EVENTS, ADMIN_FINANCE, ADMIN_PLATFORM_RULES, ADMIN_PROFILE, ADMIN_USERS } from "@/lib/organizer";
-import { useCurrentUser, usePortalRole } from "@/lib/session";
+import { useCurrentUser } from "@/lib/session";
 
-const NAV: { label: string; href: string; menu?: boolean; adminOnly?: boolean }[] = [
+const NAV: { label: string; href: string; menu?: boolean }[] = [
   { label: "Dashboard", href: ADMIN_DASHBOARD },
-  { label: "Users", href: ADMIN_USERS, adminOnly: true },
-  { label: "Organizers", href: ADMIN_ORGANIZERS, adminOnly: true },
+  { label: "Users", href: ADMIN_USERS },
+  { label: "Organizers", href: ADMIN_ORGANIZERS },
   { label: "Events", href: ADMIN_EVENTS },
   { label: "Bookings", href: ADMIN_BOOKINGS },
   { label: "Finance", href: ADMIN_FINANCE, menu: true },
-  { label: "More", href: ADMIN_CATEGORIES, menu: true, adminOnly: true },
+  { label: "More", href: ADMIN_CATEGORIES, menu: true },
 ];
+
+/** The dashboard lives at /admin itself, so it only lights up on an exact match. */
+const isActive = (pathname: string, href: string) => pathname === href || (href !== ADMIN_DASHBOARD && pathname.startsWith(`${href}/`));
 
 const MENU_LINK = "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent";
 
@@ -37,8 +40,6 @@ export function PortalNavbar() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useCurrentUser().data;
-  const admin = usePortalRole() === "admin";
-  const nav = NAV.filter((item) => admin || !item.adminOnly);
   const [menuOpen, setMenuOpen] = useState(false);
   useEscape(menuOpen, () => setMenuOpen(false));
 
@@ -47,16 +48,16 @@ export function PortalNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white print:hidden">
       <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
-        <Link href={ADMIN_DASHBOARD} className="flex shrink-0 items-center gap-[14px]" aria-label="TixOza organizer dashboard">
+        <Link href={ADMIN_DASHBOARD} className="flex shrink-0 items-center gap-[14px]" aria-label="TixOza admin dashboard">
           <img src="/logo.svg" alt="TixOza" className="h-auto w-16" />
           <span className="hidden border-l border-zinc-200 pl-[11px] text-[11px] font-medium uppercase tracking-[0.06em] text-[#6C6C6C] sm:inline">
-            {admin ? "Admin" : "Organizer"}
+            Admin
           </span>
         </Link>
 
-        <nav aria-label="Organizer portal" className="ml-[28px] hidden items-center gap-1 lg:flex">
-          {nav.map((item) => {
-            const active = (pathname === item.href || pathname.startsWith(`${item.href}/`));
+        <nav aria-label="Admin portal" className="ml-[28px] hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => {
+            const active = isActive(pathname, item.href);
             const cls = `flex h-[34px] items-center rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
               item.menu ? "mr-3" : ""
             } ${active ? "bg-[#FFF1F2] text-brand-accent" : "text-[#6C6C6C] hover:bg-zinc-50 hover:text-zinc-900"}`;
@@ -98,30 +99,26 @@ export function PortalNavbar() {
                   <Link role="menuitem" href={ADMIN_PROFILE} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
                     <CircleUserRound className="size-4" /> My Profile
                   </Link>
-                  {admin && (
-                    <>
-                      <Link role="menuitem" href={ADMIN_PLATFORM_RULES} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
-                        <Settings className="size-4" /> Platform Settings
-                      </Link>
-                      {[
-                        { label: "Roles & Permissions", icon: ShieldCheck },
-                        { label: "Audit Log", icon: History },
-                      ].map((item) => (
-                        <button
-                          key={item.label}
-                          role="menuitem"
-                          type="button"
-                          onClick={() => {
-                            setMenuOpen(false);
-                            comingSoon(item.label);
-                          }}
-                          className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent cursor-pointer"
-                        >
-                          <item.icon className="size-4" /> {item.label}
-                        </button>
-                      ))}
-                    </>
-                  )}
+                  <Link role="menuitem" href={ADMIN_PLATFORM_RULES} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
+                    <Settings className="size-4" /> Platform Settings
+                  </Link>
+                  {[
+                    { label: "Roles & Permissions", icon: ShieldCheck },
+                    { label: "Audit Log", icon: History },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      role="menuitem"
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        comingSoon(item.label);
+                      }}
+                      className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent cursor-pointer"
+                    >
+                      <item.icon className="size-4" /> {item.label}
+                    </button>
+                  ))}
                   <Link role="menuitem" href="/help" onClick={() => setMenuOpen(false)} className={MENU_LINK}>
                     <CircleHelp className="size-4" /> Help &amp; Support
                   </Link>
@@ -151,9 +148,9 @@ export function PortalNavbar() {
       </div>
 
       {/* Below lg the section links scroll sideways under the bar, like an app tab strip. */}
-      <nav aria-label="Organizer portal sections" className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-2 [scrollbar-width:none] lg:hidden">
-        {nav.map((item) => {
-          const active = (pathname === item.href || pathname.startsWith(`${item.href}/`));
+      <nav aria-label="Admin portal sections" className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-2 [scrollbar-width:none] lg:hidden">
+        {NAV.map((item) => {
+          const active = isActive(pathname, item.href);
           const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[13px] ${active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600"}`;
           return (
             <Link key={item.label} href={item.href} className={cls}>

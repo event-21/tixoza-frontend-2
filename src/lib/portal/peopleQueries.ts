@@ -4,13 +4,12 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import { downloadKycDocument, getAdminUser, listAdminUsers, publishOrganizer, updateAdminUser, type AdminUserUpdate } from "@/lib/api/admin";
 import { requestPasswordReset } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import { deleteOrganizerDoc, getMyOrganizer, listOrganizerDocs, onboardOrganizer, updateMyOrganizer, uploadOrganizerDoc, type OrganizerProfile } from "@/lib/api/organizers";
+import { onboardOrganizer } from "@/lib/api/organizers";
 import { ME_QUERY_KEY } from "@/lib/session";
-import { toKycDocs, toPeople, toPerson, type Person } from "./peopleAdapters";
+import { toPeople, toPerson, type Person } from "./peopleAdapters";
 
 const USERS_KEY = ["admin", "users"] as const;
 const MY_ORG_KEY = ["organizer", "profile"] as const;
-const MY_DOCS_KEY = ["organizer", "profile", "docs"] as const;
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;
 const retryUnless404 = (count: number, error: unknown) => !isNotFound(error) && count < 1;
@@ -43,11 +42,6 @@ export function usePublishOrganizer() {
 
 export const useSendPasswordReset = () => useMutation({ mutationFn: requestPasswordReset });
 
-/** A 404 means no organizer profile yet, which the page turns into the onboarding form. */
-export const useMyOrganizer = () => useQuery({ queryKey: MY_ORG_KEY, queryFn: getMyOrganizer, retry: retryUnless404 });
-
-export const useMyDocs = (enabled: boolean) => useQuery({ queryKey: MY_DOCS_KEY, queryFn: listOrganizerDocs, select: toKycDocs, enabled });
-
 export function useOnboardOrganizer() {
   const client = useQueryClient();
   return useMutation({
@@ -57,24 +51,6 @@ export function useOnboardOrganizer() {
       client.invalidateQueries({ queryKey: ME_QUERY_KEY });
     },
   });
-}
-
-export function useUpdateMyOrganizer() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (patch: Partial<Omit<OrganizerProfile, "id">>) => updateMyOrganizer(patch),
-    onSuccess: () => client.invalidateQueries({ queryKey: MY_ORG_KEY, exact: true }),
-  });
-}
-
-export function useUploadDoc() {
-  const client = useQueryClient();
-  return useMutation({ mutationFn: ({ file, docType }: { file: File; docType: string }) => uploadOrganizerDoc(file, docType), onSuccess: () => client.invalidateQueries({ queryKey: MY_DOCS_KEY }) });
-}
-
-export function useDeleteDoc() {
-  const client = useQueryClient();
-  return useMutation({ mutationFn: deleteOrganizerDoc, onSuccess: () => client.invalidateQueries({ queryKey: MY_DOCS_KEY }) });
 }
 
 // A blob: URL runs with this site's origin, so an uploaded HTML or SVG opened in a tab could read the session.

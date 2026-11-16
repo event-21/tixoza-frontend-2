@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { DashboardView } from "@/components/portal/dashboard/DashboardView";
 
 export const metadata: Metadata = {
-  title: "Dashboard | TixOza Organizer",
+  title: "Dashboard | TixOza Admin",
 };
 
-export default function OrganizerDashboardPage() {
+export default function AdminDashboardPage() {
   return <DashboardView />;
 }

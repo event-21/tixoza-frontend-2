@@ -9,8 +9,7 @@ import { Pager } from "@/components/portal/finance/Pager";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ADMIN_BOOKINGS } from "@/lib/organizer";
 import { count, countBy, dayKey, ORDER_STATUS, orderStatus, plural, toOrderRow, type OrderGroup, type Tone } from "@/lib/portal/moneyAdapters";
-import { useAdminOrders, useMoneyRefresh, useOrganizerOrders } from "@/lib/portal/moneyQueries";
-import { usePortalRole } from "@/lib/session";
+import { useAdminOrders, useMoneyRefresh } from "@/lib/portal/moneyQueries";
 import { AdminTicketsPanel } from "./AdminTicketsPanel";
 
 const GREY = "text-[#6C6C6C]";
@@ -40,7 +39,6 @@ const DEFAULTS = { search: "", status: "all", event: "all", date: "" };
 const STATUS_OPTIONS = [{ value: "all", label: "All Statuses" }, ...Object.entries(ORDER_STATUS).map(([value, s]) => ({ value, label: s.label }))];
 
 export function BookingsView() {
-  const admin = usePortalRole() === "admin";
   const [view, setView] = useState<"bookings" | "tickets">("bookings");
   const [tab, setTab] = useState<"all" | OrderGroup>("all");
   const [filters, setFilters] = useState(DEFAULTS);
@@ -51,14 +49,9 @@ export function BookingsView() {
   const status = filters.status === "all" ? undefined : filters.status;
   const event = filters.event === "all" ? undefined : filters.event;
 
-  // Every server filter is also applied below: admin dates are ranges, and the live schema doesn't list the organizer's
-  // status and date filters that the export documents, so a backend that ignores them still shows the right rows.
-  const adminAll = useAdminOrders(admin);
-  const organizerAll = useOrganizerOrders(!admin);
-  const adminRows = useAdminOrders(admin, { search: search || undefined, status, event_id: event, created_after: filters.date || undefined });
-  const organizerRows = useOrganizerOrders(!admin, { search: search || undefined, status, created_at__date: filters.date || undefined });
-  const summaryQuery = admin ? adminAll : organizerAll;
-  const listQuery = admin ? adminRows : organizerRows;
+  // Every server filter is also applied below: `created_after` is a range, not a single day.
+  const summaryQuery = useAdminOrders(true);
+  const listQuery = useAdminOrders(true, { search: search || undefined, status, event_id: event, created_after: filters.date || undefined });
 
   const all = useMemo(() => (summaryQuery.data ?? []).map(toOrderRow), [summaryQuery.data]);
   const matched = useMemo(() => (listQuery.data ?? []).map(toOrderRow), [listQuery.data]);
@@ -105,7 +98,7 @@ export function BookingsView() {
             <span className="font-semibold text-black">Bookings</span>
           </nav>
           <h1 className="mt-[5px] text-2xl font-bold leading-[30px] tracking-tight text-black">Booking Management</h1>
-          <p className={`mt-[5px] text-[13px] leading-[18px] ${GREY}`}>Track every ticket booking, attendee and order status{admin ? " across all events" : " for your events"}.</p>
+          <p className={`mt-[5px] text-[13px] leading-[18px] ${GREY}`}>Track every ticket booking, attendee and order status across all events.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:mt-5">
           <label className={`flex h-[34px] items-center gap-2 rounded-md bg-white px-3.5 text-[13px] font-medium shadow-[0_1px_3px_rgba(19,27,46,0.08)] ${NAVY}`}>
@@ -181,11 +174,9 @@ export function BookingsView() {
                 </button>
               );
             })}
-            {admin && (
-              <button type="button" role="tab" aria-selected={view === "tickets"} onClick={() => setView("tickets")} className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium cursor-pointer ${view === "tickets" ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}>
-                Tickets
-              </button>
-            )}
+            <button type="button" role="tab" aria-selected={view === "tickets"} onClick={() => setView("tickets")} className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium cursor-pointer ${view === "tickets" ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}>
+              Tickets
+            </button>
           </div>
           <p className={`text-xs ${GREY}`}>Today: {plural(newToday, "new booking")}</p>
         </section>
@@ -197,7 +188,7 @@ export function BookingsView() {
             <div className="flex flex-col gap-3 px-6 pt-6 xl:h-[100px] xl:flex-row xl:gap-[46px]">
               <div className="xl:w-[402px] xl:shrink-0">
                 <h2 className="text-base font-semibold leading-6 text-black">All Bookings</h2>
-                <p className={`text-[13px] leading-[18px] ${GREY}`}>Booking records {admin ? "across every event and organizer" : "for your events"}</p>
+                <p className={`text-[13px] leading-[18px] ${GREY}`}>Booking records across every event and organizer</p>
               </div>
               <div className="min-w-0 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -233,7 +224,7 @@ export function BookingsView() {
             <div className={`mt-3 hidden h-[38px] items-center bg-[#FFF1F2] px-4 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} xl:mt-0 xl:grid ${COLS}`}>
               <span>Booking ID</span>
               <span>Event / Attendee</span>
-              <span>{admin ? "Organizer" : "Buyer"}</span>
+              <span>Organizer</span>
               <span>Booked On</span>
               <span>Amount</span>
               <span>Tickets</span>
@@ -255,9 +246,9 @@ export function BookingsView() {
                       </span>
                       <div className="col-span-2 min-w-0 sm:col-span-1 xl:pr-3">
                         <div className="truncate text-[13px] font-medium leading-[18px] text-black">{b.event}</div>
-                        {admin && <div className={`truncate text-[11px] leading-[14px] ${GREY}`}>Attendee: {b.buyer || b.email || "—"}</div>}
+                        <div className={`truncate text-[11px] leading-[14px] ${GREY}`}>Attendee: {b.buyer || b.email || "—"}</div>
                       </div>
-                      <span className={`truncate text-[13px] ${NAVY} xl:pr-3`}>{admin ? b.organizer : b.buyer || "—"}</span>
+                      <span className={`truncate text-[13px] ${NAVY} xl:pr-3`}>{b.organizer}</span>
                       <span className={`text-[13px] ${GREY}`}>{b.date}</span>
                       <span className="text-[13px] font-semibold text-black">{b.amount}</span>
                       <span className={`text-xs font-medium ${GREY}`}>{count(b.quantity)}</span>

@@ -7,9 +7,8 @@ import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, Hand
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ADMIN_FINANCE, ADMIN_PAYOUTS, ADMIN_PLATFORM_RULES, ADMIN_REFUNDS } from "@/lib/organizer";
-import { ACCOUNT_TYPES, count, dayKey, inr, organizerBalance, pickNumber, plural, revenueSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
-import { useLedgerBalances, useLedgerEntries, useMoneyRefresh, useOrganizerBalance, usePassbook, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
-import { usePortalRole } from "@/lib/session";
+import { ACCOUNT_TYPES, count, dayKey, inr, pickNumber, plural, revenueSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
+import { useLedgerBalances, useLedgerEntries, useMoneyRefresh, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
 import { Pager } from "./Pager";
 import { RevenueChart } from "./RevenueChart";
 
@@ -110,7 +109,6 @@ function BalancesPanel() {
 }
 
 export function FinanceView() {
-  const admin = usePortalRole() === "admin";
   const [exporting, setExporting] = useState(false);
   const [view, setView] = useState<RevenueView>("Daily");
   const [filters, setFilters] = useState(DEFAULTS);
@@ -121,9 +119,8 @@ export function FinanceView() {
     setPage(1);
   };
 
-  const settlement = useSettlement(admin);
-  const analytics = useRefundAnalytics(admin);
-  const balance = useOrganizerBalance(!admin);
+  const settlement = useSettlement(true);
+  const analytics = useRefundAnalytics(true);
 
   const params = {
     page,
@@ -132,15 +129,11 @@ export function FinanceView() {
     date_from: filters.from || undefined,
     date_to: filters.to || undefined,
   };
-  const entries = useLedgerEntries(admin, { ...params, account_type: filters.account === "all" ? undefined : filters.account });
-  const passbook = usePassbook(!admin, params);
-  const ledger = admin ? entries : passbook;
+  const ledger = useLedgerEntries(true, { ...params, account_type: filters.account === "all" ? undefined : filters.account });
 
-  // Platform account for admins, sale credits for organizers: both are what "revenue" means to that role.
+  // "Revenue" is the platform account's ledger movement.
   const [dateFrom] = useState(() => dayKey(new Date(Date.now() - (CHART_DAYS - 1) * 86_400_000).toISOString()));
-  const adminChart = useLedgerEntries(admin, { account_type: "PLATFORM", date_from: dateFrom, page_size: CHART_ENTRIES });
-  const organizerChart = usePassbook(!admin, { tx_type: "TICKET_SALE", date_from: dateFrom, page_size: CHART_ENTRIES });
-  const chart = admin ? adminChart : organizerChart;
+  const chart = useLedgerEntries(true, { account_type: "PLATFORM", date_from: dateFrom, page_size: CHART_ENTRIES });
   const chartRows = useMemo(() => (chart.data?.results ?? []).map(toLedgerRow), [chart.data]);
   const points = useMemo(() => revenueSeries(chartRows, view, CHART_DAYS), [chartRows, view]);
   const partial = !!chart.data?.next;
@@ -154,10 +147,9 @@ export function FinanceView() {
   const pages = Math.ceil(total / PER_PAGE);
 
   const money = settlementFigures(settlement.data);
-  const mine = organizerBalance(balance.data);
   const refunded = pickNumber(analytics.data, "total_refunded", "total_refund_amount", "total_amount", "refunded_amount");
   const refundCount = pickNumber(analytics.data, "total_refunds", "total_requests", "count");
-  const extra = admin ? scalarTiles(analytics.data) : [];
+  const extra = scalarTiles(analytics.data);
 
   const copyId = async (id: string) => {
     try {
@@ -178,22 +170,18 @@ export function FinanceView() {
             <span className="font-semibold text-black">Finance</span>
           </nav>
           <h1 className="mt-[5px] text-2xl font-bold leading-[30px] tracking-tight text-black">Finance Overview</h1>
-          <p className={`mt-[5px] text-[13px] leading-[18px] ${GREY}`}>{admin ? "Monitor the ledger, platform revenue, refunds, and organizer payouts." : "Your balance, passbook and payouts."}</p>
+          <p className={`mt-[5px] text-[13px] leading-[18px] ${GREY}`}>Monitor the ledger, platform revenue, refunds, and organizer payouts.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:mt-5">
           <Link href={ADMIN_PAYOUTS} className={HEADER_BTN}>
             <HandCoins className="size-4" /> Payouts
           </Link>
-          {admin && (
-            <>
-              <Link href={ADMIN_REFUNDS} className={HEADER_BTN}>
-                <RotateCcw className="size-4" /> Refunds
-              </Link>
-              <Link href={ADMIN_PLATFORM_RULES} className={HEADER_BTN}>
-                <Percent className="size-4" /> Fee Rules
-              </Link>
-            </>
-          )}
+          <Link href={ADMIN_REFUNDS} className={HEADER_BTN}>
+            <RotateCcw className="size-4" /> Refunds
+          </Link>
+          <Link href={ADMIN_PLATFORM_RULES} className={HEADER_BTN}>
+            <Percent className="size-4" /> Fee Rules
+          </Link>
           <button type="button" onClick={() => void refresh()} disabled={ledger.isFetching} aria-label="Refresh" className="grid size-[34px] place-items-center rounded-md bg-white text-[#3F3F46] shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-zinc-50 disabled:opacity-50 cursor-pointer">
             <RefreshCcw className={`size-4 ${ledger.isFetching ? "animate-spin" : ""}`} />
           </button>
@@ -204,32 +192,18 @@ export function FinanceView() {
       </section>
 
       <div className="px-4 pb-[34px] pt-[31px] sm:px-6">
-        {admin ? (
-          <Summary
-            label="Platform Earnings"
-            value={inr(money.platform)}
-            note="Total platform earnings from the settlement report"
-            loaded={!!settlement.data}
-            cards={[
-              { label: "Organizer Balances", icon: Upload, value: inr(money.organizers), note: "Pending payout" },
-              { label: "Escrow", icon: Banknote, value: inr(money.escrow), note: "Refunds in flight" },
-              { label: "Refunds", icon: RotateCcw, value: analytics.data ? inr(refunded) : "—", note: refundCount === null ? "Across the platform" : plural(refundCount, "refund") },
-            ]}
-          />
-        ) : (
-          <Summary
-            label="Current Balance"
-            value={inr(mine.balance)}
-            note="Your ledger balance"
-            loaded={!!balance.data}
-            cards={[
-              { label: "Withdrawable", icon: Upload, value: inr(mine.withdrawable), note: "Credits from ended events" },
-              { label: "Total Earned", icon: Banknote, value: inr(mine.earned), note: "Credits to date" },
-              { label: "Total Withdrawn", icon: RotateCcw, value: inr(mine.withdrawn), note: "Debits to date" },
-            ]}
-          />
-        )}
-        {(settlement.isError || analytics.isError || balance.isError) && <p className="mt-2 text-xs text-[#BE123C]">Some figures couldn&apos;t be loaded. Use refresh to try again.</p>}
+        <Summary
+          label="Platform Earnings"
+          value={inr(money.platform)}
+          note="Total platform earnings from the settlement report"
+          loaded={!!settlement.data}
+          cards={[
+            { label: "Organizer Balances", icon: Upload, value: inr(money.organizers), note: "Pending payout" },
+            { label: "Escrow", icon: Banknote, value: inr(money.escrow), note: "Refunds in flight" },
+            { label: "Refunds", icon: RotateCcw, value: analytics.data ? inr(refunded) : "—", note: refundCount === null ? "Across the platform" : plural(refundCount, "refund") },
+          ]}
+        />
+        {(settlement.isError || analytics.isError) && <p className="mt-2 text-xs text-[#BE123C]">Some figures couldn&apos;t be loaded. Use refresh to try again.</p>}
 
         {extra.length > 0 && (
           <section className={`${CARD} mt-8 grid grid-cols-2 gap-px overflow-hidden bg-[#F4F4F5] sm:grid-cols-3 xl:grid-cols-6`} aria-label="Refund analytics">
@@ -247,7 +221,7 @@ export function FinanceView() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold leading-6 tracking-tight text-black">Revenue Performance</h2>
-              <p className={`text-[13px] leading-5 ${GREY}`}>{admin ? "Platform account ledger movement" : "Ticket sale credits"}, last {CHART_DAYS} days</p>
+              <p className={`text-[13px] leading-5 ${GREY}`}>Platform account ledger movement, last {CHART_DAYS} days</p>
             </div>
             <div role="tablist" aria-label="Revenue view" className="flex rounded-lg bg-[#F0F0FF] p-0.5">
               {VIEWS.map((v) => (
@@ -265,14 +239,14 @@ export function FinanceView() {
           </div>
         </section>
 
-        {admin && <BalancesPanel />}
+        <BalancesPanel />
 
         {/* Ledger */}
         <section className={`${CARD} mt-8 overflow-hidden`} aria-label="Ledger entries">
           <div className="flex flex-col gap-3 px-6 py-6 xl:flex-row xl:gap-[46px]">
             <div className="xl:w-[300px] xl:shrink-0">
-              <h2 className="text-base font-semibold leading-6 text-black">{admin ? "Ledger Entries" : "Passbook"}</h2>
-              <p className={`text-[13px] leading-[18px] ${GREY}`}>{admin ? "Every entry across all accounts" : "Every entry on your account, most recent first"}</p>
+              <h2 className="text-base font-semibold leading-6 text-black">Ledger Entries</h2>
+              <p className={`text-[13px] leading-[18px] ${GREY}`}>Every entry across all accounts</p>
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -282,7 +256,7 @@ export function FinanceView() {
                   <input value={filters.search} onChange={(e) => set("search", e.target.value)} placeholder="Search this page..." className={`min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#6C6C6C] ${NAVY}`} />
                 </label>
                 <FilterSelect label="Transaction type" value={filters.type} onChange={(v) => set("type", v)} className="w-[170px]" options={[{ value: "all", label: "All Types" }, ...TX_TYPES.map((t) => ({ value: t, label: txLabel(t) }))]} />
-                {admin && <FilterSelect label="Account type" value={filters.account} onChange={(v) => set("account", v)} className="w-[140px]" options={[{ value: "all", label: "All Accounts" }, ...ACCOUNT_TYPES.map((a) => ({ value: a, label: txLabel(a) }))]} />}
+                <FilterSelect label="Account type" value={filters.account} onChange={(v) => set("account", v)} className="w-[140px]" options={[{ value: "all", label: "All Accounts" }, ...ACCOUNT_TYPES.map((a) => ({ value: a, label: txLabel(a) }))]} />
                 <label className={`flex items-center gap-1.5 px-2.5 ${FILTER}`}>
                   <CalendarDays className="size-3.5 text-brand-accent" />
                   <span className="sr-only">From date</span>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BookingDetailView } from "@/components/portal/orders/BookingDetailView";
 
 export const metadata: Metadata = {
-  title: "Booking Details | TixOza Organizer",
+  title: "Booking Details | TixOza Admin",
   robots: { index: false },
 };
 

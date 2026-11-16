@@ -10,9 +10,9 @@ import { count, orderStatus, type OrderView } from "@/lib/portal/moneyAdapters";
 import { useOrderRefund } from "./BookingDetailView";
 import { OrderDetailPanels, OrderLoader } from "./OrderDetailPanels";
 
-function Transaction({ order, admin }: { order: OrderView; admin: boolean }) {
+function Transaction({ order }: { order: OrderView }) {
   const [refunding, setRefunding] = useState(false);
-  const refund = useOrderRefund(order, admin);
+  const refund = useOrderRefund(order);
   const status = orderStatus(order.status);
 
   return (
@@ -35,12 +35,12 @@ function Transaction({ order, admin }: { order: OrderView; admin: boolean }) {
         <Stat label="Organizer Payout" value={order.net} note="Net to organizer" tone="warning" />
       </section>
       <OrderDetailPanels order={order} timelineTitle="Payment Timeline" customerTitle="Customer" />
-      {refunding && <CancelBookingModal id={order.code} tickets={count(order.ticketCount)} amount={order.amount} attendee={order.buyer || order.email || "—"} admin={admin} pending={refund.isPending} onClose={() => setRefunding(false)} onConfirm={(input) => refund.mutateAsync(input)} />}
+      {refunding && <CancelBookingModal id={order.code} tickets={count(order.ticketCount)} amount={order.amount} attendee={order.buyer || order.email || "—"} pending={refund.isPending} onClose={() => setRefunding(false)} onConfirm={(input) => refund.mutateAsync(input)} />}
     </>
   );
 }
 
 /** `id` is an order code: ledger entries have no detail route, so Finance only links the ones tied to an order. */
 export function TransactionDetailView({ id }: { id: string }) {
-  return <OrderLoader code={id}>{(order, admin) => <Transaction order={order} admin={admin} />}</OrderLoader>;
+  return <OrderLoader code={id}>{(order) => <Transaction order={order} />}</OrderLoader>;
 }

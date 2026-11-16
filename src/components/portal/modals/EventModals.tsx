@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { toast } from "sonner";
 import { AlertCircle, ArrowLeftRight, Check, X } from "lucide-react";
 import { BACKEND_PENDING, BackendNotice } from "@/components/portal/ui/DataState";
-import { Field, Modal, ModalButton, SelectInput, StatTile, TextArea } from "@/components/portal/ui/Modal";
-import { count, REJECT_STATUS, statusMeta } from "@/lib/portal/eventsAdapters";
-import { reportBulk, useCancelEvent, useChangeEventStatus, type Named } from "@/lib/portal/eventsQueries";
-import { reasonSchema, validate } from "@/lib/validation";
+import { Field, Modal, ModalButton, TextArea } from "@/components/portal/ui/Modal";
+import { REJECT_STATUS, statusMeta } from "@/lib/portal/eventsAdapters";
+import { reportBulk, useChangeEventStatus, type Named } from "@/lib/portal/eventsQueries";
 
 interface StatusChoice {
   value: string;
@@ -18,18 +16,13 @@ interface StatusChoice {
 }
 
 // "cancelled" stays out of the admin list: the API doesn't say that status refunds orders the way the cancel route does.
-const ADMIN_STATUSES: StatusChoice[] = [
+const STATUSES: StatusChoice[] = [
   { value: "published", label: "Published", note: "Visible to buyers and open for booking", tag: "Live", tagCls: "bg-emerald-50 text-emerald-700" },
   { value: "draft", label: "Draft / Staging", note: "Hidden — organizer can keep editing", tag: "Draft", tagCls: "bg-zinc-100 text-zinc-600" },
   { value: "unpublished", label: "Unpublished", note: "Taken off the marketplace", tag: "Hold", tagCls: "bg-amber-50 text-amber-700" },
 ];
-const ORGANIZER_STATUSES: StatusChoice[] = [
-  { value: "pending_approval", label: "Submit for Review", note: "Sends the event to the TixOza team for approval", tag: "Review", tagCls: "bg-[#FFDADC] text-[#8A1C32]" },
-  { value: "draft", label: "Draft / Staging", note: "Hidden — you can keep editing", tag: "Draft", tagCls: "bg-zinc-100 text-zinc-600" },
-];
-
-export function ChangeStatusModal({ events, role, onClose, onDone }: { events: Named[]; role: "admin" | "organizer"; onClose: () => void; onDone: (failedIds: string[]) => void }) {
-  const choices = role === "admin" ? ADMIN_STATUSES : ORGANIZER_STATUSES;
+export function ChangeStatusModal({ events, onClose, onDone }: { events: Named[]; onClose: () => void; onDone: (failedIds: string[]) => void }) {
+  const choices = STATUSES;
   const [status, setStatus] = useState(choices[0]!.value);
   const change = useChangeEventStatus();
   const n = events.length;
@@ -76,69 +69,6 @@ export function ChangeStatusModal({ events, role, onClose, onDone }: { events: N
       <Field label="Note to organizers (optional)" hint={BACKEND_PENDING}>
         <TextArea rows={2} disabled title={BACKEND_PENDING} placeholder="Reason will be shared via email..." />
       </Field>
-    </Modal>
-  );
-}
-
-const CANCEL_REASONS = ["Venue / safety issue", "Organizer request", "Permit revoked", "Force majeure"];
-
-export function CancelEventModal({ event, onClose, onDone }: { event: Named & { sold: number | null }; onClose: () => void; onDone?: () => void }) {
-  const [reason, setReason] = useState(CANCEL_REASONS[0]!);
-  const [details, setDetails] = useState("");
-  const [error, setError] = useState("");
-  const cancelEvent = useCancelEvent();
-  const cancel = () => {
-    const full = details.trim() ? `${reason}: ${details.trim()}` : reason;
-    const result = validate(reasonSchema, full);
-    if (!result.ok) return setError(result.errors._ ?? "Check the reason");
-    setError("");
-    cancelEvent.mutate(
-      { id: event.id, reason: result.data },
-      {
-        onSuccess: () => {
-          toast.success(`${event.name} cancelled`, { description: "Refunds have been started for all paid orders." });
-          onDone?.();
-          onClose();
-        },
-        onError: (err) => setError(err instanceof Error ? err.message : "The event couldn't be cancelled"),
-      },
-    );
-  };
-  return (
-    <Modal
-      title={`Cancel “${event.name}”?`}
-      subtitle="Every paid order will be refunded. This can't be undone."
-      icon={AlertCircle}
-      tone="red"
-      width={520}
-      onClose={onClose}
-      footer={
-        <>
-          <ModalButton onClick={onClose}>Keep Event Live</ModalButton>
-          <ModalButton variant="danger" onClick={cancel} disabled={cancelEvent.isPending}>
-            {cancelEvent.isPending ? "Cancelling..." : "Authorize Cancellation"}
-          </ModalButton>
-        </>
-      }
-    >
-      <p className="rounded-lg bg-[#FFF1F2] px-3.5 py-3 text-[13px] leading-5 text-[#BE123C]">
-        Cancelling stops sales, cancels the event, and refunds <b className="font-semibold">all orders</b> to their original payment methods.
-      </p>
-      <div className="grid grid-cols-2 gap-2.5">
-        <StatTile label="Tickets sold" value={count(event.sold)} />
-        <StatTile label="Refund amount" value="All paid orders" />
-      </div>
-      <Field label="Cancellation reason" required>
-        <SelectInput value={reason} onChange={(e) => setReason(e.target.value)} options={CANCEL_REASONS} />
-      </Field>
-      <Field label="More detail">
-        <TextArea value={details} maxLength={400} onChange={(e) => setDetails(e.target.value)} placeholder="Added to the reason on record..." />
-      </Field>
-      {error && (
-        <p role="alert" className="text-[13px] text-[#BA1A1A]">
-          {error}
-        </p>
-      )}
     </Modal>
   );
 }

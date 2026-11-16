@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TransactionDetailView } from "@/components/portal/orders/TransactionDetailView";
 
 export const metadata: Metadata = {
-  title: "Transaction Details | TixOza Organizer",
+  title: "Transaction Details | TixOza Admin",
   robots: { index: false },
 };
 

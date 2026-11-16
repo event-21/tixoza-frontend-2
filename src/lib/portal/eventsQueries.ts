@@ -1,105 +1,73 @@
 "use client";
 
-// React Query hooks for the portal's event screens. Everything sits under EVENTS_KEY so a write refreshes every open view.
+// React Query hooks for the admin portal's event screens. Everything sits under EVENTS_KEY so a write refreshes every open view.
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getAdminEvent, listAdminEvents, updateAdminEvent, type AdminEventUpdate } from "@/lib/api/admin";
-import {
-  cancelOrganizerEvent,
-  deleteEvent,
-  getEventCheckinStats,
-  getEventSalesTrend,
-  getMyEvent,
-  getMyOrganizer,
-  listEventReviews,
-  listInvitations,
-  listMyEvents,
-  listScanners,
-  listTicketTypes,
-  updateEvent,
-} from "@/lib/api/organizers";
 import { getEventsMeta } from "@/lib/api/platform";
-import { useCurrentUser, usePortalRole } from "@/lib/session";
-import { PENDING_STATUS, reviewNeeds, savedEventChecklist, toEventDetail, toEventRow, toTicketRow } from "./eventsAdapters";
+import { isAdmin } from "@/lib/organizer";
+import { useCurrentUser } from "@/lib/session";
+import { PENDING_STATUS, toEventDetail, toEventRow } from "./eventsAdapters";
 
 export const EVENTS_KEY = ["portal", "events"] as const;
 
-/** usePortalRole says "organizer" until the profile loads, so nothing role-specific runs before that. */
-function useRole() {
-  const me = useCurrentUser();
-  return { role: usePortalRole(), ready: !!me.data };
+/** Admin routes only run once the profile has loaded and says admin, so nobody else triggers a 403. */
+function useAdminReady() {
+  return isAdmin(useCurrentUser().data);
 }
 
 const toRows = (rows: unknown[]) => rows.map(toEventRow);
 
 export function useEventRows() {
-  const { role, ready } = useRole();
+  const admin = useAdminReady();
   return useQuery<unknown[], Error, ReturnType<typeof toRows>>({
-    queryKey: [...EVENTS_KEY, "list", role],
-    queryFn: () => (role === "admin" ? listAdminEvents() : listMyEvents()),
-    enabled: ready,
+    queryKey: [...EVENTS_KEY, "list", "admin"],
+    queryFn: () => listAdminEvents(),
+    enabled: admin,
     select: toRows,
   });
 }
 
 /** `AdminEventList` has no category or city, so admins can only filter on those on the server. */
 export function useAdminFilteredEvents(filters: { category?: string; city?: string }) {
-  const { role, ready } = useRole();
+  const admin = useAdminReady();
   return useQuery<unknown[], Error, ReturnType<typeof toRows>>({
     queryKey: [...EVENTS_KEY, "list", "admin", filters],
     queryFn: () => listAdminEvents(filters),
-    enabled: ready && role === "admin" && !!(filters.category || filters.city),
+    enabled: admin && !!(filters.category || filters.city),
     select: toRows,
   });
 }
 
 export function usePendingEvents(category = "") {
-  const { role, ready } = useRole();
+  const admin = useAdminReady();
   return useQuery<unknown[], Error, ReturnType<typeof toRows>>({
     queryKey: [...EVENTS_KEY, "pending", category],
     queryFn: () => listAdminEvents({ status: PENDING_STATUS, category }),
-    enabled: ready && role === "admin",
+    enabled: admin,
     select: toRows,
   });
 }
 
 export function useAdminEvent(id: string) {
-  const { role, ready } = useRole();
-  return useQuery({ queryKey: [...EVENTS_KEY, "admin", id], queryFn: () => getAdminEvent(id), enabled: ready && role === "admin", select: toEventDetail });
-}
-
-export function useMyEvent(id: string) {
-  const { role, ready } = useRole();
-  return useQuery({ queryKey: [...EVENTS_KEY, "mine", id], queryFn: () => getMyEvent(id), enabled: ready && role === "organizer", select: toEventDetail });
-}
-
-export function useMyOrganizer() {
-  const { role, ready } = useRole();
-  return useQuery({ queryKey: ["portal", "organizer", "me"], queryFn: getMyOrganizer, enabled: ready && role === "organizer" });
+  const admin = useAdminReady();
+  return useQuery({ queryKey: [...EVENTS_KEY, "admin", id], queryFn: () => getAdminEvent(id), enabled: admin, select: toEventDetail });
 }
 
 export const useEventsMeta = () => useQuery({ queryKey: ["portal", "events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000 });
 
 /** One filtered list per category: the admin rows carry no category to count locally. */
 export function useCategoryCounts(categories: string[]) {
-  const { role, ready } = useRole();
+  const admin = useAdminReady();
   return useQueries({
     queries: categories.map((category) => ({
       queryKey: [...EVENTS_KEY, "list", "admin", { category }],
       queryFn: () => listAdminEvents({ category }),
-      enabled: ready && role === "admin",
+      enabled: admin,
       select: (rows: unknown[]) => rows.length,
     })),
   });
 }
-
-export const useTicketTypes = (eventId: string, enabled = true) =>
-  useQuery({ queryKey: [...EVENTS_KEY, "tickets", eventId], queryFn: () => listTicketTypes(eventId), select: (rows) => rows.map(toTicketRow), enabled });
-export const useScanners = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "scanners", eventId], queryFn: () => listScanners(eventId) });
-export const useInvitations = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "invitations", eventId], queryFn: () => listInvitations(eventId) });
-export const useCheckinStats = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "checkin", eventId], queryFn: () => getEventCheckinStats(eventId) });
-export const useSalesTrend = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "trend", eventId], queryFn: () => getEventSalesTrend(eventId) });
-export const useEventReviews = (eventId: string) => useQuery({ queryKey: [...EVENTS_KEY, "reviews", eventId], queryFn: () => listEventReviews(eventId) });
 
 /* Writes */
 
@@ -144,24 +112,8 @@ export function reportBulk({ done, failed }: BulkResult, verb: string) {
   toast.error(`${done.length} of ${total} ${noun} ${verb}`, { description: `${first.item.name}: ${first.message}${more}` });
 }
 
-/** List rows don't carry what the checklist needs, so the list's submit actions load it first. */
-async function submitForReview(id: string) {
-  const [event, tiers] = await Promise.all([getMyEvent(id), listTicketTypes(id)]);
-  const needs = reviewNeeds(savedEventChecklist(toEventDetail(event), tiers.length > 0));
-  if (needs.length) throw new Error(`Add ${needs.join(", ")} first`);
-  return updateEvent(id, { status: PENDING_STATUS });
-}
-
 export function useChangeEventStatus() {
-  const role = usePortalRole();
-  return useEventWrite(({ events, status }: { events: Named[]; status: string }) =>
-    settle(events, (id) => {
-      if (role === "admin") return updateAdminEvent(id, { status: status as AdminEventUpdate["status"] });
-      return status === PENDING_STATUS ? submitForReview(id) : updateEvent(id, { status: "draft" });
-    }),
-  );
+  return useEventWrite(({ events, status }: { events: Named[]; status: string }) => settle(events, (id) => updateAdminEvent(id, { status: status as AdminEventUpdate["status"] })));
 }
 
-export const useDeleteEvents = () => useEventWrite((events: Named[]) => settle(events, deleteEvent));
-export const useCancelEvent = () => useEventWrite(({ id, reason }: { id: string; reason: string }) => cancelOrganizerEvent(id, { reason, cancel_event: true }));
 export const useAdminEventPatch = () => useEventWrite(({ id, patch }: { id: string; patch: AdminEventUpdate }) => updateAdminEvent(id, patch));

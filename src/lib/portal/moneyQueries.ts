@@ -1,11 +1,10 @@
 "use client";
 
-// Queries behind the dashboard, bookings and finance pages. Pass `enabled` for the current role, so an organizer never
-// triggers a 403 on an admin route. Everything sits under one root key: any money action refreshes all of it.
+// Queries behind the admin dashboard, bookings and finance pages. `enabled` lets a caller hold a query back.
+// Everything sits under one root key: any money action refreshes all of it.
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAdminOrder, getRefundAnalytics, getSettlementReport, listAdminEvents, listAdminOrders, listAdminTickets, listAdminUsers, listAdminWithdrawals, listLedgerBalances, listLedgerEntries, listPendingRefunds, listPlatformRules, type AdminLedgerParams, type AdminRow } from "@/lib/api/admin";
+import { getAdminOrder, getRefundAnalytics, getSettlementReport, listAdminEvents, listAdminOrders, listAdminTickets, listAdminUsers, listAdminWithdrawals, listLedgerBalances, listLedgerEntries, listPendingRefunds, listPlatformRules, type AdminLedgerParams } from "@/lib/api/admin";
 import type { QueryValue } from "@/lib/api/client";
-import { getMonthlyTicketSales, getMyOrganizer, getOrganizerBalance, getOrganizerKpis, getOrganizerOrder, getPassbook, listAllOrganizerOrders, listMyEvents, listOrganizerOrders, listWithdrawals, type LedgerParams, type OrganizerOrderParams } from "@/lib/api/organizers";
 
 const ROOT = "money";
 type Filters = Record<string, QueryValue>;
@@ -34,18 +33,3 @@ export const useLedgerEntries = (enabled: boolean, params: AdminLedgerParams) =>
 export const useLedgerBalances = (enabled: boolean, accountType?: string) =>
   useQuery({ queryKey: [ROOT, "balances", accountType], queryFn: () => listLedgerBalances(accountType), placeholderData: keepPreviousData, enabled });
 export const usePlatformRules = (enabled = true) => useQuery({ queryKey: [ROOT, "platform-rules"], queryFn: listPlatformRules, enabled });
-
-/* Organizer */
-export const useOrganizerKpis = (enabled: boolean) => useQuery({ queryKey: [ROOT, "kpis"], queryFn: getOrganizerKpis, enabled });
-export const useMonthlySales = (enabled: boolean) => useQuery({ queryKey: [ROOT, "monthly-sales"], queryFn: getMonthlyTicketSales, enabled });
-export const useOrganizerBalance = (enabled: boolean) => useQuery({ queryKey: [ROOT, "balance"], queryFn: getOrganizerBalance, enabled });
-export const useMyEvents = (enabled: boolean) => useQuery({ queryKey: [ROOT, "my-events"], queryFn: listMyEvents, enabled });
-export const useMyOrganizer = (enabled: boolean) => useQuery({ queryKey: [ROOT, "my-organizer"], queryFn: getMyOrganizer, enabled });
-export const useRecentOrders = (enabled: boolean) => useQuery({ queryKey: [ROOT, "recent-orders"], queryFn: () => listOrganizerOrders({ page: 1 }), enabled });
-export const useOrganizerOrders = (enabled: boolean, params: Omit<OrganizerOrderParams, "page"> = {}) =>
-  useQuery({ queryKey: [ROOT, "organizer-orders", params], queryFn: () => listAllOrganizerOrders(params), placeholderData: keepPreviousData, enabled });
-export const useOrganizerOrder = (code: string, enabled: boolean) =>
-  useQuery({ queryKey: [ROOT, "organizer-order", code], queryFn: async () => (await getOrganizerOrder(code)) as AdminRow, retry: false, enabled });
-export const usePassbook = (enabled: boolean, params: LedgerParams) =>
-  useQuery({ queryKey: [ROOT, "passbook", params], queryFn: () => getPassbook(params), placeholderData: keepPreviousData, enabled });
-export const useWithdrawals = (enabled: boolean) => useQuery({ queryKey: [ROOT, "withdrawals"], queryFn: listWithdrawals, enabled });

@@ -6,21 +6,17 @@ import { Badge, KeyValues, Panel, PAGE } from "@/components/portal/ui/DetailKit"
 import { DataState } from "@/components/portal/ui/DataState";
 import { ApiError } from "@/lib/api/client";
 import { orderStatus, shortId, toOrderView, type OrderView } from "@/lib/portal/moneyAdapters";
-import { useAdminOrder, useOrganizerOrder } from "@/lib/portal/moneyQueries";
-import { usePortalRole } from "@/lib/session";
+import { useAdminOrder } from "@/lib/portal/moneyQueries";
 
 const DOT: Record<OrderView["timeline"][number]["tone"], string> = { neutral: "bg-zinc-500", success: "bg-emerald-700", warning: "bg-amber-700", danger: "bg-rose-600" };
 
-/** Loads an order through the family that matches the role and hands it over adapted. */
-export function OrderLoader({ code, children }: { code: string; children: (order: OrderView, admin: boolean) => React.ReactNode }) {
-  const admin = usePortalRole() === "admin";
-  const adminOrder = useAdminOrder(code, admin);
-  const organizerOrder = useOrganizerOrder(code, !admin);
-  const query = admin ? adminOrder : organizerOrder;
+/** Loads an order through the admin API and hands it over adapted. */
+export function OrderLoader({ code, children }: { code: string; children: (order: OrderView) => React.ReactNode }) {
+  const query = useAdminOrder(code, true);
   if (query.error instanceof ApiError && query.error.status === 404) notFound();
   return (
     <div className={PAGE}>
-      <DataState query={query}>{query.data && children(toOrderView(query.data), admin)}</DataState>
+      <DataState query={query}>{query.data && children(toOrderView(query.data))}</DataState>
     </div>
   );
 }
@@ -30,7 +26,7 @@ const TICKET_TONE = { active: "success", used: "info", voided: "danger" } as con
 /** Tickets, payment breakdown, timeline and the customer, payment and event cards shared by Transaction and Booking Details. */
 export function OrderDetailPanels({ order, timelineTitle, customerTitle }: { order: OrderView; timelineTitle: string; customerTitle: string }) {
   const status = orderStatus(order.status);
-  // Organizer order details carry no per-ticket status, only the check-in flag.
+  // Hidden when no ticket carries a status, leaving only the check-in flag.
   const showStatus = order.tickets.some((t) => t.status);
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_400px] lg:items-start">

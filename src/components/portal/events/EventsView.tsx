@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { CancelEventModal, ChangeStatusModal, ConfirmModal } from "@/components/portal/modals/EventModals";
+import { ChangeStatusModal } from "@/components/portal/modals/EventModals";
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
 import { RowMenu, type RowMenuItem } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
@@ -22,15 +22,13 @@ import {
   Plus,
   RotateCw,
   Search,
-  Trash2,
   X,
 } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
-import { ADMIN_EVENT_REVIEW, ORGANIZER_NEW_EVENT, organizerEventManage } from "@/lib/organizer";
+import { ADMIN_EVENT_REVIEW } from "@/lib/organizer";
 import { count, EVENT_STATUSES, PENDING_STATUS, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
-import { reportBulk, useAdminFilteredEvents, useChangeEventStatus, useDeleteEvents, useEventRows, useEventsMeta, useMyOrganizer } from "@/lib/portal/eventsQueries";
+import { useAdminFilteredEvents, useEventRows, useEventsMeta } from "@/lib/portal/eventsQueries";
 import { plural } from "@/lib/portal/moneyAdapters";
-import { usePortalRole } from "@/lib/session";
 
 const GREY = "text-[#6C6C6C]";
 const SUB = "text-[#5B4B4F]";
@@ -169,25 +167,19 @@ function PageButton({ children, active, disabled, onClick }: { children: React.R
   );
 }
 
-type ModalState = { type: "status"; rows: EventRow[] } | { type: "cancel"; event: EventRow } | { type: "delete"; rows: EventRow[] } | null;
+type ModalState = { type: "status"; rows: EventRow[] } | null;
 
 const named = (list: EventRow[]) => list.map((e) => ({ id: e.id, name: e.name }));
 
 export function EventsView() {
-  const role = usePortalRole();
-  const admin = role === "admin";
   const catalog = useEventRows();
   const meta = useEventsMeta();
-  // Organizers' rows don't name the organizer: every one of them is theirs.
-  const myName = useMyOrganizer().data?.organization_name;
-  const organizerOf = (e: EventRow) => (e.organizer !== "—" ? e.organizer : myName || "Unknown organizer");
+  const organizerOf = (e: EventRow) => (e.organizer !== "—" ? e.organizer : "Unknown organizer");
   const [modal, setModal] = useState<ModalState>(null);
   const [filters, setFilters] = useState(DEFAULTS);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(1);
-  const remove = useDeleteEvents();
-  const change = useChangeEventStatus();
   const set = (key: keyof Filters, value: string) => {
     setPage(1);
     setFilters((f) => ({ ...f, [key]: value }));
@@ -197,7 +189,8 @@ export function EventsView() {
     setFilters(DEFAULTS);
   };
 
-  const serverFilters = admin ? { category: filters.category === "all" ? undefined : filters.category, city: filters.city === "all" ? undefined : filters.city } : {};
+  // Admin rows carry no category or city, so those two filters run on the server.
+  const serverFilters = { category: filters.category === "all" ? undefined : filters.category, city: filters.city === "all" ? undefined : filters.city };
   const filteredOnServer = useAdminFilteredEvents(serverFilters);
   const active = serverFilters.category || serverFilters.city ? filteredOnServer : catalog;
 
@@ -208,16 +201,14 @@ export function EventsView() {
     const q = filters.search.trim().toLowerCase();
     return source.filter(
       (e) =>
-        (admin || filters.category === "all" || e.category === filters.category) &&
-        (admin || filters.city === "all" || e.city === filters.city) &&
         (filters.status === "all" || e.status === filters.status) &&
         (filters.year === "all" || String(e.year) === filters.year) &&
         (!q || [e.name, e.id, e.organizer].some((v) => v.toLowerCase().includes(q))),
     );
-  }, [filters, source, admin]);
+  }, [filters, source]);
 
-  const categories = admin ? (meta.data?.categories ?? []) : unique(all.map((e) => e.category));
-  const cities = admin ? (meta.data?.cities ?? []) : unique(all.map((e) => e.city));
+  const categories = meta.data?.categories ?? [];
+  const cities = meta.data?.cities ?? [];
   const years = unique(all.map((e) => e.year)).sort();
 
   const chips = [
@@ -269,25 +260,8 @@ export function EventsView() {
   };
 
   const keepFailed = (ids: string[]) => setSelected(new Set(ids));
-  const confirmDelete = (list: EventRow[]) =>
-    remove.mutate(named(list), {
-      onSuccess: (result) => {
-        reportBulk(result, "deleted");
-        keepFailed(result.failed.map((f) => f.item.id));
-        setModal(null);
-      },
-    });
-  const submitForReview = (e: EventRow) => change.mutate({ events: named([e]), status: PENDING_STATUS }, { onSuccess: (result) => reportBulk(result, "submitted for review") });
-
-  const destination = (e: EventRow) => (admin ? `${ADMIN_EVENT_REVIEW}/${e.id}` : organizerEventManage(e.id));
-  const menuFor = (e: EventRow): RowMenuItem[] =>
-    admin
-      ? [{ label: "Change status", onSelect: () => setModal({ type: "status", rows: [e] }) }]
-      : [
-          ...(e.status === "draft" ? [{ label: "Submit for review", onSelect: () => submitForReview(e) }] : []),
-          { label: "Delete", danger: true, onSelect: () => setModal({ type: "delete", rows: [e] }) },
-          ...(isCancelled(e) ? [] : [{ label: "Cancel Event", danger: true, onSelect: () => setModal({ type: "cancel", event: e }) }]),
-        ];
+  const destination = (e: EventRow) => `${ADMIN_EVENT_REVIEW}/${e.id}`;
+  const menuFor = (e: EventRow): RowMenuItem[] => [{ label: "Change status", onSelect: () => setModal({ type: "status", rows: [e] }) }];
 
   return (
     <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-8 pt-6 font-['Roboto',sans-serif] sm:px-6 lg:pb-0">
@@ -308,21 +282,15 @@ export function EventsView() {
               {catalog.dataUpdatedAt ? `Synced ${new Date(catalog.dataUpdatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "Syncing"}
             </span>
           </div>
-          <p className={`mt-[5px] text-sm leading-5 ${SUB}`}>{admin ? "Manage, monitor, and maintain live and staged events across the platform." : "Create, manage, and track your events."}</p>
+          <p className={`mt-[5px] text-sm leading-5 ${SUB}`}>Manage, monitor, and maintain live and staged events across the platform.</p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <button type="button" onClick={() => exportRows(rows)} className={`${OUTLINE_BTN} h-[34px] px-3.5`}>
             <Download className="size-3.5" /> Export CSV
           </button>
-          {admin ? (
-            <button type="button" disabled title={BACKEND_PENDING} className="flex h-8 cursor-not-allowed items-center gap-1.5 rounded-md bg-brand-accent px-3 text-xs font-semibold text-white opacity-50">
-              <Plus className="size-4" /> Create Event
-            </button>
-          ) : (
-            <Link href={ORGANIZER_NEW_EVENT} className="flex h-8 items-center gap-1.5 rounded-md bg-brand-accent px-3 text-xs font-semibold text-white hover:bg-[#b23546]">
-              <Plus className="size-4" /> Create Event
-            </Link>
-          )}
+          <button type="button" disabled title={BACKEND_PENDING} className="flex h-8 cursor-not-allowed items-center gap-1.5 rounded-md bg-brand-accent px-3 text-xs font-semibold text-white opacity-50">
+            <Plus className="size-4" /> Create Event
+          </button>
         </div>
       </section>
 
@@ -332,12 +300,10 @@ export function EventsView() {
           Catalog: {plural(all.length, "Event")}
           <span className="size-1.5 rounded-full bg-white" />
         </span>
-        {admin && (
-          <Link href={ADMIN_EVENT_REVIEW} className={`${OUTLINE_BTN} h-[30px] px-3.5`}>
-            Review &amp; Approval
-            <span className="ml-1 rounded-full bg-[#FFDADC] px-1.5 text-[11px] font-semibold leading-4 text-[#8A1C32]">{pendingReview}</span>
-          </Link>
-        )}
+        <Link href={ADMIN_EVENT_REVIEW} className={`${OUTLINE_BTN} h-[30px] px-3.5`}>
+          Review &amp; Approval
+          <span className="ml-1 rounded-full bg-[#FFDADC] px-1.5 text-[11px] font-semibold leading-4 text-[#8A1C32]">{pendingReview}</span>
+        </Link>
         <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE_BTN} h-[30px] px-4 disabled:cursor-not-allowed disabled:opacity-50`}>
           Archived &amp; Purged
         </button>
@@ -451,11 +417,6 @@ export function EventsView() {
             <button type="button" onClick={() => exportRows(pickedRows)} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
               <Download className="size-3.5" /> Export Selected
             </button>
-            {!admin && (
-              <button type="button" onClick={() => setModal({ type: "delete", rows: pickedRows })} className="flex h-[26px] items-center gap-1 rounded bg-[#BA1A1A] px-2.5 text-xs font-medium text-white hover:bg-[#A11414] cursor-pointer">
-                <Trash2 className="size-3.5" /> Delete
-              </button>
-            )}
             <button type="button" disabled title={BACKEND_PENDING} className="flex h-[26px] cursor-not-allowed items-center gap-1 rounded bg-[#BA1A1A] px-2.5 text-xs font-medium text-white opacity-50">
               <Archive className="size-3.5" /> Archive
             </button>
@@ -479,7 +440,7 @@ export function EventsView() {
           <span>Status</span>
           <span className="pr-1 text-right">Actions</span>
         </div>
-        <DataState query={active} empty={!source.length} emptyLabel={admin ? "No events yet" : "You haven't created any events yet"}>
+        <DataState query={active} empty={!source.length} emptyLabel="No events yet">
         <ul>
           {pageRows.map((e) => {
             const cancelled = isCancelled(e);
@@ -541,7 +502,7 @@ export function EventsView() {
                   </div>
                   <span className="flex items-center gap-0.5 lg:-mr-3 lg:justify-self-end">
                     <Link href={destination(e)} className={`relative grid h-6 w-fit place-items-center rounded bg-zinc-100 px-2.5 text-xs font-semibold hover:bg-zinc-200 ${NAVY}`}>
-                      {admin ? (e.status === PENDING_STATUS ? "Review" : "View") : "Manage"}
+                      {e.status === PENDING_STATUS ? "Review" : "View"}
                     </Link>
                     <RowMenu label={`More actions for ${e.name}`} className="h-6 w-3" items={menuFor(e)} />
                   </span>
@@ -595,20 +556,7 @@ export function EventsView() {
         </div>
       </section>
 
-      {modal?.type === "status" && <ChangeStatusModal events={named(modal.rows)} role={role} onClose={() => setModal(null)} onDone={keepFailed} />}
-      {modal?.type === "cancel" && <CancelEventModal event={{ id: modal.event.id, name: modal.event.name, sold: modal.event.sold }} onClose={() => setModal(null)} />}
-      {modal?.type === "delete" && (
-        <ConfirmModal
-          title={modal.rows.length === 1 ? `Delete “${modal.rows[0]!.name}”?` : `Delete ${modal.rows.length} events?`}
-          subtitle="This can't be undone."
-          confirmLabel="Delete"
-          pending={remove.isPending}
-          onConfirm={() => confirmDelete(modal.rows)}
-          onClose={() => setModal(null)}
-        >
-          <p className="text-[13px] leading-5 text-zinc-800">Events that already have orders can&apos;t be deleted. Cancel those instead.</p>
-        </ConfirmModal>
-      )}
+      {modal?.type === "status" && <ChangeStatusModal events={named(modal.rows)} onClose={() => setModal(null)} onDone={keepFailed} />}
 
       <div className="-mx-4 mt-[83px] hidden h-[33px] border-t-2 border-[#F1F1F3] sm:-mx-6 lg:block" aria-hidden />
     </div>
