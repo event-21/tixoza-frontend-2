@@ -30,9 +30,6 @@ export const ADMIN_PAYOUTS = "/admin/finance/payouts";
 export const ADMIN_REFUNDS = "/admin/finance/refunds";
 export const ADMIN_PLATFORM_RULES = "/admin/settings/platform-rules";
 
-/** Kept for admin screens that still link to an organizer's event; points at the new event detail page. */
-export const organizerEventManage = (id: string) => organizerEvent(id);
-
 const ADMIN_ROLES = new Set(["admin", "super_admin", "superadmin"]);
 const ORGANIZER_ROLES = new Set(["organizer", "organiser"]);
 

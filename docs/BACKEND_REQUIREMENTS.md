@@ -2,7 +2,7 @@
 
 For the backend developer. This lists what the frontend needs changed on the API, most urgent first.
 
-**Status of the frontend:** every route in the OpenAPI export is wired, apart from the exclusions in section 9. Where an API is missing, the button is disabled and marked "Waiting for a backend API", and no fake data is shown. Admin screens were tested against stubs built from `/api/schema/`, not with a real admin account.
+**Status of the frontend:** every route in the OpenAPI export is wired, apart from the exclusions in section 10. Where an API is missing, the button is disabled and marked "Waiting for a backend API", and no fake data is shown. Admin screens were tested against stubs built from `/api/schema/`, not with a real admin account.
 
 **How this was checked:** unauthenticated GET and OPTIONS requests to `https://tixoza.com/api/`, the schema at `/api/schema/`, and the Apifox export. No login and no writes were made against production, so anything that needs a login is marked "please confirm".
 
@@ -230,7 +230,34 @@ The frontend now blocks these in the browser, but each rule must also be enforce
 
 ---
 
-## 9. Routes the frontend deliberately doesn't call
+## 9. New organizer flow (Figma "Organizer side pages")
+
+The organizer area moved to `/organizer` and the admin portal to `/admin`. These are what the new screens need. Controls without an API are disabled with "Coming soon", and the stub functions are in `src/lib/organizer-flow/missing.ts`.
+
+| Screen | Needed |
+|---|---|
+| Dashboard stats | Document the `organizers/me/analytics/kpis/` body, and add `average_rating`, `avg_attendance_rate` (check-ins ÷ sold) and `avg_event_revenue`. Attendance currently shows sold ÷ capacity. |
+| Events list | `total_tickets_sold` and `tags` (as a list) on `organizers/me/events/` rows. Dashboard cards fetch each event's detail for now. |
+| Orders | `event_id` and `buyer_email` on `organizers/me/orders/` rows. Event pages match orders by event title today, so two events with the same title share orders. |
+| Cancel one order | `POST organizers/me/orders/{code}/cancel/` that voids the tickets. The Cancel button is disabled. |
+| Refund / cancel reason | `reason` is required (5–500 chars) but the design has no field, so the dialogs add one. Make it optional, or keep it and update the design. |
+| Bulk refund preview | `GET organizers/me/events/{id}/cancel/preview/` with `{paid_orders, refund_total}` |
+| Event revenue | `gross_revenue` and `net_revenue` on the event detail (and say what `revenue` means). Net is summed from up to 25 order breakdowns now. |
+| Sales trend | Document the `sales-trend/` body and accept a range. Add `net_revenue` per day. |
+| Publish toggle | Organizers can only submit for review. The design shows a free publish switch; confirm the intended rule. |
+| Scanners | Always include `access_code` in the list, and add a PATCH for `is_active`. |
+| Gallery | Refuse an 11th photo on the server, and document the `attachments/add/` response. |
+| Reviews | `avg_rating` and `count` on `organizers/me/events/{id}/reviews/` (documented wrongly as `Event`). |
+| Payouts | `pending_settlement`, `next_payout_at` and `min_payout` on the balance route. `method` and a masked destination on withdrawal rows. Return `rejection_reason`. |
+| UPI payouts | `POST organizers/me/payout/upi/verify/` returning `{vpa, recipient_name, bank_name}`, and `account_type: "upi"` with `vpa` on `PATCH organizers/me/` |
+| KYC | A KYC `status` (submitted, verified, rejected), per-document `status` and `rejection_reason`, original `file_name`, the list of allowed `doc_type` values, the required document count, and the upload size limit (the page enforces 5 MB). |
+| Organizer profile | `created_at` on `organizers/me/` ("Organizer since"). |
+| Create event | A `country` field; Excel guest lists (CSV only today); a documented invitations upload response; one call that creates the event with its tiers, or a server-side check before `pending_approval`. Document the default sales start and whether a tier with sales can be deleted. |
+| Thumbnail | A way to remove an event image (it can only be replaced). |
+
+---
+
+## 10. Routes the frontend deliberately doesn't call
 
 | Route | Reason |
 |---|---|

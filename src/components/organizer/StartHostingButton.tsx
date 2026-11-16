@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -59,6 +59,8 @@ function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+const subscribeNothing = () => () => {};
+
 /**
  * Signed out: login. Attendee: onboarding. Organizer or admin: straight to the portal.
  * With a `label`, organizers keep that label and go to the event builder instead of the dashboard.
@@ -67,8 +69,11 @@ export function StartHostingButton({ className, label }: { className: string; la
   const status = useAuthStatus();
   const me = useCurrentUser();
   const [open, setOpen] = useState(false);
+  // The server can't know the session, so the first client render must match its HTML: react to the profile only
+  // after hydration.
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
 
-  if (isOrganizer(me.data)) {
+  if (hydrated && isOrganizer(me.data)) {
     return (
       <Link href={label ? ORGANIZER_NEW_EVENT : ORGANIZER_DASHBOARD} className={className}>
         {label ?? "Go to Dashboard"} <ArrowRight className="size-4" />
@@ -78,7 +83,7 @@ export function StartHostingButton({ className, label }: { className: string; la
 
   return (
     <>
-      <button type="button" disabled={me.isLoading} onClick={() => (status === "signed-in" ? setOpen(true) : requestLogin())} className={`${className} cursor-pointer disabled:cursor-wait`}>
+      <button type="button" disabled={hydrated && me.isLoading} onClick={() => (status === "signed-in" ? setOpen(true) : requestLogin())} className={`${className} cursor-pointer disabled:cursor-wait`}>
         {label ?? "Start Hosting"} <ArrowRight className="size-4" />
       </button>
       {open && <BecomeOrganizerModal onClose={() => setOpen(false)} />}
