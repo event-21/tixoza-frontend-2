@@ -28,6 +28,7 @@ export function DataTable<T>({
   minWidth = 900,
   onRowClick,
   caption,
+  head = "gradient",
 }: {
   columns: Column<T>[];
   rows: T[] | undefined;
@@ -40,6 +41,8 @@ export function DataTable<T>({
   /** Makes the whole row open something; cells with their own buttons should stop propagation. */
   onRowClick?: (row: T) => void;
   caption: string;
+  /** Header row look: the brand gradient (default) or the soft pink of the scanner, orders and reviews tables. */
+  head?: "gradient" | "soft";
 }) {
   const body = () => {
     if (loading) {
@@ -76,7 +79,7 @@ export function DataTable<T>({
         className={cx("border-t border-[#EEEEEE] transition-colors first:border-t-0 hover:bg-page", onRowClick && "cursor-pointer")}
       >
         {columns.map((c) => (
-          <td key={c.key} className={cx("px-6 py-[18px] align-middle text-sm text-ink", c.className)}>
+          <td key={c.key} className={cx("px-6 py-4 align-middle text-sm text-ink", c.className)}>
             {c.cell(row)}
           </td>
         ))}
@@ -90,9 +93,9 @@ export function DataTable<T>({
         <table className="w-full border-collapse text-left" style={{ minWidth }}>
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]">
+            <tr className={head === "soft" ? "bg-blush" : "bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]"}>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cx("h-[46px] whitespace-nowrap px-6 text-[11px] font-bold uppercase tracking-[0.06em] text-white", c.className)}>
+                <th key={c.key} scope="col" className={cx("h-[46px] whitespace-nowrap px-6 text-[11px] font-bold uppercase tracking-[0.06em]", head === "soft" ? "text-ink" : "text-white", c.className)}>
                   {c.header}
                 </th>
               ))}

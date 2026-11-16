@@ -1,6 +1,91 @@
 "use client";
 
-// Placeholder until this screen is built.
+// Organizer Dashboard (screens 01–05): title, stat cards, KYC banner and the URL-driven tabs.
+import React from "react";
+import Link from "next/link";
+import { BarChart3, CalendarDays, IndianRupee, Plus, ShieldCheck, Users } from "lucide-react";
+import { ORGANIZER_NEW_EVENT, organizerProfileTab } from "@/lib/organizer";
+import { dashboardStats, useMyEvents, useOrganizerKpis, useOrganizerProfile } from "@/lib/organizer-flow/dashboard";
+import { useKyc } from "./useKyc";
+import { buttonClass, GradientTitle, LinkButton, PageContainer, PillTabs, Skeleton, StatCard, useActiveTab } from "../ui/kit";
+import { formatCount, formatINR } from "../ui/format";
+import { OverviewTab } from "./OverviewTab";
+import { EventsTab } from "./EventsTab";
+import { OrdersTab } from "./OrdersTab";
+import { PayoutsTab } from "./PayoutsTab";
+
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "events", label: "Events" },
+  { id: "orders", label: "Orders" },
+  { id: "payouts", label: "Payouts" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+const TAB_IDS = TABS.map((t) => t.id) as TabId[];
+
+function KycBanner() {
+  const { state, figures, loading, profile, balance } = useKyc();
+  if (loading || profile.isError || state.complete) return null;
+  const parts = [...state.problems, `Available balance ${balance.isSuccess ? formatINR(figures.balance) : "—"}`];
+  return (
+    <div role="status" className="mt-[29px] flex flex-col gap-4 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-5 py-4 sm:flex-row sm:items-center">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#FEF3C7] text-[#D97706]">
+        <ShieldCheck className="size-5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold leading-5 text-[#92400E]">Complete your verification to unlock payouts</p>
+        <p className="text-[13px] leading-5 text-[#B45309]">{parts.join(" · ")}</p>
+      </div>
+      <Link href={organizerProfileTab("organizer")} className={buttonClass("warning", "sm", "w-fit")}>
+        Complete KYC
+      </Link>
+    </div>
+  );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- props kept for the route's existing call signature
 export function OrganizerDashboard(_props: { eventId?: string }) {
-  return null;
+  const profile = useOrganizerProfile();
+  const kpis = useOrganizerKpis();
+  const events = useMyEvents();
+  const tab = useActiveTab(TAB_IDS);
+  const stats = dashboardStats(kpis.data, events.data);
+  const kpiLoading = kpis.isPending;
+
+  return (
+    <PageContainer>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <GradientTitle>Organizer Dashboard</GradientTitle>
+          <p className="mt-[3px] text-[15px] leading-6 text-body">
+            {profile.isPending ? <Skeleton className="mt-1 h-4 w-48" /> : `Welcome back, ${profile.data?.organization_name || "Organizer"}!`}
+          </p>
+        </div>
+        <LinkButton href={ORGANIZER_NEW_EVENT} className="mt-[7px] h-10 px-5">
+          <Plus className="size-4" aria-hidden="true" />
+          Create Event
+        </LinkButton>
+      </div>
+
+      <div className="mt-[23px] grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total Revenue" value={formatINR(stats.revenue, { whole: true })} icon={IndianRupee} tone="green" loading={kpiLoading} />
+        <StatCard label="Active Events" value={formatCount(stats.activeEvents)} icon={CalendarDays} tone="red" loading={events.isPending} />
+        <StatCard label="Tickets Sold" value={formatCount(stats.ticketsSold)} icon={Users} tone="blue" loading={kpiLoading} />
+        <StatCard label="Total Events" value={formatCount(stats.totalEvents)} icon={BarChart3} tone="purple" loading={events.isPending && kpiLoading} />
+      </div>
+
+      <KycBanner />
+
+      <div className="mt-7">
+        <PillTabs tabs={[...TABS]} label="Dashboard sections" />
+      </div>
+
+      <div className="mt-7">
+        {tab === "overview" && <OverviewTab />}
+        {tab === "events" && <EventsTab />}
+        {tab === "orders" && <OrdersTab />}
+        {tab === "payouts" && <PayoutsTab />}
+      </div>
+    </PageContainer>
+  );
 }

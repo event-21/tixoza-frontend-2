@@ -29,6 +29,7 @@ export function Modal({
   busy,
   footer,
   headerExtra,
+  headerAside,
   children,
 }: {
   title: React.ReactNode;
@@ -42,6 +43,8 @@ export function Modal({
   footer?: React.ReactNode;
   /** Rendered next to the title (badges) */
   headerExtra?: React.ReactNode;
+  /** Rendered at the right end of the header, before ✕ (the order status badge in Order Details) */
+  headerAside?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -105,6 +108,7 @@ export function Modal({
             </div>
             {subtitle && <p className="mt-0.5 text-[13px] text-body">{subtitle}</p>}
           </div>
+          {headerAside}
           <button type="button" onClick={close} disabled={busy} aria-label="Close" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#F4F4F5] text-body transition-colors hover:text-ink disabled:opacity-50 cursor-pointer">
             <X className="size-4" />
           </button>

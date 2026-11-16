@@ -50,6 +50,10 @@ const BUTTON_VARIANT = {
   dangerOutline: "border border-[#DC2626] bg-white text-[#DC2626] hover:bg-[#FEF2F2]",
   /** Amber outline ("Complete KYC") */
   warning: "border border-[#D97706] bg-white text-[#B45309] hover:bg-[#FFFBEB]",
+  /** Flat brand red ("Create Ticket", "Create Scanner" in dialogs) */
+  solid: "bg-brand-accent text-white shadow-[0_6px_16px_-6px_rgba(199,63,80,0.55)] hover:bg-[#B5384A]",
+  /** Amber fill ("Bulk Refund", "Confirm Refund") */
+  amber: "bg-[#F59E0B] text-[#3B2300] hover:bg-[#E08E06]",
 } as const;
 const BUTTON_SIZE = { sm: "h-8 px-3 text-[13px]", md: "h-10 px-4", lg: "h-11 px-5" } as const;
 
@@ -136,14 +140,14 @@ export type Tone = keyof typeof STAT_TONE;
 /** Dashboard stat: colored 3px top border, value left, tinted icon circle right. */
 export function StatCard({ label, value, icon: Icon, tone, loading }: { label: string; value: React.ReactNode; icon: React.ElementType; tone: Tone; loading?: boolean }) {
   return (
-    <div className="relative overflow-hidden rounded-xl bg-white px-5 pb-[22px] pt-[27px] shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
+    <div className="relative overflow-hidden rounded-xl bg-white px-5 pb-[17px] pt-[22px] shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
       <span className={cx("absolute inset-x-0 top-0 h-[3px]", STAT_TONE[tone].bar)} aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[13px] font-medium leading-5 text-[#52525B]">{label}</div>
-          <div className="mt-1 text-[28px] font-bold leading-9 text-ink">{loading ? <Skeleton className="mt-1 h-7 w-16" /> : value}</div>
+          <div className="mt-[3px] text-[28px] font-bold leading-9 text-ink">{loading ? <Skeleton className="mt-1 h-7 w-16" /> : value}</div>
         </div>
-        <span className={cx("grid size-11 shrink-0 place-items-center rounded-full", STAT_TONE[tone].icon)}>
+        <span className={cx("mt-1.5 grid size-11 shrink-0 place-items-center rounded-full", STAT_TONE[tone].icon)}>
           <Icon className="size-5" aria-hidden="true" />
         </span>
       </div>
@@ -154,7 +158,7 @@ export function StatCard({ label, value, icon: Icon, tone, loading }: { label: s
 /** Event-detail stat tile: icon circle left, label + value right, hairline border. */
 export function InfoStat({ label, value, icon: Icon, tone, loading }: { label: string; value: React.ReactNode; icon: React.ElementType; tone: Tone; loading?: boolean }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-[18px]">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-[14px]">
       <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", STAT_TONE[tone].icon)}>
         <Icon className="size-[18px]" aria-hidden="true" />
       </span>
@@ -247,6 +251,7 @@ const BADGE_TONE = {
   blue: "bg-[#EFF6FF] text-[#2563EB]",
   grey: "bg-[#F4F4F5] text-[#52525B]",
   red: "bg-[#FEF2F2] text-[#DC2626]",
+  purple: "bg-[#F5F3FF] text-[#7C3AED]",
 } as const;
 export type BadgeTone = keyof typeof BADGE_TONE;
 
