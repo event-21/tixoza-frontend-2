@@ -27,7 +27,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <WebsiteFooter />
           <MobileBottomNav />
           <MockModeBadge />
-          <Toaster position="top-center" />
+          <Toaster />
         </div>
       </ChromeContext.Provider>
     </QueryProvider>

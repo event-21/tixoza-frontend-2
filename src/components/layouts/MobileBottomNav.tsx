@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Ticket, Heart, QrCode, User, Sparkles } from "lucide-react";
+import { Compass, Ticket, Heart, QrCode, User, Sparkles, LayoutGrid } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
-import { useSignedIn } from "@/lib/session";
+import { isOrganizerOnly, ORGANIZER_DASHBOARD, ORGANIZER_PROFILE } from "@/lib/organizer";
+import { useCurrentUser, useSignedIn } from "@/lib/session";
 
 interface MobileBottomNavProps {
   initialLoggedIn?: boolean;
@@ -15,6 +16,9 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
   const pathname = usePathname();
   const isLoggedIn = useSignedIn() || initialLoggedIn;
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  // Organizers swap "Saved" for their dashboard, and "Profile" opens the organizer Profile & Settings page.
+  const organizer = isOrganizerOnly(useCurrentUser().data);
+  const inOrganizerArea = /^\/organizer(\/|$)/.test(pathname);
 
   // Dynamic tabs based on auth status:
   const navItems = isLoggedIn
@@ -31,12 +35,19 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
           icon: Ticket,
           isActive: pathname.startsWith("/events"),
         },
-        {
-          label: "Saved",
-          href: "/saved",
-          icon: Heart,
-          isActive: pathname.startsWith("/saved"),
-        },
+        organizer
+          ? {
+              label: "Dashboard",
+              href: ORGANIZER_DASHBOARD,
+              icon: LayoutGrid,
+              isActive: inOrganizerArea && !pathname.startsWith(ORGANIZER_PROFILE),
+            }
+          : {
+              label: "Saved",
+              href: "/saved",
+              icon: Heart,
+              isActive: pathname.startsWith("/saved"),
+            },
         {
           label: "My Tickets",
           href: "/tickets",
@@ -45,9 +56,9 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         },
         {
           label: "Profile",
-          href: "/account",
+          href: organizer ? ORGANIZER_PROFILE : "/account",
           icon: User,
-          isActive: pathname.startsWith("/account"),
+          isActive: pathname.startsWith("/account") || pathname.startsWith(ORGANIZER_PROFILE),
         },
       ]
     : [
@@ -67,7 +78,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
           label: "Organizers",
           href: "/organizer",
           icon: Sparkles,
-          isActive: pathname.startsWith("/organizer"),
+          isActive: inOrganizerArea,
         },
         {
           label: "Login",

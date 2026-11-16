@@ -1,0 +1,175 @@
+"use client";
+
+// Figma 18/19: "Payout Settings" with Bank Account | UPI (VPA). Only the bank account can be saved: the API has no UPI
+// payout or VPA lookup yet (verifyUpiVpa / saveUpiPayout in missing.ts), so that side stays disabled.
+import React, { useState } from "react";
+import { toast } from "sonner";
+import { Check, Info, Landmark, Phone, ShieldCheck, Wallet } from "lucide-react";
+import type { OrganizerProfile } from "@/lib/api/organizers";
+import { errorText, fieldErrorsOf, useUpdateOrganizer } from "@/lib/organizer-flow/profile";
+import { maskTail } from "@/lib/security";
+import { payoutAccountSchema, validate } from "@/lib/validation";
+import { Button, StatusBadge, cx, type BadgeTone } from "../ui/kit";
+import { Field, Input } from "../ui/form";
+import { Panel, PanelTitle, without } from "./parts";
+
+type Method = "bank" | "upi";
+type Key = "account_holder_name" | "bank_name" | "account_number" | "ifsc" | "branch_name";
+
+const FIELDS: { key: Key; label: string; placeholder: string; max: number }[] = [
+  { key: "account_holder_name", label: "Account Holder Name", placeholder: "As printed on your passbook", max: 120 },
+  { key: "bank_name", label: "Bank Name", placeholder: "e.g. HDFC Bank", max: 120 },
+  { key: "account_number", label: "Account Number", placeholder: "9 to 18 digits", max: 18 },
+  { key: "ifsc", label: "IFSC Code", placeholder: "e.g. HDFC0001234", max: 11 },
+  { key: "branch_name", label: "Branch Name", placeholder: "e.g. Ambawadi, Ahmedabad", max: 120 },
+];
+
+const PAYOUT_STATUS: Record<string, [string, BadgeTone]> = {
+  pending: ["Verification Pending", "amber"],
+  verified: ["Verified", "green"],
+  failed: ["Verification Failed", "red"],
+};
+
+export function PayoutCard({ org }: { org: OrganizerProfile }) {
+  const [method, setMethod] = useState<Method>("bank");
+  const update = useUpdateOrganizer();
+  const saved = org.payout_account && typeof org.payout_account === "object" ? org.payout_account : null;
+  const savedMask = saved?.account_number ? maskTail(saved.account_number) : "";
+  const initial = (): Record<Key, string> => ({
+    account_holder_name: saved?.account_holder_name ?? "",
+    bank_name: saved?.bank_name ?? "",
+    // Never prefilled: the full number stays out of the page even when the API returns it.
+    account_number: "",
+    ifsc: saved?.ifsc ?? "",
+    branch_name: saved?.branch_name ?? "",
+  });
+  const [values, setValues] = useState(initial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const status = org.payout_status ? PAYOUT_STATUS[org.payout_status] : undefined;
+
+  const set = (key: Key, value: string) => {
+    setValues((v) => ({ ...v, [key]: value }));
+    setErrors((current) => without(current, key));
+  };
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (method !== "bank" || update.isPending) return;
+    const form = validate(payoutAccountSchema, { account_type: "bank_account", ...values });
+    setErrors(form.errors);
+    if (!form.ok) return;
+    update.mutate(
+      { payout_account: form.data },
+      {
+        onSuccess: () => {
+          toast.success("Payout information saved");
+          setValues((v) => ({ ...v, account_number: "" }));
+        },
+        onError: (err) => {
+          const fields = fieldErrorsOf(err);
+          setErrors(fields);
+          if (!FIELDS.some((f) => fields[f.key])) toast.error(errorText(err));
+        },
+      },
+    );
+  };
+
+  return (
+    <Panel className="flex flex-col p-6">
+      <PanelTitle title="Payout Settings" subtitle="Where we send your event earnings" action={status && <StatusBadge label={status[0]} tone={status[1]} />} />
+      <form onSubmit={save} noValidate className="flex flex-1 flex-col">
+        <div role="tablist" aria-label="Payout method" className="mt-[22px] grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F4F5] p-1">
+          <MethodTab active={method === "bank"} onClick={() => setMethod("bank")} icon={Landmark} label="Bank Account" />
+          <MethodTab active={method === "upi"} onClick={() => setMethod("upi")} icon={Phone} label="UPI (VPA)" />
+        </div>
+
+        {method === "bank" ? (
+          <div role="tabpanel" aria-label="Bank Account" className="mt-[22px] space-y-5 [&_label]:mb-px [&_label]:leading-4">
+            {FIELDS.map((f) => (
+              <Field
+                key={f.key}
+                label={f.label}
+                htmlFor={`payout-${f.key}`}
+                error={errors[f.key]}
+                hint={f.key === "account_number" && savedMask ? `Saved account ${savedMask}. Enter the full number again to save any change.` : undefined}
+              >
+                <Input
+                  id={`payout-${f.key}`}
+                  value={values[f.key]}
+                  onChange={(e) => set(f.key, f.key === "ifsc" ? e.target.value.toUpperCase() : f.key === "account_number" ? e.target.value.replace(/\D/g, "") : e.target.value)}
+                  invalid={!!errors[f.key]}
+                  maxLength={f.max}
+                  autoComplete="off"
+                  inputMode={f.key === "account_number" ? "numeric" : undefined}
+                  placeholder={f.key === "account_number" && savedMask ? savedMask : f.placeholder}
+                />
+              </Field>
+            ))}
+          </div>
+        ) : (
+          <UpiPanel />
+        )}
+
+        <div className="mt-auto pt-6">
+          <Button
+            type="submit"
+            loading={update.isPending}
+            disabled={method !== "bank"}
+            title={method === "bank" ? undefined : "Coming soon"}
+            className="w-full shadow-[0_8px_18px_-8px_rgba(199,63,80,0.7)]"
+          >
+            {!update.isPending && <Check className="size-4" aria-hidden="true" />}
+            Save Payout Information
+          </Button>
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+function MethodTab({ active, onClick, icon: Icon, label }: { active: boolean; onClick: () => void; icon: React.ElementType; label: string }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={cx(
+        "flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
+        active ? "bg-white text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.08)]" : "text-[#52525B] hover:text-ink",
+      )}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+      {label}
+    </button>
+  );
+}
+
+/** Image 19 without the verified box: there is no VPA lookup to fill it, so nothing is claimed. */
+function UpiPanel() {
+  return (
+    <div role="tabpanel" aria-label="UPI (VPA)" className="mt-[22px]">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-sm font-bold text-ink">UPI Details</h3>
+        <StatusBadge label="Coming soon" tone="grey" dot={false} />
+      </div>
+      <p className="mt-0.5 text-xs text-body">Add your UPI ID to receive your event earnings.</p>
+      <label htmlFor="payout-vpa" className="mt-5 mb-1.5 block text-xs font-semibold text-ink">
+        UPI ID (VPA)
+      </label>
+      <div title="Coming soon" className="flex h-9 items-center gap-2 rounded-lg border border-line-neutral bg-[#F4F4F5] pl-3 pr-1 opacity-70">
+        <Wallet className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
+        <input id="payout-vpa" disabled placeholder="yourname@okhdfcbank" className="h-full min-w-0 flex-1 bg-transparent font-mono text-[13px] text-ink outline-none placeholder:text-hint disabled:cursor-not-allowed" />
+        <button type="button" disabled title="Coming soon" className="inline-flex h-7 items-center gap-1 rounded-md bg-brand-accent px-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+          <ShieldCheck className="size-3.5" aria-hidden="true" />
+          Verify
+        </button>
+      </div>
+      <p className="mt-2 flex items-center gap-1 text-[11px] text-body">
+        <Info className="size-3 shrink-0" aria-hidden="true" />
+        Supported handles: @okhdfcbank, @okaxis, @oksbi, @paytm, @ybl, etc.
+      </p>
+      <p className="mt-4 rounded-lg bg-[#F4F4F5] px-3.5 py-2.5 text-xs leading-5 text-body">UPI payouts are coming soon. Use a bank account to receive your earnings for now.</p>
+    </div>
+  );
+}
