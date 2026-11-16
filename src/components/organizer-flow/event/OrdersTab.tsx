@@ -1,0 +1,153 @@
+"use client";
+
+// Event Detail → Orders (design 10): this event's orders with search, status and date filters, per-order View /
+// Cancel / Refund, and the event-wide Cancel Event and Bulk Refund actions.
+import React, { useMemo, useState } from "react";
+import { Eye, Receipt, RotateCcw, Search, X } from "lucide-react";
+import { Button, Card, cx, EmptyState, StatusBadge } from "@/components/organizer-flow/ui/kit";
+import { controlClass, Input, Select } from "@/components/organizer-flow/ui/form";
+import { DataTable, Pagination, usePage, type Column } from "@/components/organizer-flow/ui/table";
+import { formatCount, formatDate, formatINR } from "@/components/organizer-flow/ui/format";
+import { BulkRefundModal } from "@/components/organizer-flow/modals/BulkRefundModal";
+import { CancelEventModal } from "@/components/organizer-flow/modals/CancelEventModal";
+import { OrderDetailsModal } from "@/components/organizer-flow/modals/OrderDetailsModal";
+import { RefundOrderModal } from "@/components/organizer-flow/modals/RefundOrderModal";
+import type { OrganizerOrder } from "@/lib/api/organizers";
+import { istDay, isPaid, toAmount, type EventDetailData, type useEventOrders } from "@/lib/organizer-flow/event";
+
+const PAGE_SIZE = 10;
+
+const STATUSES = [
+  { value: "paid", label: "Paid" },
+  { value: "pending", label: "Pending" },
+  { value: "refund_pending", label: "Refund Pending" },
+  { value: "refunded", label: "Refunded" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "expired", label: "Expired" },
+];
+
+const ACTION = "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
+
+type Dialog = { kind: "view" | "refund"; order: OrganizerOrder } | { kind: "bulk" | "cancelEvent" } | null;
+
+export function OrdersTab({ event, meta, orders }: { event: EventDetailData; meta: string; orders: ReturnType<typeof useEventOrders> }) {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [date, setDate] = useState("");
+  const [page, setPage] = useState(1);
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return orders.rows
+      .filter((o) => !q || o.order_code.toLowerCase().includes(q) || (o.buyer_name ?? "").toLowerCase().includes(q))
+      .filter((o) => !status || o.status?.toLowerCase() === status)
+      .filter((o) => !date || istDay(o.created_at) === date)
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  }, [orders.rows, search, status, date]);
+  const shown = usePage(filtered, PAGE_SIZE, page);
+
+  const paid = orders.rows.filter(isPaid);
+  const paidTotal = paid.reduce((s, o) => s + (toAmount(o.total_amount) ?? 0), 0);
+  const cancelled = event.status === "cancelled";
+
+  const filter = (fn: (v: string) => void) => (v: string) => {
+    fn(v);
+    setPage(1);
+  };
+
+  const columns: Column<OrganizerOrder>[] = [
+    { key: "code", header: "Order Code", cell: (o) => <span className="whitespace-nowrap text-[13px] font-semibold text-brand-accent">{o.order_code}</span> },
+    { key: "buyer", header: "Buyer Name", cell: (o) => o.buyer_name || "—" },
+    { key: "qty", header: "Qty", cell: (o) => formatCount(o.quantity) },
+    { key: "total", header: "Total Amount", cell: (o) => <span className="font-semibold">{formatINR(o.total_amount)}</span> },
+    { key: "status", header: "Status", cell: (o) => (o.status?.toLowerCase() === "refunded" ? <StatusBadge label="Refunded" tone="purple" /> : <StatusBadge status={o.status || "pending"} />) },
+    { key: "created", header: "Created At", cell: (o) => <span className="text-body">{formatDate(o.created_at)}</span> },
+    {
+      key: "actions",
+      header: "Actions",
+      cell: (o) => (
+        <span className="flex items-center gap-2">
+          <button type="button" onClick={() => setDialog({ kind: "view", order: o })} className={cx(ACTION, "bg-blush text-brand-accent hover:bg-blush-strong")}>
+            <Eye className="size-3.5" aria-hidden="true" />
+            View
+          </button>
+          {/* No organizer route cancels an order without refunding it: see missing.ts (cancelOrganizerOrder). */}
+          <span title="Coming soon">
+            <button type="button" disabled className={cx(ACTION, "bg-[#FEF2F2] text-[#DC2626]")}>
+              Cancel
+            </button>
+          </span>
+          <span title={isPaid(o) ? undefined : "Only paid orders can be refunded."}>
+            <button type="button" onClick={() => setDialog({ kind: "refund", order: o })} disabled={!isPaid(o)} className={cx(ACTION, "bg-[#FFFBEB] text-[#D97706] hover:bg-[#FEF3C7]")}>
+              Refund
+            </button>
+          </span>
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <Card className="p-4 sm:p-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className={controlClass(false, "flex h-11 w-full items-center gap-2 px-3.5 focus-within:border-brand-accent sm:w-[300px]")}>
+          <Search className="size-4 shrink-0 text-hint" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => filter(setSearch)(e.target.value)}
+            placeholder="Search orders…"
+            aria-label="Search orders"
+            className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-hint"
+          />
+        </label>
+        <Select aria-label="Status" options={STATUSES} placeholder="All Statuses" value={status} onChange={(e) => filter(setStatus)(e.target.value)} className="w-[calc(50%-6px)] sm:w-[170px]" />
+        <Input type="date" aria-label="Order date" value={date} onChange={(e) => filter(setDate)(e.target.value)} className="w-[calc(50%-6px)] sm:w-[170px]" />
+        <div className="flex w-full flex-wrap gap-3 sm:ml-auto sm:w-auto">
+          <Button variant="danger" onClick={() => setDialog({ kind: "cancelEvent" })} disabled={cancelled} title={cancelled ? "This event is already cancelled." : undefined} className="h-10 px-5">
+            <X className="size-4" aria-hidden="true" />
+            Cancel Event
+          </Button>
+          <Button
+            variant="amber"
+            onClick={() => setDialog({ kind: "bulk" })}
+            disabled={!paid.length}
+            title={!paid.length ? (orders.isPending ? "Loading orders…" : "There are no paid orders to refund.") : undefined}
+            className="h-10 px-5"
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Bulk Refund
+          </Button>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <DataTable
+          caption={`Orders for ${event.name}`}
+          head="soft"
+          columns={columns}
+          rows={shown.slice}
+          rowKey={(o) => o.order_code}
+          loading={orders.isPending}
+          error={orders.error}
+          onRetry={() => orders.refetch()}
+          minWidth={1000}
+          empty={
+            <EmptyState
+              icon={Receipt}
+              title={orders.rows.length ? "No matching orders" : "No orders yet"}
+              text={orders.rows.length ? "Try a different search, status or date." : "Orders for this event will appear here once tickets are booked."}
+            />
+          }
+        />
+      </div>
+      <Pagination from={shown.from} to={shown.to} total={shown.total} noun="orders" page={shown.current} pages={shown.pages} onPage={setPage} />
+
+      {dialog?.kind === "view" && <OrderDetailsModal orderCode={dialog.order.order_code} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "refund" && <RefundOrderModal orderCode={dialog.order.order_code} amount={dialog.order.total_amount} buyer={dialog.order.buyer_name ?? ""} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "bulk" && <BulkRefundModal eventId={event.id} paidCount={paid.length} paidTotal={paidTotal} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "cancelEvent" && <CancelEventModal eventId={event.id} title={event.name} meta={meta} image={event.image} onClose={() => setDialog(null)} />}
+    </Card>
+  );
+}

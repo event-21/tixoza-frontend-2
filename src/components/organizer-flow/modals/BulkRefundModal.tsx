@@ -1,0 +1,59 @@
+"use client";
+
+// Modal 29 "Bulk refund all paid orders?": refunds every paid order and keeps the event (cancel_event: false).
+import React, { useState } from "react";
+import { toast } from "sonner";
+import { RotateCcw } from "lucide-react";
+import { formatINR, plural } from "@/components/organizer-flow/ui/format";
+import { useCancelEvent } from "@/lib/organizer-flow/event";
+import { reasonSchema, validate } from "@/lib/validation";
+import { ActionDialog, ReasonField, errorText } from "./ActionDialog";
+
+export function BulkRefundModal({ eventId, paidCount, paidTotal, onClose }: { eventId: string; paidCount: number; paidTotal: number; onClose: () => void }) {
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState("");
+  const refund = useCancelEvent(eventId);
+  const confirm = () => {
+    if (refund.isPending || !paidCount) return;
+    const check = validate(reasonSchema, reason);
+    if (!check.ok) return setReasonError(Object.values(check.errors)[0] ?? "Enter a reason");
+    refund.mutate(
+      { reason: check.data, cancel_event: false },
+      {
+        onSuccess: () => {
+          toast.success(`Refund started for ${plural(paidCount, "paid order")}`);
+          onClose();
+        },
+      },
+    );
+  };
+  return (
+    <ActionDialog
+      title="Bulk refund all paid orders?"
+      icon={RotateCcw}
+      tone="amber"
+      action="Refund All"
+      actionTone="amber"
+      onConfirm={confirm}
+      onClose={onClose}
+      busy={refund.isPending}
+      disabled={!paidCount}
+      disabledReason="There are no paid orders to refund."
+      error={refund.isError ? errorText(refund.error, "The refunds couldn't be started.") : null}
+    >
+      <p>
+        {plural(paidCount, "paid order")} totalling {formatINR(paidTotal)} will be refunded. Buyers will be notified by email.
+      </p>
+      <ReasonField
+        id="bulk-refund-reason"
+        value={reason}
+        onChange={(v) => {
+          setReason(v);
+          setReasonError("");
+        }}
+        error={reasonError}
+        placeholder="e.g. Show rescheduled"
+      />
+    </ActionDialog>
+  );
+}
