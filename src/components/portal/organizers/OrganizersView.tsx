@@ -27,7 +27,7 @@ import { ReactivateModal, SuspendUserModal } from "@/components/portal/modals/Ac
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { downloadCsv } from "@/lib/csv";
-import { ORGANIZER_DIRECTORY } from "@/lib/organizer";
+import { ADMIN_ORGANIZERS } from "@/lib/organizer";
 import { displayId, initialsOf, joinYears, organizerName, pageWindow, percentOf, PERSON_SORTERS, toneIndex, verificationOf, type Person, type SortKey } from "@/lib/portal/peopleAdapters";
 import { useAdminUserDetails, useAdminUsers } from "@/lib/portal/peopleQueries";
 
@@ -63,7 +63,7 @@ const ACCOUNT: Record<Person["status"], { label: string; icon: React.ElementType
 };
 
 const orgId = (o: Person) => displayId("ORG", o.id);
-const orgHref = (o: Person) => `${ORGANIZER_DIRECTORY}/${encodeURIComponent(o.id)}`;
+const orgHref = (o: Person) => `${ADMIN_ORGANIZERS}/${encodeURIComponent(o.id)}`;
 
 function exportOrganizers(list: Person[]) {
   if (!list.length) return toast("Nothing to export");

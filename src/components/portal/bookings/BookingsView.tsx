@@ -7,7 +7,7 @@ import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, Refr
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { Pager } from "@/components/portal/finance/Pager";
 import { DataState } from "@/components/portal/ui/DataState";
-import { ORGANIZER_BOOKINGS } from "@/lib/organizer";
+import { ADMIN_BOOKINGS } from "@/lib/organizer";
 import { count, countBy, dayKey, ORDER_STATUS, orderStatus, plural, toOrderRow, type OrderGroup, type Tone } from "@/lib/portal/moneyAdapters";
 import { useAdminOrders, useMoneyRefresh, useOrganizerOrders } from "@/lib/portal/moneyQueries";
 import { usePortalRole } from "@/lib/session";
@@ -265,7 +265,7 @@ export function BookingsView() {
                         <span className={`size-1.5 rounded-full ${tone.dot}`} />
                         {s.label}
                       </span>
-                      <Link href={`${ORGANIZER_BOOKINGS}/${encodeURIComponent(b.code)}`} className="justify-self-end text-xs font-semibold text-brand-accent hover:underline">
+                      <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(b.code)}`} className="justify-self-end text-xs font-semibold text-brand-accent hover:underline">
                         View
                       </Link>
                     </li>

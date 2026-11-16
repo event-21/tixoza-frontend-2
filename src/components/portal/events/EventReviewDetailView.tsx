@@ -11,7 +11,7 @@ import { AdminFeePanel } from "@/components/portal/events/AdminFeePanel";
 import { ApprovePublishModal, RejectSubmissionModal } from "@/components/portal/modals/EventModals";
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
 import { ApiError } from "@/lib/api/client";
-import { ORGANIZER_DIRECTORY, ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS } from "@/lib/organizer";
+import { ADMIN_ORGANIZERS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
 import { count, formatDate, formatDateTime, formatTime, PENDING_STATUS, REJECT_STATUS, rupees, statusMeta, titleCase, type EventDetailData } from "@/lib/portal/eventsAdapters";
 import { toastError, useAdminEvent, useAdminEventPatch } from "@/lib/portal/eventsQueries";
 
@@ -51,7 +51,7 @@ function Detail({ event }: { event: EventDetailData }) {
       {
         onSuccess: () => {
           toast.success(message);
-          router.push(ORGANIZER_EVENT_REVIEW);
+          router.push(ADMIN_EVENT_REVIEW);
         },
         onError: (err) => {
           toastError(err);
@@ -74,17 +74,17 @@ function Detail({ event }: { event: EventDetailData }) {
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[#5B4B4F]">
           Platform
           <ChevronRight className="size-3" />
-          <Link href={ORGANIZER_EVENTS} className="hover:text-brand-accent">
+          <Link href={ADMIN_EVENTS} className="hover:text-brand-accent">
             Events
           </Link>
           <ChevronRight className="size-3" />
-          <Link href={ORGANIZER_EVENT_REVIEW} className="hover:text-brand-accent">
+          <Link href={ADMIN_EVENT_REVIEW} className="hover:text-brand-accent">
             Event Review &amp; Approval
           </Link>
           <ChevronRight className="size-3" />
           <span className="font-semibold text-[#6B0F2A]">Event Details</span>
         </nav>
-        <Link href={ORGANIZER_EVENT_REVIEW} className="flex items-center gap-1 font-semibold text-[#6B0F2A] hover:underline">
+        <Link href={ADMIN_EVENT_REVIEW} className="flex items-center gap-1 font-semibold text-[#6B0F2A] hover:underline">
           <ArrowLeft className="size-3.5" /> Back to Review Queue
         </Link>
       </div>
@@ -156,7 +156,7 @@ function Detail({ event }: { event: EventDetailData }) {
             <div className={`mt-2 text-xs font-semibold ${NAVY}`}>{event.organizer}</div>
           </div>
           {event.organizerId && (
-            <Link href={`${ORGANIZER_DIRECTORY}/${encodeURIComponent(event.organizerId)}`} className={`${PINK_BTN} mt-6 h-8 lg:mt-auto ${NAVY}`}>
+            <Link href={`${ADMIN_ORGANIZERS}/${encodeURIComponent(event.organizerId)}`} className={`${PINK_BTN} mt-6 h-8 lg:mt-auto ${NAVY}`}>
               <Building className="size-3.5" /> Inspect Entity Portfolio
             </Link>
           )}

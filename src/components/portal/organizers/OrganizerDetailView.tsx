@@ -8,7 +8,7 @@ import { Check, FileText } from "lucide-react";
 import { PublishOrganizerModal, ReactivateModal, SuspendUserModal, VerifyOrganizerModal } from "@/components/portal/modals/AccountModals";
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
 import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
-import { ORGANIZER_DIRECTORY, ORGANIZER_EVENTS } from "@/lib/organizer";
+import { ADMIN_ORGANIZERS, ADMIN_EVENTS } from "@/lib/organizer";
 import { displayId, organizerName, verificationOf, type KycDoc, type Person } from "@/lib/portal/peopleAdapters";
 import { downloadKycFile, isNotFound, openKycFile, useAdminUser } from "@/lib/portal/peopleQueries";
 
@@ -84,7 +84,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
   if (!organizer) {
     return (
       <div className={PAGE}>
-        <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: "Organizer" }]} />
+        <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ADMIN_ORGANIZERS }, { label: "Organizer" }]} />
         <DataState query={query}>{null}</DataState>
       </div>
     );
@@ -103,7 +103,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
 
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ORGANIZER_DIRECTORY }, { label: name }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ADMIN_ORGANIZERS }, { label: name }]} />
       <DetailHeader title={name} subtitle={`${displayId("ORG", organizer.id)} • ${organizer.email} • Registered ${organizer.registeredDate}`}>
         <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} ${PENDING_BTN}`}>
           Request Documents
@@ -156,7 +156,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
           <Panel
             title="Events Hosted"
             action={
-              <Link href={ORGANIZER_EVENTS} className="text-xs font-medium text-brand-accent hover:underline">
+              <Link href={ADMIN_EVENTS} className="text-xs font-medium text-brand-accent hover:underline">
                 View all →
               </Link>
             }

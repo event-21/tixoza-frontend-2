@@ -12,6 +12,15 @@
   --color-brand-pink: #ffeaf0;
   --color-brand-accent: #c73f50;
   --color-brand-deep: #421824;
+  /* Organizer flow (Figma "Organizer side pages") */
+  --color-ink: #131b2e;
+  --color-body: #6c6c6c;
+  --color-hint: #a1a1aa;
+  --color-line: #f0e2e4;
+  --color-line-neutral: #e4e4e7;
+  --color-page: #fffafa;
+  --color-blush: #fff1f2;
+  --color-blush-strong: #ffe4e8;
 
   /* shadcn/ui semantic tokens, mapped onto the TixOza palette */
   --color-foreground: #0f172a;

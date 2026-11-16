@@ -9,7 +9,7 @@ import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
 import { Crumbs, DANGER, DetailHeader, OUTLINE, Stat } from "@/components/portal/ui/DetailKit";
 import { createAdminRefund } from "@/lib/api/admin";
 import { refundOrganizerOrder, resendOrderTickets } from "@/lib/api/organizers";
-import { ORGANIZER_BOOKINGS } from "@/lib/organizer";
+import { ADMIN_BOOKINGS } from "@/lib/organizer";
 import { count, orderStatus, type OrderView } from "@/lib/portal/moneyAdapters";
 import { useMoneyRefresh } from "@/lib/portal/moneyQueries";
 import { OrderDetailPanels, OrderLoader } from "./OrderDetailPanels";
@@ -42,7 +42,7 @@ function Booking({ order, admin }: { order: OrderView; admin: boolean }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Platform" }, { label: "Bookings", href: ORGANIZER_BOOKINGS }, { label: "All Bookings", href: ORGANIZER_BOOKINGS }, { label: order.code }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Bookings", href: ADMIN_BOOKINGS }, { label: "All Bookings", href: ADMIN_BOOKINGS }, { label: order.code }]} />
       <DetailHeader title={`Booking ${order.code}`} subtitle={`Booked ${order.date}`}>
         <button type="button" onClick={() => resend.mutate()} disabled={admin || !paid || resend.isPending} title={admin ? BACKEND_PENDING : paid ? undefined : "Only paid orders have tickets to resend"} className={`${OUTLINE} disabled:cursor-not-allowed disabled:opacity-50`}>
           <Send className="size-4" /> {resend.isPending ? "Sending…" : "Resend E-Tickets"}

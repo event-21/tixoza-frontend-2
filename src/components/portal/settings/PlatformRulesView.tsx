@@ -10,7 +10,7 @@ import { Crumbs, OUTLINE, PAGE, Panel } from "@/components/portal/ui/DetailKit";
 import { Field, Modal, ModalButton, StatTile, TextInput } from "@/components/portal/ui/Modal";
 import { createPlatformRule, deletePlatformRule, updatePlatformRule } from "@/lib/api/admin";
 import { apiFieldErrors } from "@/lib/api/client";
-import { ORGANIZER_FINANCE } from "@/lib/organizer";
+import { ADMIN_FINANCE } from "@/lib/organizer";
 import { inr, parseMoney, toRuleRow, type RuleRow } from "@/lib/portal/moneyAdapters";
 import { useMoneyRefresh, usePlatformRules } from "@/lib/portal/moneyQueries";
 import { platformRuleSchema, validate } from "@/lib/validation";
@@ -117,7 +117,7 @@ export function PlatformRulesView() {
 
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ORGANIZER_FINANCE }, { label: "Platform Fee Rules" }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ADMIN_FINANCE }, { label: "Platform Fee Rules" }]} />
       <section className="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-zinc-900">Platform Fee Rules</h1>

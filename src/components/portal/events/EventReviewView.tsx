@@ -9,7 +9,7 @@ import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
 import { ChevronDown, ChevronRight, CircleCheck, CircleMinus, ClipboardClock, FilePenLine, FilterX, ImageOff, RefreshCcw, Search } from "lucide-react";
-import { ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS } from "@/lib/organizer";
+import { ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
 import { REJECT_STATUS, formatDate, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
 import { toastError, useAdminEventPatch, useEventRows, useEventsMeta, usePendingEvents } from "@/lib/portal/eventsQueries";
 
@@ -159,7 +159,7 @@ function Queue() {
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium leading-4 text-[#5B4B4F]">
             Platform
             <ChevronRight className="size-3" />
-            <Link href={ORGANIZER_EVENTS} className="hover:text-brand-accent">
+            <Link href={ADMIN_EVENTS} className="hover:text-brand-accent">
               Events
             </Link>
             <ChevronRight className="size-3" />
@@ -269,14 +269,14 @@ function Queue() {
                     <span className={`flex h-5 w-fit items-center whitespace-nowrap rounded-full px-2 text-[11px] font-medium ${pendingLabel.pill}`}>{pendingLabel.label}</span>
                   </div>
                   <div className="col-span-2 flex items-center justify-end gap-[17px] sm:col-span-3 xl:col-span-1 xl:-mr-[3px]">
-                    <Link href={`${ORGANIZER_EVENT_REVIEW}/${r.id}`} className="flex h-[22px] items-center rounded-md bg-brand-accent px-2.5 text-[11px] font-semibold text-white hover:bg-[#b23546]">
+                    <Link href={`${ADMIN_EVENT_REVIEW}/${r.id}`} className="flex h-[22px] items-center rounded-md bg-brand-accent px-2.5 text-[11px] font-semibold text-white hover:bg-[#b23546]">
                       Review
                     </Link>
                     <RowMenu
                       label={`More actions for ${r.name}`}
                       className="size-4"
                       items={[
-                        { label: "View details", onSelect: () => router.push(`${ORGANIZER_EVENT_REVIEW}/${r.id}`) },
+                        { label: "View details", onSelect: () => router.push(`${ADMIN_EVENT_REVIEW}/${r.id}`) },
                         { label: "Approve & publish", onSelect: () => setPublishing(r) },
                       ]}
                     />

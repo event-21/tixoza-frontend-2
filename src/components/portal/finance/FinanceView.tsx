@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, HandCoins, Percent, RefreshCcw, RotateCcw, Search, Upload, Wallet } from "lucide-react";
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { DataState } from "@/components/portal/ui/DataState";
-import { ORGANIZER_FINANCE, ORGANIZER_PAYOUTS, ORGANIZER_PLATFORM_RULES, ORGANIZER_REFUNDS } from "@/lib/organizer";
+import { ADMIN_FINANCE, ADMIN_PAYOUTS, ADMIN_PLATFORM_RULES, ADMIN_REFUNDS } from "@/lib/organizer";
 import { ACCOUNT_TYPES, count, dayKey, inr, organizerBalance, pickNumber, plural, revenueSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
 import { useLedgerBalances, useLedgerEntries, useMoneyRefresh, useOrganizerBalance, usePassbook, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
 import { usePortalRole } from "@/lib/session";
@@ -181,15 +181,15 @@ export function FinanceView() {
           <p className={`mt-[5px] text-[13px] leading-[18px] ${GREY}`}>{admin ? "Monitor the ledger, platform revenue, refunds, and organizer payouts." : "Your balance, passbook and payouts."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:mt-5">
-          <Link href={ORGANIZER_PAYOUTS} className={HEADER_BTN}>
+          <Link href={ADMIN_PAYOUTS} className={HEADER_BTN}>
             <HandCoins className="size-4" /> Payouts
           </Link>
           {admin && (
             <>
-              <Link href={ORGANIZER_REFUNDS} className={HEADER_BTN}>
+              <Link href={ADMIN_REFUNDS} className={HEADER_BTN}>
                 <RotateCcw className="size-4" /> Refunds
               </Link>
-              <Link href={ORGANIZER_PLATFORM_RULES} className={HEADER_BTN}>
+              <Link href={ADMIN_PLATFORM_RULES} className={HEADER_BTN}>
                 <Percent className="size-4" /> Fee Rules
               </Link>
             </>
@@ -327,7 +327,7 @@ export function FinanceView() {
                   <span className={`text-[13px] font-semibold ${t.amount !== null && t.amount < 0 ? "text-[#BE123C]" : "text-black"}`}>{t.amountText}</span>
                   <span className={`truncate text-xs font-medium ${GREY}`}>{t.typeLabel}</span>
                   {t.orderCode ? (
-                    <Link href={`${ORGANIZER_FINANCE}/transactions/${encodeURIComponent(t.orderCode)}`} className="justify-self-end text-xs font-semibold text-brand-accent hover:underline">
+                    <Link href={`${ADMIN_FINANCE}/transactions/${encodeURIComponent(t.orderCode)}`} className="justify-self-end text-xs font-semibold text-brand-accent hover:underline">
                       Details
                     </Link>
                   ) : (

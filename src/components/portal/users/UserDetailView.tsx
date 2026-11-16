@@ -8,7 +8,7 @@ import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/compone
 import { DataState } from "@/components/portal/ui/DataState";
 import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
 import { downloadCsv } from "@/lib/csv";
-import { ORGANIZER_USERS } from "@/lib/organizer";
+import { ADMIN_USERS } from "@/lib/organizer";
 import { displayId, type Person } from "@/lib/portal/peopleAdapters";
 import { isNotFound, useAdminUser } from "@/lib/portal/peopleQueries";
 import { useCurrentUser } from "@/lib/session";
@@ -37,7 +37,7 @@ export function UserDetailView({ id }: { id: string }) {
   if (!user) {
     return (
       <div className={PAGE}>
-        <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ORGANIZER_USERS }, { label: "User" }]} />
+        <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ADMIN_USERS }, { label: "User" }]} />
         <DataState query={query}>{null}</DataState>
       </div>
     );
@@ -48,7 +48,7 @@ export function UserDetailView({ id }: { id: string }) {
 
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ORGANIZER_USERS }, { label: user.name }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ADMIN_USERS }, { label: user.name }]} />
       <DetailHeader title={user.name} subtitle={`${displayId("USR", user.id)} • Registered ${[user.registeredDate, user.registeredTime].filter(Boolean).join(", ")}`}>
         <button type="button" onClick={() => setModal("reset")} className={OUTLINE}>
           Reset Password

@@ -22,7 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { BackendNotice, BACKEND_PENDING } from "@/components/portal/ui/DataState";
-import { ORGANIZER_BOOKINGS, ORGANIZER_EVENT_REVIEW, ORGANIZER_EVENTS, ORGANIZER_FINANCE, ORGANIZER_NEW_EVENT, ORGANIZER_PAYOUTS, ORGANIZER_REFUNDS, ORGANIZER_USERS } from "@/lib/organizer";
+import { ADMIN_BOOKINGS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS, ADMIN_FINANCE, ORGANIZER_NEW_EVENT, ADMIN_PAYOUTS, ADMIN_REFUNDS, ADMIN_USERS } from "@/lib/organizer";
 import {
   bookingSeries,
   count,
@@ -174,7 +174,7 @@ function EventOverview({ statuses, total }: { statuses: Record<string, number>; 
           );
         })}
       </ul>
-      <Link href={ORGANIZER_EVENTS} className="mt-8 flex h-[38px] items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3.5 text-[13px] font-medium text-brand-accent hover:bg-[#FFF1F2]">
+      <Link href={ADMIN_EVENTS} className="mt-8 flex h-[38px] items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3.5 text-[13px] font-medium text-brand-accent hover:bg-[#FFF1F2]">
         View All Events Catalog <ArrowRight className="size-3.5" />
       </Link>
     </div>
@@ -217,7 +217,7 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
                 </div>
               </div>
               <div className="col-start-2 flex flex-wrap items-center gap-2 md:contents">
-                <Link href={`${ORGANIZER_BOOKINGS}/${encodeURIComponent(o.code)}`} className={`${MONO} w-fit rounded border border-zinc-200 bg-zinc-100 px-2 text-xs leading-[18px] text-zinc-600 hover:text-brand-accent`}>
+                <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(o.code)}`} className={`${MONO} w-fit rounded border border-zinc-200 bg-zinc-100 px-2 text-xs leading-[18px] text-zinc-600 hover:text-brand-accent`}>
                   {o.code}
                 </Link>
                 <span className="text-xs text-[#6C6C6C] md:text-[13px]">{dateTime(o.createdAt)}</span>
@@ -301,21 +301,21 @@ function AdminDashboard() {
       </section>
 
       <QuickOps>
-        <Link href={ORGANIZER_EVENT_REVIEW} className={QUICK_MAIN}>
+        <Link href={ADMIN_EVENT_REVIEW} className={QUICK_MAIN}>
           <MessageSquareText className="size-3.5" />
           Review Pending Events
           {events.data && <span className="ml-[3px] rounded-full bg-white px-[7px] text-[11px] font-semibold leading-4 text-brand-accent">{count(statuses.pending_approval ?? 0)}</span>}
         </Link>
-        <Link href={ORGANIZER_USERS} className={QUICK}>
+        <Link href={ADMIN_USERS} className={QUICK}>
           <UserSearch className="size-3.5" /> Manage Users
         </Link>
-        <Link href={ORGANIZER_BOOKINGS} className={QUICK}>
+        <Link href={ADMIN_BOOKINGS} className={QUICK}>
           <ReceiptText className="size-3.5" /> View Bookings
         </Link>
-        <Link href={ORGANIZER_REFUNDS} className={QUICK}>
+        <Link href={ADMIN_REFUNDS} className={QUICK}>
           <RefreshCcw className="size-3.5" /> Refund Requests
         </Link>
-        <Link href={ORGANIZER_PAYOUTS} className={QUICK}>
+        <Link href={ADMIN_PAYOUTS} className={QUICK}>
           <HandCoins className="size-3.5" /> Payouts
         </Link>
       </QuickOps>
@@ -386,13 +386,13 @@ function OrganizerDashboard() {
         <Link href={ORGANIZER_NEW_EVENT} className={QUICK_MAIN}>
           <PlusCircle className="size-3.5" /> Create Event
         </Link>
-        <Link href={ORGANIZER_BOOKINGS} className={QUICK}>
+        <Link href={ADMIN_BOOKINGS} className={QUICK}>
           <ReceiptText className="size-3.5" /> View Bookings
         </Link>
-        <Link href={ORGANIZER_FINANCE} className={QUICK}>
+        <Link href={ADMIN_FINANCE} className={QUICK}>
           <Wallet className="size-3.5" /> Passbook
         </Link>
-        <Link href={ORGANIZER_PAYOUTS} className={QUICK}>
+        <Link href={ADMIN_PAYOUTS} className={QUICK}>
           <HandCoins className="size-3.5" /> Payouts
         </Link>
       </QuickOps>

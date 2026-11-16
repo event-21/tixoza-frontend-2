@@ -10,7 +10,7 @@ import { Badge, Crumbs, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, SUCCESS }
 import { Field, Modal, ModalButton, SelectInput, TextArea, TextInput } from "@/components/portal/ui/Modal";
 import { apiFieldErrors } from "@/lib/api/client";
 import type { OrganizerProfile } from "@/lib/api/organizers";
-import { ORGANIZER_DASHBOARD } from "@/lib/organizer";
+import { ADMIN_DASHBOARD } from "@/lib/organizer";
 import { formatDate, toPayout, type KycDoc } from "@/lib/portal/peopleAdapters";
 import { isNotFound, useDeleteDoc, useMyDocs, useMyOrganizer, useUpdateMyOrganizer, useUploadDoc } from "@/lib/portal/peopleQueries";
 import { safeHttpUrl } from "@/lib/security";
@@ -455,7 +455,7 @@ export function ProfileView() {
   const admin = usePortalRole() === "admin";
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform", href: ORGANIZER_DASHBOARD }, { label: "My Profile" }]} />
+      <Crumbs items={[{ label: "Platform", href: ADMIN_DASHBOARD }, { label: "My Profile" }]} />
       {admin ? (
         <div className="mt-5 max-w-2xl">
           <AccountPanel />

@@ -9,7 +9,7 @@ import { Badge, Crumbs, PAGE, Panel } from "@/components/portal/ui/DetailKit";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ModalButton, StatTile } from "@/components/portal/ui/Modal";
 import { approveRefund, rejectRefund } from "@/lib/api/admin";
-import { ORGANIZER_BOOKINGS, ORGANIZER_FINANCE } from "@/lib/organizer";
+import { ADMIN_BOOKINGS, ADMIN_FINANCE } from "@/lib/organizer";
 import { REFUND_TYPE, scalarTiles, toRefundRow, type RefundRow } from "@/lib/portal/moneyAdapters";
 import { useMoneyRefresh, usePendingRefunds, useRefundAnalytics } from "@/lib/portal/moneyQueries";
 import { ConfirmActionModal } from "./ConfirmActionModal";
@@ -36,7 +36,7 @@ export function RefundsView() {
 
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ORGANIZER_FINANCE }, { label: "Refunds" }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ADMIN_FINANCE }, { label: "Refunds" }]} />
       <h1 className="mt-5 text-2xl font-bold leading-[30px] tracking-tight text-zinc-900">Refund Requests</h1>
       <p className="mt-1 text-[13px] leading-5 text-[#6C6C6C]">Approve or reject refunds waiting for review. Approving processes the refund straight away.</p>
 
@@ -79,7 +79,7 @@ export function RefundsView() {
               <li key={r.id} className="flex flex-col gap-3 border-t border-zinc-100 px-5 py-4 first:border-t-0 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`${ORGANIZER_BOOKINGS}/${encodeURIComponent(r.order)}`} className="font-['Roboto_Mono',monospace] text-xs font-semibold text-brand-accent hover:underline">
+                    <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(r.order)}`} className="font-['Roboto_Mono',monospace] text-xs font-semibold text-brand-accent hover:underline">
                       {r.order}
                     </Link>
                     <Badge tone="warning">{r.type}</Badge>

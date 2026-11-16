@@ -5,14 +5,14 @@ import { Loader2 } from "lucide-react";
 import { ChromeContext, SiteChrome } from "@/components/layouts/SiteChrome";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { MockModeBadge } from "@/components/providers/MockModeBadge";
-import { OrganizerGate } from "@/components/portal/OrganizerGate";
+import { AdminOnly, OrganizerGate } from "@/components/portal/OrganizerGate";
 import { PortalFooter } from "@/components/portal/PortalFooter";
 import { PortalNavbar } from "@/components/portal/PortalNavbar";
 import { StatusScreen } from "@/components/ui/StatusScreen";
 import { Toaster } from "@/components/ui/sonner";
 import { useAuthStatus } from "@/lib/session";
 
-/** Organizer portal: its own top bar and footer instead of the website chrome. */
+/** Admin portal (/admin): its own top bar and footer instead of the website chrome. Organizers use /organizer. */
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const status = useAuthStatus();
 
@@ -38,7 +38,9 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <div className="flex min-h-screen flex-col bg-[#FAF8FF]">
           <PortalNavbar />
           <main className="flex-1">
-            <OrganizerGate>{children}</OrganizerGate>
+            <OrganizerGate>
+              <AdminOnly>{children}</AdminOnly>
+            </OrganizerGate>
           </main>
           <PortalFooter />
           <MockModeBadge />

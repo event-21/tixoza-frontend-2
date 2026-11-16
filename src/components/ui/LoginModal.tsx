@@ -10,7 +10,7 @@ import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { getMe, login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import { isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
+import { homeFor, isOrganizer } from "@/lib/organizer";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { emailSchema } from "@/lib/validation";
 
@@ -168,7 +168,7 @@ export function LoginModal({
         onSuccess?.();
         close();
         toast.success("Logged in successfully");
-        if (isOrganizer(me)) router.push(ORGANIZER_DASHBOARD);
+        if (isOrganizer(me)) router.push(homeFor(me));
       } else if (mode === "signup") {
         await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim() });
         setNotice({

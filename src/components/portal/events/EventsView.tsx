@@ -26,7 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
-import { ORGANIZER_EVENT_REVIEW, ORGANIZER_NEW_EVENT, organizerEventManage } from "@/lib/organizer";
+import { ADMIN_EVENT_REVIEW, ORGANIZER_NEW_EVENT, organizerEventManage } from "@/lib/organizer";
 import { count, EVENT_STATUSES, PENDING_STATUS, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
 import { reportBulk, useAdminFilteredEvents, useChangeEventStatus, useDeleteEvents, useEventRows, useEventsMeta, useMyOrganizer } from "@/lib/portal/eventsQueries";
 import { plural } from "@/lib/portal/moneyAdapters";
@@ -279,7 +279,7 @@ export function EventsView() {
     });
   const submitForReview = (e: EventRow) => change.mutate({ events: named([e]), status: PENDING_STATUS }, { onSuccess: (result) => reportBulk(result, "submitted for review") });
 
-  const destination = (e: EventRow) => (admin ? `${ORGANIZER_EVENT_REVIEW}/${e.id}` : organizerEventManage(e.id));
+  const destination = (e: EventRow) => (admin ? `${ADMIN_EVENT_REVIEW}/${e.id}` : organizerEventManage(e.id));
   const menuFor = (e: EventRow): RowMenuItem[] =>
     admin
       ? [{ label: "Change status", onSelect: () => setModal({ type: "status", rows: [e] }) }]
@@ -333,7 +333,7 @@ export function EventsView() {
           <span className="size-1.5 rounded-full bg-white" />
         </span>
         {admin && (
-          <Link href={ORGANIZER_EVENT_REVIEW} className={`${OUTLINE_BTN} h-[30px] px-3.5`}>
+          <Link href={ADMIN_EVENT_REVIEW} className={`${OUTLINE_BTN} h-[30px] px-3.5`}>
             Review &amp; Approval
             <span className="ml-1 rounded-full bg-[#FFDADC] px-1.5 text-[11px] font-semibold leading-4 text-[#8A1C32]">{pendingReview}</span>
           </Link>

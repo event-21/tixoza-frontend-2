@@ -11,7 +11,7 @@ import { Field, ModalButton, StatTile, TextInput } from "@/components/portal/ui/
 import { approveWithdrawal, failWithdrawal, processWithdrawal, rejectWithdrawal, settleWithdrawal } from "@/lib/api/admin";
 import { ApiError, apiFieldErrors } from "@/lib/api/client";
 import { createWithdrawal, deleteWithdrawal, type OrganizerProfile, type WithdrawalRefusal } from "@/lib/api/organizers";
-import { ORGANIZER_FINANCE, ORGANIZER_PROFILE } from "@/lib/organizer";
+import { ADMIN_FINANCE, ADMIN_PROFILE } from "@/lib/organizer";
 import { inr, inrOf, organizerBalance, shortId, toWithdrawalRow, WITHDRAWAL_ACTIONS, WITHDRAWAL_STATUS, type WithdrawalAction, type WithdrawalRow } from "@/lib/portal/moneyAdapters";
 import { useAdminWithdrawals, useMoneyRefresh, useMyOrganizer, useOrganizerBalance, useWithdrawals } from "@/lib/portal/moneyQueries";
 import { maskTail } from "@/lib/security";
@@ -223,7 +223,7 @@ function OrganizerPayouts() {
             {accountIssue && (
               <BackendNotice>
                 {accountIssue}{" "}
-                <Link href={ORGANIZER_PROFILE} className="font-semibold underline">
+                <Link href={ADMIN_PROFILE} className="font-semibold underline">
                   Complete your payout account
                 </Link>
               </BackendNotice>
@@ -333,7 +333,7 @@ export function PayoutsView() {
   const refresh = useMoneyRefresh();
   return (
     <div className={PAGE}>
-      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ORGANIZER_FINANCE }, { label: "Payouts" }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ADMIN_FINANCE }, { label: "Payouts" }]} />
       <section className="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-zinc-900">Payouts</h1>

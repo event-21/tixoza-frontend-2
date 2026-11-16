@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { OrganizerHome } from "@/components/organizer-flow/OrganizerHome";
 import { OrganizerLanding } from "@/components/organizer/OrganizerLanding";
 
 export const metadata: Metadata = {
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function OrganizerPage() {
-  return <OrganizerLanding />;
+  return (
+    <Suspense>
+      <OrganizerHome landing={<OrganizerLanding />} />
+    </Suspense>
+  );
 }

@@ -8,17 +8,17 @@ import { toast } from "sonner";
 import { ChevronDown, CircleHelp, CircleUserRound, Globe, History, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { NotificationsMenu, useEscape } from "@/components/portal/HeaderDropdowns";
 import { logout } from "@/lib/api/auth";
-import { ORGANIZER_BOOKINGS, ORGANIZER_CATEGORIES, ORGANIZER_DASHBOARD, ORGANIZER_DIRECTORY, ORGANIZER_EVENTS, ORGANIZER_FINANCE, ORGANIZER_PLATFORM_RULES, ORGANIZER_PROFILE, ORGANIZER_USERS } from "@/lib/organizer";
+import { ADMIN_BOOKINGS, ADMIN_CATEGORIES, ADMIN_DASHBOARD, ADMIN_ORGANIZERS, ADMIN_EVENTS, ADMIN_FINANCE, ADMIN_PLATFORM_RULES, ADMIN_PROFILE, ADMIN_USERS } from "@/lib/organizer";
 import { useCurrentUser, usePortalRole } from "@/lib/session";
 
 const NAV: { label: string; href: string; menu?: boolean; adminOnly?: boolean }[] = [
-  { label: "Dashboard", href: ORGANIZER_DASHBOARD },
-  { label: "Users", href: ORGANIZER_USERS, adminOnly: true },
-  { label: "Organizers", href: ORGANIZER_DIRECTORY, adminOnly: true },
-  { label: "Events", href: ORGANIZER_EVENTS },
-  { label: "Bookings", href: ORGANIZER_BOOKINGS },
-  { label: "Finance", href: ORGANIZER_FINANCE, menu: true },
-  { label: "More", href: ORGANIZER_CATEGORIES, menu: true, adminOnly: true },
+  { label: "Dashboard", href: ADMIN_DASHBOARD },
+  { label: "Users", href: ADMIN_USERS, adminOnly: true },
+  { label: "Organizers", href: ADMIN_ORGANIZERS, adminOnly: true },
+  { label: "Events", href: ADMIN_EVENTS },
+  { label: "Bookings", href: ADMIN_BOOKINGS },
+  { label: "Finance", href: ADMIN_FINANCE, menu: true },
+  { label: "More", href: ADMIN_CATEGORIES, menu: true, adminOnly: true },
 ];
 
 const MENU_LINK = "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 hover:bg-rose-50 hover:text-brand-accent";
@@ -47,7 +47,7 @@ export function PortalNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white print:hidden">
       <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
-        <Link href={ORGANIZER_DASHBOARD} className="flex shrink-0 items-center gap-[14px]" aria-label="TixOza organizer dashboard">
+        <Link href={ADMIN_DASHBOARD} className="flex shrink-0 items-center gap-[14px]" aria-label="TixOza organizer dashboard">
           <img src="/logo.svg" alt="TixOza" className="h-auto w-16" />
           <span className="hidden border-l border-zinc-200 pl-[11px] text-[11px] font-medium uppercase tracking-[0.06em] text-[#6C6C6C] sm:inline">
             {admin ? "Admin" : "Organizer"}
@@ -95,12 +95,12 @@ export function PortalNavbar() {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />
                 <div role="menu" className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
-                  <Link role="menuitem" href={ORGANIZER_PROFILE} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
+                  <Link role="menuitem" href={ADMIN_PROFILE} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
                     <CircleUserRound className="size-4" /> My Profile
                   </Link>
                   {admin && (
                     <>
-                      <Link role="menuitem" href={ORGANIZER_PLATFORM_RULES} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
+                      <Link role="menuitem" href={ADMIN_PLATFORM_RULES} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
                         <Settings className="size-4" /> Platform Settings
                       </Link>
                       {[

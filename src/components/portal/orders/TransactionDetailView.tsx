@@ -5,7 +5,7 @@ import { Download, Undo2 } from "lucide-react";
 import { CancelBookingModal } from "@/components/portal/modals/CancelBookingModal";
 import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
 import { Crumbs, DANGER, DetailHeader, OUTLINE, Stat } from "@/components/portal/ui/DetailKit";
-import { ORGANIZER_FINANCE } from "@/lib/organizer";
+import { ADMIN_FINANCE } from "@/lib/organizer";
 import { count, orderStatus, type OrderView } from "@/lib/portal/moneyAdapters";
 import { useOrderRefund } from "./BookingDetailView";
 import { OrderDetailPanels, OrderLoader } from "./OrderDetailPanels";
@@ -17,7 +17,7 @@ function Transaction({ order, admin }: { order: OrderView; admin: boolean }) {
 
   return (
     <>
-      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ORGANIZER_FINANCE }, { label: "Transactions", href: ORGANIZER_FINANCE }, { label: order.code }]} />
+      <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ADMIN_FINANCE }, { label: "Transactions", href: ADMIN_FINANCE }, { label: order.code }]} />
       <DetailHeader title={`Order ${order.code}`} subtitle={`Booked ${order.date}`}>
         <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} disabled:cursor-not-allowed disabled:opacity-50`}>
           <Download className="size-4" /> Download Invoice

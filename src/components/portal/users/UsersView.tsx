@@ -21,7 +21,7 @@ import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/compone
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { downloadCsv } from "@/lib/csv";
-import { ORGANIZER_USERS } from "@/lib/organizer";
+import { ADMIN_USERS } from "@/lib/organizer";
 import { displayId, joinYears, newThisMonth, pageWindow, percentOf, PERSON_SORTERS, toneIndex, type Person, type SortKey } from "@/lib/portal/peopleAdapters";
 import { useAdminUsers } from "@/lib/portal/peopleQueries";
 import { useCurrentUser } from "@/lib/session";
@@ -39,7 +39,7 @@ const DEFAULTS = { search: "", status: "all" as StatusFilter, year: "all", sort:
 const AVATAR = ["bg-[#6B0F2A] text-white", "bg-[#FFDADC] text-[#BA1A1A]", "bg-[#FFDADC] text-[#6B0F2A]", "bg-[#F0E0E3] text-[#4A3A3F]"];
 
 const userId = (u: Person) => displayId("USR", u.id);
-const userHref = (u: Person) => `${ORGANIZER_USERS}/${encodeURIComponent(u.id)}`;
+const userHref = (u: Person) => `${ADMIN_USERS}/${encodeURIComponent(u.id)}`;
 
 function exportUsers(list: Person[]) {
   if (!list.length) return toast("Nothing to export");
