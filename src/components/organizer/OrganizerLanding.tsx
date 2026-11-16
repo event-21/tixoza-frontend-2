@@ -1,256 +1,199 @@
 import React from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Banknote,
-  CalendarCog,
   CalendarPlus,
-  ChevronRight,
-  ListChecks,
-  MapPin,
+  ChartColumn,
+  CircleCheck,
+  Clock,
+  Megaphone,
+  Palette,
   QrCode,
-  Rocket,
-  ScanQrCode,
-  Tag,
-  Ticket,
+  Sparkle,
+  Target,
   Users,
+  Wallet,
+  Zap,
 } from "lucide-react";
+import { getPlatformFeeTiers, getPlatformStats } from "@/lib/api/platform";
 import { StartHostingButton } from "./StartHostingButton";
 
-// Placeholders until the Figma assets are dropped into public/.
-const CONCERT_IMAGE =
-  "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=700&auto=format&fit=crop";
-const WORKSHOP_IMAGE =
-  "https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?q=80&w=700&auto=format&fit=crop";
+const CONTAINER = "mx-auto w-full max-w-[1232px] px-4 sm:px-8 xl:px-4";
+const SECTION_TITLE = "text-[28px] font-bold leading-9 tracking-[-0.01em] text-[#171513] sm:text-[38px] sm:leading-[48px]";
+const SECTION_SUB = "mt-2.5 text-[15px] leading-6 text-[#6C6C6C]";
+const PRIMARY_BUTTON =
+  "inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-brand-accent px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition-colors hover:bg-[#b23546]";
 
-const CONTAINER = "w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px]";
-
-const CAPABILITIES = [
-  {
-    icon: CalendarPlus,
-    title: "Create and Publish Events",
-    text: "Set up your event and present its details to potential attendees.",
-    link: "Seamless setup",
-  },
-  {
-    icon: Banknote,
-    title: "Sell Tickets Online",
-    text: "Offer tickets through the Tixoza event-ticketing experience.",
-    link: "Secure checkout",
-  },
-  {
-    icon: Users,
-    title: "Manage Orders and Attendees",
-    text: "Organize ticket orders and attendee information in one place.",
-    link: "Unified roster",
-  },
-  {
-    icon: ScanQrCode,
-    title: "Simplify Event Entry",
-    text: "Use QR-based ticket check-in to help manage entry at your event.",
-    link: "Zero gate friction",
-  },
+const SMALL_FEATURES = [
+  { icon: QrCode, title: "QR Code Scanning", text: "Seamless check-in experience with QR code scanning on any phone at the gate." },
+  { icon: Users, title: "Audience Building", text: "Grow your fan base with a public organizer page and shareable event links." },
+  { icon: Target, title: "Sales Optimization", text: "Sales trends and check-in stats to help you maximize ticket sales and event success." },
 ];
 
 const STEPS = [
-  { icon: CalendarCog, title: "Create Your Event", text: "Add the required event information.", note: "Venue, schedule & description" },
-  { icon: Ticket, title: "Set Up Tickets", text: "Configure the tickets offered for your event.", note: "Tiers, pricing & capacities" },
-  { icon: Rocket, title: "Publish Your Event", text: "Make your event available to attendees.", note: "Live discovery link instantly" },
-  {
-    icon: ListChecks,
-    title: "Manage Your Event",
-    text: "Track orders, manage attendees, and handle QR check-in.",
-    note: "Real-time control at the door",
-  },
+  { icon: CalendarPlus, title: "Create Your Event", text: "Add event details, upload images, set ticket prices and descriptions." },
+  { icon: Palette, title: "Customize & Publish", text: "Add your poster, gallery, highlights and policies, then submit for review." },
+  { icon: Megaphone, title: "Promote & Sell", text: "Share your event link across social media and watch ticket sales grow." },
+  { icon: Wallet, title: "Host & Earn", text: "Use QR check-ins for seamless entry and withdraw your earnings to your bank." },
 ];
 
-function EventTile({ image, alt, tag, title, place, imageClass }: {
-  image: string;
-  alt: string;
-  tag: string;
-  title: string;
-  place: string;
-  imageClass: string;
-}) {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-[#f1e4e7] bg-white shadow-[0px_6px_18px_-10px_rgba(66,24,36,0.25)]">
-      <img src={image} alt={alt} className={`w-full object-cover ${imageClass}`} />
-      <div className="px-4 pb-4 pt-3">
-        <span className="inline-flex rounded-full bg-[#FFD9DC] px-2 py-0.5 text-[10px] font-medium leading-3 text-brand-deep">
-          {tag}
-        </span>
-        <div className="mt-1.5 text-[15px] font-semibold leading-5 text-black">{title}</div>
-        <div className="mt-1 flex items-center gap-1 text-xs text-neutral-500">
-          <MapPin className="size-3 text-brand-accent" />
-          {place}
-        </div>
-      </div>
-    </div>
-  );
+const PRICING_POINTS = [
+  "Zero setup fees – start free",
+  "Mobile-optimized event pages",
+  "Integrated social promotion",
+  "Secure QR tickets for every order",
+  "Your own organizer profile page",
+];
+
+/** Both calls are decoration for this page: it still renders without them. */
+async function loadFacts() {
+  const [stats, tiers] = await Promise.all([getPlatformStats().catch(() => null), getPlatformFeeTiers().catch(() => null)]);
+  const lowest = tiers?.length ? Math.min(...tiers.map((t) => Number(t.percentage))) : null;
+  return { organizers: stats?.total_organizers ?? null, lowestFee: lowest !== null && Number.isFinite(lowest) ? lowest : null };
 }
 
-export function OrganizerLanding() {
-  return (
-    <div className="relative w-full overflow-hidden bg-white font-['Roboto',sans-serif]">
-      {/* Soft pink glows behind the hero (top right) and the capabilities heading (left) */}
-      <div className="pointer-events-none absolute right-[-60px] top-[-80px] size-[460px] rounded-full bg-[#FFD9DC]/60 blur-[90px]" aria-hidden />
-      <div className="pointer-events-none absolute left-[60px] top-[460px] size-[360px] rounded-full bg-[#FFE4E9]/70 blur-[90px]" aria-hidden />
+export async function OrganizerLanding() {
+  const { organizers, lowestFee } = await loadFacts();
 
+  return (
+    <div className="w-full bg-[#FEFCFB] font-['Roboto',sans-serif]">
       {/* Hero */}
-      <section className={`${CONTAINER} relative grid items-center gap-10 pb-10 pt-8 sm:pt-12 lg:grid-cols-[1fr_596px] lg:gap-6 lg:pb-[34px] lg:pt-[50px]`}>
-        <div className="flex flex-col items-start lg:pt-[43px]">
-          <span className="inline-flex h-[27px] items-center gap-2 rounded-full bg-[#FFEBF1] px-3.5 text-xs font-medium text-brand-accent">
-            <span className="size-1.5 rounded-full bg-brand-accent" />
-            TixOZA Organizer Suite
-          </span>
-          <h1 className="mt-5 lg:mt-[37px] text-[30px] font-bold leading-[38px] text-black sm:text-[35px] sm:leading-[44px]">
-            Bring Your Events
-            <br />
-            to Life with <span className="font-medium text-brand-accent">Tixoza</span>
+      <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-[60px] pt-10 sm:pb-[88px] sm:pt-[72px]">
+        <div className={`${CONTAINER} flex flex-col items-center text-center`}>
+          {organizers ? (
+            <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
+              <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
+              Trusted by {organizers}+ {organizers === 1 ? "Organizer" : "Organizers"}
+            </span>
+          ) : null}
+          <h1 className="mt-5 text-[38px] font-bold leading-[46px] tracking-[-0.02em] text-[#171513] sm:mt-[22px] sm:text-[56px] sm:leading-[66px] lg:text-[64px] lg:leading-[78px]">
+            <span className="text-brand-accent">Host Events</span> That People Love
           </h1>
-          <p className="mt-4 max-w-[470px] text-base leading-[29px] text-[#6C6C6C] sm:text-[17px]">
-            Create events, sell tickets, and manage your attendees — all in one place.
+          <p className="mt-4 max-w-[640px] text-base leading-[29px] text-[#6C6C6C] sm:mt-[18px] sm:text-[18px]">
+            Create, promote, and manage amazing events with our all-in-one platform.
+            <br className="hidden sm:block" /> Built for the next generation of event creators.
           </p>
-          <div className="mt-7 flex w-full gap-3 sm:w-auto sm:gap-4">
-            <StartHostingButton className="inline-flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-brand-accent px-7 text-base font-semibold text-white transition-colors hover:bg-[#b23546] sm:flex-none" />
-            <Link
-              href="/organizer/pricing"
-              className="inline-flex h-[52px] flex-1 items-center justify-center rounded-full bg-[#FFD9DC] px-6 text-base font-semibold text-black transition-colors hover:bg-[#ffc9ce] sm:flex-none"
-            >
-              Explore Pricing
-            </Link>
-          </div>
-          <p className="mt-9 flex items-start gap-2 text-xs font-medium leading-4 text-[#6C6C6C]">
-            <MapPin className="size-3.5 shrink-0 text-brand-accent" />
-            Empowering curated live music, cultural festivals, comedy &amp; workshops across Ahmedabad
-          </p>
+          <StartHostingButton label="Create Your Event" className={`${PRIMARY_BUTTON} mt-7 sm:mt-[30px]`} />
         </div>
 
-        {/* Collage: two staggered columns */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <div className="flex flex-col gap-3 pt-[56px] sm:gap-4 sm:pt-[98px]">
-            <EventTile
-              image={CONCERT_IMAGE}
-              alt="Crowd in front of a lit concert stage"
-              tag="Live Concert"
-              title="Symphony Under Stars"
-              place="Sindhu Bhavan Road"
-              imageClass="h-[140px] sm:h-[223px]"
-            />
-            <div className="flex items-center gap-3 rounded-2xl bg-[#FFEBF1] px-4 py-3 sm:h-[70px]">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-accent">
-                <QrCode className="size-5 text-white" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold leading-5 text-black sm:text-base">Instant Check-in</div>
-                <div className="text-[11px] leading-4 text-neutral-500 sm:text-xs">Fast QR scans on mobile</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:gap-4">
-            <div className="flex h-[118px] flex-col justify-between rounded-2xl bg-brand-accent p-4 text-white shadow-[0px_10px_24px_-12px_rgba(199,63,80,0.8)] sm:h-[143px]">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] sm:text-xs">Host Experience</span>
-                <Ticket className="size-4" />
-              </div>
-              <div>
-                <div className="text-base font-semibold leading-6 sm:text-lg">100% Control</div>
-                <div className="text-[11px] leading-4 text-white/85 sm:text-xs">Manage tiers, timing &amp; guests</div>
-              </div>
-            </div>
-            <EventTile
-              image={WORKSHOP_IMAGE}
-              alt="Hands shaping clay on a pottery wheel"
-              tag="Cultural Workshop"
-              title="Design & Clay Studio"
-              place="Vastrapur Lake Arts"
-              imageClass="h-[160px] sm:h-[255px]"
-            />
-          </div>
+        <div className={`${CONTAINER} mt-10 sm:mt-[69px]`}>
+          <img
+            src="/organizer/host-events-hero.webp"
+            alt="A crowd in front of a lit concert stage hosted on TixOza"
+            className="aspect-[16/10] w-full sm:aspect-[1200/357] rounded-[22px] object-cover shadow-[0_24px_40px_-24px_rgba(66,24,36,0.55)]"
+          />
         </div>
       </section>
 
-      {/* Platform capabilities */}
-      <section className={`${CONTAINER} relative pt-8 sm:pt-[27px]`}>
+      {/* Features */}
+      <section className={`${CONTAINER} pt-6 sm:pt-[60px]`}>
         <div className="text-center">
-          <span className="text-xs font-medium uppercase tracking-[0.06em] text-brand-accent">Organizer Platform</span>
-          <h2 className="mt-2.5 text-xl font-semibold leading-8 text-black sm:text-2xl">
-            Platform Capabilities Built for Creators
-          </h2>
-          <p className="mt-1.5 text-sm leading-5 text-[#6C6C6C]">
-            Everything you need to successfully execute and coordinate your experiences.
-          </p>
+          <h2 className={SECTION_TITLE}>Everything You Need to Succeed</h2>
+          <p className={SECTION_SUB}>Professional tools that make hosting events easy, profitable, and fun.</p>
         </div>
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-[22px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-          {CAPABILITIES.map(({ icon: Icon, title, text, link }) => (
-            <div key={title} className="flex flex-col rounded-2xl bg-[#FFF0F3] px-6 pb-6 pt-6 lg:h-[264px]">
-              <span className="flex size-12 items-center justify-center rounded-xl bg-[#FFD9DC]">
-                <Icon className="size-5 text-brand-accent" />
+
+        <div className="mt-8 grid gap-5 sm:mt-[46px] lg:grid-cols-[758fr_420fr]">
+          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] p-7 lg:min-h-[248px] lg:px-[43px] lg:pb-[34px] lg:pt-[43px]">
+            <span className="grid size-14 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]">
+              <ChartColumn className="size-6 text-brand-accent" aria-hidden="true" />
+            </span>
+            <h3 className="mt-[18px] text-[26px] font-semibold leading-8 text-[#2A1218] sm:text-[28px]">Real-time Analytics</h3>
+            <p className="mt-3.5 max-w-[590px] text-[17px] leading-[28px] text-[#55484C]">
+              Track ticket sales, revenue, and attendee insights with powerful dashboard analytics.
+            </p>
+          </div>
+          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(180deg,#C2404F_0%,#8C173A_100%)] p-7 text-white lg:min-h-[248px] lg:px-[43px] lg:pb-[34px] lg:pt-[43px]">
+            <span className="grid size-14 place-items-center rounded-xl bg-white">
+              <Zap className="size-6 text-brand-accent" aria-hidden="true" />
+            </span>
+            <h3 className="mt-[18px] text-[26px] font-semibold leading-8 sm:text-[28px]">Fast Payouts</h3>
+            <p className="mt-3.5 text-[15px] leading-[25px] text-white/90">
+              Withdraw your earnings to your bank once your event ends. No complex procedures.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:mt-[22px] lg:grid-cols-3 lg:gap-[22px]">
+          {SMALL_FEATURES.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-[20px] border border-[#F4ECEE] bg-white p-7 lg:min-h-[260px] lg:px-[37px] lg:pt-[37px]">
+              <span className="grid size-14 place-items-center rounded-xl bg-[#FFE7EA]">
+                <Icon className="size-6 text-brand-accent" aria-hidden="true" />
               </span>
-              <h3 className="mt-6 text-lg font-semibold leading-[26px] text-black">{title}</h3>
-              <p className="mt-2 text-sm leading-[23px] text-[#6C6C6C]">{text}</p>
-              <span className="mt-auto flex items-center gap-0.5 pt-4 text-xs font-semibold text-brand-accent">
-                {link} <ChevronRight className="size-3.5" />
-              </span>
+              <h3 className="mt-[25px] text-[22px] font-semibold leading-7 text-[#171513]">{title}</h3>
+              <p className="mt-4 text-[15px] leading-[25px] text-[#6C6C6C]">{text}</p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-5 flex items-center gap-5 rounded-[20px] bg-[#431824] p-6 text-white lg:mt-[22px] lg:min-h-[134px] lg:px-[43px]">
+          <span className="grid size-[63px] shrink-0 place-items-center rounded-xl bg-[#5A2533]">
+            <Clock className="size-7 text-[#E9A3AE]" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-[22px] font-semibold leading-7 sm:text-[26px] sm:leading-8">Quick Setup</h3>
+            <p className="mt-1.5 text-[15px] leading-6 text-white/85">Create and publish your event in under 5 minutes with our intuitive builder.</p>
+          </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className={`${CONTAINER} relative pt-10`}>
-        <span className="text-xs font-medium uppercase tracking-[0.06em] text-brand-accent">Lifecycle</span>
-        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold leading-8 text-black sm:text-[23px]">How It Works</h2>
-            <p className="mt-1.5 text-sm leading-5 text-[#6C6C6C]">
-              A streamlined, sequential path from concept to door opening.
-            </p>
+      <section className="mt-16 bg-white pb-12 pt-12 sm:mt-[76px] sm:pb-[70px] sm:pt-[70px]">
+        <div className={CONTAINER}>
+          <div className="text-center">
+            <h2 className={SECTION_TITLE}>How It Works</h2>
+            <p className={SECTION_SUB}>Get your event live in just 4 simple steps</p>
           </div>
-          <span className="flex items-center gap-2 text-xs font-semibold text-[#6C6C6C]">
-            <span className="size-2.5 rounded-full bg-brand-accent" />4 simple steps to launch
-          </span>
-        </div>
-        <ol className="mt-6 grid grid-cols-1 gap-4 sm:mt-[38px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-[25px]">
-          {STEPS.map(({ icon: Icon, title, text, note }, i) => (
-            <li
-              key={title}
-              className="flex flex-col rounded-2xl border border-[#f1ecee] bg-white px-6 pb-6 pt-6 shadow-[0px_4px_14px_-8px_rgba(15,23,42,0.12)] lg:h-[227px]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-full bg-brand-accent text-sm font-semibold text-white">
-                  {String(i + 1).padStart(2, "0")}
+          <ol className="relative mt-10 grid gap-10 sm:mt-[42px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+            {/* Connector from the first to the last circle centre */}
+            <span
+              className="absolute left-[12.5%] right-[12.5%] top-10 hidden h-0.5 bg-[linear-gradient(90deg,#F3D6DC_0%,#DC8593_55%,#C73F50_100%)] lg:block"
+              aria-hidden="true"
+            />
+            {STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className="relative flex flex-col items-center px-4 text-center">
+                <span className="grid size-20 place-items-center rounded-full border-[3px] border-brand-accent bg-white">
+                  <span className="grid size-[62px] place-items-center rounded-full bg-brand-accent">
+                    <Icon className="size-6 text-white" aria-hidden="true" />
+                  </span>
                 </span>
-                <Icon className="size-5 text-brand-deep" />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold leading-[26px] text-black">{title}</h3>
-              <p className="mt-2 text-sm leading-[23px] text-[#6C6C6C]">{text}</p>
-              <span className="mt-auto pt-4 text-[10px] font-medium text-neutral-600">{note}</span>
-            </li>
-          ))}
-        </ol>
+                <span className="mt-[22px] text-[11px] font-bold tracking-[0.16em] text-brand-accent">STEP {String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 text-[19px] font-semibold leading-6 text-[#171513]">{title}</h3>
+                <p className="mt-3 max-w-[240px] text-[13.5px] leading-[23px] text-[#6C6C6C]">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      {/* Pricing teaser */}
-      <section className={`${CONTAINER} relative pb-12 pt-8 sm:pb-[50px]`}>
-        <div className="flex flex-col items-start gap-6 rounded-[28px] bg-[#FFF1F1] px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-14 lg:h-[214px]">
-          <div>
-            <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full bg-[#FFD9DC] px-2.5 text-xs font-medium text-brand-deep">
-              <Tag className="size-3.5" />
-              Transparent Model
-            </span>
-            <h2 className="mt-3 text-xl font-semibold leading-8 text-black sm:text-2xl">Simple, Transparent Pricing</h2>
-            <p className="mt-2 text-sm leading-5 text-[#6C6C6C]">Explore the pricing options for hosting events on Tixoza.</p>
+      {/* Pricing */}
+      <section className={`${CONTAINER} pb-16 pt-10 sm:pb-[74px] sm:pt-[60px]`}>
+        <div className="text-center">
+          <h2 className={SECTION_TITLE}>Simple, Transparent Pricing</h2>
+          <p className={SECTION_SUB}>Only pay when you sell tickets. No hidden fees.</p>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-7 rounded-[24px] bg-white p-7 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:mt-[50px] lg:min-h-[262px] lg:flex-row lg:items-center lg:gap-0 lg:px-[56px] lg:py-0">
+          <div className="lg:w-[160px] lg:self-stretch lg:border-r lg:border-[#EEE6E8] lg:py-[46px]">
+            {/* The lowest band of the live fee tiers; the full table is on the pricing page. */}
+            <div className="text-[80px] font-bold leading-[88px] tracking-[-0.03em] text-brand-accent">{lowestFee !== null ? `${lowestFee}%` : "—"}</div>
+            <div className="mt-1 text-[24px] font-bold leading-8 text-[#171513]">+ ₹0.00</div>
+            <Link href="/organizer/pricing" className="text-xs text-[#6C6C6C] hover:text-brand-accent" title="Fee depends on the ticket price. See the pricing page.">
+              per ticket sold*
+            </Link>
           </div>
-          <Link
-            href="/organizer/pricing"
-            className="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-full bg-brand-accent px-8 text-base font-semibold text-white transition-colors hover:bg-[#b23546]"
-          >
-            View Pricing <ArrowRight className="size-4" />
-          </Link>
+
+          <ul className="grid flex-1 gap-x-[46px] gap-y-[14px] sm:grid-cols-2 lg:grid-flow-col lg:grid-cols-[auto_auto] lg:grid-rows-3 lg:justify-start lg:pl-[50px]">
+            {PRICING_POINTS.map((point) => (
+              <li key={point} className="flex items-center gap-2.5 text-[15px] leading-6 text-[#2B2B2B]">
+                <CircleCheck className="size-[18px] shrink-0 text-brand-accent" aria-hidden="true" />
+                {point}
+              </li>
+            ))}
+          </ul>
+
+          <StartHostingButton label="Start Selling Tickets" className={`${PRIMARY_BUTTON} h-[55px] w-full shrink-0 sm:w-auto lg:px-[34px]`} />
         </div>
       </section>
     </div>
   );
 }
+

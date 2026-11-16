@@ -9,7 +9,7 @@ import { useOnboardForm } from "@/components/organizer/OnboardFields";
 import { Field, Modal, ModalButton, TextInput } from "@/components/portal/ui/Modal";
 import { getMe } from "@/lib/api/auth";
 import { requestLogin } from "@/lib/loginPrompt";
-import { isOrganizer, ORGANIZER_DASHBOARD, ORGANIZER_PROFILE } from "@/lib/organizer";
+import { isOrganizer, ORGANIZER_DASHBOARD, ORGANIZER_NEW_EVENT, ORGANIZER_PROFILE } from "@/lib/organizer";
 import { ME_QUERY_KEY, useAuthStatus, useCurrentUser } from "@/lib/session";
 
 function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
@@ -59,16 +59,19 @@ function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Signed out: login. Attendee: onboarding. Organizer or admin: straight to the portal. */
-export function StartHostingButton({ className }: { className: string }) {
+/**
+ * Signed out: login. Attendee: onboarding. Organizer or admin: straight to the portal.
+ * With a `label`, organizers keep that label and go to the event builder instead of the dashboard.
+ */
+export function StartHostingButton({ className, label }: { className: string; label?: string }) {
   const status = useAuthStatus();
   const me = useCurrentUser();
   const [open, setOpen] = useState(false);
 
   if (isOrganizer(me.data)) {
     return (
-      <Link href={ORGANIZER_DASHBOARD} className={className}>
-        Go to Dashboard <ArrowRight className="size-4" />
+      <Link href={label ? ORGANIZER_NEW_EVENT : ORGANIZER_DASHBOARD} className={className}>
+        {label ?? "Go to Dashboard"} <ArrowRight className="size-4" />
       </Link>
     );
   }
@@ -76,7 +79,7 @@ export function StartHostingButton({ className }: { className: string }) {
   return (
     <>
       <button type="button" disabled={me.isLoading} onClick={() => (status === "signed-in" ? setOpen(true) : requestLogin())} className={`${className} cursor-pointer disabled:cursor-wait`}>
-        Start Hosting <ArrowRight className="size-4" />
+        {label ?? "Start Hosting"} <ArrowRight className="size-4" />
       </button>
       {open && <BecomeOrganizerModal onClose={() => setOpen(false)} />}
     </>
