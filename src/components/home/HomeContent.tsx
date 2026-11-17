@@ -33,7 +33,7 @@ export function HomeContent({ allCities }: { allCities: HomeEvents }) {
       <EventsYouLove events={data?.loved ?? null} city={city} onShowAllCities={() => setCity(null)} />
 
       {/* Featured Event Banner */}
-      <FeaturedEventBanner event={data?.featured ?? null} />
+      <FeaturedEventBanner event={data?.featured ?? null} interested={data?.featuredInterest ?? null} />
 
       {/* Why Experience Live with TixOZA */}
       <WhyExperienceLive />

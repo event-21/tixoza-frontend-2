@@ -12,8 +12,39 @@ const BENEFITS = [
 
 const priceLabel = (price: number | null) => (price === null ? "Coming soon" : price > 0 ? formatPrice(price) : "Free");
 
+/** "5.4K+" from 5,412; small counts stay exact. */
+const interestLabel = (n: number) =>
+  n < 1000 ? n.toLocaleString("en-IN") : `${new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n)}+`;
+
+/** The design's image band: gently curved left and right edges (measured from the Figma export, in a 450×300 box). */
+const BAND_CLIP = "path('M38 0 L439 0 C448 70 454 170 419 300 L3 300 L1 230 C1 170 14 80 38 0 Z')";
+
+/**
+ * Top card: how many people viewed the event (its unique visitors), or the starting price while there's no count.
+ * The avatar strip is decorative artwork from the design, not the actual visitors.
+ */
+function InterestCard({ interested, price, compact }: { interested: number | null; price: number | null; compact?: boolean }) {
+  if (interested && interested > 0) {
+    return (
+      <>
+        <div className={compact ? "text-lg font-bold leading-6 text-brand-deep" : "text-[22px] font-bold leading-[26px] text-brand-deep"}>{interestLabel(interested)}</div>
+        <div className={compact ? "text-xs leading-4 text-black" : "mt-0.5 text-sm leading-[18px] text-black"}>
+          {interested === 1 ? "Person Interested" : "People Interested"}
+        </div>
+        <img src="/home/interested-avatars.png" alt="" className={compact ? "mt-2 h-7 w-auto" : "mt-[9px] h-[43px] w-auto -ml-[3px]"} />
+      </>
+    );
+  }
+  return (
+    <>
+      <div className={compact ? "text-xs text-neutral-600" : "text-black text-sm font-normal leading-[14px]"}>Tickets from</div>
+      <div className={compact ? "text-brand-deep text-lg font-bold" : "text-brand-deep text-[22px] font-bold leading-[22px] mt-2"}>{priceLabel(price)}</div>
+    </>
+  );
+}
+
 /** The top featured event from the API; nothing renders when there isn't one. */
-export function FeaturedEventBanner({ event }: { event: EventCardData | null }) {
+export function FeaturedEventBanner({ event, interested = null }: { event: EventCardData | null; interested?: number | null }) {
   if (!event) return null;
   const href = `/events/${event.id}`;
 
@@ -34,11 +65,12 @@ export function FeaturedEventBanner({ event }: { event: EventCardData | null }) 
             aria-hidden="true"
           />
 
-          {/* 2. Center Tour Visual: the event's poster, clipped to the design's ellipse. */}
+          {/* 2. Center Tour Visual: the event's poster, clipped to the design's curved band. */}
           <img
             src={event.image}
             alt={event.title}
-            className="absolute left-[398px] -top-px w-[446px] h-[300px] max-w-none object-cover pointer-events-none z-[1] [clip-path:ellipse(50%_62%_at_50%_50%)]"
+            style={{ clipPath: BAND_CLIP }}
+            className="absolute left-[398px] top-0 w-[450px] h-[300px] max-w-none object-cover pointer-events-none z-[1]"
           />
 
           {/* 3. Left Content Section */}
@@ -46,7 +78,7 @@ export function FeaturedEventBanner({ event }: { event: EventCardData | null }) 
             <span className="text-white text-base font-normal leading-5">
               Featured
             </span>
-            <h2 className="mt-[18px] w-[342px] line-clamp-2 text-white text-[34px] font-extrabold leading-[40px] tracking-normal">
+            <h2 className="mt-[18px] w-[342px] line-clamp-2 text-white text-[34px] font-bold leading-[40px] tracking-normal">
               {event.title}
             </h2>
 
@@ -73,10 +105,9 @@ export function FeaturedEventBanner({ event }: { event: EventCardData | null }) 
             </Link>
           </div>
 
-          {/* 4. Right Section Card 1: starting price */}
-          <div className="absolute left-[923px] top-[38px] h-[131px] w-[243px] rounded-[13px] border border-solid border-[#c73f50] bg-white pl-[33px] pr-4 flex flex-col items-start justify-center shadow-xs z-10">
-            <div className="text-black text-sm font-normal leading-[14px]">Tickets from</div>
-            <div className="text-brand-deep text-[22px] font-bold leading-[22px] mt-2">{priceLabel(event.price)}</div>
+          {/* 4. Right Section Card 1: people interested */}
+          <div className="absolute left-[923px] top-[40px] h-[130px] w-[243px] rounded-[13px] border border-solid border-[#c73f50] bg-white pl-[34px] pr-4 flex flex-col items-start justify-center shadow-xs z-10">
+            <InterestCard interested={interested} price={event.price} />
           </div>
 
           {/* 5. Right Section Card 2: Booking Benefits */}
@@ -134,9 +165,8 @@ export function FeaturedEventBanner({ event }: { event: EventCardData | null }) 
 
             {/* Mobile Price + Benefits */}
             <div className="pt-4 border-t border-white/20 flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3">
-              <div className="bg-white text-black p-3 rounded-xl flex flex-col justify-center flex-1">
-                <div className="text-xs text-neutral-600">Tickets from</div>
-                <div className="text-brand-deep text-lg font-bold">{priceLabel(event.price)}</div>
+              <div className="bg-white text-black p-3 rounded-xl flex flex-col justify-center items-start flex-1">
+                <InterestCard interested={interested} price={event.price} compact />
               </div>
 
               <div className="bg-[#feeae2] text-black p-3 rounded-xl border border-[#c73f50] flex items-center justify-around gap-2 flex-1">
