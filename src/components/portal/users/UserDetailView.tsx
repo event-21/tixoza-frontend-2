@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
@@ -8,9 +9,10 @@ import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/compone
 import { DataState } from "@/components/portal/ui/DataState";
 import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
 import { downloadCsv } from "@/lib/csv";
-import { ADMIN_USERS } from "@/lib/organizer";
+import { ADMIN_BOOKINGS, ADMIN_USERS } from "@/lib/organizer";
+import { orderStatus, toOrderRow } from "@/lib/portal/moneyAdapters";
 import { displayId, type Person } from "@/lib/portal/peopleAdapters";
-import { isNotFound, useAdminUser } from "@/lib/portal/peopleQueries";
+import { isNotFound, useAdminUser, useAdminUserListRow, useAdminUserOrders } from "@/lib/portal/peopleQueries";
 import { useCurrentUser } from "@/lib/session";
 
 const count = (value: number | null) => (value === null ? "—" : value.toLocaleString("en-US"));
@@ -27,8 +29,38 @@ function Unavailable({ children }: { children: React.ReactNode }) {
   return <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">{children}</p>;
 }
 
+function BookingHistory({ id }: { id: string }) {
+  const orders = useAdminUserOrders(id);
+  const rows = (orders.data ?? []).map(toOrderRow).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!rows.length) return <Unavailable>{orders.isPending ? "Loading…" : orders.isError ? "Bookings couldn't be loaded." : "No bookings yet."}</Unavailable>;
+  return (
+    <ul className="divide-y divide-zinc-100">
+      {rows.map((o) => {
+        const status = orderStatus(o.status);
+        return (
+          <li key={o.code} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+            <div className="min-w-0">
+              <div className="truncate text-[13px] font-semibold text-zinc-900">{o.event}</div>
+              <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(o.code)}`} className="font-['Roboto_Mono',monospace] text-[11px] text-[#6C6C6C] hover:text-brand-accent">
+                {o.code}
+              </Link>
+              <span className="text-[11px] text-[#6C6C6C]"> • {o.date}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-[13px] font-semibold text-zinc-900">{o.amount}</span>
+              <Badge tone={status.tone}>{status.label}</Badge>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function UserDetailView({ id }: { id: string }) {
   const query = useAdminUser(id);
+  // The detail route has no booking totals; the user's list row does.
+  const row = useAdminUserListRow(id, query.data?.email ?? "").data;
   const meId = String(useCurrentUser().data?.id ?? "");
   const [modal, setModal] = useState<"suspend" | "reactivate" | "reset" | null>(null);
   if (isNotFound(query.error)) notFound();
@@ -43,6 +75,8 @@ export function UserDetailView({ id }: { id: string }) {
     );
   }
 
+  const bookings = user.bookings ?? row?.bookings ?? null;
+  const gmv = user.gmv ?? row?.gmv ?? null;
   const suspended = user.status === "suspended";
   const emailStatus = user.emailVerified === null ? "—" : user.emailVerified ? "Email verified" : "Email not verified";
 
@@ -53,7 +87,7 @@ export function UserDetailView({ id }: { id: string }) {
         <button type="button" onClick={() => setModal("reset")} className={OUTLINE}>
           Reset Password
         </button>
-        <button type="button" onClick={() => exportUser(user)} className={OUTLINE}>
+        <button type="button" onClick={() => exportUser({ ...user, bookings, gmv })} className={OUTLINE}>
           <Download className="size-4" /> Export Data
         </button>
         {suspended ? (
@@ -93,13 +127,13 @@ export function UserDetailView({ id }: { id: string }) {
 
         <div className="min-w-0 space-y-4">
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="User summary">
-            <Stat label="Total Bookings" value={count(user.bookings)} note={user.bookings === null ? "Not available yet" : "All time"} tone={user.bookings === null ? "warning" : "success"} />
-            <Stat label="Lifetime GMV" value={user.gmv ?? "—"} note={user.gmv ? "All time" : "Not available yet"} tone={user.gmv ? "success" : "warning"} />
+            <Stat label="Total Bookings" value={count(bookings)} note={bookings === null ? "Not available yet" : "All time"} tone={bookings === null ? "warning" : "success"} />
+            <Stat label="Lifetime GMV" value={gmv ?? "—"} note={gmv ? "All time" : "Not available yet"} tone={gmv ? "success" : "warning"} />
             <Stat label="Events Attended" value={count(user.eventsAttended)} note={user.eventsAttended === null ? "Not available yet" : "Checked-in events"} tone={user.eventsAttended === null ? "warning" : "success"} />
           </section>
 
           <Panel title="Booking History">
-            <Unavailable>A per-user booking list isn&apos;t available yet.</Unavailable>
+            <BookingHistory id={user.id} />
           </Panel>
 
           <Panel title="Activity Log">

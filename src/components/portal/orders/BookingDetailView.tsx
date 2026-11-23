@@ -5,9 +5,8 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Ban, Send } from "lucide-react";
 import { CancelBookingModal, type RefundInput } from "@/components/portal/modals/CancelBookingModal";
-import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
 import { Crumbs, DANGER, DetailHeader, OUTLINE, Stat } from "@/components/portal/ui/DetailKit";
-import { createAdminRefund } from "@/lib/api/admin";
+import { createAdminRefund, resendAdminOrderEmail } from "@/lib/api/admin";
 import { ADMIN_BOOKINGS } from "@/lib/organizer";
 import { count, orderStatus, type OrderView } from "@/lib/portal/moneyAdapters";
 import { useMoneyRefresh } from "@/lib/portal/moneyQueries";
@@ -31,6 +30,11 @@ export function useOrderRefund(order: OrderView) {
 function Booking({ order }: { order: OrderView }) {
   const [cancelling, setCancelling] = useState(false);
   const refund = useOrderRefund(order);
+  const resend = useMutation({
+    mutationFn: () => resendAdminOrderEmail(order.code),
+    onSuccess: (res) => toast.success(res.detail || `Tickets sent for ${order.code}`),
+    onError: (err) => failed(err, "The tickets couldn't be sent"),
+  });
   const status = orderStatus(order.status);
   const paid = order.status === "paid";
 
@@ -38,8 +42,8 @@ function Booking({ order }: { order: OrderView }) {
     <>
       <Crumbs items={[{ label: "Platform" }, { label: "Bookings", href: ADMIN_BOOKINGS }, { label: "All Bookings", href: ADMIN_BOOKINGS }, { label: order.code }]} />
       <DetailHeader title={`Booking ${order.code}`} subtitle={`Booked ${order.date}`}>
-        {/* No admin resend endpoint yet. */}
-        <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} disabled:cursor-not-allowed disabled:opacity-50`}>
+        {/* Only paid orders have tickets to send. */}
+        <button type="button" onClick={() => resend.mutate()} disabled={!paid || resend.isPending} title={paid ? undefined : "Only paid bookings have e-tickets"} className={`${OUTLINE} disabled:cursor-not-allowed disabled:opacity-50`}>
           <Send className="size-4" /> Resend E-Tickets
         </button>
         {paid && (

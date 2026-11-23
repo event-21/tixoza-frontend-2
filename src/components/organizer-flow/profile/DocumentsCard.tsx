@@ -196,7 +196,13 @@ function DocRow({ doc, onDelete }: { doc: OrganizerDoc; onDelete: () => void }) 
         )}
         <div className="truncate text-xs text-body">{meta}</div>
       </div>
-      <StatusBadge label={doc.reviewed ? "Approved" : "Pending"} tone={doc.reviewed ? "green" : "amber"} />
+      {doc.status === "rejected" ? (
+        <span title={doc.rejection_reason || undefined}>
+          <StatusBadge label="Rejected" tone="red" />
+        </span>
+      ) : (
+        <StatusBadge label={doc.status === "approved" || (!doc.status && doc.reviewed) ? "Approved" : "Pending"} tone={doc.status === "approved" || (!doc.status && doc.reviewed) ? "green" : "amber"} />
+      )}
       {!doc.reviewed && (
         <IconButton label={`Delete ${name}`} tone="red" onClick={onDelete} className="size-7">
           <Trash2 className="size-3.5" aria-hidden="true" />

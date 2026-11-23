@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, CloudOff, Download, Loader2, LogOut, RefreshCcw, ScanLine, XCircle } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
-import { getOfflineDataset, getScannerProfile, getScannerToken, scannerLogin, scanTicket, setScannerToken, syncOfflineScans, type OfflineScan } from "@/lib/api/scanner";
+import { getOfflineDataset, getScannerProfile, getScannerToken, scannerLogin, scanRefusal, scanTicket, setScannerToken, syncOfflineScans, type OfflineScan, type ScanRefusalCode } from "@/lib/api/scanner";
 import { pickText, scalarTiles, shortId } from "@/lib/portal/moneyAdapters";
 import { scannerLoginSchema, uuidSchema, validate } from "@/lib/validation";
 import { CameraReader } from "./CameraReader";
@@ -35,8 +35,12 @@ const TONE: Record<Tone, { cls: string; icon: React.ElementType }> = {
   error: { cls: "bg-zinc-800 text-white", icon: AlertTriangle },
 };
 
-/** The API separates these only by message: one 400 for all three. */
-function refusal(detail: string): Result {
+/** Check-in refusals carry a `code`; the message match stays for a backend that sends none. */
+function refusal(detail: string, code?: ScanRefusalCode): Result {
+  if (code === "already_checked_in") return { tone: "already", title: "Already scanned", detail };
+  if (code === "voided") return { tone: "voided", title: "Ticket voided", detail };
+  if (code === "wrong_event") return { tone: "wrong_event", title: "Wrong event", detail };
+  if (code === "invalid_ticket") return { tone: "error", title: "Not admitted", detail };
   if (/already|checked|used|scanned/i.test(detail)) return { tone: "already", title: "Already scanned", detail };
   if (/event/i.test(detail)) return { tone: "wrong_event", title: "Wrong event", detail };
   if (/void|cancel|refund/i.test(detail)) return { tone: "voided", title: "Ticket voided", detail };
@@ -166,7 +170,10 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
       const results = Array.isArray(data?.results) ? data.results : [];
       // Only what the server answered for leaves the queue; anything else goes again on the next sync.
       setQueue(removeFromQueue(new Set(results.map((r) => r.uuid))));
-      const warned = results.filter((r) => r.status === "warning").map((r) => ({ uuid: r.uuid, message: r.message ?? "Already checked in" }));
+      // "failed" = the ticket was refused (voided, wrong event); "warning" = it was already checked in.
+      const warned = results
+        .filter((r) => r.status === "warning" || r.status === "failed")
+        .map((r) => ({ uuid: r.uuid, message: r.message ?? (r.status === "failed" ? "Not admitted" : "Already checked in") }));
       setWarnings(warned);
       toast.success(`Synced ${data?.processed ?? results.length} offline scans${warned.length ? `, ${warned.length} with warnings` : ""}`);
       void client.invalidateQueries({ queryKey: ["scanner"] });
@@ -207,7 +214,10 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) return expired();
-        if (err.status === 400) return show(refusal(err.message));
+        if (err.status === 400) {
+          const { code, message } = scanRefusal(err);
+          return show(refusal(message, code));
+        }
         return show({ tone: "error", title: "Couldn't check", detail: err.message });
       }
       // Fetch failed although the browser thinks it's online: a dead venue network looks exactly like this.

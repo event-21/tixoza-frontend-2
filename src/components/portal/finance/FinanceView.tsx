@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, HandCoins, Percent, RefreshCcw, RotateCcw, Search, Upload, Wallet } from "lucide-react";
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ADMIN_FINANCE, ADMIN_PAYOUTS, ADMIN_PLATFORM_RULES, ADMIN_REFUNDS } from "@/lib/organizer";
-import { ACCOUNT_TYPES, count, dayKey, inr, pickNumber, plural, revenueSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
-import { useLedgerBalances, useLedgerEntries, useMoneyRefresh, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
+import { ACCOUNT_TYPES, count, inr, pickNumber, plural, revenueFromSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
+import { useAdminRevenueSeries, useLedgerBalances, useLedgerEntries, useMoneyRefresh, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
 import { Pager } from "./Pager";
 import { RevenueChart } from "./RevenueChart";
 
@@ -21,7 +21,7 @@ const HEADER_BTN = "flex h-[34px] items-center gap-1.5 rounded-md bg-white px-3.
 const VIEWS: RevenueView[] = ["Daily", "Weekly", "Cumulative"];
 const PER_PAGE = 20;
 const CHART_DAYS = 30;
-const CHART_ENTRIES = 500;
+const CHART_RANGE = "30d";
 
 const DEFAULTS = { search: "", type: "all", account: "all", from: "", to: "" };
 
@@ -122,28 +122,23 @@ export function FinanceView() {
   const settlement = useSettlement(true);
   const analytics = useRefundAnalytics(true);
 
+  const search = useDeferredValue(filters.search.trim());
   const params = {
     page,
     page_size: PER_PAGE,
     tx_type: filters.type === "all" ? undefined : filters.type,
     date_from: filters.from || undefined,
     date_to: filters.to || undefined,
+    search: search || undefined,
   };
   const ledger = useLedgerEntries(true, { ...params, account_type: filters.account === "all" ? undefined : filters.account });
 
-  // "Revenue" is the platform account's ledger movement.
-  const [dateFrom] = useState(() => dayKey(new Date(Date.now() - (CHART_DAYS - 1) * 86_400_000).toISOString()));
-  const chart = useLedgerEntries(true, { account_type: "PLATFORM", date_from: dateFrom, page_size: CHART_ENTRIES });
-  const chartRows = useMemo(() => (chart.data?.results ?? []).map(toLedgerRow), [chart.data]);
-  const points = useMemo(() => revenueSeries(chartRows, view, CHART_DAYS), [chartRows, view]);
-  const partial = !!chart.data?.next;
+  const chart = useAdminRevenueSeries(true, CHART_RANGE);
+  const points = useMemo(() => revenueFromSeries(chart.data?.series, view), [chart.data, view]);
 
-  const results = useMemo(() => (ledger.data?.results ?? []).map(toLedgerRow), [ledger.data]);
-  const rows = useMemo(() => {
-    const q = filters.search.trim().toLowerCase();
-    return q ? results.filter((t) => [t.id, t.orderCode, t.account, t.event, t.typeLabel, t.note].some((v) => v.toLowerCase().includes(q))) : results;
-  }, [filters.search, results]);
-  const total = ledger.data?.count ?? results.length;
+  // The server searches every page (order code, event, narration).
+  const rows = useMemo(() => (ledger.data?.results ?? []).map(toLedgerRow), [ledger.data]);
+  const total = ledger.data?.count ?? rows.length;
   const pages = Math.ceil(total / PER_PAGE);
 
   const money = settlementFigures(settlement.data);
@@ -234,7 +229,6 @@ export function FinanceView() {
           <div className="mt-[20px]">
             <DataState query={chart} empty={!points.length} emptyLabel="No ledger movement in the last 30 days">
               {points.length > 0 && <RevenueChart key={view} points={points} view={view} />}
-              {partial && <p className={`mt-2 text-[11px] ${GREY}`}>Based on the latest {count(chartRows.length)} ledger entries.</p>}
             </DataState>
           </div>
         </section>

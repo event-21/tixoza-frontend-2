@@ -51,7 +51,8 @@ export function BookingsView() {
 
   // Every server filter is also applied below: `created_after` is a range, not a single day.
   const summaryQuery = useAdminOrders(true);
-  const listQuery = useAdminOrders(true, { search: search || undefined, status, event_id: event, created_after: filters.date || undefined });
+  const listFilters = { search: search || undefined, status, event_id: event, created_after: filters.date || undefined };
+  const listQuery = useAdminOrders(true, listFilters);
 
   const all = useMemo(() => (summaryQuery.data ?? []).map(toOrderRow), [summaryQuery.data]);
   const matched = useMemo(() => (listQuery.data ?? []).map(toOrderRow), [listQuery.data]);
@@ -297,6 +298,8 @@ export function BookingsView() {
           filename="tixoza-bookings.csv"
           total={rows.length}
           onClose={() => setExporting(false)}
+          // The tabs filter on screen only, so a tab other than "All" exports the rows shown.
+          server={tab === "all" ? { kind: "orders", filters: listFilters } : undefined}
           rows={[["Booking ID", "Event", "Attendee", "Email", "Organizer", "Booked On", "Amount", "Tickets", "Status"], ...rows.map((b) => [b.code, b.event, b.buyer, b.email, b.organizer, b.date, b.amount, b.quantity ?? "", orderStatus(b.status).label])]}
         />
       )}

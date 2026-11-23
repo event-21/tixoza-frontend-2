@@ -1,7 +1,7 @@
 // Gate scanner app. A scanner signs in with an access code and gets its own token, kept apart from the user's JWT:
 // sessionStorage only, so it ends with the tab and is never sent to any non-scan route.
 import { checked, offlineScanSchema, scannerLoginSchema, uuidSchema } from "@/lib/validation";
-import { apiFetch } from "./client";
+import { ApiError, apiFetch } from "./client";
 
 const KEY = "tixoza-scanner-token";
 
@@ -46,7 +46,26 @@ export interface ScanResult {
   timestamp?: string;
 }
 
-/** 400: ticket from another event, already checked in, or voided. */
+export type ScanRefusalCode = "already_checked_in" | "invalid_ticket" | "voided" | "wrong_event";
+
+/**
+ * A 400 from check-in: `{ ticket_uuid: [msg] | { detail, reason, voided_at }, code }`. The generic error parser would
+ * show the bare `code` for a voided ticket, so the message is read from `ticket_uuid` here.
+ */
+export function scanRefusal(err: ApiError): { code?: ScanRefusalCode; message: string } {
+  const body = (err.body && typeof err.body === "object" ? err.body : {}) as Record<string, unknown>;
+  const code = typeof body.code === "string" ? (body.code as ScanRefusalCode) : undefined;
+  const field = body.ticket_uuid;
+  const text = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+  const message =
+    (Array.isArray(field) ? text(field[0]) : undefined) ??
+    (field && typeof field === "object" && !Array.isArray(field) ? text((field as { detail?: unknown }).detail) : undefined) ??
+    text(body.detail) ??
+    err.message;
+  return { code, message };
+}
+
+/** 400 with a `code`: already_checked_in, invalid_ticket, voided (or wrong_event); read it with `scanRefusal`. */
 export const scanTicket = (ticketUuid: string) =>
   apiFetch<ScanResult>("scan/ticket/check-in/", { ...bearer(), method: "POST", body: { ticket_uuid: checked(uuidSchema, ticketUuid) } });
 
@@ -59,7 +78,7 @@ export interface OfflineScan {
 }
 
 export const syncOfflineScans = (scans: OfflineScan[]) =>
-  apiFetch<{ processed: number; results: { uuid: string; status: "success" | "warning"; message?: string }[] }>("scan/offline-mode/sync/", {
+  apiFetch<{ processed: number; results: { uuid: string; status: "success" | "warning" | "failed"; message?: string }[] }>("scan/offline-mode/sync/", {
     ...bearer(),
     method: "POST",
     body: checked(offlineScanSchema, scans),

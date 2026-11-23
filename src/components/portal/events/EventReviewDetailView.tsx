@@ -1,7 +1,7 @@
 "use client";
 
 import { safeHttpUrl } from "@/lib/security";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,8 +12,8 @@ import { ApprovePublishModal, RejectSubmissionModal } from "@/components/portal/
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
 import { ApiError } from "@/lib/api/client";
 import { ADMIN_ORGANIZERS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
-import { count, formatDate, formatDateTime, formatTime, PENDING_STATUS, REJECT_STATUS, rupees, statusMeta, titleCase, type EventDetailData } from "@/lib/portal/eventsAdapters";
-import { toastError, useAdminEvent, useAdminEventPatch } from "@/lib/portal/eventsQueries";
+import { count, formatDate, formatDateTime, formatTime, PENDING_STATUS, rupees, statusMeta, titleCase, type EventDetailData } from "@/lib/portal/eventsAdapters";
+import { toastError, useAdminEvent, useAdminEventPatch, useRejectEvent, useRequestEventChanges } from "@/lib/portal/eventsQueries";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -40,10 +40,38 @@ function Detail({ event }: { event: EventDetailData }) {
   const router = useRouter();
   const [modal, setModal] = useState<"approve" | "reject" | null>(null);
   const patch = useAdminEventPatch();
+  const reject = useRejectEvent();
+  const changes = useRequestEventChanges();
+  const [directive, setDirective] = useState("");
+  const directiveRef = useRef<HTMLTextAreaElement>(null);
   const status = statusMeta(event.status);
   const pending = event.status === PENDING_STATUS;
   const place = [event.address, event.location].filter(Boolean).join(", ");
   const potential = event.tickets.reduce((sum, t) => sum + (t.price ?? 0) * (t.quantity ?? 0), 0);
+
+  const done = (message: string) => {
+    toast.success(message);
+    router.push(ADMIN_EVENT_REVIEW);
+  };
+  const rejectWith = (reason: string) =>
+    reject.mutate(
+      { id: event.id, reason },
+      {
+        onSuccess: () => done(`${event.name} rejected`),
+        onError: (err) => {
+          toastError(err);
+          setModal(null);
+        },
+      },
+    );
+  const requestChanges = () => {
+    const message = directive.trim();
+    if (!message) {
+      directiveRef.current?.focus();
+      return void toast("Write what the organizer should change first");
+    }
+    changes.mutate({ id: event.id, message }, { onSuccess: () => done(`Changes requested for ${event.name}`), onError: (err) => toastError(err) });
+  };
 
   const decide = (next: string, message: string) =>
     patch.mutate(
@@ -256,9 +284,9 @@ function Detail({ event }: { event: EventDetailData }) {
           <h2 className={`flex items-center gap-2 ${HEAD}`}>
             <Mail className="size-[18px] text-brand-accent" /> Organizer Communication
           </h2>
-          <textarea disabled title={BACKEND_PENDING} aria-label="Revision directive" rows={3} placeholder={BACKEND_PENDING} className="mt-3.5 h-[76px] w-full resize-none rounded-lg border border-zinc-100 bg-zinc-50 p-3 text-xs placeholder:text-zinc-400" />
+          <textarea ref={directiveRef} value={directive} onChange={(e) => setDirective(e.target.value)} maxLength={2000} aria-label="Revision directive" rows={3} placeholder="Tell the organizer what to change..." className="mt-3.5 h-[76px] w-full resize-none rounded-lg border border-zinc-100 bg-zinc-50 p-3 text-xs placeholder:text-zinc-400" />
           <div className="mt-3 flex justify-end">
-            <button type="button" disabled title={BACKEND_PENDING} className="flex h-[30px] cursor-not-allowed items-center gap-1.5 rounded-md bg-brand-accent px-4 text-[11px] font-semibold text-white opacity-50">
+            <button type="button" onClick={requestChanges} disabled={changes.isPending} className="flex h-[30px] items-center gap-1.5 rounded-md bg-brand-accent px-4 text-[11px] font-semibold text-white disabled:opacity-50 cursor-pointer">
               <Send className="size-3.5" /> Send Revision Request
             </button>
           </div>
@@ -279,7 +307,7 @@ function Detail({ event }: { event: EventDetailData }) {
             <button type="button" onClick={() => setModal("reject")} className="flex h-9 items-center gap-1.5 rounded-md bg-[#FFDADC] px-4 text-[11px] font-semibold text-brand-accent hover:bg-[#FFC9CE] cursor-pointer">
               <X className="size-3.5" /> Reject Submission
             </button>
-            <button type="button" disabled title={BACKEND_PENDING} className={`${PINK_BTN} h-9 cursor-not-allowed px-4 opacity-50 ${NAVY}`}>
+            <button type="button" onClick={requestChanges} disabled={changes.isPending} className={`${PINK_BTN} h-9 px-4 disabled:opacity-50 ${NAVY}`}>
               <SquarePlus className="size-3.5" /> Request Changes from Organizer
             </button>
             <button type="button" onClick={() => setModal("approve")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#b23546] cursor-pointer sm:w-[286px]">
@@ -290,7 +318,7 @@ function Detail({ event }: { event: EventDetailData }) {
       </section>
 
       {modal === "approve" && <ApprovePublishModal subtitle={event.name} pending={patch.isPending} onClose={() => setModal(null)} onConfirm={() => decide("published", `${event.name} approved and published`)} />}
-      {modal === "reject" && <RejectSubmissionModal subtitle={`Organizer: ${event.organizer}`} pending={patch.isPending} onClose={() => setModal(null)} onConfirm={() => decide(REJECT_STATUS, `${event.name} rejected`)} />}
+      {modal === "reject" && <RejectSubmissionModal subtitle={`Organizer: ${event.organizer}`} pending={reject.isPending} onClose={() => setModal(null)} onConfirm={rejectWith} />}
     </div>
   );
 }

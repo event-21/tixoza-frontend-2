@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Timer } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { PAYMENT_METHOD_LABELS, type PaymentMethodId } from "@/data/checkout";
-import { createPayment } from "@/lib/api/attendee";
+import { createPayment, releaseOrder } from "@/lib/api/attendee";
 import { CLOSED_ORDER, orderStatus, orderToCheckout } from "@/lib/api/attendeeAdapters";
 import { ApiError } from "@/lib/api/client";
 import { useOrder } from "@/lib/attendeeQueries";
@@ -113,7 +113,7 @@ export function PaymentView({ code }: { code: string }) {
         await refetch();
         return;
       }
-      const key = intent.provider_id ?? intent.provider_key;
+      const key = intent.provider_key ?? intent.provider_id;
       if (!key || !intent.payment_id) return fail("The payment couldn't be started. Please try again.");
 
       await loadRazorpay();
@@ -122,8 +122,8 @@ export function PaymentView({ code }: { code: string }) {
       const rzp = new window.Razorpay({
         key,
         order_id: intent.payment_id,
-        // The Razorpay order fixes what's charged. The pay response's amount has no documented unit, the order total does.
-        amount: Math.round(view.price.total * 100),
+        // Razorpay takes paise; the pay response's amount is rupees ("1630.00"). The Razorpay order still fixes what's charged.
+        amount: Math.round(Number(intent.amount ?? view.price.total) * 100) || Math.round(view.price.total * 100),
         currency: intent.currency ?? "INR",
         name: "TixOza",
         description: `Order ${code}`,
@@ -235,7 +235,15 @@ export function PaymentView({ code }: { code: string }) {
               />
             )}
             {mode === "failed" && <FailedPanel message={failure.message} reference={failure.reference} onRetry={startPayment} onChangeMethod={() => setMode("select")} />}
-            {mode === "cancelled" && <CancelledPanel eventId={view.event.id} secondsLeft={secondsLeft} onResume={() => setMode("select")} />}
+            {mode === "cancelled" && (
+              <CancelledPanel
+                eventId={view.event.id}
+                secondsLeft={secondsLeft}
+                onResume={() => setMode("select")}
+                // Leaving gives the held seats back. The backend refuses (400) if a payment landed meanwhile, so nothing paid is undone.
+                onLeave={() => void releaseOrder(code).catch(() => undefined)}
+              />
+            )}
           </div>
 
           <aside aria-label="Payment summary" className="lg:sticky lg:top-[76px]">

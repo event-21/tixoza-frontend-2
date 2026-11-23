@@ -1,11 +1,12 @@
 "use client";
 
-// Figma 18/19: "Payout Settings" with Bank Account | UPI (VPA). Only the bank account can be saved: the API has no UPI
-// payout or VPA lookup yet (verifyUpiVpa / saveUpiPayout in missing.ts), so that side stays disabled.
+// Figma 18/19: "Payout Settings" with Bank Account | UPI (VPA). A UPI ID can be verified, but only the bank account can
+// be saved: the API has no UPI payout account yet (saveUpiPayout in missing.ts), so UPI's save stays disabled.
 import React, { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Info, Landmark, Phone, ShieldCheck, Wallet } from "lucide-react";
-import type { OrganizerProfile } from "@/lib/api/organizers";
+import { verifyUpiVpa, type OrganizerProfile } from "@/lib/api/organizers";
 import { errorText, fieldErrorsOf, useUpdateOrganizer } from "@/lib/organizer-flow/profile";
 import { maskTail } from "@/lib/security";
 import { payoutAccountSchema, validate } from "@/lib/validation";
@@ -145,8 +146,16 @@ function MethodTab({ active, onClick, icon: Icon, label }: { active: boolean; on
   );
 }
 
-/** Image 19 without the verified box: there is no VPA lookup to fill it, so nothing is claimed. */
+/** Image 19. "Verify" looks the VPA up; saving a UPI payout account isn't in the API yet (saveUpiPayout in missing.ts). */
 function UpiPanel() {
+  const [vpa, setVpa] = useState("");
+  const verify = useMutation({ mutationFn: (value: string) => verifyUpiVpa(value) });
+  const result = verify.data && verify.variables === vpa.trim() ? verify.data : null;
+  const failed = verify.isError && verify.variables === vpa.trim();
+  const submit = () => {
+    const value = vpa.trim();
+    if (value && !verify.isPending) verify.mutate(value);
+  };
   return (
     <div role="tabpanel" aria-label="UPI (VPA)" className="mt-[22px]">
       <div className="flex flex-wrap items-center gap-2">
@@ -157,17 +166,42 @@ function UpiPanel() {
       <label htmlFor="payout-vpa" className="mt-5 mb-1.5 block text-xs font-semibold text-ink">
         UPI ID (VPA)
       </label>
-      <div title="Coming soon" className="flex h-9 items-center gap-2 rounded-lg border border-line-neutral bg-[#F4F4F5] pl-3 pr-1 opacity-70">
+      <div className="flex h-9 items-center gap-2 rounded-lg border border-line-neutral bg-[#F4F4F5] pl-3 pr-1">
         <Wallet className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
-        <input id="payout-vpa" disabled placeholder="yourname@okhdfcbank" className="h-full min-w-0 flex-1 bg-transparent font-mono text-[13px] text-ink outline-none placeholder:text-hint disabled:cursor-not-allowed" />
-        <button type="button" disabled title="Coming soon" className="inline-flex h-7 items-center gap-1 rounded-md bg-brand-accent px-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+        <input
+          id="payout-vpa"
+          value={vpa}
+          onChange={(e) => setVpa(e.target.value.replace(/\s/g, ""))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          maxLength={100}
+          autoComplete="off"
+          placeholder="yourname@okhdfcbank"
+          aria-invalid={failed || undefined}
+          aria-describedby="payout-vpa-status"
+          className="h-full min-w-0 flex-1 bg-transparent font-mono text-[13px] text-ink outline-none placeholder:text-hint disabled:cursor-not-allowed"
+        />
+        <button
+          type="button"
+          onClick={submit}
+          disabled={!vpa.trim() || verify.isPending}
+          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-brand-accent px-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
           <ShieldCheck className="size-3.5" aria-hidden="true" />
-          Verify
+          {verify.isPending ? "Verifying…" : "Verify"}
         </button>
       </div>
-      <p className="mt-2 flex items-center gap-1 text-[11px] text-body">
-        <Info className="size-3 shrink-0" aria-hidden="true" />
-        Supported handles: @okhdfcbank, @okaxis, @oksbi, @paytm, @ybl, etc.
+      <p id="payout-vpa-status" role={failed ? "alert" : undefined} className={cx("mt-2 flex items-center gap-1 text-[11px]", failed ? "text-[#DC2626]" : result ? "text-[#059669]" : "text-body")}>
+        {result ? <Check className="size-3 shrink-0" aria-hidden="true" /> : <Info className="size-3 shrink-0" aria-hidden="true" />}
+        {failed
+          ? errorText(verify.error)
+          : result
+            ? `Verified: ${[result.recipient_name, result.bank_name].filter(Boolean).join(" · ")}`
+            : "Supported handles: @okhdfcbank, @okaxis, @oksbi, @paytm, @ybl, etc."}
       </p>
       <p className="mt-4 rounded-lg bg-[#F4F4F5] px-3.5 py-2.5 text-xs leading-5 text-body">UPI payouts are coming soon. Use a bank account to receive your earnings for now.</p>
     </div>

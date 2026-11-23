@@ -1,12 +1,23 @@
 "use client";
 
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { downloadKycDocument, getAdminUser, listAdminUsers, publishOrganizer, updateAdminUser, type AdminUserUpdate } from "@/lib/api/admin";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  downloadKycDocument,
+  getAdminUser,
+  getAdminUserStats,
+  listAdminUserOrders,
+  listAdminUsers,
+  publishOrganizer,
+  rejectOrganizerKyc,
+  requestOrganizerDocuments,
+  updateAdminUser,
+  type AdminUserUpdate,
+} from "@/lib/api/admin";
 import { requestPasswordReset } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { onboardOrganizer } from "@/lib/api/organizers";
 import { ME_QUERY_KEY } from "@/lib/session";
-import { toPeople, toPerson, type Person } from "./peopleAdapters";
+import { toPeople, toPerson } from "./peopleAdapters";
 
 const USERS_KEY = ["admin", "users"] as const;
 const MY_ORG_KEY = ["organizer", "profile"] as const;
@@ -19,11 +30,33 @@ export const useAdminUsers = (filters: Record<string, string> = {}) => useQuery(
 
 export const useAdminUser = (id: string) => useQuery({ queryKey: [...USERS_KEY, id], queryFn: () => getAdminUser(id), select: toPerson, retry: retryUnless404 });
 
-/** Details by id for the rows on screen. Failures just leave a row with its list data. */
-export function useAdminUserDetails(ids: string[]) {
-  return useQueries({
-    queries: ids.map((id) => ({ queryKey: [...USERS_KEY, id], queryFn: () => getAdminUser(id), select: toPerson, retry: false })),
-    combine: (results) => new Map(results.flatMap((r) => (r.data ? [[r.data.id, r.data] as [string, Person]] : []))),
+export const useAdminUserStats = () => useQuery({ queryKey: [...USERS_KEY, "stats"], queryFn: getAdminUserStats });
+
+/** The user's list row, which carries `bookings_count` and `gmv` that the detail route doesn't. Found by searching their email. */
+export function useAdminUserListRow(id: string, email: string) {
+  return useQuery({
+    queryKey: [...USERS_KEY, "row", id],
+    queryFn: () => listAdminUsers({ search: email }),
+    enabled: !!id && !!email && email !== "—",
+    select: (rows) => toPeople(rows).find((p) => p.id === id) ?? null,
+  });
+}
+
+export const useAdminUserOrders = (id: string) => useQuery({ queryKey: [...USERS_KEY, id, "orders"], queryFn: () => listAdminUserOrders(id), enabled: !!id });
+
+export function useRejectKyc() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ organizerId, reason }: { organizerId: string; reason: string }) => rejectOrganizerKyc(organizerId, { reason }),
+    onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
+  });
+}
+
+export function useRequestDocuments() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ organizerId, ...input }: { organizerId: string; documents: string[]; message?: string }) => requestOrganizerDocuments(organizerId, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
   });
 }
 
@@ -59,7 +92,7 @@ const INLINE_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "ima
 /** Long enough for the new tab to load the file. */
 const TAB_URL_LIFETIME_MS = 60_000;
 
-function saveBlob(blob: Blob, name: string) {
+export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

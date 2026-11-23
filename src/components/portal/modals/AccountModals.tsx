@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { toast } from "sonner";
-import { Check, CirclePause, Globe, KeyRound, ShieldCheck } from "lucide-react";
-import { Modal, ModalButton } from "@/components/portal/ui/Modal";
+import { Check, CirclePause, FileText, Globe, KeyRound, ShieldCheck, X } from "lucide-react";
+import { Field, Modal, ModalButton, TextArea, TextInput } from "@/components/portal/ui/Modal";
 import { displayId, organizerName, type Person } from "@/lib/portal/peopleAdapters";
-import { usePublishOrganizer, useSendPasswordReset, useUpdateAdminUser } from "@/lib/portal/peopleQueries";
+import { usePublishOrganizer, useRejectKyc, useRequestDocuments, useSendPasswordReset, useUpdateAdminUser } from "@/lib/portal/peopleQueries";
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : "That didn't work. Please try again.");
 
@@ -192,6 +192,91 @@ export function PublishOrganizerModal({ organizer, onClose }: { organizer: Perso
       }
     >
       <p className="text-[13px] text-[#6C6C6C]">{publish ? "Their public organizer page becomes visible on the website." : "Their public organizer page is hidden from the website."}</p>
+    </Modal>
+  );
+}
+
+export function RejectKycModal({ organizer, onClose }: { organizer: Person; onClose: () => void }) {
+  const reject = useRejectKyc();
+  const name = organizerName(organizer);
+  const [reason, setReason] = useState("");
+  const confirm = () =>
+    reject.mutate(
+      { organizerId: organizer.organizer!.profileId, reason: reason.trim() },
+      {
+        onSuccess: () => {
+          toast.success(`KYC rejected for ${name}`);
+          onClose();
+        },
+        onError: (err) => toast.error(errorText(err)),
+      },
+    );
+  return (
+    <Modal
+      title="Reject KYC?"
+      subtitle={`${name} • ${organizer.email}`}
+      icon={X}
+      tone="red"
+      width={480}
+      onClose={onClose}
+      footer={
+        <>
+          <ModalButton onClick={onClose}>Cancel</ModalButton>
+          <ModalButton variant="danger" disabled={reject.isPending || reason.trim().length < 5} onClick={confirm}>
+            {reject.isPending ? "Rejecting..." : "Reject KYC"}
+          </ModalButton>
+        </>
+      }
+    >
+      <Field label="Reason for the organizer" required>
+        <TextArea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="e.g. PAN card is blurred" />
+      </Field>
+    </Modal>
+  );
+}
+
+export function RequestDocumentsModal({ organizer, onClose }: { organizer: Person; onClose: () => void }) {
+  const request = useRequestDocuments();
+  const name = organizerName(organizer);
+  const [documents, setDocuments] = useState("");
+  const [message, setMessage] = useState("");
+  const list = documents
+    .split(",")
+    .map((d) => d.trim())
+    .filter(Boolean);
+  const confirm = () =>
+    request.mutate(
+      { organizerId: organizer.organizer!.profileId, documents: list, message: message.trim() || undefined },
+      {
+        onSuccess: () => {
+          toast.success(`Document request sent to ${name}`);
+          onClose();
+        },
+        onError: (err) => toast.error(errorText(err)),
+      },
+    );
+  return (
+    <Modal
+      title="Request documents"
+      subtitle={`${name} • ${organizer.email}`}
+      icon={FileText}
+      width={500}
+      onClose={onClose}
+      footer={
+        <>
+          <ModalButton onClick={onClose}>Cancel</ModalButton>
+          <ModalButton variant="primary" disabled={request.isPending || !list.length} onClick={confirm}>
+            {request.isPending ? "Sending..." : "Send Request"}
+          </ModalButton>
+        </>
+      }
+    >
+      <Field label="Documents" required hint="Separate with commas">
+        <TextInput value={documents} onChange={(e) => setDocuments(e.target.value)} maxLength={500} placeholder="PAN Card, GST certificate" />
+      </Field>
+      <Field label="Message (optional)">
+        <TextArea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} placeholder="Please upload a clear copy of each." />
+      </Field>
     </Modal>
   );
 }

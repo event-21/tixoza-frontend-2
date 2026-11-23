@@ -8,8 +8,10 @@ type Rec = Record<string, unknown>;
 
 export const IST = "Asia/Kolkata";
 export const CURRENCY = "INR";
-/** The closest documented status to a rejection. The API has no reject action or reason field. */
-export const REJECT_STATUS = "unpublished";
+/** Set by `admins/events/{id}/reject/`, which also stores the reason. */
+export const REJECT_STATUS = "rejected";
+/** Set by `admins/events/{id}/request-changes/`. */
+export const CHANGES_STATUS = "changes_requested";
 export const PENDING_STATUS = "pending_approval";
 
 const record = (value: unknown): Rec => (value && typeof value === "object" && !Array.isArray(value) ? (value as Rec) : {});
@@ -79,8 +81,11 @@ const STATUS: Record<string, StatusMeta> = {
   published: { label: "Published", pill: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-600" },
   draft: { label: "Draft Stage", pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
   pending_approval: { label: "Pending Review", pill: "bg-[#FFDADC] text-[#8A1C32]", dot: "bg-[#8A1C32]" },
+  changes_requested: { label: "Changes Requested", pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+  rejected: { label: "Rejected", pill: "bg-rose-50 text-rose-700", dot: "bg-rose-600" },
   unpublished: { label: "Unpublished", pill: "bg-zinc-100 text-zinc-700", dot: "bg-zinc-500" },
   cancelled: { label: "Cancelled", pill: "bg-rose-50 text-rose-700", dot: "bg-rose-600" },
+  archived: { label: "Archived", pill: "bg-zinc-100 text-zinc-700", dot: "bg-zinc-400" },
 };
 export const EVENT_STATUSES = Object.keys(STATUS);
 export const statusMeta = (status: string): StatusMeta => STATUS[status] ?? { label: status ? titleCase(status) : "Unknown", pill: "bg-zinc-100 text-zinc-700", dot: "bg-zinc-400" };

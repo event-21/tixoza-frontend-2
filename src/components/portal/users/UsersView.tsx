@@ -18,12 +18,12 @@ import {
   Users,
 } from "lucide-react";
 import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
-import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
+import { DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { downloadCsv } from "@/lib/csv";
 import { ADMIN_USERS } from "@/lib/organizer";
 import { displayId, joinYears, newThisMonth, pageWindow, percentOf, PERSON_SORTERS, toneIndex, type Person, type SortKey } from "@/lib/portal/peopleAdapters";
-import { useAdminUsers } from "@/lib/portal/peopleQueries";
+import { useAdminUsers, useAdminUserStats } from "@/lib/portal/peopleQueries";
 import { useCurrentUser } from "@/lib/session";
 
 const NAVY = "text-[#131B2E]";
@@ -44,8 +44,8 @@ const userHref = (u: Person) => `${ADMIN_USERS}/${encodeURIComponent(u.id)}`;
 function exportUsers(list: Person[]) {
   if (!list.length) return toast("Nothing to export");
   downloadCsv("tixoza-users.csv", [
-    ["User ID", "Name", "Email", "Role", "Registered", "Status"],
-    ...list.map((u) => [u.id, u.name, u.email, u.role, `${u.registeredDate} ${u.registeredTime}`.trim(), u.status]),
+    ["User ID", "Name", "Email", "Role", "Registered", "Bookings", "GMV", "Status"],
+    ...list.map((u) => [u.id, u.name, u.email, u.role, `${u.registeredDate} ${u.registeredTime}`.trim(), u.bookings ?? "", u.gmv ?? "", u.status]),
   ]);
   toast.success(`Exported ${list.length} ${list.length === 1 ? "row" : "rows"}`);
 }
@@ -178,9 +178,12 @@ export function UsersView() {
   const firstRow = (current - 1) * rowsPerPage;
   const visible = rows.slice(firstRow, firstRow + rowsPerPage);
   const allSelected = visible.length > 0 && visible.every((u) => selected.has(u.id));
-  const suspended = users.filter((u) => u.status === "suspended").length;
-  const active = users.length - suspended;
-  const loaded = query.isSuccess;
+  // Platform-wide counts come from `admins/users/stats/`; the list is the fallback while it loads or if it fails.
+  const stats = useAdminUserStats().data;
+  const totalUsers = stats?.total ?? users.length;
+  const suspended = stats?.suspended ?? users.filter((u) => u.status === "suspended").length;
+  const active = stats?.active ?? users.length - suspended;
+  const loaded = query.isSuccess || !!stats;
 
   const toggle = (id: string) =>
     setSelected((s) => {
@@ -245,17 +248,17 @@ export function UsersView() {
 
       {/* KPIs */}
       <section className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="User metrics">
-        <Kpi label="Total Users" value={loaded ? users.length : null} icon={Users} iconCls="bg-[#FFD9DC] text-[#D1495B]">
+        <Kpi label="Total Users" value={loaded ? totalUsers : null} icon={Users} iconCls="bg-[#FFD9DC] text-[#D1495B]">
           <Users className="size-3.5 text-brand-accent" />
           All registered accounts
         </Kpi>
         <Kpi label="Active Users" value={loaded ? active : null} icon={CircleCheck} iconCls="bg-emerald-50 text-emerald-700" stripCls="translate-y-0.5">
           <span className="ml-0.5 size-2 rounded-full bg-emerald-600" />
-          <b className="font-semibold text-emerald-700">{percentOf(active, users.length)}</b> of accounts
+          <b className="font-semibold text-emerald-700">{percentOf(active, totalUsers)}</b> of accounts
         </Kpi>
         <Kpi label="Suspended Users" value={loaded ? suspended : null} icon={ShieldAlert} iconCls="bg-[#FFE3E5] text-[#BA1A1A]">
           <ShieldCheck className="size-3.5 text-[#BA1A1A]" />
-          <b className="font-semibold text-[#BA1A1A]">{percentOf(suspended, users.length)}</b> of accounts
+          <b className="font-semibold text-[#BA1A1A]">{percentOf(suspended, totalUsers)}</b> of accounts
         </Kpi>
         <Kpi label="New This Month" value={loaded ? newThisMonth(users) : null} icon={UserPlus} iconCls="bg-[#FFD9DC] text-[#D1495B]">
           <CalendarDays className="size-3.5 text-brand-accent" />
@@ -356,9 +359,8 @@ export function UsersView() {
                   <div className={`text-[11px] leading-4 ${GREY}`}>{u.registeredTime}</div>
                 </div>
                 <div>
-                  <div className={`text-[13px] font-medium leading-[18px] ${NAVY}`} title={BACKEND_PENDING}>
-                    —
-                  </div>
+                  <div className={`text-[13px] font-medium leading-[18px] ${NAVY}`}>{u.bookings === null ? "—" : `${fmt(u.bookings)} ${u.bookings === 1 ? "booking" : "bookings"}`}</div>
+                  {u.gmv && <div className={`text-[11px] leading-4 ${GREY}`}>{u.gmv} spent</div>}
                 </div>
                 <div className="col-span-2 flex items-center justify-between gap-2 lg:col-span-1">
                   <StatusBadge user={u} />

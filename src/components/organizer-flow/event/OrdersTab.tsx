@@ -10,10 +10,11 @@ import { DataTable, Pagination, usePage, type Column } from "@/components/organi
 import { formatCount, formatDate, formatINR } from "@/components/organizer-flow/ui/format";
 import { BulkRefundModal } from "@/components/organizer-flow/modals/BulkRefundModal";
 import { CancelEventModal } from "@/components/organizer-flow/modals/CancelEventModal";
+import { CancelOrderModal } from "@/components/organizer-flow/modals/CancelOrderModal";
 import { OrderDetailsModal } from "@/components/organizer-flow/modals/OrderDetailsModal";
 import { RefundOrderModal } from "@/components/organizer-flow/modals/RefundOrderModal";
 import type { OrganizerOrder } from "@/lib/api/organizers";
-import { istDay, isPaid, toAmount, type EventDetailData, type useEventOrders } from "@/lib/organizer-flow/event";
+import { istDay, isCancellable, isPaid, toAmount, type EventDetailData, type useEventOrders } from "@/lib/organizer-flow/event";
 
 const PAGE_SIZE = 10;
 
@@ -28,7 +29,7 @@ const STATUSES = [
 
 const ACTION = "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
 
-type Dialog = { kind: "view" | "refund"; order: OrganizerOrder } | { kind: "bulk" | "cancelEvent" } | null;
+type Dialog = { kind: "view" | "refund" | "cancel"; order: OrganizerOrder } | { kind: "bulk" | "cancelEvent" } | null;
 
 export function OrdersTab({ event, meta, orders }: { event: EventDetailData; meta: string; orders: ReturnType<typeof useEventOrders> }) {
   const [search, setSearch] = useState("");
@@ -72,9 +73,8 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
             <Eye className="size-3.5" aria-hidden="true" />
             View
           </button>
-          {/* No organizer route cancels an order without refunding it: see missing.ts (cancelOrganizerOrder). */}
-          <span title="Coming soon">
-            <button type="button" disabled className={cx(ACTION, "bg-[#FEF2F2] text-[#DC2626]")}>
+          <span title={isCancellable(o) ? undefined : "Only unpaid or free orders can be cancelled. Refund paid orders instead."}>
+            <button type="button" onClick={() => setDialog({ kind: "cancel", order: o })} disabled={!isCancellable(o)} className={cx(ACTION, "bg-[#FEF2F2] text-[#DC2626] hover:bg-[#FEE2E2]")}>
               Cancel
             </button>
           </span>
@@ -145,6 +145,7 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
       <Pagination from={shown.from} to={shown.to} total={shown.total} noun="orders" page={shown.current} pages={shown.pages} onPage={setPage} />
 
       {dialog?.kind === "view" && <OrderDetailsModal orderCode={dialog.order.order_code} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "cancel" && <CancelOrderModal orderCode={dialog.order.order_code} quantity={dialog.order.quantity ?? null} onClose={() => setDialog(null)} />}
       {dialog?.kind === "refund" && <RefundOrderModal orderCode={dialog.order.order_code} amount={dialog.order.total_amount} buyer={dialog.order.buyer_name ?? ""} onClose={() => setDialog(null)} />}
       {dialog?.kind === "bulk" && <BulkRefundModal eventId={event.id} paidCount={paid.length} paidTotal={paidTotal} onClose={() => setDialog(null)} />}
       {dialog?.kind === "cancelEvent" && <CancelEventModal eventId={event.id} title={event.name} meta={meta} image={event.image} onClose={() => setDialog(null)} />}

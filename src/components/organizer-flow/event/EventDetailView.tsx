@@ -23,6 +23,7 @@ import {
   useOrgEvent,
   useSubmitForReview,
   type EventDetailData,
+  type OrgEventDetail,
 } from "@/lib/organizer-flow/event";
 import { OverviewTab } from "./OverviewTab";
 import { TicketTypesTab } from "./TicketTypesTab";
@@ -90,20 +91,20 @@ function BackLink() {
 
 type Dialog = "share" | "delete" | "cancel" | "submit" | null;
 
-function EventDetail({ event }: { event: EventDetailData }) {
+function EventDetail({ event }: { event: OrgEventDetail }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const tab = useActiveTab(TABS.map((t) => t.id));
-  const orders = useEventOrders(event.name);
+  const orders = useEventOrders(event.id);
   const paid = orders.rows.filter(isPaid);
-  const net = useNetRevenue(paid);
+  // The event's own totals when the API sends them; otherwise each paid order's payment breakdown.
+  const net = useNetRevenue(event.netRevenue === null ? paid : []);
   const tickets = useEventTickets(event.id);
 
   const date = formatDate(event.startAt);
   const meta = eventMeta(event, date);
   const ordersKnown = orders.isSuccess;
-  // Gross: the event's own figure; failing that, the order breakdowns.
-  const gross = event.revenue ?? (net.rows ? net.rows.reduce((s, r) => s + (r.gross ?? 0), 0) : null);
-  const netTotal = net.rows ? net.rows.reduce((s, r) => s + r.net, 0) : null;
+  const gross = event.grossRevenue ?? event.revenue ?? (net.rows ? net.rows.reduce((s, r) => s + (r.gross ?? 0), 0) : null);
+  const netTotal = event.netRevenue ?? (net.rows ? net.rows.reduce((s, r) => s + r.net, 0) : null);
 
   return (
     <PageContainer>

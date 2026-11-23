@@ -1,6 +1,8 @@
 // Response shapes of the TixOza backend, checked against https://tixoza.com/api/ (samples in docs/api-samples/).
 
 export interface CursorPage<T> {
+  /** Total matches; only some list endpoints send it. */
+  count?: number;
   next: string | null;
   previous: string | null;
   results: T[];
@@ -101,6 +103,8 @@ export interface EventListParams {
   price_min?: number;
   price_max?: number;
   is_featured?: boolean;
+  /** "upcoming" leaves out events that have ended, "past" keeps only those. */
+  status?: "upcoming" | "past";
   ordering?: "start_at" | "-start_at" | "created_at" | "-created_at" | "min_price" | "-min_price";
   page_size?: number;
 }

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Landmark, Pencil, Plus, Wallet } from "lucide-react";
 import { organizerProfileTab } from "@/lib/organizer";
 import type { Withdrawal } from "@/lib/api/organizers";
-import { payoutMethodOf, payoutRequestId, sortWithdrawals, useWithdrawals, WITHDRAWAL_FILTERS } from "@/lib/organizer-flow/dashboard";
+import { minPayoutOf, payoutMethodOf, payoutRequestId, sortWithdrawals, useWithdrawals, withdrawalMethodLabel, WITHDRAWAL_FILTERS } from "@/lib/organizer-flow/dashboard";
 import { Button, Card, CardHeader, EmptyState, ErrorState, Skeleton, StatusBadge } from "../ui/kit";
 import { DataTable, Pagination, usePage, type Column } from "../ui/table";
 import { Select } from "../ui/form";
@@ -33,14 +33,13 @@ function HistoryCard({ rows, loading, error, onRetry }: { rows: Withdrawal[]; lo
   const columns: Column<Withdrawal>[] = [
     { key: "id", header: "Request ID", className: "w-[200px]", cell: (w) => <span className="font-semibold text-brand-accent">{payoutRequestId(w.id)}</span> },
     { key: "amount", header: "Amount", className: "w-[220px]", cell: (w) => <span className="font-semibold">{formatINR(w.amount)}</span> },
-    // Withdrawal rows don't say where the money went (getWithdrawalMethod in missing.ts).
-    { key: "method", header: "Method", className: "w-[250px]", cell: () => <span className="text-body" title="Not available yet">—</span> },
+    { key: "method", header: "Method", className: "w-[250px]", cell: (w) => <span className="text-body">{withdrawalMethodLabel(w) ?? "—"}</span> },
     { key: "requested", header: "Requested On", className: "w-[250px]", cell: (w) => <span className="text-body">{formatDate(w.requested_at)}</span> },
     {
       key: "status",
       header: "Status",
       cell: (w) => (
-        <span title={w.failure_reason || undefined}>
+        <span title={w.failure_reason || w.rejection_reason || undefined}>
           <StatusBadge status={w.status} />
         </span>
       ),
@@ -155,7 +154,7 @@ export function PayoutsTab() {
               <Wallet className="size-[18px]" aria-hidden="true" />
               Available Balance
             </h2>
-            <p className="mt-2 text-[36px] font-bold leading-[44px]">{kyc.balance.isError ? "—" : formatINR(kyc.figures.balance)}</p>
+            <p className="mt-2 text-[36px] font-bold leading-[44px]">{kyc.balance.isError ? "—" : formatINR(kyc.figures.withdrawable ?? kyc.figures.balance)}</p>
             <div className="mt-[18px] flex flex-wrap items-center gap-3">
               {createButton(true)}
               {blocked && <span className="text-xs text-white/80">{blocked}</span>}
@@ -190,7 +189,7 @@ export function PayoutsTab() {
   return (
     <>
       {body}
-      {creating && <CreatePayoutModal balance={available} method={method} onClose={() => setCreating(false)} />}
+      {creating && <CreatePayoutModal balance={available} minPayout={minPayoutOf(kyc.balance.data)} method={method} onClose={() => setCreating(false)} />}
     </>
   );
 }

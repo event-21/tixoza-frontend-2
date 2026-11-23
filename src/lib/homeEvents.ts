@@ -23,7 +23,7 @@ export async function loadHomeEvents(city?: string, now = Date.now()): Promise<H
   const live = (list: ApiEventCard[]) => list.filter((e) => !hasEnded(e.end_at, now));
   const [upcoming, trending, featured] = await Promise.all([
     // The list API also returns events that have already ended, so end_at gets the last word.
-    orEmpty(listEvents({ ordering: "start_at", date_from: todayIst(now), location: city, page_size: 8 }).then((r) => live(r.results))),
+    orEmpty(listEvents({ status: "upcoming", ordering: "start_at", date_from: todayIst(now), location: city, page_size: 8 }).then((r) => live(r.results))),
     orEmpty(listTrending(city, 8).then((r) => live(r.results))),
     orEmpty(getFeaturedEvents({ city, limit: 10 }).then((r) => live(r.results))),
   ]);

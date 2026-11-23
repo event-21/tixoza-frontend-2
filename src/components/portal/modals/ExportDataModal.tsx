@@ -1,10 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { toast } from "sonner";
 import { ArrowDownToLine } from "lucide-react";
 import { Field, Modal, ModalButton, SelectInput } from "@/components/portal/ui/Modal";
 import { downloadCsv } from "@/lib/csv";
+import { exportAdminList, type ExportKind } from "@/lib/api/admin";
+import type { QueryValue } from "@/lib/api/client";
+import { saveBlob } from "@/lib/portal/peopleQueries";
 
 interface ExportDataModalProps {
   filename: string;
@@ -12,17 +15,30 @@ interface ExportDataModalProps {
   rows: (string | number)[][];
   total: number;
   onClose: () => void;
+  /** Exports every matching row from the server (`admins/{kind}/export/`) with these list filters instead of the rows on screen. */
+  server?: { kind: ExportKind; filters: Record<string, QueryValue> };
 }
 
-/** CSV only: the backend has no export route, so this saves what's on screen. Excel and PDF would need one. */
-export function ExportDataModal({ filename, rows, total, onClose }: ExportDataModalProps) {
+/** CSV: from the server's export route when `server` is given, otherwise the rows on screen. */
+export function ExportDataModal({ filename, rows, total, onClose, server }: ExportDataModalProps) {
+  const [busy, setBusy] = useState(false);
   const columns = rows[0]!.join(", ");
   const dataRows = rows.length - 1;
   const scope = `Current filter (${total.toLocaleString("en-US")})`;
 
-  const exportFile = () => {
+  const exportFile = async () => {
     if (!dataRows) return toast("Nothing to export");
-    downloadCsv(filename, rows);
+    if (server) {
+      setBusy(true);
+      try {
+        saveBlob(await exportAdminList(server.kind, "csv", server.filters), filename);
+      } catch (error) {
+        setBusy(false);
+        return void toast.error(error instanceof Error ? error.message : "Export failed. Please try again.");
+      }
+    } else {
+      downloadCsv(filename, rows);
+    }
     toast.success(`Exported ${dataRows} ${dataRows === 1 ? "row" : "rows"}`);
     onClose();
   };
@@ -37,7 +53,7 @@ export function ExportDataModal({ filename, rows, total, onClose }: ExportDataMo
       footer={
         <>
           <ModalButton onClick={onClose}>Cancel</ModalButton>
-          <ModalButton variant="primary" onClick={exportFile}>
+          <ModalButton variant="primary" onClick={() => void exportFile()} disabled={busy}>
             <ArrowDownToLine className="size-4" /> Export CSV
           </ModalButton>
         </>

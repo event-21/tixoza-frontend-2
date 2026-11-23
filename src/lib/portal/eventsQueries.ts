@@ -3,7 +3,7 @@
 // React Query hooks for the admin portal's event screens. Everything sits under EVENTS_KEY so a write refreshes every open view.
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { getAdminEvent, listAdminEvents, updateAdminEvent, type AdminEventUpdate } from "@/lib/api/admin";
+import { cancelAdminEvent, getAdminEvent, listAdminEvents, rejectAdminEvent, requestEventChanges, updateAdminEvent, type AdminEventUpdate, type RefundOnBehalfOf } from "@/lib/api/admin";
 import { getEventsMeta } from "@/lib/api/platform";
 import { isAdmin } from "@/lib/organizer";
 import { useCurrentUser } from "@/lib/session";
@@ -117,3 +117,9 @@ export function useChangeEventStatus() {
 }
 
 export const useAdminEventPatch = () => useEventWrite(({ id, patch }: { id: string; patch: AdminEventUpdate }) => updateAdminEvent(id, patch));
+
+export const useRejectEvent = () => useEventWrite(({ id, reason }: { id: string; reason: string }) => rejectAdminEvent(id, { reason }));
+export const useRequestEventChanges = () =>
+  useEventWrite(({ id, ...input }: { id: string; items?: string[]; message?: string; deadline?: string }) => requestEventChanges(id, input));
+export const useCancelAdminEvent = () =>
+  useEventWrite(({ id, ...input }: { id: string; reason: string; cancel_event: boolean; refund_on_behalf_of?: RefundOnBehalfOf }) => cancelAdminEvent(id, input));

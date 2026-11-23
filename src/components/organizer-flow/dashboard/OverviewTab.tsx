@@ -132,9 +132,9 @@ function PerformanceCard() {
         <MetricRow
           icon={Star}
           tone="bg-[#FFFBEB] text-[#D97706]"
-          value={m.avgRating === null ? <span title="Not available yet">—</span> : `${m.avgRating.toFixed(1)}★`}
+          value={m.avgRating === null ? <span title="No reviews yet">—</span> : `${m.avgRating.toFixed(1)}★`}
           label="Average Event Rating"
-          loading={false}
+          loading={loading}
         />
       </div>
     </Card>

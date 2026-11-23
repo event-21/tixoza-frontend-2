@@ -10,7 +10,7 @@ import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
 import { ChevronDown, ChevronRight, CircleCheck, CircleMinus, ClipboardClock, FilePenLine, FilterX, ImageOff, RefreshCcw, Search } from "lucide-react";
 import { ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
-import { REJECT_STATUS, formatDate, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
+import { CHANGES_STATUS, REJECT_STATUS, formatDate, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
 import { toastError, useAdminEventPatch, useEventRows, useEventsMeta, usePendingEvents } from "@/lib/portal/eventsQueries";
 
 const GREY = "text-[#6C6C6C]";
@@ -180,14 +180,14 @@ function Queue() {
         <Kpi label="Pending Review" value={queue.data?.length ?? "—"} unit={queue.data?.length === 1 ? "event" : "events"} icon={ClipboardClock} iconCls="text-[#6B0F2A]" pillCls="bg-[#FFDADC] text-[#640023]" dotCls="bg-[#640023]">
           Action Required
         </Kpi>
-        <Kpi label="Changes Requested" value="—" unit="submissions" icon={FilePenLine} iconCls="text-[#B45309]" pillCls="bg-amber-50 text-[#92400E]" dotCls="bg-amber-500">
-          {BACKEND_PENDING}
+        <Kpi label="Changes Requested" value={statusCount(CHANGES_STATUS)} unit="submissions" icon={FilePenLine} iconCls="text-[#B45309]" pillCls="bg-amber-50 text-[#92400E]" dotCls="bg-amber-500">
+          Awaiting organizer
         </Kpi>
         <Kpi label="Approved" value={statusCount("published")} unit="published" icon={CircleCheck} iconCls="text-emerald-700" pillCls="bg-emerald-50 text-emerald-700" dotCls="bg-emerald-600">
           Live in the catalog
         </Kpi>
-        <Kpi label="Rejected" value={statusCount(REJECT_STATUS)} unit="unpublished" icon={CircleMinus} iconCls="text-[#BA1A1A]" pillCls={`bg-[#E4E8FF] ${GREY}`} dotCls="bg-[#BA1A1A]">
-          Includes any unpublished event
+        <Kpi label="Rejected" value={statusCount(REJECT_STATUS)} unit="rejected" icon={CircleMinus} iconCls="text-[#BA1A1A]" pillCls={`bg-[#E4E8FF] ${GREY}`} dotCls="bg-[#BA1A1A]">
+          Sent back with a reason
         </Kpi>
       </section>
 

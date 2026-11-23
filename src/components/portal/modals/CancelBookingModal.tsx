@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { Field, Modal, ModalButton, SelectInput, StatTile, TextArea } from "@/components/portal/ui/Modal";
 import { refundSchema, validate } from "@/lib/validation";
+import { getAdminRefundPreview } from "@/lib/api/admin";
+import { inrOf } from "@/lib/portal/moneyAdapters";
 
 const REASONS = ["Requested by attendee", "Event cancelled", "Duplicate payment", "Fraud review", "Other"];
 const BEHALF = { "On behalf of the user": "user", "On behalf of the organizer": "organizer" } as const;
@@ -30,6 +33,10 @@ export function CancelBookingModal({ id, tickets, amount, attendee, pending, onC
   const [details, setDetails] = useState("");
   const [behalf, setBehalf] = useState("");
   const [error, setError] = useState("");
+  const onBehalf = BEHALF[behalf as keyof typeof BEHALF];
+  // What the buyer gets back depends on whose behalf it is (fees are kept or returned), so it's asked once one is picked.
+  const preview = useQuery({ queryKey: ["money", "admin-refund-preview", id, onBehalf], queryFn: () => getAdminRefundPreview(id, onBehalf!), enabled: !!onBehalf, retry: false });
+  const blocked = preview.data && !preview.data.eligible ? (preview.data.reason ?? "This order can't be refunded.") : "";
 
   const submit = async () => {
     if (!preset) return setError("Choose a reason");
@@ -37,8 +44,8 @@ export function CancelBookingModal({ id, tickets, amount, attendee, pending, onC
     const reason = preset === "Other" ? details.trim() : [preset, details.trim()].filter(Boolean).join(": ");
     const checked = validate(refundSchema, { reason });
     if (!checked.ok) return setError(checked.errors.reason ?? "Check the reason");
-    const onBehalf = BEHALF[behalf as keyof typeof BEHALF];
     if (!onBehalf) return setError("Choose whose behalf this refund is on");
+    if (blocked) return setError(blocked);
     setError("");
     try {
       await onConfirm({ reason: checked.data.reason, refund_on_behalf_of: onBehalf });
@@ -69,7 +76,7 @@ export function CancelBookingModal({ id, tickets, amount, attendee, pending, onC
     >
       <div className="grid grid-cols-3 gap-2.5">
         <StatTile label="Tickets" value={tickets} />
-        <StatTile label="Order total" value={amount} />
+        {onBehalf ? <StatTile label="Refund amount" value={preview.data ? inrOf(preview.data.refund_amount) : preview.isError ? "—" : "…"} /> : <StatTile label="Order total" value={amount} />}
         <StatTile label="Attendee" value={attendee} />
       </div>
       <Field label="Reason" required>
@@ -81,9 +88,9 @@ export function CancelBookingModal({ id, tickets, amount, attendee, pending, onC
       <Field label="Details" required={preset === "Other"}>
         <TextArea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={450} placeholder="Add anything the record should show..." />
       </Field>
-      {error && (
+      {(error || blocked) && (
         <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
-          {error}
+          {error || blocked}
         </p>
       )}
     </Modal>

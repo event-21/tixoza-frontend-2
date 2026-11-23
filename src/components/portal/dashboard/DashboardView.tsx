@@ -25,7 +25,6 @@ import { ADMIN_BOOKINGS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS, ADMIN_PAYOUTS, ADMIN_
 import {
   bookingSeries,
   count,
-  countBy,
   dateTime,
   inr,
   orderStatus,
@@ -36,16 +35,8 @@ import {
   type OrderRow,
   type Tone,
 } from "@/lib/portal/moneyAdapters";
-import {
-  useAdminEvents,
-  useAdminOrders,
-  useAdminUsers,
-  useAdminWithdrawals,
-  useMoneyRefresh,
-  usePendingRefunds,
-  useRefundAnalytics,
-  useSettlement,
-} from "@/lib/portal/moneyQueries";
+import { useAdminDashboard, useAdminOrders, useBookingsSeries, useMoneyRefresh, useSettlement } from "@/lib/portal/moneyQueries";
+import type { ChartRange } from "@/lib/api/admin";
 import { BookingActivityChart } from "./BookingActivityChart";
 
 const CARD = "rounded-xl border border-zinc-200 bg-white";
@@ -56,6 +47,8 @@ const TABLE_COLS = "md:grid-cols-[1fr_200px_229px_181px]";
 const QUICK = "flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-white px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50";
 const QUICK_MAIN = "flex h-8 items-center gap-[7px] rounded bg-brand-accent px-3.5 text-[13px] font-medium text-white hover:bg-[#b23546]";
 const RANGES: BookingRange[] = ["7D", "30D", "90D", "1Y"];
+/** Ranges the bookings chart API serves; 1Y is still built from the order list. */
+const SERVER_RANGE: Partial<Record<BookingRange, ChartRange>> = { "7D": "7d", "30D": "30d", "90D": "90d" };
 const RECENT = 6;
 
 function Kpi({ label, icon: Icon, value, compact, children }: { label: string; icon: React.ElementType; value: string; compact?: boolean; children?: React.ReactNode }) {
@@ -235,26 +228,29 @@ function SomeFailed({ queries }: { queries: Loadable[] }) {
 }
 
 export function DashboardView() {
-  const users = useAdminUsers(true);
-  const events = useAdminEvents(true);
+  const dashboard = useAdminDashboard(true);
   const orders = useAdminOrders(true);
   const settlement = useSettlement(true);
-  const analytics = useRefundAnalytics(true);
-  const refunds = usePendingRefunds(true);
-  const withdrawals = useAdminWithdrawals(true);
-  const queries = [users, events, orders, settlement, analytics, refunds, withdrawals];
-  const { refresh, refreshing } = useRefreshing(queries);
   const [range, setRange] = useState<BookingRange>("30D");
+  const serverRange = SERVER_RANGE[range];
+  const series = useBookingsSeries(!!serverRange, serverRange ?? "30d");
+  const queries = serverRange ? [dashboard, orders, settlement, series] : [dashboard, orders, settlement];
+  const { refresh, refreshing } = useRefreshing(queries);
 
   const rows = useMemo(() => (orders.data ?? []).map(toOrderRow), [orders.data]);
   const days = useMemo(() => rows.map((o) => o.day), [rows]);
-  const points = useMemo(() => bookingSeries(days, range), [days, range]);
+  const points = useMemo(
+    () => (serverRange ? (series.data?.series ?? []).map((p) => ({ date: p.date, bookings: p.bookings })) : bookingSeries(days, range)),
+    [serverRange, series.data, days, range],
+  );
+  const chart = serverRange ? series : orders;
   const total = points.reduce((sum, p) => sum + p.bookings, 0);
   const recent = useMemo(() => [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, RECENT), [rows]);
-  const roles = countBy(users.data, (u) => u.role);
-  const statuses = countBy(events.data, (e) => e.status);
+  const kpis = dashboard.data;
+  const statuses: Record<string, number> = kpis?.events_by_status ?? {};
   const money = settlementFigures(settlement.data);
-  const openPayouts = (withdrawals.data ?? []).filter((w) => w.status === "pending").length;
+  // `users` includes organizers (and admins); the attendee line counts everyone who isn't an organizer.
+  const attendees = kpis ? Math.max(kpis.users - kpis.organizers, 0) : null;
 
   return (
     <div className="space-y-6 px-4 pb-10 pt-6 font-['Roboto',sans-serif] sm:px-6 sm:pb-[55px]">
@@ -262,19 +258,19 @@ export function DashboardView() {
       <SomeFailed queries={queries} />
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Key metrics">
-        <Kpi label="Total Users" icon={Users} value={count(users.data?.length)}>
-          {users.data && plural(roles.user ?? 0, "attendee")}
+        <Kpi label="Total Users" icon={Users} value={count(kpis?.users)}>
+          {attendees !== null && plural(attendees, "attendee")}
         </Kpi>
-        <Kpi label="Total Organizers" icon={Building2} value={users.data ? count(roles.organizer ?? 0) : "—"} />
-        <Kpi label="Total Events" icon={Ticket} value={count(events.data?.length)} compact>
-          {events.data && (
+        <Kpi label="Total Organizers" icon={Building2} value={count(kpis?.organizers)} />
+        <Kpi label="Total Events" icon={Ticket} value={count(kpis?.events)} compact>
+          {kpis && (
             <span className="flex h-[21px] items-center gap-1.5 rounded bg-zinc-100 px-2 font-medium text-zinc-700">
               <span className="size-1.5 rounded-full bg-emerald-600" />
               {count(statuses.published ?? 0)} published
             </span>
           )}
         </Kpi>
-        <Kpi label="Total Bookings" icon={Banknote} value={count(orders.data?.length)} />
+        <Kpi label="Total Bookings" icon={Banknote} value={count(kpis?.orders)} />
       </section>
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Money">
@@ -285,8 +281,8 @@ export function DashboardView() {
         <Kpi label="Escrow" icon={HandCoins} value={inr(money.escrow)}>
           refunds in flight
         </Kpi>
-        <Kpi label="Open Requests" icon={RefreshCcw} value={refunds.data && withdrawals.data ? count(refunds.data.length + openPayouts) : "—"}>
-          {refunds.data && withdrawals.data && `${plural(refunds.data.length, "refund")}, ${plural(openPayouts, "payout")}`}
+        <Kpi label="Open Requests" icon={RefreshCcw} value={kpis ? count(kpis.pending_refunds + kpis.pending_withdrawals) : "—"}>
+          {kpis && `${plural(kpis.pending_refunds, "refund")}, ${plural(kpis.pending_withdrawals, "payout")}`}
         </Kpi>
       </section>
 
@@ -294,7 +290,7 @@ export function DashboardView() {
         <Link href={ADMIN_EVENT_REVIEW} className={QUICK_MAIN}>
           <MessageSquareText className="size-3.5" />
           Review Pending Events
-          {events.data && <span className="ml-[3px] rounded-full bg-white px-[7px] text-[11px] font-semibold leading-4 text-brand-accent">{count(statuses.pending_approval ?? 0)}</span>}
+          {kpis && <span className="ml-[3px] rounded-full bg-white px-[7px] text-[11px] font-semibold leading-4 text-brand-accent">{count(statuses.pending_approval ?? 0)}</span>}
         </Link>
         <Link href={ADMIN_USERS} className={QUICK}>
           <UserSearch className="size-3.5" /> Manage Users
@@ -325,9 +321,9 @@ export function DashboardView() {
               ))}
             </div>
           </div>
-          {total ? <BookingActivityChart key={range} points={points} monthly={range === "1Y"} unit="bookings" /> : <EmptyChart label={orders.isPending ? "Loading…" : orders.isError ? "Booking activity couldn't be loaded." : "No bookings in this period."} />}
+          {total ? <BookingActivityChart key={range} points={points} monthly={range === "1Y"} unit="bookings" /> : <EmptyChart label={chart.isPending ? "Loading…" : chart.isError ? "Booking activity couldn't be loaded." : "No bookings in this period."} />}
         </div>
-        <EventOverview statuses={statuses} total={events.data ? events.data.length : null} />
+        <EventOverview statuses={statuses} total={kpis ? kpis.events : null} />
       </section>
 
       <RecentOrders title="Recent Bookings" subtitle="Latest orders across the platform." rows={recent} pending={orders.isPending} failed={orders.isError} />

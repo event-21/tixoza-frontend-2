@@ -14,8 +14,10 @@ import {
   deleteEvent,
   deleteScanner,
   deleteTicketType,
+  getEventCancelPreview,
   getEventSalesTrend,
   getMyEvent,
+  getOrderRefundPreview,
   getOrganizerOrder,
   getScannerAccount,
   listAllOrganizerOrders,
@@ -26,7 +28,9 @@ import {
   removeEventAttachment,
   updateEvent,
   updateTicketType,
+  type OrganizerEvent,
   type OrganizerOrder,
+  type SalesTrendPoint,
   type ScannerAccount,
 } from "@/lib/api/organizers";
 import type { TicketInput } from "@/lib/validation";
@@ -41,11 +45,23 @@ export type { EventDetailData, TicketRow };
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;
 
+export interface OrgEventDetail extends EventDetailData {
+  /** The event's own totals (detail only); null when the API leaves them out. */
+  grossRevenue: number | null;
+  netRevenue: number | null;
+}
+
+const toOrgEventDetail = (raw: OrganizerEvent): OrgEventDetail => ({
+  ...toEventDetail(raw),
+  grossRevenue: toAmount(raw.gross_revenue),
+  netRevenue: toAmount(raw.net_revenue),
+});
+
 export function useOrgEvent(id: string) {
   return useQuery({
     queryKey: ORG_KEYS.event(id),
     queryFn: () => getMyEvent(id),
-    select: toEventDetail,
+    select: toOrgEventDetail,
     enabled: !!id,
     // A 404 won't heal on its own; anything else gets the usual retries.
     retry: (count, error) => !isNotFound(error) && count < 2,
@@ -75,23 +91,35 @@ export function useEventReviews(id: string) {
   return useQuery({ queryKey: ORG_KEYS.eventReviews(id), queryFn: () => listEventReviews(id), select: (rows) => rows.map(toReviewRow), enabled: !!id });
 }
 
-export function useEventSalesTrend(id: string) {
-  return useQuery({ queryKey: ORG_KEYS.eventSales(id), queryFn: () => getEventSalesTrend(id), select: toSalesTrend, enabled: !!id });
+export interface SalesDay {
+  date: string;
+  tickets: number;
+  gross: number | null;
+  net: number | null;
 }
 
-/** Every organizer order, shared with the dashboard's Orders tab. */
-const ALL_ORDERS_KEY = [...ORG_KEYS.orders, "all"] as const;
+/** `revenue` in the trend is net to the organizer and `gross_revenue` what buyers paid for tickets. */
+function toSalesDays(raw: unknown): SalesDay[] {
+  if (!Array.isArray(raw)) return toSalesTrend(raw).map((p) => ({ date: p.date, tickets: p.tickets, gross: p.revenue, net: null }));
+  return raw.flatMap((p: Partial<SalesTrendPoint>) =>
+    p && typeof p.date === "string" ? [{ date: p.date, tickets: toAmount(p.tickets_sold) ?? 0, gross: toAmount(p.gross_revenue), net: toAmount(p.revenue) }] : [],
+  );
+}
 
-/**
- * Orders of one event. List rows carry only `event_title` (no event id), so this matches on the title; two events with
- * the same title would share orders here. Gap: gaps-orgflow-event.md.
- */
-export function useEventOrders(eventTitle: string | undefined) {
-  const query = useQuery({ queryKey: ALL_ORDERS_KEY, queryFn: () => listAllOrganizerOrders(), enabled: !!eventTitle });
-  const rows = useMemo(() => {
-    const key = eventTitle?.trim().toLowerCase();
-    return key ? (query.data ?? []).filter((o) => o.event_title?.trim().toLowerCase() === key) : [];
-  }, [query.data, eventTitle]);
+/** Daily sales for the last 30 days (the longest range the Overview offers); the tab narrows it to 7 on the client. */
+export function useEventSalesTrend(id: string) {
+  return useQuery({ queryKey: [...ORG_KEYS.eventSales(id), "30d"], queryFn: () => getEventSalesTrend(id, "30d"), select: toSalesDays, enabled: !!id });
+}
+
+/** Orders of one event, filtered by the server (`event_id`). */
+export function useEventOrders(eventId: string | undefined) {
+  const query = useQuery({
+    queryKey: [...ORG_KEYS.orders, "event", eventId ?? ""],
+    queryFn: () => listAllOrganizerOrders({ event_id: eventId }),
+    enabled: !!eventId,
+  });
+  // Belt and braces: rows that name another event never show here.
+  const rows = useMemo(() => (query.data ?? []).filter((o) => !o.event_id || o.event_id === eventId), [query.data, eventId]);
   return { ...query, rows };
 }
 
@@ -100,6 +128,18 @@ export const toAmount = (value: unknown) => {
   const n = typeof value === "number" ? value : Number(value ?? NaN);
   return Number.isFinite(n) ? n : null;
 };
+
+/** The cancel route takes unpaid (pending / reserved) and free orders; paid ones are refunded instead. */
+export const isCancellable = (o: Pick<OrganizerOrder, "status" | "total_amount">) => {
+  const status = o.status?.toLowerCase();
+  return status === "pending" || status === "reserved" || (status === "paid" && toAmount(o.total_amount) === 0);
+};
+
+export const useOrderRefundPreview = (code: string) =>
+  useQuery({ queryKey: [...ORG_KEYS.order(code), "refund-preview"], queryFn: () => getOrderRefundPreview(code), enabled: !!code, gcTime: 0 });
+
+export const useEventCancelPreview = (eventId: string) =>
+  useQuery({ queryKey: [...ORG_KEYS.event(eventId), "cancel-preview"], queryFn: () => getEventCancelPreview(eventId), enabled: !!eventId, gcTime: 0 });
 
 /** Above this many paid orders the per-order breakdown isn't fetched, and net revenue reads "—". */
 const MAX_BREAKDOWNS = 25;
@@ -144,7 +184,6 @@ export const useDeleteTicket = (eventId: string) => useWrite((ticketId: string) 
 
 export const useCreateScanner = (eventId: string) => useWrite((name: string) => createScanner(eventId, { name }), [ORG_KEYS.eventScanners(eventId)]);
 export const useDeleteScanner = (eventId: string) => useWrite((id: string) => deleteScanner(eventId, id), [ORG_KEYS.eventScanners(eventId)]);
-
 export const useReplaceThumbnail = (eventId: string) => useWrite((file: File) => updateEvent(eventId, {}, file), [ORG_KEYS.event(eventId), ORG_KEYS.events]);
 export const useAddPhotos = (eventId: string) => useWrite((files: File[]) => addEventAttachments(eventId, files), [ORG_KEYS.event(eventId)]);
 export const useRemovePhoto = (eventId: string) => useWrite((id: string) => removeEventAttachment(eventId, id), [ORG_KEYS.event(eventId)]);

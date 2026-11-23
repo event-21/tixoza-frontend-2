@@ -1,7 +1,7 @@
 "use client";
 
 // Screen 03: every order across the organizer's events. Search and status go to the server (search also matches buyer
-// email, which list rows don't carry); the event filter matches the row's event title, since rows have no event id.
+// email); the event filter matches the row's event title, the label its dropdown lists.
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, ReceiptText } from "lucide-react";
 import type { OrganizerOrder } from "@/lib/api/organizers";

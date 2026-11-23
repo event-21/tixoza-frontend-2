@@ -28,7 +28,7 @@ export function EventReviews({ eventId }: { eventId: string }) {
     getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
   });
 
-  // The backend's schema doesn't list event_id as a filter, so this keeps other events' reviews off the page either way.
+  // The API filters by event_id; this is only a guard so another event's review can never show here.
   const reviews = useMemo(
     () => query.data?.pages.flatMap((p) => p.results).filter((r) => !r.event || String(r.event) === eventId) ?? [],
     [query.data, eventId],

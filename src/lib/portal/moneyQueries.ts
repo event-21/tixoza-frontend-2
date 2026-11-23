@@ -3,7 +3,7 @@
 // Queries behind the admin dashboard, bookings and finance pages. `enabled` lets a caller hold a query back.
 // Everything sits under one root key: any money action refreshes all of it.
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAdminOrder, getRefundAnalytics, getSettlementReport, listAdminEvents, listAdminOrders, listAdminTickets, listAdminUsers, listAdminWithdrawals, listLedgerBalances, listLedgerEntries, listPendingRefunds, listPlatformRules, type AdminLedgerParams } from "@/lib/api/admin";
+import { getAdminDashboard, getAdminOrder, getAdminRevenueSeries, getBookingsSeries, getRefundAnalytics, getSettlementReport, listAdminEvents, listAdminOrders, listAdminTickets, listAdminUsers, listAdminWithdrawals, listLedgerBalances, listLedgerEntries, listPendingRefunds, listPlatformRules, type AdminLedgerParams, type ChartRange } from "@/lib/api/admin";
 import type { QueryValue } from "@/lib/api/client";
 
 const ROOT = "money";
@@ -33,3 +33,9 @@ export const useLedgerEntries = (enabled: boolean, params: AdminLedgerParams) =>
 export const useLedgerBalances = (enabled: boolean, accountType?: string) =>
   useQuery({ queryKey: [ROOT, "balances", accountType], queryFn: () => listLedgerBalances(accountType), placeholderData: keepPreviousData, enabled });
 export const usePlatformRules = (enabled = true) => useQuery({ queryKey: [ROOT, "platform-rules"], queryFn: listPlatformRules, enabled });
+export const useAdminDashboard = (enabled: boolean) => useQuery({ queryKey: [ROOT, "dashboard"], queryFn: getAdminDashboard, enabled });
+/** 7d, 30d and 90d come from the server; the caller passes `enabled: false` for ranges it has to build itself. */
+export const useBookingsSeries = (enabled: boolean, range: ChartRange) =>
+  useQuery({ queryKey: [ROOT, "bookings-series", range], queryFn: () => getBookingsSeries(range), placeholderData: keepPreviousData, enabled });
+export const useAdminRevenueSeries = (enabled: boolean, range: ChartRange) =>
+  useQuery({ queryKey: [ROOT, "revenue-series", range], queryFn: () => getAdminRevenueSeries(range), placeholderData: keepPreviousData, enabled });

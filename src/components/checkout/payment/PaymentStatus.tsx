@@ -100,7 +100,7 @@ export function FailedPanel({
   );
 }
 
-export function CancelledPanel({ eventId, secondsLeft, onResume }: { eventId: string; secondsLeft: number | null; onResume: () => void }) {
+export function CancelledPanel({ eventId, secondsLeft, onResume, onLeave }: { eventId: string; secondsLeft: number | null; onResume: () => void; onLeave?: () => void }) {
   return (
     <StatusShell tone="warning" icon={<CircleSlash className="size-9" />} title="Payment Cancelled">
       <p className="mt-2 max-w-md text-sm text-slate-500">
@@ -116,7 +116,7 @@ export function CancelledPanel({ eventId, secondsLeft, onResume }: { eventId: st
         <button type="button" onClick={onResume} className={primaryBtn}>
           Resume Payment
         </button>
-        <Link href={eventId ? `/events/${eventId}` : "/events"} className={secondaryBtn}>
+        <Link href={eventId ? `/events/${eventId}` : "/events"} onClick={onLeave} className={secondaryBtn}>
           Back to Event
         </Link>
       </div>

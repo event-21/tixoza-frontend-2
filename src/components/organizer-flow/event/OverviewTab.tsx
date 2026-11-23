@@ -34,22 +34,25 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
   const view = useMemo(() => {
     const days = lastDays(Number(range));
     const inRange = new Set(days);
-    const byDay = new Map<string, { tickets: number; revenue: number | null }>();
+    const byDay = new Map<string, { tickets: number; gross: number | null; net: number | null }>();
+    const add = (a: number | null, b: number | null) => (b === null ? a : (a ?? 0) + b);
     for (const p of trend.data ?? []) {
       const day = toDay(p.date);
       if (!inRange.has(day)) continue;
-      const prev = byDay.get(day) ?? { tickets: 0, revenue: null };
-      byDay.set(day, { tickets: prev.tickets + p.tickets, revenue: p.revenue === null ? prev.revenue : (prev.revenue ?? 0) + p.revenue });
+      const prev = byDay.get(day) ?? { tickets: 0, gross: null, net: null };
+      byDay.set(day, { tickets: prev.tickets + p.tickets, gross: add(prev.gross, p.gross), net: add(prev.net, p.net) });
     }
     const points = days.map((day) => ({ day, label: dayLabel(day), tickets: byDay.get(day)?.tickets ?? 0 }));
     const values = [...byDay.values()];
-    const hasRevenue = (trend.data ?? []).some((p) => p.revenue !== null);
+    const hasGross = (trend.data ?? []).some((p) => p.gross !== null);
+    const hasNet = (trend.data ?? []).some((p) => p.net !== null);
     return {
       points,
       tickets: values.reduce((s, v) => s + v.tickets, 0),
       // Revenue per day only when the trend reports it; with no sales in range that's an honest ₹0.
-      gross: hasRevenue ? values.reduce((s, v) => s + (v.revenue ?? 0), 0) : trend.data && !trend.data.length && gross === 0 ? 0 : null,
-      net: netRows ? netRows.filter((r) => inRange.has(istDay(r.createdAt))).reduce((s, r) => s + r.net, 0) : null,
+      gross: hasGross ? values.reduce((s, v) => s + (v.gross ?? 0), 0) : trend.data && !trend.data.length && gross === 0 ? 0 : null,
+      // Net per day from the trend; failing that, the paid orders' breakdowns.
+      net: hasNet ? values.reduce((s, v) => s + (v.net ?? 0), 0) : netRows ? netRows.filter((r) => inRange.has(istDay(r.createdAt))).reduce((s, r) => s + r.net, 0) : null,
     };
   }, [trend.data, range, netRows, gross]);
 

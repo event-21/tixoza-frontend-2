@@ -3,7 +3,7 @@ import type { ApiBooking } from "@/lib/api/attendee";
 import type { BookingAmounts } from "@/lib/api/attendeeAdapters";
 
 export interface OrderSession {
-  /** Order detail doesn't return expires_at or the fee split, so they're kept from the booking response. */
+  /** Booking figures, used until order detail returns its own expires_at and payment breakdown. */
   booking?: BookingAmounts;
   /** Razorpay prefill only; the booking API has no phone field. */
   phone?: string;

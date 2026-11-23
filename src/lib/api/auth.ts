@@ -14,6 +14,8 @@ export interface Profile {
   is_email_verified: boolean;
   is_phone_verified: boolean;
   role: string;
+  /** False while the account is suspended or scheduled for deletion. */
+  is_active?: boolean;
   date_joined: string;
   events_attended: number;
   password_changed_at: string | null;

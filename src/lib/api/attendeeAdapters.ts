@@ -381,7 +381,7 @@ export const CLOSED_ORDER = ["cancelled", "expired", "refund_pending", "refund_f
 
 export const orderStatus = (o: { status?: string }) => (o.status ?? "").toLowerCase();
 
-/** The figures booking returns and order detail doesn't; kept from the booking response. */
+/** The booking response's figures: a fallback for an order detail read before its payment breakdown exists. */
 export type BookingAmounts = Partial<Pick<ApiBooking, "ticket_amount" | "convenience_fee" | "promo_discount" | "tax_amount" | "expires_at">>;
 
 export interface CheckoutOrderView {
@@ -405,8 +405,11 @@ type OrderExtras = {
   event_slug?: string;
   start_at?: string;
   end_at?: string;
-  expires_at?: string;
-  payment_breakdown?: { convenience_fee?: string; promo_discount?: string; tax_amount?: string } | null;
+  /** Set while the order is reserved, null once it is paid or closed. */
+  expires_at?: string | null;
+  payment_method?: string | null;
+  /** Null until the order is paid. `gross_amount` is the ticket amount before fees. */
+  payment_breakdown?: { gross_amount?: string; convenience_fee?: string; promo_discount?: string; tax_amount?: string } | null;
 };
 
 const firstAmount = (...values: (string | number | null | undefined)[]) => {
@@ -442,7 +445,7 @@ export function orderToCheckout(o: ApiOrderDetail, booking?: BookingAmounts): Ch
 
   const total = money(o.total_amount);
   const breakdown = extra.payment_breakdown ?? {};
-  const subtotal = firstAmount(o.ticket_amount, booking?.ticket_amount) ?? items.reduce((sum, i) => sum + money(i.unit_price) * i.quantity, 0);
+  const subtotal = firstAmount(o.ticket_amount, breakdown.gross_amount, booking?.ticket_amount) ?? items.reduce((sum, i) => sum + money(i.unit_price) * i.quantity, 0);
   const taxes = firstAmount(breakdown.tax_amount, booking?.tax_amount) ?? 0;
   const discount = firstAmount(breakdown.promo_discount, booking?.promo_discount) ?? 0;
   // total_amount = ticket_amount + convenience_fee is the backend's rule, so the remainder is the fee.

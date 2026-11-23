@@ -5,14 +5,18 @@ import React, { useState } from "react";
 import { toast } from "sonner";
 import { RotateCcw } from "lucide-react";
 import { formatINR, plural } from "@/components/organizer-flow/ui/format";
-import { useCancelEvent } from "@/lib/organizer-flow/event";
+import { toAmount, useCancelEvent, useEventCancelPreview } from "@/lib/organizer-flow/event";
 import { reasonSchema, validate } from "@/lib/validation";
 import { ActionDialog, ReasonField, errorText } from "./ActionDialog";
 
-export function BulkRefundModal({ eventId, paidCount, paidTotal, onClose }: { eventId: string; paidCount: number; paidTotal: number; onClose: () => void }) {
+export function BulkRefundModal({ eventId, paidCount: loadedCount, paidTotal: loadedTotal, onClose }: { eventId: string; paidCount: number; paidTotal: number; onClose: () => void }) {
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState("");
   const refund = useCancelEvent(eventId);
+  // The server's count and refund total win over the figures worked out from the loaded orders.
+  const preview = useEventCancelPreview(eventId);
+  const paidCount = toAmount(preview.data?.paid_orders) ?? loadedCount;
+  const paidTotal = toAmount(preview.data?.refund_total) ?? loadedTotal;
   const confirm = () => {
     if (refund.isPending || !paidCount) return;
     const check = validate(reasonSchema, reason);

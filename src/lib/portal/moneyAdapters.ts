@@ -359,7 +359,7 @@ export interface RevenuePoint {
 
 const dayLabel = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
 
-/** Ledger movement per day over the window. The API has no revenue series, so this sums the entries it returned. */
+/** Ledger movement per day over the window, summed from ledger entries. */
 export function revenueSeries(rows: LedgerRow[], view: RevenueView, days = 30, now = new Date()): RevenuePoint[] {
   const totals: Record<string, number> = {};
   for (const row of rows) {
@@ -372,6 +372,16 @@ export function revenueSeries(rows: LedgerRow[], view: RevenueView, days = 30, n
     const day = dayKey(new Date(now.getTime() - (days - 1 - i) * 86_400_000).toISOString());
     return { label: dayLabel(day), net: totals[day] ?? 0 };
   });
+  return byView(daily, view);
+}
+
+/** The revenue-series API's days (`{date, gross, net}`), as net per day, week or running total. Empty when nothing moved. */
+export function revenueFromSeries(series: { date: string; net: unknown }[] | undefined, view: RevenueView): RevenuePoint[] {
+  const daily = (series ?? []).map((p) => ({ label: dayLabel(p.date), net: parseMoney(p.net) ?? 0 }));
+  return daily.some((p) => p.net !== 0) ? byView(daily, view) : [];
+}
+
+function byView(daily: RevenuePoint[], view: RevenueView): RevenuePoint[] {
   if (view === "Daily") return daily;
   if (view === "Cumulative") {
     let running = 0;

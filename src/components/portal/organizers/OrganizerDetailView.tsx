@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 import { Check, FileText } from "lucide-react";
-import { PublishOrganizerModal, ReactivateModal, SuspendUserModal, VerifyOrganizerModal } from "@/components/portal/modals/AccountModals";
+import { PublishOrganizerModal, ReactivateModal, RejectKycModal, RequestDocumentsModal, SuspendUserModal, VerifyOrganizerModal } from "@/components/portal/modals/AccountModals";
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
 import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
 import { ADMIN_ORGANIZERS, ADMIN_EVENTS } from "@/lib/organizer";
@@ -15,6 +15,7 @@ import { downloadKycFile, isNotFound, openKycFile, useAdminUser } from "@/lib/po
 const VERIFICATION = {
   pending: { label: "Pending", badge: "Pending Review", tone: "warning" },
   verified: { label: "Verified", badge: "Verified", tone: "success" },
+  rejected: { label: "Rejected", badge: "Rejected", tone: "danger" },
 } as const;
 
 const PENDING_BTN = "disabled:cursor-not-allowed disabled:opacity-50";
@@ -77,7 +78,7 @@ function Business({ organizer }: { organizer: Person }) {
 
 export function OrganizerDetailView({ id }: { id: string }) {
   const query = useAdminUser(id);
-  const [modal, setModal] = useState<"verify" | "suspend" | "reactivate" | "publish" | null>(null);
+  const [modal, setModal] = useState<"verify" | "suspend" | "reactivate" | "publish" | "reject" | "documents" | null>(null);
   if (isNotFound(query.error)) notFound();
 
   const organizer = query.data;
@@ -105,10 +106,10 @@ export function OrganizerDetailView({ id }: { id: string }) {
     <div className={PAGE}>
       <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ADMIN_ORGANIZERS }, { label: name }]} />
       <DetailHeader title={name} subtitle={`${displayId("ORG", organizer.id)} • ${organizer.email} • Registered ${organizer.registeredDate}`}>
-        <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} ${PENDING_BTN}`}>
+        <button type="button" onClick={() => setModal("documents")} disabled={!profileId} className={`${OUTLINE} ${PENDING_BTN}`}>
           Request Documents
         </button>
-        <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE} ${PENDING_BTN}`}>
+        <button type="button" onClick={() => setModal("reject")} disabled={!profileId || verified || verification === "rejected"} className={`${OUTLINE} ${PENDING_BTN}`}>
           Reject KYC
         </button>
         {profileId && (
@@ -136,7 +137,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
         <Stat label="Events Hosted" value={events === null ? "—" : events.toLocaleString("en-US")} note={events === null ? BACKEND_PENDING : "All time"} tone={events === null ? "warning" : "success"} />
         <Stat label="Total Bookings" value={organizer.bookings === null ? "—" : organizer.bookings.toLocaleString("en-US")} note={organizer.bookings === null ? BACKEND_PENDING : "All time"} tone={organizer.bookings === null ? "warning" : "success"} />
         <Stat label="Lifetime GMV" value={organizer.gmv ?? "—"} note={organizer.gmv ? "All time" : BACKEND_PENDING} tone={organizer.gmv ? "success" : "warning"} />
-        <Stat label="KYC Status" value={kyc.label} note={docs.length ? `${reviewedDocs} of ${docs.length} ${docs.length === 1 ? "doc" : "docs"} reviewed` : "No documents uploaded"} tone="warning" />
+        <Stat label="KYC Status" value={kyc.label} note={verification === "rejected" && organizer.organizer?.kycRejectionReason ? organizer.organizer.kycRejectionReason : docs.length ? `${reviewedDocs} of ${docs.length} ${docs.length === 1 ? "doc" : "docs"} reviewed` : "No documents uploaded"} tone="warning" />
       </section>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_420px] lg:items-start">
@@ -196,6 +197,8 @@ export function OrganizerDetailView({ id }: { id: string }) {
       {modal === "publish" && <PublishOrganizerModal organizer={organizer} onClose={() => setModal(null)} />}
       {modal === "suspend" && <SuspendUserModal user={organizer} onClose={() => setModal(null)} />}
       {modal === "reactivate" && <ReactivateModal user={organizer} onClose={() => setModal(null)} />}
+      {modal === "reject" && <RejectKycModal organizer={organizer} onClose={() => setModal(null)} />}
+      {modal === "documents" && <RequestDocumentsModal organizer={organizer} onClose={() => setModal(null)} />}
     </div>
   );
 }

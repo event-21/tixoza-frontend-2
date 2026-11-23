@@ -146,6 +146,7 @@ export function orgInitials(name: string) {
 
 /** File name from the document's URL ("PAN_Card_MusicWorld.pdf"); falls back to the document type. */
 export function docFileName(doc: OrganizerDoc) {
+  if (doc.file_name) return doc.file_name;
   try {
     const last = new URL(doc.file, "https://x.invalid").pathname.split("/").filter(Boolean).at(-1);
     if (last) return decodeURIComponent(last);

@@ -243,7 +243,9 @@ function listEvents(events: ApiEventDetail[], url: URL, savedSlugs: Set<string>)
       (!to || Date.parse(e.start_at) < dayStart(to)) &&
       (min === null || (e.price ?? 0) >= Number(min)) &&
       (max === null || (e.price ?? 0) <= Number(max)) &&
-      (q.get("is_featured") !== "true" || e.is_featured),
+      (q.get("is_featured") !== "true" || e.is_featured) &&
+      (q.get("status") !== "upcoming" || Date.parse(e.end_at) > Date.now()) &&
+      (q.get("status") !== "past" || Date.parse(e.end_at) <= Date.now()),
   );
   const ordering = q.get("ordering") ?? "-start_at";
   const key = ordering.replace(/^-/, "");
@@ -254,7 +256,7 @@ function listEvents(events: ApiEventDetail[], url: URL, savedSlugs: Set<string>)
     return (av - bv) * dir;
   });
   const pageSize = Math.min(Number(q.get("page_size") ?? 20) || 20, 100);
-  return paginate(list.map((e) => toCard(e, savedSlugs)), url, pageSize);
+  return { count: list.length, ...paginate(list.map((e) => toCard(e, savedSlugs)), url, pageSize) };
 }
 
 export async function handleMock(rawUrl: string, method: string, body: unknown, authorization: string | undefined): Promise<MockResponse> {
@@ -481,18 +483,26 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
   }
   if (path === "attendee/orders/") {
     const tab = url.searchParams.get("tab");
-    if (tab && !["upcoming", "past", "cancelled"].includes(tab)) return fail(400, { tab: "Must be one of: upcoming, past, cancelled." });
+    if (tab && !["upcoming", "past", "cancelled", "pending"].includes(tab)) return fail(400, { tab: "Must be one of: upcoming, past, cancelled, pending." });
     const now = Date.now();
+    const unpaid = (status: string) => status === "pending" || status === "reserved";
     const list = orders
       .map((o) => o.list)
       .filter((o) => {
         if (!tab) return true;
-        if (tab === "cancelled") return o.status !== "paid";
+        if (tab === "pending") return unpaid(o.status);
+        if (tab === "cancelled") return o.status !== "paid" && !unpaid(o.status);
         const ended = Date.parse(o.event_end_at) < now;
         return o.status === "paid" && (tab === "past" ? ended : !ended);
       })
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     return ok({ count: list.length, next: null, previous: null, results: list });
+  }
+  if ((m = path.match(/^attendee\/orders\/([^/]+)\/release\/$/)) && method === "POST") {
+    const o = orders.find((x) => x.list.order_code === decodeURIComponent(m![1]));
+    if (!o) return fail(404, { detail: "No Order matches the given query." });
+    if (o.detail.status === "paid") return fail(400, { detail: "Only unpaid orders can be released. This order is paid." });
+    return ok({ order_code: o.list.order_code, status: "cancelled" });
   }
   if ((m = path.match(/^attendee\/orders\/([^/]+)\/(refund\/preview|refund\/status|cancel)?\/?$/))) {
     const o = orders.find((x) => x.list.order_code === decodeURIComponent(m![1]));
@@ -511,8 +521,19 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
       });
     }
     if (action === "refund/status") {
-      if (o.detail.status === "paid") return fail(404, { detail: "No refund for this order." });
-      return ok({ status: "completed", total_refund_amount: o.list.refund_amount });
+      if (o.detail.status === "paid") return fail(404, { detail: "No refund found for this order" });
+      return ok({
+        refund_request_id: `mock-refund-${o.list.order_code}`,
+        status: "completed",
+        refund_method: "razorpay",
+        refund_reference: `rfnd_MOCK${o.list.order_code.replace(/\W/g, "")}`,
+        refund_type: "user_cancellation",
+        breakdown: { ticket_amount: o.ticketAmount.toFixed(2), total_refund_amount: o.list.refund_amount },
+        total_refund_amount: o.list.refund_amount,
+        created_at: o.list.refund_initiated_at,
+        completed_at: o.list.refund_initiated_at,
+        message: "Refund processed",
+      });
     }
     if (method !== "POST") return fail(405, { detail: "Method not allowed." });
     if (!o.detail.can_cancel) return fail(400, { detail: "This order can no longer be cancelled." });

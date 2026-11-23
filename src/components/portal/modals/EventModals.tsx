@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { AlertCircle, ArrowLeftRight, Check, X } from "lucide-react";
-import { BACKEND_PENDING, BackendNotice } from "@/components/portal/ui/DataState";
+import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
 import { Field, Modal, ModalButton, TextArea } from "@/components/portal/ui/Modal";
 import { REJECT_STATUS, statusMeta } from "@/lib/portal/eventsAdapters";
 import { reportBulk, useChangeEventStatus, type Named } from "@/lib/portal/eventsQueries";
@@ -96,7 +96,9 @@ export function ApprovePublishModal({ subtitle, pending, onConfirm, onClose }: {
   );
 }
 
-export function RejectSubmissionModal({ subtitle, pending, onConfirm, onClose }: { subtitle: string; pending: boolean; onConfirm: () => void; onClose: () => void }) {
+export function RejectSubmissionModal({ subtitle, pending, onConfirm, onClose }: { subtitle: string; pending: boolean; onConfirm: (reason: string) => void; onClose: () => void }) {
+  const [reason, setReason] = useState("");
+  const ready = reason.trim().length >= 5;
   return (
     <Modal
       title="Reject submission"
@@ -108,7 +110,7 @@ export function RejectSubmissionModal({ subtitle, pending, onConfirm, onClose }:
       footer={
         <>
           <ModalButton onClick={onClose}>Cancel</ModalButton>
-          <ModalButton variant="danger" onClick={onConfirm} disabled={pending}>
+          <ModalButton variant="danger" onClick={() => onConfirm(reason.trim())} disabled={pending || !ready}>
             {pending ? "Rejecting..." : "Reject Submission"}
           </ModalButton>
         </>
@@ -117,7 +119,9 @@ export function RejectSubmissionModal({ subtitle, pending, onConfirm, onClose }:
       <p className="text-[13px] leading-5 text-zinc-800">
         The event moves to <b className="font-semibold">{statusMeta(REJECT_STATUS).label}</b> and stays off the marketplace.
       </p>
-      <BackendNotice>Rejection reasons aren&apos;t available yet, so the organizer won&apos;t get an explanation from here. Contact them directly.</BackendNotice>
+      <Field label="Reason for the organizer">
+        <TextArea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Reason will be shared with the organizer..." />
+      </Field>
     </Modal>
   );
 }

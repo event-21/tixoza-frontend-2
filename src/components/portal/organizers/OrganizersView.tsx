@@ -29,7 +29,7 @@ import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { downloadCsv } from "@/lib/csv";
 import { ADMIN_ORGANIZERS } from "@/lib/organizer";
 import { displayId, initialsOf, joinYears, organizerName, pageWindow, percentOf, PERSON_SORTERS, toneIndex, verificationOf, type Person, type SortKey } from "@/lib/portal/peopleAdapters";
-import { useAdminUserDetails, useAdminUsers } from "@/lib/portal/peopleQueries";
+import { useAdminUsers, useAdminUserStats } from "@/lib/portal/peopleQueries";
 
 const GREY = "text-[#6C6C6C]";
 const CARD = "rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
@@ -46,6 +46,7 @@ const ORGANIZERS = { role: "organizer" };
 const DEFAULTS = {
   search: "",
   account: "all" as Filter<Person["status"]>,
+  verification: "all" as Filter<NonNullable<ReturnType<typeof verificationOf>>>,
   year: "all",
   sort: "recent" as SortKey,
 };
@@ -55,6 +56,7 @@ const AVATAR = ["bg-[#FFE4E6] text-[#BE123C]", "bg-slate-100 text-slate-500", "b
 const VERIFICATION: Record<NonNullable<ReturnType<typeof verificationOf>>, { label: string; icon: React.ElementType; cls: string }> = {
   pending: { label: "Pending Review", icon: Clock, cls: "border-amber-200 bg-amber-50 text-amber-700" },
   verified: { label: "Verified", icon: CircleCheck, cls: "border-emerald-200 bg-emerald-50 text-emerald-700" },
+  rejected: { label: "Rejected", icon: Ban, cls: "border-rose-200 bg-[#FFE4E6] text-rose-700" },
 };
 
 const ACCOUNT: Record<Person["status"], { label: string; icon: React.ElementType; cls: string }> = {
@@ -196,6 +198,7 @@ export function OrganizersView() {
       .filter(
         (o) =>
           (filters.account === "all" || o.status === filters.account) &&
+          (filters.verification === "all" || verificationOf(o) === filters.verification) &&
           (filters.year === "all" || String(o.registeredYear) === filters.year) &&
           (!q || [o.name, o.email, o.id, orgId(o)].some((v) => v.toLowerCase().includes(q))),
       )
@@ -207,13 +210,13 @@ export function OrganizersView() {
   const current = Math.min(page, pages);
   const firstRow = (current - 1) * rowsPerPage;
   const pageRows = rows.slice(firstRow, firstRow + rowsPerPage);
-  // List rows carry no organizer profile, so only the page on screen is enriched from the detail route.
-  const details = useAdminUserDetails(pageRows.map((o) => o.id));
-  const visible = pageRows.map((o) => details.get(o.id) ?? o);
+  // List rows carry the organizer profile (verified, published), so no per-row detail call is needed.
+  const visible = pageRows;
   const allSelected = visible.length > 0 && visible.every((o) => selected.has(o.id));
   const loaded = query.isSuccess;
   const suspended = organizers.filter((o) => o.status === "suspended").length;
   const active = organizers.length - suspended;
+  const stats = useAdminUserStats();
 
   const toggle = (id: string) =>
     setSelected((s) => {
@@ -286,8 +289,8 @@ export function OrganizersView() {
           <b className="font-semibold text-black">{percentOf(active, organizers.length)}</b>
           <span aria-hidden>•</span> Accounts not suspended
         </Kpi>
-        <Kpi label="Pending Verification" value={null} icon={ClipboardClock} iconCls="bg-amber-50 text-[#B45309]">
-          {BACKEND_PENDING}
+        <Kpi label="Pending Verification" value={stats.data?.pending_verification ?? null} icon={ClipboardClock} iconCls="bg-amber-50 text-[#B45309]">
+          Awaiting KYC review
         </Kpi>
         <Kpi label="Suspended Organizers" value={loaded ? suspended : null} icon={Gavel} iconCls="bg-[#FFF1F2] text-[#BE123C]">
           <span className="flex items-center gap-0.5 font-semibold text-[#BE123C]">
@@ -312,11 +315,15 @@ export function OrganizersView() {
           </label>
           <FilterSelect
             label="Verification"
-            value="all"
-            onChange={() => undefined}
-            disabled
+            value={filters.verification}
+            onChange={(v) => set("verification", v)}
             className="min-w-[150px] flex-1 xl:w-[132px] xl:min-w-0 xl:flex-none"
-            options={[{ value: "all", label: "Verification: All" }]}
+            options={[
+              { value: "all", label: "Verification: All" },
+              { value: "pending", label: "Verification: Pending" },
+              { value: "verified", label: "Verification: Verified" },
+              { value: "rejected", label: "Verification: Rejected" },
+            ]}
           />
           <FilterSelect
             label="Account status"
@@ -398,7 +405,7 @@ export function OrganizersView() {
                   <div className="text-xs font-semibold leading-[18px] text-black xl:max-w-[108px]" title={BACKEND_PENDING}>
                     {o.organizer?.events == null ? "—" : `${fmt(o.organizer.events)} ${o.organizer.events === 1 ? "event" : "events"}`}
                   </div>
-                  <div className="text-xs font-semibold leading-[18px] text-black" title={BACKEND_PENDING}>
+                  <div className="text-xs font-semibold leading-[18px] text-black">
                     {o.bookings === null ? "—" : `${fmt(o.bookings)} ${o.bookings === 1 ? "booking" : "bookings"}`}
                   </div>
                   <div>{verification ? <Pill {...VERIFICATION[verification]} /> : <span className={`text-xs ${GREY}`}>—</span>}</div>

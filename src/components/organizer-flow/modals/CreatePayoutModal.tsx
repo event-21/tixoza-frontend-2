@@ -1,7 +1,7 @@
 "use client";
 
-// Modal 22, Create Payout Request. The ₹500 minimum is the design's: the API only states its real minimum when it refuses
-// a request (400 with `min_required`), so that refusal is shown as-is and wins over the client check.
+// Modal 22, Create Payout Request. The minimum comes from the balance (`min_payout`, ₹500 until it loads); a 400 refusal
+// (`min_required`) is shown as-is and wins over the client check.
 import React, { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ import { ConfirmDialog, Modal } from "../ui/modal";
 import { Field, PrefixInput } from "../ui/form";
 import { formatINR } from "../ui/format";
 
-export function CreatePayoutModal({ balance, method, onClose }: { balance: number | null; method: PayoutMethod | null; onClose: () => void }) {
+export function CreatePayoutModal({ balance, minPayout = MIN_PAYOUT, method, onClose }: { balance: number | null; minPayout?: number; method: PayoutMethod | null; onClose: () => void }) {
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function CreatePayoutModal({ balance, method, onClose }: { balance: numbe
     }
     const value = parsed.data.amount;
     const problem =
-      value < MIN_PAYOUT ? `The minimum payout is ${formatINR(MIN_PAYOUT, { whole: true })}` : balance !== null && value > balance ? `You can withdraw up to ${formatINR(balance)}` : null;
+      value < minPayout ? `The minimum payout is ${formatINR(minPayout, { whole: true })}` : balance !== null && value > balance ? `You can withdraw up to ${formatINR(balance)}` : null;
     setError(problem);
     return problem ? null : value;
   };
@@ -90,7 +90,7 @@ export function CreatePayoutModal({ balance, method, onClose }: { balance: numbe
             <span className="text-[22px] font-bold leading-7">{formatINR(balance)}</span>
           </div>
 
-          <Field label="Withdrawal Amount" required htmlFor="payout-amount" error={error ?? undefined} hint={`Minimum ${formatINR(MIN_PAYOUT, { whole: true })} · Max ${formatINR(balance)}`}>
+          <Field label="Withdrawal Amount" required htmlFor="payout-amount" error={error ?? undefined} hint={`Minimum ${formatINR(minPayout, { whole: true })} · Max ${formatINR(balance)}`}>
             <PrefixInput
               id="payout-amount"
               prefix="₹"

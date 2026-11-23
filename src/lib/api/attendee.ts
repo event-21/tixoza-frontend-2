@@ -96,7 +96,8 @@ export const unsaveEvent = (eventId: string) =>
 /* Orders                                                               */
 /* ------------------------------------------------------------------ */
 
-export type OrderTab = "upcoming" | "past" | "cancelled";
+/** "pending" lists reserved, unpaid orders. */
+export type OrderTab = "upcoming" | "past" | "cancelled" | "pending";
 
 export interface ApiOrderItem {
   ticket_type: string;
@@ -218,6 +219,7 @@ export const getTicket = (uuid: string) =>
 
 /** Per docs */
 export interface ApiRefundPreview {
+  order_code?: string;
   hours_until_event: number;
   refund_percentage: number;
   breakdown: { total_refund_amount: string | number } & Record<string, string | number>;
@@ -254,16 +256,18 @@ export interface ApiBooking {
 export const createBooking = (input: BookingInput) =>
   apiFetch<ApiBooking>("attendee/book/", { method: "POST", auth: "required", body: checked(bookingSchema, input) });
 
-/** First call (201) returns `provider_id`, a repeat (200) `provider_key`; a free order is paid at once. */
+/** `provider_key` is the gateway's public key, `payment_id` its order id. A free or already-paid order answers status "paid". */
 export interface ApiPaymentIntent {
   order_code: string;
   status: string;
-  amount: string | number;
+  /** Rupees, e.g. "1630.00". Absent when the order is already paid. */
+  amount?: string | number;
   payment_id?: string;
   payment_provider?: string;
   client_secret?: string;
-  provider_id?: string;
   provider_key?: string;
+  /** Older name of `provider_key`, still read in case a backend sends it. */
+  provider_id?: string;
   currency?: string;
   redirect_url?: string;
 }
@@ -276,6 +280,10 @@ export const createPayment = (code: string, idempotencyKey: string, returnUrl?: 
     headers: { "Idempotency-Key": idempotencyKey },
     body: returnUrl ? { return_url: returnUrl } : {},
   });
+
+/** Gives back the seats of a reserved, unpaid order. 400 once the order is paid, so a late payment is never undone. */
+export const releaseOrder = (code: string) =>
+  apiFetch<{ order_code: string; status: string }>(`attendee/orders/${seg(code)}/release/`, { method: "POST", auth: "required" });
 
 /* ------------------------------------------------------------------ */
 /* Cancellation                                                         */
@@ -298,9 +306,15 @@ export interface ApiRefundStatus {
   refund_request_id: string;
   status: "pending" | "approved" | "processing" | "completed" | "failed" | "rejected";
   refund_type: "user_cancellation" | "organizer_specific" | "organizer_bulk" | "admin";
-  breakdown: Record<string, string | number>;
+  /** e.g. "razorpay" */
+  refund_method?: string | null;
+  /** The gateway's refund id, e.g. "rfnd_…" */
+  refund_reference?: string | null;
+  /** ticket_amount, *_refunded fees, promo_discount_adjustment and total_refund_amount */
+  breakdown: { total_refund_amount?: string | number } & Record<string, string | number>;
   created_at: string;
   completed_at: string | null;
+  message?: string;
 }
 
 /** 404 when the order has no refund. */

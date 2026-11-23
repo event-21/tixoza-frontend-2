@@ -139,6 +139,9 @@ export interface OrganizerInfo {
   published: boolean | null;
   events: number | null;
   payout: PayoutView | null;
+  /** "rejected", "documents_requested", … when the API says; "" otherwise. */
+  kycStatus: string;
+  kycRejectionReason: string;
 }
 
 export interface Person {
@@ -178,6 +181,8 @@ function toOrganizer(profile: Row | null): OrganizerInfo | null {
     published: pickBool(profile, "is_published"),
     events: pickNum(profile, "events_count", "total_events", "events_hosted"),
     payout: toPayout(profile.payout_account),
+    kycStatus: pickStr(profile, "kyc_status").toLowerCase(),
+    kycRejectionReason: pickStr(profile, "kyc_rejection_reason", "rejection_reason"),
   };
 }
 
@@ -220,8 +225,12 @@ export function toPerson(row: Row): Person {
 export const toPeople = (rows: Row[]) => rows.filter(isRow).map(toPerson);
 
 export const organizerName = (p: Person) => p.organizer?.organizationName || p.name;
-/** `null` until the detail route has supplied a profile: list rows don't say. */
-export const verificationOf = (p: Person) => (p.organizer ? (p.organizer.verified ? ("verified" as const) : ("pending" as const)) : null);
+/** `null` when the row has no organizer profile. A rejected KYC stays "rejected" until the organizer uploads again. */
+export const verificationOf = (p: Person) => {
+  if (!p.organizer) return null;
+  if (p.organizer.verified) return "verified" as const;
+  return p.organizer.kycStatus === "rejected" ? ("rejected" as const) : ("pending" as const);
+};
 
 /** Newest-first years present in the list, for the "Registered" filter. */
 export const joinYears = (people: Person[]) => [...new Set(people.flatMap((p) => (p.registeredYear === null ? [] : [p.registeredYear])))].sort((a, b) => b - a);

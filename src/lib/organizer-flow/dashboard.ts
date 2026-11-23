@@ -29,8 +29,18 @@ import { ORG_KEYS } from "./keys";
 
 /** KYC needs this many verification documents (PAN and Aadhaar). */
 export const REQUIRED_DOCS = 2;
-/** The design's minimum payout. The API doesn't expose the real one until it refuses a request (see gaps). */
+/** The design's minimum payout, used until the balance (`min_payout`) loads. */
 export const MIN_PAYOUT = 500;
+
+/** The platform's minimum payout from the balance body, or the design's default. */
+export const minPayoutOf = (balance: unknown) => pickNumber(balance, "min_payout") ?? MIN_PAYOUT;
+
+/** "HDFC ••••7890", or "UPI" / "Bank account" when the row has no destination. */
+export function withdrawalMethodLabel(w: Pick<Withdrawal, "method" | "destination">) {
+  if (w.destination) return w.destination;
+  if (!w.method) return null;
+  return /upi|vpa/i.test(w.method) ? "UPI" : "Bank account";
+}
 
 /* ------------------------------------------------------------------ */
 /* Queries                                                              */
@@ -175,11 +185,11 @@ export function dashboardStats(kpis: unknown, events: OrganizerEvent[] | undefin
 }
 
 export interface PerformanceMetrics {
-  /** Revenue ÷ events that went on sale (published, live or ended). */
+  /** `avg_event_revenue`; failing that, revenue ÷ events that went on sale (published, live or ended). */
   avgRevenue: number | null;
-  /** Tickets sold ÷ total capacity of those events, in %. Check-ins aren't aggregated by the API. */
+  /** `avg_attendance_rate` in %; failing that, tickets sold ÷ total capacity of those events. */
   attendanceRate: number | null;
-  /** No organizer-level rating in the API. */
+  /** `avg_event_rating` across the organizer's reviewed events. */
   avgRating: number | null;
 }
 
@@ -188,9 +198,9 @@ export function performanceMetrics(kpis: unknown, events: OrganizerEvent[] | und
   const onSale = (events ?? []).filter((e) => e.status === "published");
   const capacity = onSale.reduce((sum, e) => sum + (typeof e.capacity === "number" && e.capacity > 0 ? e.capacity : 0), 0);
   return {
-    avgRevenue: k.revenue !== null && onSale.length ? k.revenue / onSale.length : null,
-    attendanceRate: k.tickets !== null && capacity ? (k.tickets / capacity) * 100 : null,
-    avgRating: null,
+    avgRevenue: pickNumber(kpis, "avg_event_revenue") ?? (k.revenue !== null && onSale.length ? k.revenue / onSale.length : null),
+    attendanceRate: pickNumber(kpis, "avg_attendance_rate") ?? (k.tickets !== null && capacity ? (k.tickets / capacity) * 100 : null),
+    avgRating: pickNumber(kpis, "avg_event_rating", "average_rating"),
   };
 }
 
