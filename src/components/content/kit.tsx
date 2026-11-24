@@ -1,0 +1,98 @@
+// Building blocks for the footer's content pages (About, Careers, Blog, Press, legal, categories).
+// Same look as the For Organizers landing: blush hero band, crimson accents, rounded white cards.
+import React from "react";
+import Link from "next/link";
+import { Sparkle, type LucideIcon } from "lucide-react";
+
+export const CONTAINER = "w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px]";
+export const SECTION_TITLE = "text-[26px] font-bold leading-8 tracking-[-0.01em] text-[#171513] sm:text-[34px] sm:leading-[44px]";
+export const SECTION_SUB = "mt-2.5 text-[15px] leading-6 text-[#6C6C6C]";
+export const PRIMARY_BUTTON =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition hover:opacity-95";
+export const OUTLINE_BUTTON =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-brand-accent bg-white px-7 text-[15px] font-semibold text-brand-accent transition hover:bg-[#FFF5F7]";
+
+export function PageShell({ children }: { children: React.ReactNode }) {
+  return <div className="w-full bg-[#FEFCFB] font-['Roboto',sans-serif]">{children}</div>;
+}
+
+/** Blush gradient band with an eyebrow pill, the page title and an intro line. */
+export function PageHero({
+  eyebrow,
+  title,
+  accent,
+  intro,
+  actions,
+  align = "center",
+}: {
+  eyebrow: string;
+  title: string;
+  /** Part of the title shown in crimson, placed before `title` */
+  accent?: string;
+  intro: React.ReactNode;
+  actions?: React.ReactNode;
+  align?: "center" | "left";
+}) {
+  const centered = align === "center";
+  return (
+    <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-10 pt-10 sm:pb-[60px] sm:pt-[64px]">
+      <div className={`${CONTAINER} flex flex-col ${centered ? "items-center text-center" : "items-start"}`}>
+        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
+          <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
+          {eyebrow}
+        </span>
+        <h1 className="mt-5 max-w-[860px] text-[32px] font-bold leading-[40px] tracking-[-0.02em] text-[#171513] sm:text-[46px] sm:leading-[56px]">
+          {accent && <span className="text-brand-accent">{accent} </span>}
+          {title}
+        </h1>
+        <p className={`mt-4 max-w-[680px] text-[15px] leading-[26px] text-[#6C6C6C] sm:text-[17px] sm:leading-[28px]`}>{intro}</p>
+        {actions && <div className={`mt-7 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>{actions}</div>}
+      </div>
+    </section>
+  );
+}
+
+export function SectionHeading({ title, sub, align = "center" }: { title: string; sub?: string; align?: "center" | "left" }) {
+  return (
+    <div className={align === "center" ? "text-center" : undefined}>
+      <h2 className={SECTION_TITLE}>{title}</h2>
+      {sub && <p className={SECTION_SUB}>{sub}</p>}
+    </div>
+  );
+}
+
+export function IconCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
+  return (
+    <div className="rounded-[20px] border border-[#F4ECEE] bg-white p-6 sm:p-7">
+      <span className="grid size-12 place-items-center rounded-xl bg-[#FFE7EA]">
+        <Icon className="size-[22px] text-brand-accent" aria-hidden="true" />
+      </span>
+      <h3 className="mt-5 text-[19px] font-semibold leading-7 text-[#171513]">{title}</h3>
+      <p className="mt-2.5 text-[14.5px] leading-6 text-[#6C6C6C]">{text}</p>
+    </div>
+  );
+}
+
+/** Wine-coloured closing band with one or two buttons. */
+export function CtaBand({ title, text, primary, secondary }: { title: string; text: string; primary: { href: string; label: string }; secondary?: { href: string; label: string } }) {
+  return (
+    <section className={`${CONTAINER} pb-14 sm:pb-[72px]`}>
+      <div className="flex flex-col items-start gap-6 rounded-[24px] bg-[linear-gradient(110deg,#431824_0%,#8C173A_100%)] p-7 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:px-14">
+        <div className="max-w-[640px]">
+          <h2 className="text-[24px] font-bold leading-8 sm:text-[30px] sm:leading-[38px]">{title}</h2>
+          <p className="mt-2 text-[15px] leading-6 text-white/85">{text}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link href={primary.href} className="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-brand-deep transition hover:bg-[#FFF0F3]">
+            {primary.label}
+          </Link>
+          {secondary && (
+            <Link href={secondary.href} className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-7 text-[15px] font-semibold text-white transition hover:bg-white/10">
+              {secondary.label}
+            </Link>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

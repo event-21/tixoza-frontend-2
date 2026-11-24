@@ -44,11 +44,19 @@ function useEventPages(section: string, params: EventListParams | null) {
 }
 
 /** `search` is the q in the URL; the header's search box sets it. */
-export function EventsListing({ search = "" }: { search?: string }) {
+export function EventsListing({
+  search = "",
+  category,
+}: {
+  search?: string;
+  /** Category pages (/movies, /sports, …): names to start filtered on, first one preferred. Matched to the API's own spelling once events/meta loads. */
+  category?: string[];
+}) {
   const router = useRouter();
   const [selectedCity, setSelectedCity] = useSelectedCity();
-  const [filters, setFilters] = useState<EventFilters>(DEFAULT_FILTERS);
-  const [draft, setDraft] = useState<EventFilters>(DEFAULT_FILTERS);
+  const initialFilters = category?.length ? { ...DEFAULT_FILTERS, category: category[0] } : DEFAULT_FILTERS;
+  const [filters, setFilters] = useState<EventFilters>(initialFilters);
+  const [draft, setDraft] = useState<EventFilters>(initialFilters);
   const [sort, setSort] = useState<SortKey>("recommended");
   const [sheetOpen, setSheetOpen] = useState(false);
   // The city lives in the shared selection, so the navbar and this list can't disagree.
@@ -79,6 +87,18 @@ export function EventsListing({ search = "" }: { search?: string }) {
       priceCap: price_max > 0 ? Math.ceil(price_max / PRICE_STEP) * PRICE_STEP : DEFAULT_PRICE_CAP,
     };
   }, [meta.data]);
+
+  // Categories are free text: switch the page's starting category to the spelling the API uses ("Sport", "Theatre"…).
+  const [categoryMatched, setCategoryMatched] = useState(false);
+  if (category?.length && !categoryMatched && meta.data) {
+    setCategoryMatched(true);
+    const names = category.map((c) => c.toLowerCase());
+    const match = meta.data.categories.find((c) => names.includes(c.toLowerCase()));
+    if (match && filters.category === category[0] && match !== category[0]) {
+      setFilters((f) => ({ ...f, category: match }));
+      setDraft((d) => ({ ...d, category: match }));
+    }
+  }
 
   const activeCount = countActiveFilters(applied);
 
