@@ -80,7 +80,7 @@ export function DocumentsCard({ org }: { org: OrganizerProfile }) {
         </Button>
         <label className="flex items-center gap-2 text-[13px] font-semibold text-ink">
           <span className="whitespace-nowrap">Document type</span>
-          <Select value={docType} onChange={(e) => setDocType(e.target.value)} options={DOC_TYPES.map((t) => ({ value: t, label: t }))} disabled={upload.isPending} className="w-[170px] [&_select]:h-10 [&_select]:font-normal" />
+          <Select value={docType} onChange={(e) => setDocType(e.target.value)} options={DOC_TYPES.map((t) => ({ value: t, label: t }))} disabled={upload.isPending} className="w-[170px]" triggerClassName="h-10 font-normal" />
         </label>
       </div>
 

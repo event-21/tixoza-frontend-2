@@ -2,7 +2,8 @@
 
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 
 export type ModalTone = "rose" | "red" | "green" | "amber";
 
@@ -135,19 +136,33 @@ export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return <textarea rows={3} {...props} className={`resize-none px-3 py-2.5 ${CONTROL} ${props.className ?? ""}`} />;
 }
 
-export function SelectInput({ options, placeholder, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { options: string[]; placeholder?: string }) {
+export function SelectInput({
+  options,
+  placeholder,
+  value,
+  onChange,
+  disabled,
+  id,
+  className,
+}: {
+  options: string[];
+  placeholder?: string;
+  value?: string;
+  onChange?: (e: { target: { value: string } }) => void;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+}) {
   return (
-    <span className="relative block">
-      <select {...props} className={`h-10 appearance-none pl-3 pr-8 ${CONTROL} ${props.className ?? ""}`}>
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-3 size-4 text-zinc-500" />
-    </span>
+    <Dropdown
+      id={id}
+      value={value ?? ""}
+      onValueChange={(v) => onChange?.({ target: { value: v } })}
+      options={options.map((o) => ({ value: o, label: o }))}
+      placeholder={placeholder}
+      disabled={disabled}
+      className={`h-10 px-3 data-[popup-open]:border-brand-accent ${CONTROL} ${className ?? ""}`}
+    />
   );
 }
 

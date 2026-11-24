@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   CalendarDays,
-  ChevronDown,
   CircleCheck,
   Download,
   Lock,
@@ -17,6 +16,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
 import { DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
@@ -93,22 +93,14 @@ function FilterSelect<T extends string>({
   className?: string;
 }) {
   return (
-    <span className={`relative flex items-center ${FILTER} ${className}`}>
-      {Icon && <Icon className="pointer-events-none absolute left-3.5 size-4 text-brand-accent" />}
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className={`size-full appearance-none rounded-lg bg-transparent pr-6 font-medium text-[#131B2E] outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${Icon ? "pl-[35px]" : "pl-3.5"}`}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-    </span>
+    <Dropdown
+      aria-label={label}
+      value={value}
+      onValueChange={(v) => onChange(v as T)}
+      options={options}
+      icon={Icon}
+      className={`pl-3.5 pr-2 font-medium text-[#131B2E] ${FILTER} ${className}`}
+    />
   );
 }
 
@@ -398,20 +390,17 @@ export function UsersView() {
             </span>
             <label className="flex items-center gap-1.5 text-[11px] font-medium">
               Rows:
-              <span className="relative flex h-6 w-28 items-center rounded-md bg-white">
-                <select
-                  value={rowsPerPage}
-                  onChange={(e) => {
-                    setRowsPerPage(Number(e.target.value));
-                    setPage(1);
-                  }}
-                  className={`size-full appearance-none rounded-md bg-transparent pl-3 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${NAVY}`}
-                >
-                  <option value={10}>10 per page</option>
-                  <option value={25}>25 per page</option>
-                  <option value={50}>50 per page</option>
-                </select>
-              </span>
+              <Dropdown
+                aria-label="Rows per page"
+                value={String(rowsPerPage)}
+                onValueChange={(v) => {
+                  setRowsPerPage(Number(v));
+                  setPage(1);
+                }}
+                options={[10, 25, 50].map((n) => ({ value: String(n), label: `${n} per page` }))}
+                className={`h-6 w-28 rounded-md bg-white pl-3 pr-1.5 text-xs font-semibold ${NAVY}`}
+                popupClassName="min-w-[130px]"
+              />
             </label>
           </div>
           <nav aria-label="Pagination" className="flex flex-wrap items-center gap-[5px]">

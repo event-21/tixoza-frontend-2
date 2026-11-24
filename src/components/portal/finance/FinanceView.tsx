@@ -3,7 +3,8 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, HandCoins, Percent, RefreshCcw, RotateCcw, Search, Upload, Wallet } from "lucide-react";
+import { Banknote, CalendarDays, ChevronRight, Copy, Download, HandCoins, Percent, RefreshCcw, RotateCcw, Search, Upload, Wallet } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ADMIN_FINANCE, ADMIN_PAYOUTS, ADMIN_PLATFORM_RULES, ADMIN_REFUNDS } from "@/lib/organizer";
@@ -27,16 +28,7 @@ const DEFAULTS = { search: "", type: "all", account: "all", from: "", to: "" };
 
 function FilterSelect({ label, value, onChange, options, className }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; className: string }) {
   return (
-    <span className={`relative flex items-center ${FILTER} ${className}`}>
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`size-full appearance-none rounded-lg bg-transparent pl-3 pr-6 font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${NAVY}`}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-    </span>
+    <Dropdown aria-label={label} value={value} onValueChange={onChange} options={options} className={`pl-3 pr-2 font-medium ${FILTER} ${NAVY} ${className}`} />
   );
 }
 

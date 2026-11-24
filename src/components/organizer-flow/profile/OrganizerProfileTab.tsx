@@ -182,7 +182,7 @@ function OrganizerInfo({ org }: { org: OrganizerProfile }) {
               invalid={!!errors.country}
               options={countryOptions}
               placeholder={shown.country ? undefined : "Select country"}
-              className="[&_select:disabled]:bg-white [&_select:disabled]:text-ink"
+              triggerClassName="disabled:bg-white disabled:text-ink disabled:opacity-100 disabled:cursor-default"
             />
           </Field>
           <Field label="Address" htmlFor="org-address" error={errors.address}>

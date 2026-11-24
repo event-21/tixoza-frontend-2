@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Store,
 } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
@@ -116,21 +117,16 @@ function FilterSelect<T extends string>({
   disabled?: boolean;
 }) {
   return (
-    <span className={`relative flex items-center ${CONTROL} ${className} ${disabled ? "opacity-50" : ""}`} title={disabled ? BACKEND_PENDING : undefined}>
-      <select
+    <span className={`flex ${className}`} title={disabled ? BACKEND_PENDING : undefined}>
+      <Dropdown
         aria-label={label}
         value={value}
         disabled={disabled}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="size-full appearance-none rounded-md bg-transparent pl-3 pr-6 font-medium text-slate-700 outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer disabled:cursor-not-allowed"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <Icon className="pointer-events-none absolute right-2 size-3.5 text-slate-400" />
+        onValueChange={(v) => onChange(v as T)}
+        options={options}
+        icon={Icon === ChevronDown ? undefined : Icon}
+        className={`pl-3 pr-2 font-medium text-slate-700 data-[popup-open]:border-brand-accent ${CONTROL}`}
+      />
     </span>
   );
 }
@@ -438,18 +434,17 @@ export function OrganizersView() {
             </span>
             <label className="flex items-center gap-1.5">
               Rows per page:
-              <select
-                value={rowsPerPage}
-                onChange={(e) => {
-                  setRowsPerPage(Number(e.target.value));
+              <Dropdown
+                aria-label="Rows per page"
+                value={String(rowsPerPage)}
+                onValueChange={(v) => {
+                  setRowsPerPage(Number(v));
                   setPage(1);
                 }}
-                className="h-[25px] w-[51px] appearance-none rounded border border-slate-200 bg-slate-50 pl-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-              </select>
+                options={[10, 25, 50].map((n) => ({ value: String(n), label: String(n) }))}
+                className="h-[26px] w-[64px] gap-1 rounded border border-slate-200 bg-slate-50 pl-2 pr-1.5 text-xs"
+                popupClassName="min-w-[80px]"
+              />
             </label>
           </div>
           <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1">

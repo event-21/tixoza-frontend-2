@@ -15,7 +15,6 @@ import {
   BadgeCheck,
   CalendarCheck,
   CalendarX2,
-  ChevronDown,
   ChevronRight,
   Download,
   FilePenLine,
@@ -24,6 +23,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { downloadCsv } from "@/lib/csv";
 import { ADMIN_EVENT_REVIEW } from "@/lib/organizer";
 import { count, EVENT_STATUSES, PENDING_STATUS, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
@@ -75,21 +75,13 @@ function FilterSelect({
   className?: string;
 }) {
   return (
-    <span className={`relative flex h-[34px] items-center rounded-lg border border-[#E4E4E7] bg-white text-xs ${className}`}>
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`size-full appearance-none rounded-lg bg-transparent pl-3 pr-6 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${NAVY}`}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-    </span>
+    <Dropdown
+      aria-label={label}
+      value={value}
+      onValueChange={onChange}
+      options={options}
+      className={`h-[34px] rounded-lg border border-[#E4E4E7] bg-white pl-3 pr-2 text-xs font-semibold data-[popup-open]:border-brand-accent ${NAVY} ${className}`}
+    />
   );
 }
 
@@ -529,18 +521,17 @@ export function EventsView() {
             </span>
             <label className="flex items-center gap-1.5">
               Rows:
-              <select
-                value={rowsPerPage}
-                onChange={(e) => {
+              <Dropdown
+                aria-label="Rows per page"
+                value={String(rowsPerPage)}
+                onValueChange={(v) => {
                   setPage(1);
-                  setRowsPerPage(Number(e.target.value));
+                  setRowsPerPage(Number(v));
                 }}
-                className={`h-[22px] w-[89px] appearance-none rounded border border-[#E4E4E7] bg-white pl-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${NAVY}`}
-              >
-                <option value={10}>10 per page</option>
-                <option value={25}>25 per page</option>
-                <option value={50}>50 per page</option>
-              </select>
+                options={[10, 25, 50].map((n) => ({ value: String(n), label: `${n} per page` }))}
+                className={`h-[26px] w-[110px] gap-1 rounded border border-[#E4E4E7] bg-white pl-2 pr-1.5 text-xs ${NAVY}`}
+                popupClassName="min-w-[130px]"
+              />
             </label>
           </div>
           <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">

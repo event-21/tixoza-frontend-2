@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useDeferredValue, useMemo, useState } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Pager } from "@/components/portal/finance/Pager";
 import { Badge } from "@/components/portal/ui/DetailKit";
 import { DataState } from "@/components/portal/ui/DataState";
@@ -43,25 +44,18 @@ export function AdminTicketsPanel() {
               className="min-w-0 flex-1 bg-transparent text-[13px] text-[#131B2E] outline-none placeholder:text-[#6C6C6C]"
             />
           </label>
-          <span className="relative flex h-[30px] w-[130px] items-center rounded-lg bg-[#FFF1F2] text-sm">
-            <select
-              aria-label="Ticket status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-              className="size-full appearance-none rounded-lg bg-transparent pl-3 pr-6 font-medium text-[#131B2E] outline-none cursor-pointer"
-            >
-              <option value="">All Statuses</option>
-              {Object.entries(STATUS).map(([value, s]) => (
-                <option key={value} value={value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-          </span>
+          <Dropdown
+            aria-label="Ticket status"
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v);
+              setPage(1);
+            }}
+            placeholder="All Statuses"
+            options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))}
+            align="end"
+            className="w-[130px] h-[30px] rounded-lg bg-[#FFF1F2] pl-3 pr-2 text-sm font-medium text-[#131B2E]"
+          />
         </div>
       </div>
       <DataState query={query} empty={!rows.length} emptyLabel="No tickets found">

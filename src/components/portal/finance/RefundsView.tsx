@@ -4,7 +4,8 @@ import React, { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Badge, Crumbs, PAGE, Panel } from "@/components/portal/ui/DetailKit";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ModalButton, StatTile } from "@/components/portal/ui/Modal";
@@ -59,17 +60,15 @@ export function RefundsView() {
               <span className="sr-only">Search refunds</span>
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#6C6C6C]" />
             </label>
-            <span className="relative flex h-[30px] w-[160px] items-center rounded-lg bg-[#FFF1F2] text-sm">
-              <select aria-label="Refund type" value={type} onChange={(e) => setType(e.target.value)} className="size-full appearance-none rounded-lg bg-transparent pl-3 pr-6 font-medium outline-none cursor-pointer">
-                <option value="">All Types</option>
-                {Object.entries(REFUND_TYPE).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-            </span>
+            <Dropdown
+              aria-label="Refund type"
+              value={type}
+              onValueChange={setType}
+              placeholder="All Types"
+              options={Object.entries(REFUND_TYPE).map(([value, label]) => ({ value, label }))}
+              align="end"
+              className="w-[160px] h-[30px] rounded-lg bg-[#FFF1F2] pl-3 pr-2 text-sm font-medium text-[#131B2E]"
+            />
           </div>
         }
       >

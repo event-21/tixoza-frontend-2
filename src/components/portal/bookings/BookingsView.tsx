@@ -3,7 +3,8 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Banknote, CalendarDays, ChevronDown, ChevronRight, Copy, Download, RefreshCcw, RotateCcw, Search, Ticket, Upload } from "lucide-react";
+import { Banknote, CalendarDays, ChevronRight, Copy, Download, RefreshCcw, RotateCcw, Search, Ticket, Upload } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { Pager } from "@/components/portal/finance/Pager";
 import { DataState } from "@/components/portal/ui/DataState";
@@ -204,16 +205,14 @@ export function BookingsView() {
                       { key: "event", label: "Event", width: "w-[165px]", options: [{ value: "all", label: "All Events" }, ...events] },
                     ] as const
                   ).map((f) => (
-                    <span key={f.key} className={`relative flex items-center ${FILTER} ${f.width}`}>
-                      <select aria-label={f.label} value={filters[f.key]} onChange={(e) => set(f.key, e.target.value)} className={`size-full appearance-none rounded-lg bg-transparent pl-3 pr-6 font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${NAVY}`}>
-                        {f.options.map((o) => (
-                          <option key={o.value} value={o.value}>
-                            {o.label}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-                    </span>
+                    <Dropdown
+                      key={f.key}
+                      aria-label={f.label}
+                      value={filters[f.key]}
+                      onValueChange={(v) => set(f.key, v)}
+                      options={[...f.options]}
+                      className={`pl-3 pr-2 font-medium ${FILTER} ${f.width} ${NAVY}`}
+                    />
                   ))}
                 </div>
                 <p className={`mt-2.5 pl-2 text-[11px] font-medium leading-4 ${GREY}`} aria-live="polite">

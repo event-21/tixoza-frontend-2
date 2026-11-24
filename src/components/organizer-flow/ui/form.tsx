@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useId, useRef, useState } from "react";
-import { ChevronDown, Info, Search, Upload, X } from "lucide-react";
+import { Info, Search, Upload, X } from "lucide-react";
 import { cx } from "./kit";
+import { Dropdown } from "@/components/ui/Dropdown";
 
 /** Hairline input look shared by every control; `invalid` switches to the red error border. */
 export const controlClass = (invalid?: boolean, className?: string) =>
@@ -83,29 +84,54 @@ export function SearchInput({ className, ...props }: React.InputHTMLAttributes<H
   );
 }
 
+/** Brand dropdown (custom, not the OS one). `onChange` gets `{ target: { value } }` so it reads like a native select. */
 export function Select({
   options,
   invalid,
   placeholder,
   className,
+  triggerClassName,
   pill,
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[]; invalid?: boolean; placeholder?: string; pill?: boolean }) {
+  value,
+  onChange,
+  id,
+  name,
+  disabled,
+  align,
+  "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
+}: {
+  options: { value: string; label: string }[];
+  invalid?: boolean;
+  placeholder?: string;
+  className?: string;
+  triggerClassName?: string;
+  pill?: boolean;
+  value?: string;
+  onChange?: (e: { target: { value: string } }) => void;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  align?: "start" | "center" | "end";
+  "aria-label"?: string;
+  "aria-describedby"?: string;
+}) {
   return (
     <span className={cx("relative block", className)}>
-      <select
-        aria-invalid={invalid || undefined}
-        {...props}
-        className={controlClass(invalid, cx("appearance-none pl-3.5 pr-9", pill ? "h-10 rounded-full" : "h-11", !props.value && placeholder && "text-hint"))}
-      >
-        {placeholder !== undefined && <option value="">{placeholder}</option>}
-        {options.map((o) => (
-          <option key={o.value} value={o.value} className="text-ink">
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-body" aria-hidden="true" />
+      <Dropdown
+        id={id}
+        name={name}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        value={value ?? ""}
+        onValueChange={(v) => onChange?.({ target: { value: v } })}
+        options={options}
+        placeholder={placeholder}
+        disabled={disabled}
+        invalid={invalid}
+        align={align}
+        className={controlClass(invalid, cx("px-3.5 data-[popup-open]:border-brand-accent", pill ? "h-10 rounded-full" : "h-11", triggerClassName))}
+      />
     </span>
   );
 }

@@ -3,7 +3,8 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, RefreshCcw, Search } from "lucide-react";
+import { RefreshCcw, Search } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Badge, Crumbs, OUTLINE, PAGE, Panel } from "@/components/portal/ui/DetailKit";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ModalButton, StatTile } from "@/components/portal/ui/Modal";
@@ -66,17 +67,15 @@ function AdminPayouts() {
             <span className="sr-only">Search organizers</span>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Organizer name or email" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#6C6C6C]" />
           </label>
-          <span className="relative flex h-[30px] w-[130px] items-center rounded-lg bg-[#FFF1F2] text-sm">
-            <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="size-full appearance-none rounded-lg bg-transparent pl-3 pr-6 font-medium outline-none cursor-pointer">
-              <option value="">All Statuses</option>
-              {Object.entries(WITHDRAWAL_STATUS).map(([value, s]) => (
-                <option key={value} value={value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-          </span>
+          <Dropdown
+            aria-label="Status"
+            value={status}
+            onValueChange={setStatus}
+            placeholder="All Statuses"
+            options={Object.entries(WITHDRAWAL_STATUS).map(([value, s]) => ({ value, label: s.label }))}
+            align="end"
+            className="w-[130px] h-[30px] rounded-lg bg-[#FFF1F2] pl-3 pr-2 text-sm font-medium text-[#131B2E]"
+          />
         </div>
       }
     >

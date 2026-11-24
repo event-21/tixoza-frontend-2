@@ -8,7 +8,8 @@ import { ApprovePublishModal } from "@/components/portal/modals/EventModals";
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
-import { ChevronDown, ChevronRight, CircleCheck, CircleMinus, ClipboardClock, FilePenLine, FilterX, ImageOff, RefreshCcw, Search } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleMinus, ClipboardClock, FilePenLine, FilterX, ImageOff, RefreshCcw, Search } from "lucide-react";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
 import { CHANGES_STATUS, REJECT_STATUS, formatDate, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
 import { toastError, useAdminEventPatch, useEventRows, useEventsMeta, usePendingEvents } from "@/lib/portal/eventsQueries";
@@ -86,21 +87,7 @@ function FilterSelect({
   className?: string;
 }) {
   return (
-    <span className={`relative flex items-center ${CONTROL} ${className}`}>
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`size-full appearance-none rounded-md bg-transparent pl-3 pr-6 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${NAVY}`}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-[#6C6C6C]" />
-    </span>
+    <Dropdown aria-label={label} value={value} onValueChange={onChange} options={options} className={`pl-3 pr-2 text-sm ${CONTROL} ${NAVY} ${className}`} />
   );
 }
 

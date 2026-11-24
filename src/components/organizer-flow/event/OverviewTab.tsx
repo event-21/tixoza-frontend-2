@@ -61,7 +61,7 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
       <CardHeader
         title="Sales Analytics"
         subtitle="Daily sales for this event"
-        action={<Select aria-label="Date range" options={RANGES} value={range} onChange={(e) => setRange(e.target.value)} className="w-[140px] [&_select]:h-9 [&_select]:rounded-lg" />}
+        action={<Select aria-label="Date range" options={RANGES} value={range} onChange={(e) => setRange(e.target.value)} className="w-[140px]" triggerClassName="h-9 rounded-lg" />}
       />
       <div className="mt-4 grid grid-cols-3 gap-3">
         <MetricTile label="Gross Revenue" value={trend.isPending ? <Skeleton className="mt-1 h-5 w-12" /> : formatINR(view.gross, { whole: true })} />
