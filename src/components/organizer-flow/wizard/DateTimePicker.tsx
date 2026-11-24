@@ -35,10 +35,12 @@ export function DateTimePicker({
   date = "",
   time = "",
   minDate,
+  maxDate,
   invalid,
   placeholder,
   align = mode === "time" ? "end" : "start",
   onApply,
+  onClear,
 }: {
   id?: string;
   mode: Mode;
@@ -50,9 +52,13 @@ export function DateTimePicker({
   time?: string;
   /** yyyy-mm-dd; earlier days are disabled */
   minDate?: string;
+  /** yyyy-mm-dd; later days are disabled */
+  maxDate?: string;
   invalid?: boolean;
   placeholder?: string;
   onApply: (value: { date: string; time: string }) => void;
+  /** Optional fields: shows "Clear" in the panel to empty the value */
+  onClear?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -92,7 +98,16 @@ export function DateTimePicker({
           date={date}
           time={time}
           minDate={minDate}
+          maxDate={maxDate}
           align={align}
+          onClear={
+            onClear && (date || time)
+              ? () => {
+                  onClear();
+                  setOpen(false);
+                }
+              : undefined
+          }
           onCancel={() => setOpen(false)}
           onApply={(v) => {
             onApply(v);
@@ -109,7 +124,9 @@ function Panel({
   date,
   time,
   minDate,
+  maxDate,
   align,
+  onClear,
   onCancel,
   onApply,
 }: {
@@ -117,14 +134,18 @@ function Panel({
   date: string;
   time: string;
   minDate?: string;
+  maxDate?: string;
   align: "start" | "end";
+  onClear?: () => void;
   onCancel: () => void;
   onApply: (value: { date: string; time: string }) => void;
 }) {
   const withDate = mode !== "time";
   const withTime = mode !== "date";
   const min = minDate ? parseISO(minDate) : null;
-  const initialDay = date ? parseISO(date) : min && isBefore(new Date(), min) ? min : new Date();
+  const max = maxDate ? parseISO(maxDate) : null;
+  const today = new Date();
+  const initialDay = date ? parseISO(date) : min && isBefore(today, min) ? min : max && isBefore(max, today) ? max : today;
 
   const [day, setDay] = useState<Date | null>(date ? parseISO(date) : null);
   const [month, setMonth] = useState(() => startOfMonth(initialDay));
@@ -152,7 +173,7 @@ function Panel({
       )}
     >
       <div className="flex flex-col gap-5 sm:flex-row">
-        {withDate && <Calendar month={month} setMonth={setMonth} day={day} setDay={setDay} min={min} />}
+        {withDate && <Calendar month={month} setMonth={setMonth} day={day} setDay={setDay} min={min} max={max} />}
         {withTime && (
           <div className={cx("flex-1", withDate && "border-line-neutral max-sm:border-t max-sm:pt-4 sm:border-l sm:pl-5")}>
             <p className="text-[15px] font-semibold text-ink">Select time</p>
@@ -180,7 +201,12 @@ function Panel({
           <p className="text-[11px] text-body">Selected</p>
           <p className="text-[13px] font-semibold text-ink">{summary || "—"}</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          {onClear && (
+            <button type="button" onClick={onClear} className="h-10 px-1 text-sm font-medium text-brand-accent hover:underline">
+              Clear
+            </button>
+          )}
           <button type="button" onClick={onCancel} className="h-10 rounded-lg border border-line-neutral bg-white px-5 text-sm font-medium text-ink transition-colors hover:bg-zinc-50">
             Cancel
           </button>
@@ -204,17 +230,20 @@ function Calendar({
   day,
   setDay,
   min,
+  max,
 }: {
   month: Date;
   setMonth: React.Dispatch<React.SetStateAction<Date>>;
   day: Date | null;
   setDay: (d: Date) => void;
   min: Date | null;
+  max: Date | null;
 }) {
   const days: Date[] = [];
   const last = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
   for (let d = startOfWeek(month, { weekStartsOn: 1 }); !isBefore(last, d); d = addDays(d, 1)) days.push(d);
   const canGoBack = !min || isBefore(startOfMonth(min), month);
+  const canGoForward = !max || isBefore(month, startOfMonth(max));
   const nav = "grid size-8 place-items-center rounded-md border border-line-neutral text-ink transition-colors hover:border-brand-accent hover:text-brand-accent disabled:pointer-events-none disabled:opacity-40";
 
   return (
@@ -226,7 +255,7 @@ function Calendar({
         <p className="text-[15px] font-semibold text-ink" aria-live="polite">
           {format(month, "MMMM yyyy")}
         </p>
-        <button type="button" aria-label="Next month" onClick={() => setMonth((m) => addMonths(m, 1))} className={nav}>
+        <button type="button" aria-label="Next month" disabled={!canGoForward} onClick={() => setMonth((m) => addMonths(m, 1))} className={nav}>
           <ChevronRight className="size-3.5" />
         </button>
       </div>
@@ -238,10 +267,10 @@ function Calendar({
         ))}
         {days.map((d) => {
           const outside = !isSameMonth(d, month);
-          const disabled = !!min && isBefore(d, min);
+          const disabled = (!!min && isBefore(d, min)) || (!!max && isBefore(max, d));
           const selected = !!day && isSameDay(d, day);
           return (
-            <span key={d.toISOString()} className="grid h-11 place-items-center">
+            <span key={d.toISOString()} className="grid h-10 place-items-center sm:h-11">
               <button
                 type="button"
                 disabled={disabled}
@@ -252,7 +281,7 @@ function Calendar({
                   if (outside) setMonth(startOfMonth(d));
                 }}
                 className={cx(
-                  "grid size-10 place-items-center rounded-full text-[13px] transition-colors",
+                  "grid aspect-square w-full max-w-10 place-items-center rounded-full text-[13px] transition-colors",
                   selected
                     ? "bg-[linear-gradient(135deg,#421824_0%,#8E2A3B_100%)] font-semibold text-white"
                     : outside || disabled

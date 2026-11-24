@@ -5,6 +5,7 @@ import { ChevronDown, Plus, Ticket, Trash2 } from "lucide-react";
 import { emptyTier, tierPath, type TierDraft } from "@/lib/organizer-flow/wizard";
 import { cx, IconButton } from "../ui/kit";
 import { Field, Input, PrefixInput } from "../ui/form";
+import { DateTimePicker } from "./DateTimePicker";
 import { Checkbox, type StepProps } from "./parts";
 
 export function StepTickets({
@@ -77,26 +78,44 @@ export function StepTickets({
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-[17px] gap-y-[18px] sm:grid-cols-2 lg:grid-cols-4">
-                  <Field label="Sales Start Date" htmlFor={id("ssd")} error={err("salesStartDate")}>
-                    <Input id={id("ssd")} type="date" value={t.salesStartDate} max={form.startDate || undefined} invalid={!!err("salesStartDate")} onChange={(e) => setTier(t.key, { salesStartDate: e.target.value })} />
-                  </Field>
-                  <Field label="Sales Start Time" htmlFor={id("sst")} error={err("salesStartTime")} hint="Tickets go on sale from this time (IST)">
-                    <Input id={id("sst")} type="time" value={t.salesStartTime} invalid={!!err("salesStartTime")} onChange={(e) => setTier(t.key, { salesStartTime: e.target.value })} />
-                  </Field>
-                  <Field label="Sales End Date" htmlFor={id("sed")} error={err("salesEndDate")}>
-                    <Input
-                      id={id("sed")}
-                      type="date"
-                      value={t.salesEndDate}
-                      min={t.salesStartDate || undefined}
-                      max={form.startDate || undefined}
-                      invalid={!!err("salesEndDate")}
-                      onChange={(e) => setTier(t.key, { salesEndDate: e.target.value })}
+                <div className="grid grid-cols-1 gap-x-[17px] gap-y-[18px] sm:grid-cols-2">
+                  <Field
+                    label="Sales Start Date & Time"
+                    htmlFor={id("ss")}
+                    error={err("salesStartDate") ?? err("salesStartTime")}
+                    hint="Tickets go on sale from this time (IST)"
+                  >
+                    <DateTimePicker
+                      id={id("ss")}
+                      mode="datetime"
+                      date={t.salesStartDate}
+                      time={t.salesStartTime}
+                      maxDate={form.startDate || undefined}
+                      invalid={!!(err("salesStartDate") || err("salesStartTime"))}
+                      placeholder="Select date & time"
+                      onApply={({ date, time }) => setTier(t.key, { salesStartDate: date, salesStartTime: time })}
+                      onClear={() => setTier(t.key, { salesStartDate: "", salesStartTime: "" })}
                     />
                   </Field>
-                  <Field label="Sales End Time" htmlFor={id("set")} error={err("salesEndTime")} hint="Ticket sales close at this time (IST)">
-                    <Input id={id("set")} type="time" value={t.salesEndTime} invalid={!!err("salesEndTime")} onChange={(e) => setTier(t.key, { salesEndTime: e.target.value })} />
+                  <Field
+                    label="Sales End Date & Time"
+                    htmlFor={id("se")}
+                    error={err("salesEndDate") ?? err("salesEndTime")}
+                    hint="Ticket sales close at this time (IST)"
+                  >
+                    <DateTimePicker
+                      id={id("se")}
+                      mode="datetime"
+                      align="end"
+                      date={t.salesEndDate}
+                      time={t.salesEndTime}
+                      minDate={t.salesStartDate || undefined}
+                      maxDate={form.startDate || undefined}
+                      invalid={!!(err("salesEndDate") || err("salesEndTime"))}
+                      placeholder="Select date & time"
+                      onApply={({ date, time }) => setTier(t.key, { salesEndDate: date, salesEndTime: time })}
+                      onClear={() => setTier(t.key, { salesEndDate: "", salesEndTime: "" })}
+                    />
                   </Field>
                 </div>
 
