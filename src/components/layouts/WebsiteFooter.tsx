@@ -3,6 +3,56 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
+
+type FooterLinkItem = { href: string; label: string; short?: string };
+
+const FOOTER_COLUMNS: { title: string; links: FooterLinkItem[] }[] = [
+  {
+    title: "Company",
+    links: [
+      { href: "/about", label: "About Us" },
+      { href: "/careers", label: "Careers" },
+      { href: "/blog", label: "Blog" },
+      { href: "/press", label: "Press" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { href: "/help", label: "Help Center" },
+      { href: "/faq", label: "FAQs" },
+      { href: "/terms", label: "Terms & Conditions", short: "Terms" },
+      { href: "/privacy", label: "Privacy Policy", short: "Privacy" },
+    ],
+  },
+  {
+    title: "Categories",
+    links: [
+      { href: "/movies", label: "Movies" },
+      { href: "/sports", label: "Sports" },
+      { href: "/plays", label: "Plays" },
+      { href: "/activities", label: "Activities" },
+    ],
+  },
+];
+
+const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+/** Footer link: only the open page's link is crimson and underlined; the rest stay grey. */
+function FooterLink({ item, active, compact }: { item: FooterLinkItem; active: boolean; compact?: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={`${compact ? "text-xs sm:text-sm" : "text-sm transition-colors"} font-normal font-['Roboto'] ${
+        active ? `w-fit text-brand-accent underline underline-offset-2${compact ? "" : " hover:text-brand-deep"}` : "text-neutral-500 hover:text-brand-accent"
+      }`}
+    >
+      {compact ? (item.short ?? item.label) : item.label}
+    </Link>
+  );
+}
 
 function InstagramIcon({ className = "size-6" }: { className?: string }) {
   // Unique per instance: the desktop footer copy is display:none on mobile, and a
@@ -63,6 +113,7 @@ function YouTubeIcon({ className = "size-6" }: { className?: string }) {
 
 export function WebsiteFooter() {
   const currentYear = new Date().getFullYear();
+  const pathname = usePathname() ?? "";
 
   return (
     <footer className="w-full mt-auto font-['Roboto',sans-serif] print:hidden">
@@ -137,68 +188,16 @@ export function WebsiteFooter() {
 
             {/* 3. Link Columns: Company | Support | Categories */}
             <div className="flex items-start">
-              {/* Company */}
-              <div className="w-[205px]">
-                <div className="text-brand-accent text-base font-bold font-['Roboto'] mb-3">
-                  Company
+              {FOOTER_COLUMNS.map((col, i) => (
+                <div key={col.title} className={i === 0 ? "w-[205px]" : i === 1 ? "w-[260px]" : undefined}>
+                  <div className="text-brand-accent text-base font-bold font-['Roboto'] mb-3">{col.title}</div>
+                  <div className="flex flex-col space-y-2">
+                    {col.links.map((item) => (
+                      <FooterLink key={item.href} item={item} active={isCurrent(pathname, item.href)} />
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-col space-y-2">
-                  <Link href="/about" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    About Us
-                  </Link>
-                  <Link href="/careers" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Careers
-                  </Link>
-                  <Link href="/blog" className="w-fit text-brand-accent text-sm font-normal font-['Roboto'] underline underline-offset-2 hover:text-brand-deep transition-colors">
-                    Blog
-                  </Link>
-                  <Link href="/press" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Press
-                  </Link>
-                </div>
-              </div>
-
-              {/* Support */}
-              <div className="w-[260px]">
-                <div className="text-brand-accent text-base font-bold font-['Roboto'] mb-3">
-                  Support
-                </div>
-                <div className="flex flex-col space-y-2">
-                  <Link href="/help" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Help Center
-                  </Link>
-                  <Link href="/faq" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    FAQs
-                  </Link>
-                  <Link href="/terms" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Terms &amp; Conditions
-                  </Link>
-                  <Link href="/privacy" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Privacy Policy
-                  </Link>
-                </div>
-              </div>
-
-              {/* Categories */}
-              <div>
-                <div className="text-brand-accent text-base font-bold font-['Roboto'] mb-3">
-                  Categories
-                </div>
-                <div className="flex flex-col space-y-2">
-                  <Link href="/movies" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Movies
-                  </Link>
-                  <Link href="/sports" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Sports
-                  </Link>
-                  <Link href="/plays" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Plays
-                  </Link>
-                  <Link href="/activities" className="text-neutral-500 text-sm font-normal font-['Roboto'] hover:text-brand-accent transition-colors">
-                    Activities
-                  </Link>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -262,44 +261,16 @@ export function WebsiteFooter() {
             </div>
 
             <div className="md:col-span-7 grid grid-cols-3 gap-4 sm:gap-8">
-              {/* Company */}
-              <div>
-                <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-3">
-                  Company
+              {FOOTER_COLUMNS.map((col) => (
+                <div key={col.title}>
+                  <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-3">{col.title}</div>
+                  <div className="flex flex-col space-y-2">
+                    {col.links.map((item) => (
+                      <FooterLink key={item.href} item={item} active={isCurrent(pathname, item.href)} compact />
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-col space-y-2">
-                  <Link href="/about" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">About Us</Link>
-                  <Link href="/careers" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Careers</Link>
-                  <Link href="/blog" className="w-fit text-brand-accent text-xs sm:text-sm font-normal font-['Roboto'] underline underline-offset-2">Blog</Link>
-                  <Link href="/press" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Press</Link>
-                </div>
-              </div>
-
-              {/* Support */}
-              <div>
-                <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-3">
-                  Support
-                </div>
-                <div className="flex flex-col space-y-2">
-                  <Link href="/help" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Help Center</Link>
-                  <Link href="/faq" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">FAQs</Link>
-                  <Link href="/terms" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Terms</Link>
-                  <Link href="/privacy" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Privacy</Link>
-                </div>
-              </div>
-
-              {/* Categories */}
-              <div>
-                <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-3">
-                  Categories
-                </div>
-                <div className="flex flex-col space-y-2">
-                  <Link href="/movies" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Movies</Link>
-                  <Link href="/sports" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Sports</Link>
-                  <Link href="/plays" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Plays</Link>
-                  <Link href="/activities" className="text-neutral-500 text-xs sm:text-sm font-normal font-['Roboto'] hover:text-brand-accent">Activities</Link>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
