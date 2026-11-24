@@ -12,7 +12,7 @@ type Mode = "datetime" | "date" | "time";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
-const MINUTES = [0, 15, 30, 45];
+const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "19:00" → { hour: 7, minute: 0, pm: true } */
@@ -182,7 +182,7 @@ function Panel({
               <p className="text-[11px] font-medium text-body">Min</p>
               <span />
               <TimeColumn label="Hour" values={HOURS} value={hour} onPick={setHour} />
-              <TimeColumn label="Minute" values={MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort((a, b) => a - b)} value={minute} onPick={setMinute} />
+              <TimeColumn label="Minute" values={MINUTES} value={minute} onPick={setMinute} />
               <div className="flex flex-col gap-1" role="listbox" aria-label="AM or PM">
                 {[false, true].map((isPm) => (
                   <Cell key={String(isPm)} active={pm === isPm} onClick={() => setPm(isPm)}>
@@ -300,32 +300,62 @@ function Calendar({
   );
 }
 
-/** Scrollable list; the picked value scrolls into view when the panel opens. */
+/** Copies of the list stacked in a looping column; the user always scrolls inside the middle ones. */
+const LOOP_COPIES = 5;
+const LOOP_MIDDLE = 2;
+
+/**
+ * Endless scroll column: after the last value the first comes round again (…11, 12, 01, 02…), both ways.
+ * It renders the values several times and, whenever the scroll drifts out of the middle copies, jumps back by one copy's height,
+ * which looks seamless because every copy is identical. The picked value scrolls into view when the panel opens.
+ */
 function TimeColumn({ label, values, value, onPick }: { label: string; values: number[]; value: number; onPick: (v: number) => void }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const copyHeight = () => {
+    const copies = listRef.current?.querySelectorAll<HTMLElement>("[data-copy]");
+    return copies && copies.length > 1 ? copies[1].offsetTop - copies[0].offsetTop : 0;
+  };
   useEffect(() => {
     const list = listRef.current;
-    const active = list?.querySelector<HTMLElement>("[aria-selected='true']");
+    const active = list?.querySelector<HTMLElement>(`[data-copy='${LOOP_MIDDLE}'] [aria-selected='true']`);
     if (list && active) list.scrollTop = active.offsetTop - list.clientHeight / 2 + active.clientHeight / 2;
     // Only on open: picking a value shouldn't jump the list.
   }, []);
+  const loop = () => {
+    const list = listRef.current;
+    const h = copyHeight();
+    if (!list || !h) return;
+    if (list.scrollTop < h) list.scrollTop += h;
+    else if (list.scrollTop > h * (LOOP_COPIES - 2)) list.scrollTop -= h;
+  };
   return (
-    <div ref={listRef} role="listbox" aria-label={label} className="relative flex max-h-[196px] flex-col gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {values.map((v) => (
-        <Cell key={v} active={v === value} onClick={() => onPick(v)}>
-          {pad(v)}
-        </Cell>
+    <div
+      ref={listRef}
+      role="listbox"
+      aria-label={label}
+      onScroll={loop}
+      className="relative flex max-h-[196px] flex-col gap-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {Array.from({ length: LOOP_COPIES }, (_, copy) => (
+        <div key={copy} data-copy={copy} className="flex flex-col gap-1" aria-hidden={copy !== LOOP_MIDDLE || undefined}>
+          {values.map((v) => (
+            <Cell key={v} active={v === value} focusable={copy === LOOP_MIDDLE} onClick={() => onPick(v)}>
+              {pad(v)}
+            </Cell>
+          ))}
+        </div>
       ))}
     </div>
   );
 }
 
-function Cell({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Cell({ active, focusable = true, onClick, children }: { active: boolean; focusable?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       role="option"
       aria-selected={active}
+      tabIndex={focusable ? undefined : -1}
       onClick={onClick}
       className={cx(
         "h-9 shrink-0 rounded-md text-sm transition-colors",
