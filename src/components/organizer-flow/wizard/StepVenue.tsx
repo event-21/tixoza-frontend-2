@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { COUNTRIES } from "@/lib/organizer-flow/wizard";
 import { Field, Input, Select, Textarea } from "../ui/form";
+import { DateTimePicker } from "./DateTimePicker";
 import type { StepProps } from "./parts";
 
 const OTHER = "__other";
@@ -31,24 +32,33 @@ export function StepVenue({ form, update, errors, cities, editing }: StepProps &
         <Select id="wz-country" value={form.country} onChange={(e) => update({ country: e.target.value })} options={COUNTRIES.map((c) => ({ value: c, label: c }))} />
       </Field>
 
-      <Field label="Start Date" required htmlFor="wz-start-date" error={errors.startDate}>
-        <Input
-          id="wz-start-date"
-          type="date"
-          min={editing ? undefined : today}
-          value={form.startDate}
-          invalid={!!errors.startDate}
-          onChange={(e) => update({ startDate: e.target.value, ...(!form.endDate && { endDate: e.target.value }) })}
+      <Field label="Start Date & Time" required htmlFor="wz-start" error={errors.startDate ?? errors.startTime} className="sm:col-span-2">
+        <DateTimePicker
+          id="wz-start"
+          mode="datetime"
+          date={form.startDate}
+          time={form.startTime}
+          minDate={editing ? undefined : today}
+          invalid={!!(errors.startDate || errors.startTime)}
+          placeholder="Select date & time"
+          onApply={({ date, time }) =>
+            update({ startDate: date, startTime: time, ...((!form.endDate || form.endDate < date) && { endDate: date }) })
+          }
         />
       </Field>
-      <Field label="Start Time" required htmlFor="wz-start-time" error={errors.startTime}>
-        <Input id="wz-start-time" type="time" value={form.startTime} invalid={!!errors.startTime} onChange={(e) => update({ startTime: e.target.value })} />
-      </Field>
       <Field label="End Date" required htmlFor="wz-end-date" error={errors.endDate}>
-        <Input id="wz-end-date" type="date" min={form.startDate || undefined} value={form.endDate} invalid={!!errors.endDate} onChange={(e) => update({ endDate: e.target.value })} />
+        <DateTimePicker
+          id="wz-end-date"
+          mode="date"
+          date={form.endDate}
+          minDate={form.startDate || (editing ? undefined : today)}
+          invalid={!!errors.endDate}
+          placeholder="Select date"
+          onApply={({ date }) => update({ endDate: date })}
+        />
       </Field>
       <Field label="End Time" required htmlFor="wz-end-time" error={errors.endTime}>
-        <Input id="wz-end-time" type="time" value={form.endTime} invalid={!!errors.endTime} onChange={(e) => update({ endTime: e.target.value })} />
+        <DateTimePicker id="wz-end-time" mode="time" time={form.endTime} invalid={!!errors.endTime} placeholder="Select time" onApply={({ time }) => update({ endTime: time })} />
       </Field>
 
       <Field label="Venue Name" required htmlFor="wz-venue" error={errors.venue} className="sm:col-span-2">
