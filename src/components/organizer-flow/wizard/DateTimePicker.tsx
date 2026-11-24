@@ -37,10 +37,13 @@ export function DateTimePicker({
   minDate,
   invalid,
   placeholder,
+  align = mode === "time" ? "end" : "start",
   onApply,
 }: {
   id?: string;
   mode: Mode;
+  /** Which edge of the field the panel lines up with; "end" for fields in the right-hand column. */
+  align?: "start" | "end";
   /** yyyy-mm-dd */
   date?: string;
   /** HH:mm, 24-hour */
@@ -89,6 +92,7 @@ export function DateTimePicker({
           date={date}
           time={time}
           minDate={minDate}
+          align={align}
           onCancel={() => setOpen(false)}
           onApply={(v) => {
             onApply(v);
@@ -105,6 +109,7 @@ function Panel({
   date,
   time,
   minDate,
+  align,
   onCancel,
   onApply,
 }: {
@@ -112,6 +117,7 @@ function Panel({
   date: string;
   time: string;
   minDate?: string;
+  align: "start" | "end";
   onCancel: () => void;
   onApply: (value: { date: string; time: string }) => void;
 }) {
@@ -141,9 +147,8 @@ function Panel({
       aria-label={mode === "time" ? "Select time" : "Select date"}
       className={cx(
         "absolute top-[calc(100%+8px)] z-30 rounded-xl border border-line-neutral bg-white p-4 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] max-sm:inset-x-0 sm:p-5",
-        // The last column's time panel opens leftwards so it stays on screen.
-        mode === "time" ? "sm:right-0 sm:w-[260px]" : "sm:left-0",
-        mode === "datetime" ? "sm:w-[546px]" : mode === "date" && "sm:w-[322px]",
+        align === "end" ? "sm:right-0" : "sm:left-0",
+        mode === "datetime" ? "sm:w-[546px]" : mode === "date" ? "sm:w-[322px]" : "sm:w-[260px]",
       )}
     >
       <div className="flex flex-col gap-5 sm:flex-row">

@@ -46,19 +46,18 @@ export function StepVenue({ form, update, errors, cities, editing }: StepProps &
           }
         />
       </Field>
-      <Field label="End Date" required htmlFor="wz-end-date" error={errors.endDate}>
+      <Field label="End Date & Time" required htmlFor="wz-end" error={errors.endDate ?? errors.endTime} className="sm:col-span-2">
         <DateTimePicker
-          id="wz-end-date"
-          mode="date"
+          id="wz-end"
+          mode="datetime"
+          align="end"
           date={form.endDate}
+          time={form.endTime}
           minDate={form.startDate || (editing ? undefined : today)}
-          invalid={!!errors.endDate}
-          placeholder="Select date"
-          onApply={({ date }) => update({ endDate: date })}
+          invalid={!!(errors.endDate || errors.endTime)}
+          placeholder="Select date & time"
+          onApply={({ date, time }) => update({ endDate: date, endTime: time })}
         />
-      </Field>
-      <Field label="End Time" required htmlFor="wz-end-time" error={errors.endTime}>
-        <DateTimePicker id="wz-end-time" mode="time" time={form.endTime} invalid={!!errors.endTime} placeholder="Select time" onApply={({ time }) => update({ endTime: time })} />
       </Field>
 
       <Field label="Venue Name" required htmlFor="wz-venue" error={errors.venue} className="sm:col-span-2">
