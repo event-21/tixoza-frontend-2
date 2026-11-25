@@ -9,6 +9,7 @@ import { EventMiniCard } from "@/components/organizer-flow/ui/modal";
 import { organizerDashboardTab } from "@/lib/organizer";
 import { useDeleteEvent } from "@/lib/organizer-flow/event";
 import { ActionDialog, errorText } from "./ActionDialog";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 export function DeleteEventModal({
   eventId,
@@ -32,6 +33,7 @@ export function DeleteEventModal({
     remove.mutate(undefined, {
       onSuccess: () => {
         toast.success(`${title} deleted`);
+        startNavigationProgress(organizerDashboardTab("events"));
         router.replace(organizerDashboardTab("events"));
       },
     });

@@ -13,6 +13,7 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
 import { CHANGES_STATUS, REJECT_STATUS, formatDate, statusMeta, type EventRow } from "@/lib/portal/eventsAdapters";
 import { toastError, useAdminEventPatch, useEventRows, useEventsMeta, usePendingEvents } from "@/lib/portal/eventsQueries";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -263,7 +264,10 @@ function Queue() {
                       label={`More actions for ${r.name}`}
                       className="size-4"
                       items={[
-                        { label: "View details", onSelect: () => router.push(`${ADMIN_EVENT_REVIEW}/${r.id}`) },
+                        { label: "View details", onSelect: () => {
+                          startNavigationProgress(`${ADMIN_EVENT_REVIEW}/${r.id}`);
+                          router.push(`${ADMIN_EVENT_REVIEW}/${r.id}`);
+                        } },
                         { label: "Approve & publish", onSelect: () => setPublishing(r) },
                       ]}
                     />

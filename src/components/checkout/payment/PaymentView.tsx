@@ -19,6 +19,7 @@ import { PaymentSummary, type PayButtonState } from "./PaymentSummary";
 import { CancelledPanel, FailedPanel, ProcessingPanel, StillConfirmingPanel } from "./PaymentStatus";
 import { loadRazorpay, type RazorpayCheckout } from "./razorpay";
 import { formatCountdown, useCountdown } from "./useCountdown";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 type Mode = "select" | "processing" | "confirming" | "timeout" | "failed" | "cancelled";
 
@@ -70,7 +71,9 @@ export function PaymentView({ code }: { code: string }) {
   useEffect(() => {
     if (status !== "paid") return;
     queryClient.invalidateQueries({ queryKey: ["attendee", "orders"] });
-    router.replace(`/checkout/confirmation?order=${encodeURIComponent(code)}`);
+    const next = `/checkout/confirmation?order=${encodeURIComponent(code)}`;
+    startNavigationProgress(next);
+    router.replace(next);
   }, [status, code, router, queryClient]);
 
   // The browser's word is never enough: only the order, marked paid by the webhook, confirms a payment.

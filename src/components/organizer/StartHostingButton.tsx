@@ -11,6 +11,7 @@ import { getMe } from "@/lib/api/auth";
 import { requestLogin } from "@/lib/loginPrompt";
 import { isOrganizer, ORGANIZER_DASHBOARD, ORGANIZER_NEW_EVENT, ORGANIZER_PROFILE } from "@/lib/organizer";
 import { ME_QUERY_KEY, useAuthStatus, useCurrentUser } from "@/lib/session";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
@@ -19,7 +20,10 @@ function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
   const form = useOnboardForm(async () => {
     // The role may only change after a backend step, so the fresh profile decides where to go next.
     const me = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: getMe, staleTime: 0 }).catch(() => null);
-    if (isOrganizer(me)) router.push(ORGANIZER_PROFILE);
+    if (isOrganizer(me)) {
+      startNavigationProgress(ORGANIZER_PROFILE);
+      router.push(ORGANIZER_PROFILE);
+    }
     else setWaitingForRole(true);
   });
 

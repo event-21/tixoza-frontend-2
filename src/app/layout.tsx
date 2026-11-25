@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { NavigationProgress } from "@/components/layouts/NavigationProgress";
 
 export const metadata: Metadata = {
   title: "TixOza | Discover & Book Unforgettable Live Events",
@@ -25,6 +26,7 @@ export default function RootLayout({
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads.
           This only ignores attribute differences on <body> itself; mismatches inside it are still reported. */}
       <body className="bg-white text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased" suppressHydrationWarning>
+        <NavigationProgress />
         {children}
       </body>
     </html>

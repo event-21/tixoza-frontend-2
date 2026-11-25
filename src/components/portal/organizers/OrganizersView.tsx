@@ -31,6 +31,7 @@ import { downloadCsv } from "@/lib/csv";
 import { ADMIN_ORGANIZERS } from "@/lib/organizer";
 import { displayId, initialsOf, joinYears, organizerName, pageWindow, percentOf, PERSON_SORTERS, toneIndex, verificationOf, type Person, type SortKey } from "@/lib/portal/peopleAdapters";
 import { useAdminUsers, useAdminUserStats } from "@/lib/portal/peopleQueries";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 const GREY = "text-[#6C6C6C]";
 const CARD = "rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
@@ -236,7 +237,10 @@ export function OrganizersView() {
   };
   const exportList = rows.some((o) => selected.has(o.id)) ? rows.filter((o) => selected.has(o.id)) : rows;
   const menuItems = (o: Person) => [
-    { label: "View details", onSelect: () => router.push(orgHref(o)) },
+    { label: "View details", onSelect: () => {
+        startNavigationProgress(orgHref(o));
+        router.push(orgHref(o));
+      } },
     o.status === "suspended" ? { label: "Reactivate", onSelect: () => setModal({ type: "reactivate", org: o }) } : { label: "Suspend", danger: true, onSelect: () => setModal({ type: "suspend", org: o }) },
     { label: "Export", onSelect: () => exportOrganizers([o]) },
   ];

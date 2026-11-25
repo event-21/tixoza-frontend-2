@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api/client";
 import { homeFor, isOrganizer } from "@/lib/organizer";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { emailSchema } from "@/lib/validation";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -168,7 +169,10 @@ export function LoginModal({
         onSuccess?.();
         close();
         toast.success("Logged in successfully");
-        if (isOrganizer(me)) router.push(homeFor(me));
+        if (isOrganizer(me)) {
+          startNavigationProgress(homeFor(me));
+          router.push(homeFor(me));
+        }
       } else if (mode === "signup") {
         await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim() });
         setNotice({

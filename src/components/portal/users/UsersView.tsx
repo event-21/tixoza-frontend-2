@@ -25,6 +25,7 @@ import { ADMIN_USERS } from "@/lib/organizer";
 import { displayId, joinYears, newThisMonth, pageWindow, percentOf, PERSON_SORTERS, toneIndex, type Person, type SortKey } from "@/lib/portal/peopleAdapters";
 import { useAdminUsers, useAdminUserStats } from "@/lib/portal/peopleQueries";
 import { useCurrentUser } from "@/lib/session";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 const NAVY = "text-[#131B2E]";
 const GREY = "text-[#6C6C6C]";
@@ -199,7 +200,10 @@ export function UsersView() {
   };
   const exportList = rows.some((u) => selected.has(u.id)) ? rows.filter((u) => selected.has(u.id)) : rows;
   const menuItems = (u: Person) => [
-    { label: "View details", onSelect: () => router.push(userHref(u)) },
+    { label: "View details", onSelect: () => {
+        startNavigationProgress(userHref(u));
+        router.push(userHref(u));
+      } },
     // An admin suspending themselves would lock the session that could undo it.
     ...(u.status === "active"
       ? u.id === meId

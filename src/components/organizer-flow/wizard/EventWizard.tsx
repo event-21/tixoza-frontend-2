@@ -50,6 +50,7 @@ import { StepVenue } from "./StepVenue";
 import { StepTickets } from "./StepTickets";
 import { StepPhotos } from "./StepPhotos";
 import { StepPreview } from "./StepPreview";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 const NO_FILES: WizardFiles = { thumbnail: null, gallery: [], removedAttachments: [], guests: null };
 /** Form keys a server error may sit on, cleared as soon as that input changes. */
@@ -274,7 +275,9 @@ function Wizard({
     if (outcome.problems.length)
       toast.error(editing ? "Some changes didn't go through" : "Event created, but not everything went through", { description: outcome.problems.join(" "), duration: 20_000 });
     else toast.success(successText);
-    router.push(organizerEvent(outcome.id, outcome.tab));
+    const next = organizerEvent(outcome.id, outcome.tab);
+    startNavigationProgress(next);
+    router.push(next);
   };
 
   const create = async () => {

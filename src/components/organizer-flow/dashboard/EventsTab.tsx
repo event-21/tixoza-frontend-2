@@ -1,8 +1,9 @@
 "use client";
 
 // Screen 02: the organizer's events with search, status filter and pagination.
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { Menu } from "@base-ui/react/menu";
 import { CalendarDays, CalendarPlus, Eye, MapPin, MoreVertical, Pencil, Plus } from "lucide-react";
 import { ORGANIZER_NEW_EVENT, organizerEvent, organizerEventEdit, type OrganizerEventTab } from "@/lib/organizer";
 import { EVENT_FILTERS, toDashboardEvent, useMyEvents, type DashboardEvent } from "@/lib/organizer-flow/dashboard";
@@ -26,44 +27,35 @@ const MORE_LINKS: { tab: OrganizerEventTab; label: string }[] = [
   { tab: "reviews", label: "Reviews" },
 ];
 
-/** "⋮": jumps straight to a tab of the event. Closes on outside click and Esc. */
+/** "⋮": jumps straight to a tab of the event. The list is portalled, so the table's scroll box never clips it, and flips up near the bottom edge. */
 function MoreMenu({ event }: { event: DashboardEvent }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("mousedown", away);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open]);
   return (
-    <div ref={box} className="relative">
-      <button
-        type="button"
+    <Menu.Root modal={false}>
+      <Menu.Trigger
         aria-label={`More actions for ${event.name}`}
         title="More"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={cx(ICON_LINK, "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E9E9EC] cursor-pointer")}
+        className={cx(ICON_LINK, "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E9E9EC] data-[popup-open]:bg-[#E9E9EC] cursor-pointer")}
       >
         <MoreVertical className="size-4" />
-      </button>
-      {open && (
-        <div role="menu" className="absolute right-0 top-9 z-20 w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-[0_12px_30px_rgba(0,0,0,0.12)]">
-          {MORE_LINKS.map((l) => (
-            <Link key={l.tab} role="menuitem" href={organizerEvent(event.id, l.tab)} className="block px-4 py-2 text-sm text-ink hover:bg-page" onClick={() => setOpen(false)}>
-              {l.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={12} className="isolate z-[200] outline-none">
+          {/* No fade/scale: a half-transparent frame let the ⋮ buttons of the rows below show through the list. */}
+          <Menu.Popup className="w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-[0_12px_30px_rgba(0,0,0,0.16)] outline-none">
+            {MORE_LINKS.map((l) => (
+              <Menu.LinkItem
+                key={l.tab}
+                closeOnClick
+                render={<Link href={organizerEvent(event.id, l.tab)} />}
+                className="block px-4 py-2 text-sm text-ink outline-none data-[highlighted]:bg-page"
+              >
+                {l.label}
+              </Menu.LinkItem>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 

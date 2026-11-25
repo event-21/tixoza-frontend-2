@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/api/client";
 import { ADMIN_ORGANIZERS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
 import { count, formatDate, formatDateTime, formatTime, PENDING_STATUS, rupees, statusMeta, titleCase, type EventDetailData } from "@/lib/portal/eventsAdapters";
 import { toastError, useAdminEvent, useAdminEventPatch, useRejectEvent, useRequestEventChanges } from "@/lib/portal/eventsQueries";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -51,6 +52,7 @@ function Detail({ event }: { event: EventDetailData }) {
 
   const done = (message: string) => {
     toast.success(message);
+    startNavigationProgress(ADMIN_EVENT_REVIEW);
     router.push(ADMIN_EVENT_REVIEW);
   };
   const rejectWith = (reason: string) =>
@@ -79,6 +81,7 @@ function Detail({ event }: { event: EventDetailData }) {
       {
         onSuccess: () => {
           toast.success(message);
+          startNavigationProgress(ADMIN_EVENT_REVIEW);
           router.push(ADMIN_EVENT_REVIEW);
         },
         onError: (err) => {

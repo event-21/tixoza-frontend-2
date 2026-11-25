@@ -18,6 +18,7 @@ import { CheckoutSteps } from "./CheckoutSteps";
 import { AttendeeCard, validateAttendee, type Attendee, type AttendeeErrors } from "./AttendeeCard";
 import { OrderSummary } from "./OrderSummary";
 import { rememberBooking } from "./orderSession";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 type Touched = Partial<Record<keyof Attendee, boolean>>;
 
@@ -108,7 +109,9 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
         onSuccess: (order) => {
           rememberBooking(order, buyer.phone);
           // Replace, so Back returns to the event instead of a form that would reserve again.
-          router.replace(`/checkout/payment?order=${encodeURIComponent(order.order_code)}`);
+          const next = `/checkout/payment?order=${encodeURIComponent(order.order_code)}`;
+          startNavigationProgress(next);
+          router.replace(next);
         },
         onError: (err) => {
           const fields = apiFieldErrors(err);
