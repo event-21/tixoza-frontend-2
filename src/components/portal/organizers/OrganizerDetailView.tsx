@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Check, FileText } from "lucide-react";
 import { PublishOrganizerModal, ReactivateModal, RejectKycModal, RequestDocumentsModal, SuspendUserModal, VerifyOrganizerModal } from "@/components/portal/modals/AccountModals";
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
-import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
+import { Badge, Crumbs, DANGER, DetailHeader, DetailSkeleton, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
 import { ADMIN_ORGANIZERS, ADMIN_EVENTS } from "@/lib/organizer";
 import { displayId, organizerName, verificationOf, type KycDoc, type Person } from "@/lib/portal/peopleAdapters";
 import { downloadKycFile, isNotFound, openKycFile, useAdminUser } from "@/lib/portal/peopleQueries";
@@ -86,7 +86,7 @@ export function OrganizerDetailView({ id }: { id: string }) {
     return (
       <div className={PAGE}>
         <Crumbs items={[{ label: "Platform" }, { label: "Organizers", href: ADMIN_ORGANIZERS }, { label: "Organizer" }]} />
-        <DataState query={query}>{null}</DataState>
+        <DataState query={query} skeleton={<DetailSkeleton />}>{null}</DataState>
       </div>
     );
   }

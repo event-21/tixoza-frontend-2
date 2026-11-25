@@ -8,6 +8,7 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { Pager } from "@/components/portal/finance/Pager";
 import { DataState } from "@/components/portal/ui/DataState";
+import { Bone } from "@/components/ui/skeletons";
 import { ADMIN_BOOKINGS } from "@/lib/organizer";
 import { count, countBy, dayKey, ORDER_STATUS, orderStatus, plural, toOrderRow, type OrderGroup, type Tone } from "@/lib/portal/moneyAdapters";
 import { useAdminOrders, useMoneyRefresh } from "@/lib/portal/moneyQueries";
@@ -127,7 +128,7 @@ export function BookingsView() {
               </span>
               Total Bookings
             </span>
-            <div className="mt-[21px] text-[34px] font-bold leading-10 text-brand-accent">{summaryQuery.data ? count(all.length) : "—"}</div>
+            <div className="mt-[21px] text-[34px] font-bold leading-10 text-brand-accent">{summaryQuery.isPending ? <Bone className="h-10 w-28" /> : summaryQuery.data ? count(all.length) : "—"}</div>
             <p className={`mt-0.5 text-[13px] leading-[18px] ${GREY}`}>Orders in every status</p>
             <div className="mt-[31px] flex flex-wrap items-center gap-2 text-[11px] font-medium leading-4">
               <span className={`flex items-center gap-1.5 ${GREY}`}>
@@ -142,7 +143,7 @@ export function BookingsView() {
                   <span className={`text-[11px] font-medium uppercase tracking-[0.06em] ${GREY}`}>{c.label}</span>
                   <c.icon className="size-4 text-[#3F3F46]" />
                 </div>
-                <div className="mt-[11px] text-xl font-bold leading-[26px] text-black">{summaryQuery.data ? c.value : "—"}</div>
+                <div className="mt-[11px] text-xl font-bold leading-[26px] text-black">{summaryQuery.isPending ? <Bone className="h-[26px] w-16" /> : summaryQuery.data ? c.value : "—"}</div>
                 <div className={`mt-1.5 text-[11px] leading-4 ${GREY}`}>{c.note}</div>
                 <div className="mt-5 flex items-center justify-between gap-2 text-[11px] leading-4 lg:mt-auto">
                   <span className={GREY}>{c.footLabel}</span>

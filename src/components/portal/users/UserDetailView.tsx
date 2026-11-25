@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Download } from "lucide-react";
 import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
 import { DataState } from "@/components/portal/ui/DataState";
-import { Badge, Crumbs, DANGER, DetailHeader, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
+import { SkeletonRows } from "@/components/ui/skeletons";
+import { Badge, Crumbs, DANGER, DetailHeader, DetailSkeleton, KeyValues, OUTLINE, PAGE, Panel, Stat, SUCCESS } from "@/components/portal/ui/DetailKit";
 import { downloadCsv } from "@/lib/csv";
 import { ADMIN_BOOKINGS, ADMIN_USERS } from "@/lib/organizer";
 import { orderStatus, toOrderRow } from "@/lib/portal/moneyAdapters";
@@ -32,7 +33,8 @@ function Unavailable({ children }: { children: React.ReactNode }) {
 function BookingHistory({ id }: { id: string }) {
   const orders = useAdminUserOrders(id);
   const rows = (orders.data ?? []).map(toOrderRow).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  if (!rows.length) return <Unavailable>{orders.isPending ? "Loading…" : orders.isError ? "Bookings couldn't be loaded." : "No bookings yet."}</Unavailable>;
+  if (!rows.length && orders.isPending) return <SkeletonRows rows={4} thumb={false} label="Loading bookings" className="divide-zinc-100" />;
+  if (!rows.length) return <Unavailable>{orders.isError ? "Bookings couldn't be loaded." : "No bookings yet."}</Unavailable>;
   return (
     <ul className="divide-y divide-zinc-100">
       {rows.map((o) => {
@@ -70,7 +72,7 @@ export function UserDetailView({ id }: { id: string }) {
     return (
       <div className={PAGE}>
         <Crumbs items={[{ label: "Platform" }, { label: "Users", href: ADMIN_USERS }, { label: "User" }]} />
-        <DataState query={query}>{null}</DataState>
+        <DataState query={query} skeleton={<DetailSkeleton />}>{null}</DataState>
       </div>
     );
   }

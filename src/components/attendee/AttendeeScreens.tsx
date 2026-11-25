@@ -3,7 +3,6 @@
 // Client loaders for the signed-in pages: fetch with the user's token, adapt, and render the existing views.
 import React from "react";
 import { notFound } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { AccountView } from "@/components/account/AccountView";
 import { OrderActions } from "@/components/account/OrderActions";
 import { SettingsView } from "@/components/account/SettingsView";
@@ -16,14 +15,7 @@ import { ApiError } from "@/lib/api/client";
 import { orderToBooking, orderToPass, orderToPaymentOrder, savedToSavedEvent, ticketToPass, toNextPass } from "@/lib/api/attendeeAdapters";
 import { useOrder, useOrders, useRefundPreview, useSavedEvents, useTicket } from "@/lib/attendeeQueries";
 import { useCurrentUser } from "@/lib/session";
-
-function Loading() {
-  return (
-    <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
-      <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-    </div>
-  );
-}
+import { AccountSkeleton, BookingListSkeleton, PassSkeleton, SavedSkeleton, SettingsSkeleton } from "./AttendeeSkeletons";
 
 function LoadError({ onRetry }: { onRetry: () => void }) {
   return (
@@ -49,7 +41,7 @@ export function AccountScreen() {
   const saved = useSavedEvents();
 
   if (me.isError) return <LoadError onRetry={() => me.refetch()} />;
-  if (!me.data) return <Loading />;
+  if (!me.data) return <AccountSkeleton />;
 
   const next = upcoming.data?.results
     .map((o) => orderToBooking(o, "upcoming"))
@@ -70,7 +62,7 @@ export function SavedScreen() {
   const me = useCurrentUser();
   const saved = useSavedEvents();
   if (saved.isError) return <LoadError onRetry={() => saved.refetch()} />;
-  if (!saved.data) return <Loading />;
+  if (!saved.data) return <SavedSkeleton />;
   return <SavedEventsView events={saved.data.map(savedToSavedEvent)} userName={displayName(me.data)} />;
 }
 
@@ -82,7 +74,7 @@ export function TicketsScreen() {
   const queries = [upcoming, past, cancelled];
 
   if (queries.some((q) => q.isError)) return <LoadError onRetry={() => queries.forEach((q) => q.refetch())} />;
-  if (!upcoming.data || !past.data || !cancelled.data) return <Loading />;
+  if (!upcoming.data || !past.data || !cancelled.data) return <BookingListSkeleton label="Loading your tickets" />;
 
   const bookings = [
     ...upcoming.data.results.map((o) => orderToBooking(o, "upcoming")),
@@ -101,7 +93,7 @@ export function OrdersScreen() {
   const queries = [upcoming, past, cancelled];
 
   if (queries.some((q) => q.isError)) return <LoadError onRetry={() => queries.forEach((q) => q.refetch())} />;
-  if (!upcoming.data || !past.data || !cancelled.data) return <Loading />;
+  if (!upcoming.data || !past.data || !cancelled.data) return <BookingListSkeleton label="Loading your orders" />;
 
   const orders = [...upcoming.data.results, ...past.data.results, ...cancelled.data.results].map(orderToPaymentOrder);
   return <OrdersView orders={orders} userName={displayName(me.data)} />;
@@ -110,7 +102,7 @@ export function OrdersScreen() {
 export function SettingsScreen() {
   const me = useCurrentUser();
   if (me.isError) return <LoadError onRetry={() => me.refetch()} />;
-  if (!me.data) return <Loading />;
+  if (!me.data) return <SettingsSkeleton />;
   return <SettingsView user={me.data} />;
 }
 
@@ -129,7 +121,7 @@ export function TicketPassScreen({ uuid }: { uuid: string }) {
 
   if (ticket.error instanceof ApiError && ticket.error.status === 404) notFound();
   if (ticket.isError) return <LoadError onRetry={() => ticket.refetch()} />;
-  if (!t) return <Loading />;
+  if (!t) return <PassSkeleton />;
 
   const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
   const pass = ticketToPass(t, refund);
@@ -147,7 +139,7 @@ export function GatePassScreen({ orderCode, ticket }: { orderCode: string; ticke
 
   if (order.error instanceof ApiError && order.error.status === 404) notFound();
   if (order.isError) return <LoadError onRetry={() => order.refetch()} />;
-  if (!order.data) return <Loading />;
+  if (!order.data) return <PassSkeleton />;
 
   const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
   const pass = orderToPass(order.data, Math.max(0, ticket - 1), refund);

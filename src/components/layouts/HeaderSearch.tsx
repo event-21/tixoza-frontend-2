@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { formatCardDate } from "@/data/events";
 import { listEvents, toEventCard } from "@/lib/api/events";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 
 const DEBOUNCE_MS = 250;
 const MIN_SUGGEST_LENGTH = 2;
@@ -82,6 +83,16 @@ export function HeaderSearch({ className, inputClassName, autoFocus }: { classNa
         </button>
       )}
 
+      {enabled && suggestions.isPending && (
+        <SkeletonRegion label="Searching events" className="absolute left-0 top-[calc(100%+6px)] z-50 w-[320px] max-w-[calc(100vw-32px)] space-y-1 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-[0_12px_40px_rgba(15,23,42,0.12)]">
+          {["w-3/4", "w-2/3", "w-4/5"].map((w) => (
+            <div key={w} className="space-y-1.5 px-3 py-1.5">
+              <Bone className={`h-3.5 ${w}`} />
+              <Bone className="h-2.5 w-1/2" />
+            </div>
+          ))}
+        </SkeletonRegion>
+      )}
       {enabled && suggestions.data && (
         <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-[320px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-[0_12px_40px_rgba(15,23,42,0.12)]">
           {suggestions.data.length === 0 && <p className="px-3 py-2.5 text-xs text-slate-500">No events match “{term}”</p>}

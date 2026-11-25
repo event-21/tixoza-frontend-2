@@ -2,16 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import { DashboardSkeleton } from "@/components/ui/skeletons";
 import { StatusScreen } from "@/components/ui/StatusScreen";
 import { isAdmin, isOrganizer, ORGANIZER_DASHBOARD } from "@/lib/organizer";
 import { useAuthStatus, useCurrentUser } from "@/lib/session";
 
-const Spinner = () => (
-  <div className="grid min-h-[60vh] place-items-center" aria-busy="true" aria-label="Loading">
-    <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-  </div>
-);
+/** While the account loads: the page's own layout in skeleton form, not a spinner. */
+const Spinner = () => <DashboardSkeleton className="mx-auto max-w-[1440px] p-4 sm:p-6" />;
 
 /** Admin portal gate: signed-out users get the 401 login screen, attendees a "not an organizer" notice (organizers and admins pass on to AdminOnly). */
 export function OrganizerGate({ children }: { children: React.ReactNode }) {

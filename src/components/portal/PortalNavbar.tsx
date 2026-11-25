@@ -9,6 +9,7 @@ import { ChevronDown, CircleHelp, CircleUserRound, Globe, History, LogOut, Setti
 import { NotificationsMenu, useEscape } from "@/components/portal/HeaderDropdowns";
 import { logout } from "@/lib/api/auth";
 import { ADMIN_BOOKINGS, ADMIN_CATEGORIES, ADMIN_DASHBOARD, ADMIN_ORGANIZERS, ADMIN_EVENTS, ADMIN_FINANCE, ADMIN_PLATFORM_RULES, ADMIN_PROFILE, ADMIN_USERS } from "@/lib/organizer";
+import { Bone } from "@/components/ui/skeletons";
 import { useCurrentUser } from "@/lib/session";
 
 const NAV: { label: string; href: string; menu?: boolean }[] = [
@@ -69,6 +70,12 @@ export function PortalNavbar() {
           })}
         </nav>
 
+        {!user && (
+          <div className="ml-auto flex items-center gap-3" aria-hidden="true">
+            <Bone className="size-8 rounded-full" />
+            <Bone className="hidden h-8 w-36 xl:block" />
+          </div>
+        )}
         {user && (
         <div className="ml-auto flex items-center gap-3 sm:gap-[13px]">
           <NotificationsMenu />

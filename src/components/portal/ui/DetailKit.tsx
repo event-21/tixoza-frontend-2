@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 
 interface LabelValue {
   label: string;
@@ -90,4 +91,50 @@ const BADGE = {
 
 export function Badge({ tone, children }: { tone: keyof typeof BADGE; children: React.ReactNode }) {
   return <span className={`flex h-5 w-fit items-center gap-1 whitespace-nowrap rounded-full px-2 text-[11px] font-medium ${BADGE[tone]}`}>● {children}</span>;
+}
+
+/** Placeholder for a detail page while it loads: title and actions, stat tiles, then panels of label/value pairs. */
+export function DetailSkeleton({ stats = 3, panels = 2 }: { stats?: number; panels?: number }) {
+  return (
+    <SkeletonRegion label="Loading details" className="mt-5 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <Bone className="h-7 w-56" />
+          <Bone className="h-3.5 w-72 max-w-full" />
+        </div>
+        <div className="flex gap-2.5">
+          <Bone className="h-10 w-32" />
+          <Bone className="h-10 w-28" />
+        </div>
+      </div>
+      {stats > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: stats }, (_, i) => (
+            <div key={i} className="space-y-2 rounded-lg border border-zinc-200 bg-white px-5 py-4">
+              <Bone className="h-3 w-24" />
+              <Bone className="h-7 w-28" />
+              <Bone className="h-3 w-20" />
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {Array.from({ length: panels }, (_, i) => (
+          <div key={i} className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
+            <div className="border-b border-zinc-100 px-5 py-3.5">
+              <Bone className="h-5 w-36" />
+            </div>
+            <div className="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+              {Array.from({ length: 6 }, (_, j) => (
+                <div key={j} className="space-y-1.5">
+                  <Bone className="h-3 w-20" />
+                  <Bone className="h-4 w-32" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </SkeletonRegion>
+  );
 }

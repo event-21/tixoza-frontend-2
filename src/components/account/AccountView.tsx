@@ -37,6 +37,7 @@ import { ApiError } from "@/lib/api/client";
 import { useRevokeOtherSessions, useRevokeSession, useSessions } from "@/lib/attendeeQueries";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { ChangePasswordDialog, EditProfileDialog, type Profile } from "./AccountDialogs";
+import { SkeletonRows } from "@/components/ui/skeletons";
 
 const ist = (opts: Intl.DateTimeFormatOptions) => (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", ...opts }).format(new Date(iso));
@@ -427,7 +428,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 </button>
               )}
             </div>
-            {sessionsQuery.isPending && <p className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">Loading signed-in devices…</p>}
+            {sessionsQuery.isPending && <SkeletonRows rows={2} label="Loading signed-in devices" className="mt-3.5 rounded-xl bg-[#FFF8F8]" />}
             {sessionsQuery.isError && (
               <p role="alert" className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">
                 Couldn&apos;t load your devices.{" "}

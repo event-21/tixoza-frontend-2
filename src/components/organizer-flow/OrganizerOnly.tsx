@@ -1,15 +1,17 @@
 "use client";
 
 import React from "react";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import { DashboardSkeleton } from "@/components/ui/skeletons";
 import { StatusScreen } from "@/components/ui/StatusScreen";
 import { ADMIN_DASHBOARD, isAdmin, isOrganizerOnly } from "@/lib/organizer";
 import { useAuthStatus, useCurrentUser } from "@/lib/session";
 import { LinkButton } from "./ui/kit";
 
-const Spinner = () => (
-  <div className="grid min-h-[60vh] place-items-center bg-page" aria-busy="true" aria-label="Loading">
-    <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
+/** While the session loads: the dashboard's shape, inside the same page width. */
+const LoadingSkeleton = () => (
+  <div className="min-h-[60vh] bg-page">
+    <DashboardSkeleton className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 xl:px-[100px]" />
   </div>
 );
 
@@ -21,7 +23,7 @@ export function OrganizerOnly({ children }: { children: React.ReactNode }) {
   const status = useAuthStatus();
   const me = useCurrentUser();
 
-  if (status === "loading" || (status === "signed-in" && me.isPending)) return <Spinner />;
+  if (status === "loading" || (status === "signed-in" && me.isPending)) return <LoadingSkeleton />;
   if (status === "signed-out") return <StatusScreen code={401} />;
   if (isOrganizerOnly(me.data)) return <>{children}</>;
 

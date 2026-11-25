@@ -11,6 +11,7 @@ import { apiFieldErrors, unwrapList } from "@/lib/api/client";
 import { getFaqs, submitSupportRequest, type Faq, type SupportRequest } from "@/lib/api/platform";
 import { useCurrentUser } from "@/lib/session";
 import { supportSchema, validate } from "@/lib/validation";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 
 type Field = keyof SupportRequest;
 
@@ -33,7 +34,22 @@ function Faqs() {
       <h2 id="faqs-title" className="text-lg sm:text-xl font-bold leading-7 text-slate-900">
         Frequently Asked Questions
       </h2>
-      <DataState query={query} empty={groups.length === 0} emptyLabel="No FAQs have been published yet.">
+      <DataState
+        query={query}
+        empty={groups.length === 0}
+        emptyLabel="No FAQs have been published yet."
+        skeleton={
+          <SkeletonRegion label="Loading FAQs" className="mt-5 flex flex-col gap-2">
+            <Bone className="mb-1 h-3 w-24" />
+            {["w-3/4", "w-2/3", "w-4/5", "w-1/2", "w-3/5"].map((w) => (
+              <div key={w} className="flex h-12 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4">
+                <Bone className={`h-3.5 ${w}`} />
+                <Bone className="size-4 shrink-0 rounded" />
+              </div>
+            ))}
+          </SkeletonRegion>
+        }
+      >
         {groups.map(([category, faqs]) => (
           <div key={category || "general"} className="mt-5">
             {category && <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-accent">{category}</h3>}

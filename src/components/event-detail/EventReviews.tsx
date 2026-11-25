@@ -6,6 +6,7 @@ import { Star } from "lucide-react";
 import { DataState } from "@/components/portal/ui/DataState";
 import { toReviewKpis } from "@/lib/api/attendeeAdapters";
 import { getReviewKpis, listPublicReviews } from "@/lib/api/reviews";
+import { Bone, SkeletonRegion, SkeletonText } from "@/components/ui/skeletons";
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -66,7 +67,26 @@ export function EventReviews({ eventId }: { eventId: string }) {
         </div>
       )}
 
-      <DataState query={query} empty={reviews.length === 0} emptyLabel="No reviews yet. Attendees can review an event after it ends.">
+      <DataState
+        query={query}
+        empty={reviews.length === 0}
+        emptyLabel="No reviews yet. Attendees can review an event after it ends."
+        skeleton={
+          <SkeletonRegion label="Loading reviews" className="mt-4 flex flex-col gap-3">
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+                <div className="flex justify-between">
+                  <Bone className="h-3.5 w-24" />
+                  <Bone className="h-3 w-16" />
+                </div>
+                <Bone className="h-4 w-1/2" />
+                <SkeletonText lines={2} />
+                <Bone className="h-3 w-28" />
+              </div>
+            ))}
+          </SkeletonRegion>
+        }
+      >
         <ul className="mt-4 flex flex-col gap-3">
           {reviews.map((r) => (
             <li key={r.id} className="rounded-xl border border-slate-200 bg-white p-4">

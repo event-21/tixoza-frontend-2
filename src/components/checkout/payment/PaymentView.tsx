@@ -20,6 +20,7 @@ import { CancelledPanel, FailedPanel, ProcessingPanel, StillConfirmingPanel } fr
 import { loadRazorpay, type RazorpayCheckout } from "./razorpay";
 import { formatCountdown, useCountdown } from "./useCountdown";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
+import { CheckoutSkeleton } from "../CheckoutSkeletons";
 
 type Mode = "select" | "processing" | "confirming" | "timeout" | "failed" | "cancelled";
 
@@ -182,11 +183,7 @@ export function PaymentView({ code }: { code: string }) {
     );
   }
   if (!view) {
-    return (
-      <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
-        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-      </div>
-    );
+    return <CheckoutSkeleton label="Loading payment" blocks={4} />;
   }
 
   const eventHref = view.event.id ? `/events/${view.event.id}` : "/events";

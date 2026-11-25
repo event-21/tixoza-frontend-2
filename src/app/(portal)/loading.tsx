@@ -1,5 +1,5 @@
-import { PageLoader } from "@/components/layouts/PageLoader";
+import { DashboardSkeleton } from "@/components/ui/skeletons";
 
 export default function Loading() {
-  return <PageLoader className="font-['Roboto',sans-serif]" />;
+  return <DashboardSkeleton className="p-4 sm:p-6" />;
 }

@@ -12,6 +12,7 @@ import type { EventListParams } from "@/lib/api/types";
 import { useSelectedCity } from "@/lib/selectedCity";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Bone } from "@/components/ui/skeletons";
 import { EventCard } from "./EventCard";
 import { FilterPanel } from "./FilterPanel";
 import {
@@ -227,7 +228,7 @@ export function EventsListing({
         {filterHeader(activeCount, clearAll)}
         <div className="mt-4 mb-[13px] h-px bg-slate-100" />
         {/* Desktop filters apply instantly on every change */}
-        <FilterPanel value={applied} onChange={commit} facets={facets} />
+        <FilterPanel value={applied} onChange={commit} facets={facets} loading={meta.isPending} />
       </aside>
 
       <div className="min-w-0">
@@ -241,7 +242,7 @@ export function EventsListing({
               {search && <p className="mt-0.5 truncate text-sm text-slate-700">Results for “{search}”</p>}
               <p className="mt-1 text-xs text-slate-500" aria-live="polite">
                 {query.isLoading ? (
-                  "Loading events…"
+                  <Bone className="inline-block h-3 w-52 align-middle" />
                 ) : (
                   <>
                     Showing <span className="font-semibold text-slate-800">{shown.length}{hasMore ? "+" : ""} {shown.length === 1 && !hasMore ? "event" : "events"}</span> matching your selection
@@ -456,7 +457,7 @@ export function EventsListing({
           </button>
         }
       >
-        <FilterPanel value={draft} onChange={setDraft} facets={facets} />
+        <FilterPanel value={draft} onChange={setDraft} facets={facets} loading={meta.isPending} />
       </BottomSheet>
     </section>
   );

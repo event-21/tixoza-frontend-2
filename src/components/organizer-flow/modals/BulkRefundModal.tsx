@@ -8,6 +8,7 @@ import { formatINR, plural } from "@/components/organizer-flow/ui/format";
 import { toAmount, useCancelEvent, useEventCancelPreview } from "@/lib/organizer-flow/event";
 import { reasonSchema, validate } from "@/lib/validation";
 import { ActionDialog, ReasonField, errorText } from "./ActionDialog";
+import { SkeletonText } from "@/components/ui/skeletons";
 
 export function BulkRefundModal({ eventId, paidCount: loadedCount, paidTotal: loadedTotal, onClose }: { eventId: string; paidCount: number; paidTotal: number; onClose: () => void }) {
   const [reason, setReason] = useState("");
@@ -45,9 +46,13 @@ export function BulkRefundModal({ eventId, paidCount: loadedCount, paidTotal: lo
       disabledReason="There are no paid orders to refund."
       error={refund.isError ? errorText(refund.error, "The refunds couldn't be started.") : null}
     >
-      <p>
-        {plural(paidCount, "paid order")} totalling {formatINR(paidTotal)} will be refunded. Buyers will be notified by email.
-      </p>
+      {preview.isPending ? (
+        <SkeletonText lines={2} className="py-1" />
+      ) : (
+        <p>
+          {plural(paidCount, "paid order")} totalling {formatINR(paidTotal)} will be refunded. Buyers will be notified by email.
+        </p>
+      )}
       <ReasonField
         id="bulk-refund-reason"
         value={reason}

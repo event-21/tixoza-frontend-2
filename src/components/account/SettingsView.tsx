@@ -24,6 +24,7 @@ import { useRevokeOtherSessions, useRevokeSession, useSessions } from "@/lib/att
 import { ME_QUERY_KEY } from "@/lib/session";
 import type { DeviceSession } from "@/data/account";
 import { ChangePasswordDialog } from "./AccountDialogs";
+import { SkeletonRows } from "@/components/ui/skeletons";
 
 const ink = "text-[#131B2E]";
 
@@ -159,7 +160,7 @@ export function SettingsView({ user }: { user: ApiProfile }) {
         </div>
 
         <div className="mt-6 sm:ml-[56px] sm:mt-[23px]">
-          {sessionsQuery.isPending && <p className="rounded-xl bg-[#FFEBEB] px-4 py-4 text-xs text-[#574144]">Loading signed-in devices…</p>}
+          {sessionsQuery.isPending && <SkeletonRows rows={2} label="Loading signed-in devices" className="rounded-xl bg-[#FFF8F8]" />}
           {sessionsQuery.isError && (
             <p role="alert" className="rounded-xl bg-[#FFEBEB] px-4 py-4 text-xs text-[#574144]">
               Couldn&apos;t load your devices.{" "}

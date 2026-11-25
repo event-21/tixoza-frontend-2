@@ -19,6 +19,7 @@ import {
 import { Dropdown } from "@/components/ui/Dropdown";
 import { PasswordResetModal, ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
 import { DataState } from "@/components/portal/ui/DataState";
+import { Bone } from "@/components/ui/skeletons";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { downloadCsv } from "@/lib/csv";
 import { ADMIN_USERS } from "@/lib/organizer";
@@ -57,10 +58,12 @@ function Kpi({
   icon: Icon,
   iconCls,
   stripCls = "",
+  loading,
   children,
 }: {
   label: string;
   value: number | null;
+  loading?: boolean;
   icon: React.ElementType;
   iconCls: string;
   stripCls?: string;
@@ -72,7 +75,7 @@ function Kpi({
         <Icon className="size-[18px] sm:size-5" />
       </span>
       <div className={`text-[11px] font-medium uppercase leading-[14px] tracking-[0.06em] ${GREY}`}>{label}</div>
-      <div className="mt-[5px] text-[27px] font-bold leading-10 tracking-tight text-black sm:text-[36px]">{value === null ? "—" : fmt(value)}</div>
+      <div className="mt-[5px] text-[27px] font-bold leading-10 tracking-tight text-black sm:text-[36px]">{loading ? <Bone className="my-1 h-8 w-20" /> : value === null ? "—" : fmt(value)}</div>
       <div className={`mt-[17px] flex h-8 items-center gap-1.5 rounded-lg bg-[#F0F3FF] px-2.5 pt-2 text-[11px] ${GREY} ${stripCls}`}>{children}</div>
     </div>
   );
@@ -230,7 +233,7 @@ export function UsersView() {
             <span className="size-2 rounded-full bg-[#6B0F2A]" />
             <span className="ml-1">Live Data</span>
             <span aria-hidden>•</span>
-            <b className={`font-semibold ${NAVY}`}>Total: {loaded ? fmt(users.length) : "—"} Records</b>
+            <b className={`font-semibold ${NAVY}`}>Total: {!loaded && query.isPending ? <Bone className="inline-block h-3 w-8 align-middle" /> : loaded ? fmt(users.length) : "—"} Records</b>
           </span>
           <button
             type="button"
@@ -244,19 +247,19 @@ export function UsersView() {
 
       {/* KPIs */}
       <section className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="User metrics">
-        <Kpi label="Total Users" value={loaded ? totalUsers : null} icon={Users} iconCls="bg-[#FFD9DC] text-[#D1495B]">
+        <Kpi label="Total Users" loading={!loaded && query.isPending} value={loaded ? totalUsers : null} icon={Users} iconCls="bg-[#FFD9DC] text-[#D1495B]">
           <Users className="size-3.5 text-brand-accent" />
           All registered accounts
         </Kpi>
-        <Kpi label="Active Users" value={loaded ? active : null} icon={CircleCheck} iconCls="bg-emerald-50 text-emerald-700" stripCls="translate-y-0.5">
+        <Kpi label="Active Users" loading={!loaded && query.isPending} value={loaded ? active : null} icon={CircleCheck} iconCls="bg-emerald-50 text-emerald-700" stripCls="translate-y-0.5">
           <span className="ml-0.5 size-2 rounded-full bg-emerald-600" />
           <b className="font-semibold text-emerald-700">{percentOf(active, totalUsers)}</b> of accounts
         </Kpi>
-        <Kpi label="Suspended Users" value={loaded ? suspended : null} icon={ShieldAlert} iconCls="bg-[#FFE3E5] text-[#BA1A1A]">
+        <Kpi label="Suspended Users" loading={!loaded && query.isPending} value={loaded ? suspended : null} icon={ShieldAlert} iconCls="bg-[#FFE3E5] text-[#BA1A1A]">
           <ShieldCheck className="size-3.5 text-[#BA1A1A]" />
           <b className="font-semibold text-[#BA1A1A]">{percentOf(suspended, totalUsers)}</b> of accounts
         </Kpi>
-        <Kpi label="New This Month" value={loaded ? newThisMonth(users) : null} icon={UserPlus} iconCls="bg-[#FFD9DC] text-[#D1495B]">
+        <Kpi label="New This Month" loading={!loaded && query.isPending} value={loaded ? newThisMonth(users) : null} icon={UserPlus} iconCls="bg-[#FFD9DC] text-[#D1495B]">
           <CalendarDays className="size-3.5 text-brand-accent" />
           Joined this calendar month
         </Kpi>

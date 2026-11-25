@@ -26,6 +26,7 @@ import { logout } from "@/lib/api/auth";
 import { useCurrentUser, useSignedIn } from "@/lib/session";
 import { onLoginRequest } from "@/lib/loginPrompt";
 import { ALL_CITIES, useSelectedCity } from "@/lib/selectedCity";
+import { Bone } from "@/components/ui/skeletons";
 
 interface WebsiteNavbarProps {
   initialLoggedIn?: boolean;
@@ -64,7 +65,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   }, []);
 
   const queryClient = useQueryClient();
-  const { data: me } = useCurrentUser();
+  const { data: me, isLoading: meLoading } = useCurrentUser();
   const user: MenuUser = {
     name: me?.name || me?.email.split("@")[0] || "My Account",
     role: "My Account",
@@ -359,9 +360,13 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                     <User className="size-[18px]" />
                   </div>
                   <div className="ml-2.5 -mt-[3px] flex flex-col items-start text-left [font-family:'Roboto',Helvetica]">
-                    <span className="text-black text-xs font-bold leading-[16.5px] whitespace-nowrap">
-                      {user.name}
-                    </span>
+                    {meLoading ? (
+                      <Bone className="my-[3px] h-2.5 w-16" />
+                    ) : (
+                      <span className="text-black text-xs font-bold leading-[16.5px] whitespace-nowrap">
+                        {user.name}
+                      </span>
+                    )}
                     <span className="text-[#6C6C6C] text-[10px] font-normal leading-3 whitespace-nowrap">
                       {user.role}
                     </span>

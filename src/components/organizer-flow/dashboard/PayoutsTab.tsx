@@ -84,13 +84,16 @@ function HistoryCard({ rows, loading, error, onRetry }: { rows: Withdrawal[]; lo
   );
 }
 
+/** Tooltip on the disabled Create Payout button while the balance loads; never shown as page text. */
+const LOADING = "Loading…";
+
 export function PayoutsTab() {
   const kyc = useKyc();
   const withdrawals = useWithdrawals();
   const [creating, setCreating] = useState(false);
   const method = payoutMethodOf(kyc.profile.data);
   const available = kyc.balance.isSuccess ? (kyc.figures.withdrawable ?? kyc.figures.balance) : null;
-  const blocked = kyc.loading || kyc.balance.isPending ? "Loading…" : blockedReason(kyc.state.complete, available);
+  const blocked = kyc.loading || kyc.balance.isPending ? LOADING : blockedReason(kyc.state.complete, available);
   const rows = useMemo(() => sortWithdrawals(withdrawals.data), [withdrawals.data]);
 
   const openCreate = () => !blocked && setCreating(true);
@@ -117,10 +120,13 @@ export function PayoutsTab() {
   let body: React.ReactNode;
   if (withdrawals.isPending || kyc.loading) {
     body = (
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,820fr)_minmax(0,400fr)]">
-        <Skeleton className="h-[193px] rounded-2xl" />
-        <Skeleton className="h-[193px] rounded-2xl" />
-      </div>
+      <>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,820fr)_minmax(0,400fr)]">
+          <Skeleton className="h-[193px] rounded-2xl" />
+          <Skeleton className="h-[193px] rounded-2xl" />
+        </div>
+        <HistoryCard rows={[]} loading error={null} onRetry={() => undefined} />
+      </>
     );
   } else if (withdrawals.isError && !withdrawals.data) {
     body = (
@@ -139,7 +145,7 @@ export function PayoutsTab() {
           action={
             <>
               {createButton(false)}
-              {blocked && blocked !== "Loading…" && <p className="mt-2 text-xs font-medium text-[#D97706]">{blocked}</p>}
+              {blocked && blocked !== LOADING && <p className="mt-2 text-xs font-medium text-[#D97706]">{blocked}</p>}
             </>
           }
         />
@@ -154,10 +160,14 @@ export function PayoutsTab() {
               <Wallet className="size-[18px]" aria-hidden="true" />
               Available Balance
             </h2>
-            <p className="mt-2 text-[36px] font-bold leading-[44px]">{kyc.balance.isError ? "—" : formatINR(kyc.figures.withdrawable ?? kyc.figures.balance)}</p>
+            {kyc.balance.isPending ? (
+              <span className="mt-2 block h-[44px] w-40 animate-pulse rounded-lg bg-white/20" aria-label="Loading balance" />
+            ) : (
+              <p className="mt-2 text-[36px] font-bold leading-[44px]">{kyc.balance.isError ? "—" : formatINR(kyc.figures.withdrawable ?? kyc.figures.balance)}</p>
+            )}
             <div className="mt-[18px] flex flex-wrap items-center gap-3">
               {createButton(true)}
-              {blocked && <span className="text-xs text-white/80">{blocked}</span>}
+              {blocked && blocked !== LOADING && <span className="text-xs text-white/80">{blocked}</span>}
             </div>
           </section>
 

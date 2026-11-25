@@ -11,6 +11,7 @@ import { ApiError, apiFieldErrors } from "@/lib/api/client";
 import type { Review } from "@/lib/api/reviews";
 import { useCancelOrder, useMyReviews, useOrder, useRefundPreview, useRefundStatus, useSaveReview } from "@/lib/attendeeQueries";
 import { reasonSchema, reviewCreateSchema, validate } from "@/lib/validation";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 
 const CARD = "rounded-2xl border border-slate-200 bg-white p-5 sm:px-6 sm:py-[22px]";
 const ACTION =
@@ -69,9 +70,24 @@ function CancelModal({ code, onClose }: { code: string; onClose: () => void }) {
       }
     >
       {preview.isPending && (
-        <div className="grid min-h-24 place-items-center" aria-busy="true" aria-label="Loading">
-          <Loader2 className="size-5 animate-spin text-brand-accent" aria-hidden="true" />
-        </div>
+        // Same shape as the refund breakdown below: policy line, amount rows, total, reason box.
+        <SkeletonRegion label="Calculating your refund" className="space-y-3">
+          <Bone className="h-3.5 w-4/5" />
+          <div className="space-y-2 rounded-lg bg-zinc-50 px-3.5 py-3">
+            {["w-24", "w-28", "w-20"].map((w) => (
+              <div key={w} className="flex justify-between">
+                <Bone className={`h-3 ${w}`} />
+                <Bone className="h-3 w-14" />
+              </div>
+            ))}
+            <div className="flex justify-between border-t border-zinc-200 pt-2">
+              <Bone className="h-3.5 w-32" />
+              <Bone className="h-3.5 w-16" />
+            </div>
+          </div>
+          <Bone className="h-3 w-28" />
+          <Bone className="h-20 w-full rounded-md" />
+        </SkeletonRegion>
       )}
       {preview.isError && (
         <p role="alert" className="text-sm text-red-700">
@@ -127,9 +143,21 @@ function RefundCard({ code }: { code: string }) {
   if (refund.error instanceof ApiError && refund.error.status === 404) return null;
   if (refund.isPending) {
     return (
-      <div className={`${CARD} grid min-h-24 place-items-center`} aria-busy="true" aria-label="Loading refund status">
-        <Loader2 className="size-5 animate-spin text-brand-accent" aria-hidden="true" />
-      </div>
+      <SkeletonRegion label="Loading refund status" className={CARD}>
+        <div className="flex items-center justify-between gap-2">
+          <Bone className="h-5 w-32" />
+          <Bone className="h-6 w-20 rounded-full" />
+        </div>
+        <Bone className="mt-2.5 h-3.5 w-3/4" />
+        <div className="mt-4 space-y-2">
+          {["w-28", "w-16", "w-24"].map((w) => (
+            <div key={w} className="flex justify-between">
+              <Bone className={`h-3 ${w}`} />
+              <Bone className="h-3 w-20" />
+            </div>
+          ))}
+        </div>
+      </SkeletonRegion>
     );
   }
   if (refund.isError || !refund.data) {

@@ -1,27 +1,27 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
+import { SkeletonRows } from "@/components/ui/skeletons";
 
-/** Wraps a query's states so a page shows a spinner, a retry or an empty message, never sample data. */
+/** Wraps a query's states so a page shows a skeleton, a retry or an empty message, never sample data. Pass `skeleton` for a layout-specific placeholder. */
 export function DataState({
   query,
   empty,
   emptyLabel = "Nothing here yet",
+  skeleton,
   children,
 }: {
   query: { isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown };
   empty?: boolean;
   emptyLabel?: string;
+  /** Placeholder while loading; defaults to list rows. */
+  skeleton?: React.ReactNode;
   children: React.ReactNode;
 }) {
   if (query.isPending) {
-    return (
-      <div className="grid min-h-48 place-items-center" aria-busy="true" aria-label="Loading">
-        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-      </div>
-    );
+    return <>{skeleton ?? <SkeletonRows rows={6} />}</>;
   }
   if (query.isError) {
     const forbidden = query.error instanceof ApiError && query.error.status === 403;

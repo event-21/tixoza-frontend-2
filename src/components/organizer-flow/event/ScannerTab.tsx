@@ -6,7 +6,7 @@ import QRCode from "react-qr-code";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowUpRight, Copy, Info, Link2, Loader2, Plus, QrCode, Trash2 } from "lucide-react";
-import { Button, Card, CardHeader, EmptyState, ErrorState, IconButton } from "@/components/organizer-flow/ui/kit";
+import { Button, Card, CardHeader, EmptyState, ErrorState, IconButton, Skeleton } from "@/components/organizer-flow/ui/kit";
 import { ConfirmDialog, Modal } from "@/components/organizer-flow/ui/modal";
 import { DataTable, type Column } from "@/components/organizer-flow/ui/table";
 import { formatDate } from "@/components/organizer-flow/ui/format";
@@ -176,8 +176,13 @@ function ShowQr({ eventId, scanner, scanUrl, onClose }: { eventId: string; scann
       ) : fetched.isError ? (
         <ErrorState error={fetched.error} onRetry={() => fetched.refetch()} />
       ) : fetched.isPending ? (
-        <div className="grid h-40 place-items-center">
-          <Loader2 className="size-6 animate-spin text-brand-accent" aria-label="Loading" />
+        <div className="flex flex-col items-center gap-4 py-2" role="status" aria-busy="true" aria-label="Loading login code">
+          <Skeleton className="size-[220px] rounded-xl" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-8 w-20" />
+          </div>
+          <Skeleton className="h-3 w-64" />
         </div>
       ) : (
         <p>This scanner has no login code.</p>

@@ -26,6 +26,7 @@ import {
 import { Dropdown } from "@/components/ui/Dropdown";
 import { ReactivateModal, SuspendUserModal } from "@/components/portal/modals/AccountModals";
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
+import { Bone } from "@/components/ui/skeletons";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { downloadCsv } from "@/lib/csv";
 import { ADMIN_ORGANIZERS } from "@/lib/organizer";
@@ -87,14 +88,14 @@ function Pill({ label, icon: Icon, cls }: { label: string; icon: React.ElementTy
   );
 }
 
-function Kpi({ label, value, icon: Icon, iconCls, children }: { label: string; value: number | null; icon: React.ElementType; iconCls: string; children: React.ReactNode }) {
+function Kpi({ label, value, icon: Icon, iconCls, loading, children }: { label: string; value: number | null; icon: React.ElementType; iconCls: string; loading?: boolean; children: React.ReactNode }) {
   return (
     <div className={`${CARD} relative px-4 pb-3 pt-[21px]`}>
       <span className={`absolute right-4 top-4 grid size-9 place-items-center rounded-md ${iconCls}`}>
         <Icon className="size-[18px]" />
       </span>
       <div className={`pr-11 text-xs font-medium uppercase leading-4 tracking-[0.06em] ${GREY}`}>{label}</div>
-      <div className="mt-[7px] text-2xl font-bold leading-8 text-black">{value === null ? "—" : fmt(value)}</div>
+      <div className="mt-[7px] text-2xl font-bold leading-8 text-black">{loading ? <Bone className="h-8 w-16" /> : value === null ? "—" : fmt(value)}</div>
       <div className={`mt-3 flex min-h-[29px] flex-wrap items-center gap-x-1.5 border-t border-slate-100 pt-2 text-xs leading-4 ${GREY}`}>{children}</div>
     </div>
   );
@@ -259,7 +260,7 @@ export function OrganizersView() {
           </nav>
           <div className="mt-[5px] flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-slate-900">Organizer Management</h1>
-            <span className="rounded-full border border-[#FFE4E6] bg-[#FFF1F2] px-[11px] text-xs font-medium leading-6 text-brand-accent">{loaded ? fmt(organizers.length) : "—"} Profiles Registered</span>
+            <span className="rounded-full border border-[#FFE4E6] bg-[#FFF1F2] px-[11px] text-xs font-medium leading-6 text-brand-accent">{query.isPending ? <Bone className="inline-block h-3 w-8 align-middle" /> : loaded ? fmt(organizers.length) : "—"} Profiles Registered</span>
           </div>
           <p className={`mt-1.5 text-sm leading-5 ${GREY}`}>
             Supervise organizer organizations, evaluate KYC compliance documents, verify GSTIN status, and control catalog publishing access.
@@ -282,17 +283,17 @@ export function OrganizersView() {
 
       {/* KPIs */}
       <section className="mt-[23px] grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Organizer metrics">
-        <Kpi label="Total Organizers" value={loaded ? organizers.length : null} icon={Building2} iconCls="bg-[#FFF1F2] text-[#9F1239]">
+        <Kpi label="Total Organizers" loading={query.isPending} value={loaded ? organizers.length : null} icon={Building2} iconCls="bg-[#FFF1F2] text-[#9F1239]">
           Global platform entities
         </Kpi>
-        <Kpi label="Active Organizers" value={loaded ? active : null} icon={BadgeCheck} iconCls="bg-emerald-50 text-emerald-700">
+        <Kpi label="Active Organizers" loading={query.isPending} value={loaded ? active : null} icon={BadgeCheck} iconCls="bg-emerald-50 text-emerald-700">
           <b className="font-semibold text-black">{percentOf(active, organizers.length)}</b>
           <span aria-hidden>•</span> Accounts not suspended
         </Kpi>
-        <Kpi label="Pending Verification" value={stats.data?.pending_verification ?? null} icon={ClipboardClock} iconCls="bg-amber-50 text-[#B45309]">
+        <Kpi label="Pending Verification" loading={stats.isPending} value={stats.data?.pending_verification ?? null} icon={ClipboardClock} iconCls="bg-amber-50 text-[#B45309]">
           Awaiting KYC review
         </Kpi>
-        <Kpi label="Suspended Organizers" value={loaded ? suspended : null} icon={Gavel} iconCls="bg-[#FFF1F2] text-[#BE123C]">
+        <Kpi label="Suspended Organizers" loading={query.isPending} value={loaded ? suspended : null} icon={Gavel} iconCls="bg-[#FFF1F2] text-[#BE123C]">
           <span className="flex items-center gap-0.5 font-semibold text-[#BE123C]">
             <Ban className="size-3.5" /> {percentOf(suspended, organizers.length)}
           </span>

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Bone } from "@/components/ui/skeletons";
 import { AlertCircle } from "lucide-react";
 import { Field, Modal, ModalButton, SelectInput, StatTile, TextArea } from "@/components/portal/ui/Modal";
 import { refundSchema, validate } from "@/lib/validation";
@@ -76,7 +77,7 @@ export function CancelBookingModal({ id, tickets, amount, attendee, pending, onC
     >
       <div className="grid grid-cols-3 gap-2.5">
         <StatTile label="Tickets" value={tickets} />
-        {onBehalf ? <StatTile label="Refund amount" value={preview.data ? inrOf(preview.data.refund_amount) : preview.isError ? "—" : "…"} /> : <StatTile label="Order total" value={amount} />}
+        {onBehalf ? <StatTile label="Refund amount" value={preview.data ? inrOf(preview.data.refund_amount) : preview.isError ? "—" : <Bone className="mt-1 h-4 w-20" />} /> : <StatTile label="Order total" value={amount} />}
         <StatTile label="Attendee" value={attendee} />
       </div>
       <Field label="Reason" required>

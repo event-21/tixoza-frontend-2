@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { BackendNotice, BACKEND_PENDING } from "@/components/portal/ui/DataState";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 import { ADMIN_BOOKINGS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS, ADMIN_PAYOUTS, ADMIN_REFUNDS, ADMIN_USERS } from "@/lib/organizer";
 import {
   bookingSeries,
@@ -51,7 +52,7 @@ const RANGES: BookingRange[] = ["7D", "30D", "90D", "1Y"];
 const SERVER_RANGE: Partial<Record<BookingRange, ChartRange>> = { "7D": "7d", "30D": "30d", "90D": "90d" };
 const RECENT = 6;
 
-function Kpi({ label, icon: Icon, value, compact, children }: { label: string; icon: React.ElementType; value: string; compact?: boolean; children?: React.ReactNode }) {
+function Kpi({ label, icon: Icon, value, compact, loading, children }: { label: string; icon: React.ElementType; value: string; compact?: boolean; loading?: boolean; children?: React.ReactNode }) {
   return (
     <div className={`${CARD} px-3.5 py-4 sm:px-5 sm:pb-[21px] sm:pt-5`}>
       <div className="flex items-start justify-between gap-2">
@@ -60,8 +61,8 @@ function Kpi({ label, icon: Icon, value, compact, children }: { label: string; i
           <Icon className="size-4 text-brand-accent" />
         </span>
       </div>
-      <div className={`text-[22px] font-bold leading-7 tracking-tight text-black sm:text-[28px] sm:leading-8 ${compact ? "mt-2.5" : "mt-2.5 sm:mt-3.5"}`}>{value}</div>
-      <div className={`flex min-h-4 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[#6C6C6C] sm:text-xs ${compact ? "mt-2" : "mt-2 sm:mt-[9px]"}`}>{children}</div>
+      <div className={`text-[22px] font-bold leading-7 tracking-tight text-black sm:text-[28px] sm:leading-8 ${compact ? "mt-2.5" : "mt-2.5 sm:mt-3.5"}`}>{loading ? <Bone className="h-7 w-20 sm:h-8" /> : value}</div>
+      <div className={`flex min-h-4 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[#6C6C6C] sm:text-xs ${compact ? "mt-2" : "mt-2 sm:mt-[9px]"}`}>{loading ? <Bone className="h-3 w-16" /> : children}</div>
     </div>
   );
 }
@@ -121,11 +122,25 @@ function QuickOps({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Bar-chart placeholder while the booking series loads. */
+function ChartSkeleton() {
+  const heights = [38, 62, 45, 80, 55, 70, 30, 66, 48, 85, 58, 40];
+  return (
+    <SkeletonRegion label="Loading booking activity" className="flex h-[250px] items-end gap-2 px-2 pb-6 pt-6 sm:gap-3">
+      {heights.map((h, i) => (
+        <span key={i} className="flex-1" style={{ height: `${h}%` }}>
+          <Bone className="size-full rounded-b-none rounded-t-md" />
+        </span>
+      ))}
+    </SkeletonRegion>
+  );
+}
+
 function EmptyChart({ label }: { label: string }) {
   return <p className="grid h-[250px] place-items-center px-6 text-center text-sm text-[#6C6C6C]">{label}</p>;
 }
 
-function EventOverview({ statuses, total }: { statuses: Record<string, number>; total: number | null }) {
+function EventOverview({ statuses, total, loading }: { statuses: Record<string, number>; total: number | null; loading?: boolean }) {
   return (
     <div className={`${CARD} flex flex-col px-5 pb-5 pt-[19px]`}>
       <div className="flex items-center justify-between gap-3 border-b border-zinc-100 pb-3">
@@ -133,7 +148,7 @@ function EventOverview({ statuses, total }: { statuses: Record<string, number>; 
           <h2 className={CARD_HEAD}>Event Overview</h2>
           <p className={CARD_SUB}>Lifecycle distribution across the catalog.</p>
         </div>
-        <span className="shrink-0 rounded bg-zinc-100 px-2 py-1 text-[11px] font-medium leading-[13px] text-zinc-600">{count(total)} Total</span>
+        {loading ? <Bone className="h-[21px] w-16" /> : <span className="shrink-0 rounded bg-zinc-100 px-2 py-1 text-[11px] font-medium leading-[13px] text-zinc-600">{count(total)} Total</span>}
       </div>
       <ul className="mt-4 space-y-4">
         {OVERVIEW.map((s) => {
@@ -147,7 +162,7 @@ function EventOverview({ statuses, total }: { statuses: Record<string, number>; 
                   {s.label}
                 </span>
                 <span className={`${MONO} text-[13px]`}>
-                  <b className={`font-bold ${s.count}`}>{total === null ? "—" : count(n)}</b> {total !== null && <span className="text-xs text-zinc-400">({pct.toFixed(1)}%)</span>}
+                  {loading ? <Bone className="inline-block h-3.5 w-14 align-middle" /> : <b className={`font-bold ${s.count}`}>{total === null ? "—" : count(n)}</b>} {total !== null && <span className="text-xs text-zinc-400">({pct.toFixed(1)}%)</span>}
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100" role="presentation">
@@ -182,7 +197,7 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
         <span>Date / Time</span>
         <span>Status</span>
       </div>
-      <ul className="border-t border-zinc-100 md:border-t-0">
+      <ul className="border-t border-zinc-100 md:border-t-0" aria-busy={(!rows.length && pending) || undefined}>
         {rows.map((o) => {
           const s = orderStatus(o.status);
           const badge = BADGE[s.tone];
@@ -212,7 +227,24 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
             </li>
           );
         })}
-        {!rows.length && <li className="px-5 py-10 text-center text-sm text-[#6C6C6C]">{pending ? "Loading…" : failed ? "Recent orders couldn't be loaded." : "No orders yet."}</li>}
+        {!rows.length && pending &&
+          Array.from({ length: 5 }, (_, i) => (
+            <li key={i} aria-hidden="true" className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-b-2 border-[#F1F1F3] px-5 py-4 last:border-b-0 md:h-[68px] md:items-center md:gap-0 md:py-0 ${TABLE_COLS}`}>
+              <div className="contents md:flex md:items-center md:gap-3">
+                <Bone className="size-7 shrink-0" />
+                <div className="min-w-0 space-y-1.5">
+                  <Bone className="h-3.5 w-40 max-w-full" />
+                  <Bone className="h-3 w-28" />
+                </div>
+              </div>
+              <div className="col-start-2 flex flex-wrap items-center gap-2 md:contents">
+                <Bone className="h-[18px] w-32" />
+                <Bone className="h-3.5 w-28" />
+                <Bone className="h-[23px] w-20" />
+              </div>
+            </li>
+          ))}
+        {!rows.length && !pending && <li className="px-5 py-10 text-center text-sm text-[#6C6C6C]">{failed ? "Recent orders couldn't be loaded." : "No orders yet."}</li>}
       </ul>
     </section>
   );
@@ -258,11 +290,11 @@ export function DashboardView() {
       <SomeFailed queries={queries} />
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Key metrics">
-        <Kpi label="Total Users" icon={Users} value={count(kpis?.users)}>
+        <Kpi label="Total Users" loading={dashboard.isPending} icon={Users} value={count(kpis?.users)}>
           {attendees !== null && plural(attendees, "attendee")}
         </Kpi>
-        <Kpi label="Total Organizers" icon={Building2} value={count(kpis?.organizers)} />
-        <Kpi label="Total Events" icon={Ticket} value={count(kpis?.events)} compact>
+        <Kpi label="Total Organizers" loading={dashboard.isPending} icon={Building2} value={count(kpis?.organizers)} />
+        <Kpi label="Total Events" loading={dashboard.isPending} icon={Ticket} value={count(kpis?.events)} compact>
           {kpis && (
             <span className="flex h-[21px] items-center gap-1.5 rounded bg-zinc-100 px-2 font-medium text-zinc-700">
               <span className="size-1.5 rounded-full bg-emerald-600" />
@@ -270,18 +302,18 @@ export function DashboardView() {
             </span>
           )}
         </Kpi>
-        <Kpi label="Total Bookings" icon={Banknote} value={count(kpis?.orders)} />
+        <Kpi label="Total Bookings" loading={dashboard.isPending} icon={Banknote} value={count(kpis?.orders)} />
       </section>
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Money">
-        <Kpi label="Platform Earnings" icon={Wallet} value={inr(money.platform)} />
-        <Kpi label="Organizer Balances" icon={Building2} value={inr(money.organizers)}>
+        <Kpi label="Platform Earnings" loading={settlement.isPending} icon={Wallet} value={inr(money.platform)} />
+        <Kpi label="Organizer Balances" loading={settlement.isPending} icon={Building2} value={inr(money.organizers)}>
           pending payout
         </Kpi>
-        <Kpi label="Escrow" icon={HandCoins} value={inr(money.escrow)}>
+        <Kpi label="Escrow" loading={settlement.isPending} icon={HandCoins} value={inr(money.escrow)}>
           refunds in flight
         </Kpi>
-        <Kpi label="Open Requests" icon={RefreshCcw} value={kpis ? count(kpis.pending_refunds + kpis.pending_withdrawals) : "—"}>
+        <Kpi label="Open Requests" loading={dashboard.isPending} icon={RefreshCcw} value={kpis ? count(kpis.pending_refunds + kpis.pending_withdrawals) : "—"}>
           {kpis && `${plural(kpis.pending_refunds, "refund")}, ${plural(kpis.pending_withdrawals, "payout")}`}
         </Kpi>
       </section>
@@ -321,9 +353,15 @@ export function DashboardView() {
               ))}
             </div>
           </div>
-          {total ? <BookingActivityChart key={range} points={points} monthly={range === "1Y"} unit="bookings" /> : <EmptyChart label={chart.isPending ? "Loading…" : chart.isError ? "Booking activity couldn't be loaded." : "No bookings in this period."} />}
+          {total ? (
+            <BookingActivityChart key={range} points={points} monthly={range === "1Y"} unit="bookings" />
+          ) : chart.isPending ? (
+            <ChartSkeleton />
+          ) : (
+            <EmptyChart label={chart.isError ? "Booking activity couldn't be loaded." : "No bookings in this period."} />
+          )}
         </div>
-        <EventOverview statuses={statuses} total={kpis ? kpis.events : null} />
+        <EventOverview statuses={statuses} total={kpis ? kpis.events : null} loading={dashboard.isPending} />
       </section>
 
       <RecentOrders title="Recent Bookings" subtitle="Latest orders across the platform." rows={recent} pending={orders.isPending} failed={orders.isError} />

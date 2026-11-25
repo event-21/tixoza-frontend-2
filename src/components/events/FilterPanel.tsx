@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { categoryMeta } from "@/data/events";
+import { Bone } from "@/components/ui/skeletons";
 import { InlineCalendar } from "./InlineCalendar";
 import {
   DATE_LABELS,
@@ -15,6 +16,22 @@ interface FilterPanelProps {
   value: EventFilters;
   onChange: (next: EventFilters) => void;
   facets: EventFacets;
+  /** Categories and cities are still loading: show placeholder rows under "All". */
+  loading?: boolean;
+}
+
+/** Placeholder option rows for a facet list that is still loading. */
+function FacetRows({ count, className }: { count: number; className: string }) {
+  return (
+    <div aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className={`flex items-center gap-2 ${className}`}>
+          <Bone className="size-3.5 shrink-0 rounded-full" />
+          <Bone className={`h-3 ${i % 2 ? "w-20" : "w-28"}`} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 const SectionLabel = ({ children, aside, className = "mb-2.5" }: { children: React.ReactNode; aside?: React.ReactNode; className?: string }) => (
@@ -37,7 +54,7 @@ function Radio({ checked }: { checked: boolean }) {
   );
 }
 
-export function FilterPanel({ value, onChange, facets }: FilterPanelProps) {
+export function FilterPanel({ value, onChange, facets, loading = false }: FilterPanelProps) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const set = <K extends keyof EventFilters>(key: K, v: EventFilters[K]) => onChange({ ...value, [key]: v });
 
@@ -83,6 +100,7 @@ export function FilterPanel({ value, onChange, facets }: FilterPanelProps) {
               </label>
             );
           })}
+          {loading && <FacetRows count={5} className="h-8 px-1.5" />}
         </div>
       </fieldset>
 
@@ -169,6 +187,7 @@ export function FilterPanel({ value, onChange, facets }: FilterPanelProps) {
               </label>
             );
           })}
+          {loading && <FacetRows count={4} className="h-8 lg:h-[22px]" />}
         </div>
       </fieldset>
 

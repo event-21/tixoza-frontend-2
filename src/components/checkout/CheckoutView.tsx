@@ -19,6 +19,7 @@ import { AttendeeCard, validateAttendee, type Attendee, type AttendeeErrors } fr
 import { OrderSummary } from "./OrderSummary";
 import { rememberBooking } from "./orderSession";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
+import { CheckoutSkeleton } from "./CheckoutSkeletons";
 
 type Touched = Partial<Record<keyof Attendee, boolean>>;
 
@@ -49,11 +50,7 @@ export function CheckoutView({ selection }: { selection: CheckoutSelection }) {
     );
   }
   if (!me.data) {
-    return (
-      <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
-        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-      </div>
-    );
+    return <CheckoutSkeleton />;
   }
   return <CheckoutForm key={me.data.id} selection={selection} user={me.data} />;
 }

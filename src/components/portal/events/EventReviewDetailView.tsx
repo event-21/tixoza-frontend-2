@@ -10,6 +10,7 @@ import { AdminOnly } from "@/components/portal/OrganizerGate";
 import { AdminFeePanel } from "@/components/portal/events/AdminFeePanel";
 import { ApprovePublishModal, RejectSubmissionModal } from "@/components/portal/modals/EventModals";
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
+import { DetailSkeleton } from "@/components/portal/ui/DetailKit";
 import { ApiError } from "@/lib/api/client";
 import { ADMIN_ORGANIZERS, ADMIN_EVENT_REVIEW, ADMIN_EVENTS } from "@/lib/organizer";
 import { count, formatDate, formatDateTime, formatTime, PENDING_STATUS, rupees, statusMeta, titleCase, type EventDetailData } from "@/lib/portal/eventsAdapters";
@@ -329,7 +330,7 @@ function Detail({ event }: { event: EventDetailData }) {
 function ReviewDetail({ id }: { id: string }) {
   const event = useAdminEvent(id);
   if (event.error instanceof ApiError && event.error.status === 404) notFound();
-  return <DataState query={event}>{event.data && <Detail event={event.data} />}</DataState>;
+  return <DataState query={event} skeleton={<DetailSkeleton stats={0} />}>{event.data && <Detail event={event.data} />}</DataState>;
 }
 
 export function EventReviewDetailView({ id }: { id: string }) {

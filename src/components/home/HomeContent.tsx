@@ -10,6 +10,39 @@ import { WhyExperienceLive } from "@/components/home/WhyExperienceLive";
 import { TrendingNearYou } from "@/components/home/TrendingNearYou";
 import { loadHomeEvents, type HomeEvents } from "@/lib/homeEvents";
 import { useSelectedCity } from "@/lib/selectedCity";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
+
+/** Featured banner outline while a selected city's events load. */
+function FeaturedSkeleton() {
+  return (
+    <SkeletonRegion label="Loading featured event" className="w-full my-8 sm:my-12 xl:mt-[51px] xl:mb-[46px] px-4 sm:px-6 xl:px-0">
+      <Bone className="mx-auto h-[220px] w-full max-w-[1240px] rounded-[20px] sm:h-[300px]" />
+    </SkeletonRegion>
+  );
+}
+
+/** "Trending Near You" outline: heading and four small cards. */
+function TrendingSkeleton() {
+  return (
+    <SkeletonRegion label="Loading trending events" className="w-full my-8 sm:my-12 px-4 sm:px-6 xl:px-0">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5">
+        <div className="flex items-center justify-between">
+          <Bone className="h-5 w-40" />
+          <Bone className="h-3 w-24" />
+        </div>
+        <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-5">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="space-y-2.5 rounded-[10px] border border-[#F4ECEE] p-2">
+              <Bone className="h-32 w-full rounded-[6px] sm:h-36" />
+              <Bone className="h-4 w-3/4" />
+              <Bone className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </SkeletonRegion>
+  );
+}
 
 /** The server only knows "all cities" (the choice is in localStorage), so a selected city is loaded here. */
 export function HomeContent({ allCities }: { allCities: HomeEvents }) {
@@ -20,6 +53,7 @@ export function HomeContent({ allCities }: { allCities: HomeEvents }) {
     enabled: !!city,
   });
   const data = city ? forCity.data : allCities;
+  const loading = !!city && forCity.isPending;
 
   return (
     <div className="w-full bg-white">
@@ -33,13 +67,13 @@ export function HomeContent({ allCities }: { allCities: HomeEvents }) {
       <EventsYouLove events={data?.loved ?? null} city={city} onShowAllCities={() => setCity(null)} />
 
       {/* Featured Event Banner */}
-      <FeaturedEventBanner event={data?.featured ?? null} interested={data?.featuredInterest ?? null} />
+      {loading ? <FeaturedSkeleton /> : <FeaturedEventBanner event={data?.featured ?? null} interested={data?.featuredInterest ?? null} />}
 
       {/* Why Experience Live with TixOZA */}
       <WhyExperienceLive />
 
       {/* Trending Near You */}
-      <TrendingNearYou events={data?.trending ?? []} />
+      {loading ? <TrendingSkeleton /> : <TrendingNearYou events={data?.trending ?? []} />}
     </div>
   );
 }

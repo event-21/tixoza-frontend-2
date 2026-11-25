@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { getOfflineDataset, getScannerProfile, getScannerToken, scannerLogin, scanRefusal, scanTicket, setScannerToken, syncOfflineScans, type OfflineScan, type ScanRefusalCode } from "@/lib/api/scanner";
 import { pickText, scalarTiles, shortId } from "@/lib/portal/moneyAdapters";
 import { scannerLoginSchema, uuidSchema, validate } from "@/lib/validation";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 import { CameraReader } from "./CameraReader";
 import { clearDataset, enqueue, readDataset, readQueue, removeFromQueue, saveDataset, type OfflineDataset } from "./offlineStore";
 
@@ -252,14 +253,24 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
   const name = pickText(profile.data, "name", "scanner.name", "scanner_name");
   const event = pickText(profile.data, "event_title", "event.title", "event_name", "scanner.event_title");
   const tiles = scalarTiles(profile.data).slice(0, 4);
+  const profileLoading = online && profile.isPending;
   const Icon = result ? TONE[result.tone].icon : null;
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-md space-y-3 bg-zinc-50 px-4 pb-8 pt-4 font-['Roboto',sans-serif]">
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold text-zinc-900">{event || "Gate Scanner"}</h1>
-          <p className="truncate text-[13px] text-zinc-600">{name || (online ? "Scanner" : "Offline")}</p>
+          {profileLoading ? (
+            <div className="space-y-2 py-0.5" aria-hidden="true">
+              <Bone className="h-5 w-44" />
+              <Bone className="h-3.5 w-24" />
+            </div>
+          ) : (
+            <>
+              <h1 className="truncate text-lg font-bold text-zinc-900">{event || "Gate Scanner"}</h1>
+              <p className="truncate text-[13px] text-zinc-600">{name || (online ? "Scanner" : "Offline")}</p>
+            </>
+          )}
         </div>
         <button type="button" onClick={() => (queue.length ? setLeaving(true) : signOut())} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-800 cursor-pointer">
           <LogOut className="size-4" /> Sign out
@@ -272,6 +283,13 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
         </p>
       )}
 
+      {profileLoading && (
+        <SkeletonRegion label="Loading gate stats" className="grid grid-cols-2 gap-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Bone key={i} className="h-[58px] rounded-xl" />
+          ))}
+        </SkeletonRegion>
+      )}
       {tiles.length > 0 && (
         <section className="grid grid-cols-2 gap-2" aria-label="Gate stats">
           {tiles.map((t) => (
@@ -373,9 +391,23 @@ export function ScannerApp() {
 
   if (signedIn === null) {
     return (
-      <div className="grid min-h-dvh place-items-center" aria-busy="true" aria-label="Loading">
-        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-      </div>
+      // Outline of the scanner screen (header, stat tiles, camera, manual entry) for the moment before the saved sign-in is read.
+      <SkeletonRegion label="Loading scanner" className="mx-auto min-h-dvh w-full max-w-md space-y-3 bg-zinc-50 px-4 pb-8 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-2">
+            <Bone className="h-5 w-44" />
+            <Bone className="h-3.5 w-24" />
+          </div>
+          <Bone className="h-11 w-28 rounded-xl" />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Bone key={i} className="h-[58px] rounded-xl" />
+          ))}
+        </div>
+        <Bone className="aspect-square w-full rounded-2xl" />
+        <Bone className="h-12 w-full rounded-xl" />
+      </SkeletonRegion>
     );
   }
   if (!signedIn) {

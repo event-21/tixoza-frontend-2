@@ -166,7 +166,7 @@ export function SelectInput({
   );
 }
 
-export function StatTile({ label, value }: { label: string; value: string }) {
+export function StatTile({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-lg bg-zinc-100 px-3 py-2.5">
       <div className="text-[11px] text-[#6C6C6C]">{label}</div>

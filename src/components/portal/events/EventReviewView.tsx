@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AdminOnly } from "@/components/portal/OrganizerGate";
 import { ApprovePublishModal } from "@/components/portal/modals/EventModals";
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
+import { Bone } from "@/components/ui/skeletons";
 import { RowMenu } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
 import { ChevronRight, CircleCheck, CircleMinus, ClipboardClock, FilePenLine, FilterX, ImageOff, RefreshCcw, Search } from "lucide-react";
@@ -47,10 +48,12 @@ function Kpi({
   iconCls,
   pillCls,
   dotCls,
+  loading,
   children,
 }: {
   label: string;
   value: number | string;
+  loading?: boolean;
   unit: string;
   icon: React.ElementType;
   iconCls: string;
@@ -63,7 +66,7 @@ function Kpi({
       <Icon className={`absolute right-4 top-3.5 size-[18px] ${iconCls}`} />
       <div className={`text-xs font-medium uppercase leading-4 tracking-[0.06em] ${GREY}`}>{label}</div>
       <div className="mt-2 flex items-baseline gap-2.5">
-        <span className="text-4xl font-bold leading-10 text-black">{value}</span>
+        {loading ? <Bone className="h-10 w-14" /> : <span className="text-4xl font-bold leading-10 text-black">{value}</span>}
         <span className={`text-sm ${GREY}`}>{unit}</span>
       </div>
       <span className={`mt-[17px] flex h-[19px] w-fit items-center gap-1.5 rounded-full px-2 text-xs font-medium ${pillCls}`}>
@@ -165,16 +168,16 @@ function Queue() {
 
       {/* KPIs */}
       <section className="mt-[26px] grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Review metrics">
-        <Kpi label="Pending Review" value={queue.data?.length ?? "—"} unit={queue.data?.length === 1 ? "event" : "events"} icon={ClipboardClock} iconCls="text-[#6B0F2A]" pillCls="bg-[#FFDADC] text-[#640023]" dotCls="bg-[#640023]">
+        <Kpi label="Pending Review" loading={queue.isPending} value={queue.data?.length ?? "—"} unit={queue.data?.length === 1 ? "event" : "events"} icon={ClipboardClock} iconCls="text-[#6B0F2A]" pillCls="bg-[#FFDADC] text-[#640023]" dotCls="bg-[#640023]">
           Action Required
         </Kpi>
-        <Kpi label="Changes Requested" value={statusCount(CHANGES_STATUS)} unit="submissions" icon={FilePenLine} iconCls="text-[#B45309]" pillCls="bg-amber-50 text-[#92400E]" dotCls="bg-amber-500">
+        <Kpi label="Changes Requested" loading={catalog.isPending} value={statusCount(CHANGES_STATUS)} unit="submissions" icon={FilePenLine} iconCls="text-[#B45309]" pillCls="bg-amber-50 text-[#92400E]" dotCls="bg-amber-500">
           Awaiting organizer
         </Kpi>
-        <Kpi label="Approved" value={statusCount("published")} unit="published" icon={CircleCheck} iconCls="text-emerald-700" pillCls="bg-emerald-50 text-emerald-700" dotCls="bg-emerald-600">
+        <Kpi label="Approved" loading={catalog.isPending} value={statusCount("published")} unit="published" icon={CircleCheck} iconCls="text-emerald-700" pillCls="bg-emerald-50 text-emerald-700" dotCls="bg-emerald-600">
           Live in the catalog
         </Kpi>
-        <Kpi label="Rejected" value={statusCount(REJECT_STATUS)} unit="rejected" icon={CircleMinus} iconCls="text-[#BA1A1A]" pillCls={`bg-[#E4E8FF] ${GREY}`} dotCls="bg-[#BA1A1A]">
+        <Kpi label="Rejected" loading={catalog.isPending} value={statusCount(REJECT_STATUS)} unit="rejected" icon={CircleMinus} iconCls="text-[#BA1A1A]" pillCls={`bg-[#E4E8FF] ${GREY}`} dotCls="bg-[#BA1A1A]">
           Sent back with a reason
         </Kpi>
       </section>

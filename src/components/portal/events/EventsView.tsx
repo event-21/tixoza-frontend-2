@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChangeStatusModal } from "@/components/portal/modals/EventModals";
 import { BACKEND_PENDING, DataState } from "@/components/portal/ui/DataState";
+import { Bone } from "@/components/ui/skeletons";
 import { RowMenu, type RowMenuItem } from "@/components/portal/ui/RowMenu";
 import { toast } from "sonner";
 import {
@@ -48,14 +49,14 @@ type Filters = typeof DEFAULTS;
 
 const isCancelled = (e: EventRow) => e.status === "cancelled";
 
-function Kpi({ label, value, icon: Icon, iconCls, children }: { label: string; value: number; icon: React.ElementType; iconCls: string; children: React.ReactNode }) {
+function Kpi({ label, value, icon: Icon, iconCls, loading, children }: { label: string; value: number; icon: React.ElementType; iconCls: string; loading?: boolean; children: React.ReactNode }) {
   return (
     <div className={`${CARD} relative px-4 pb-3.5 pt-[25px]`}>
       <span className={`absolute right-4 top-4 grid size-8 place-items-center rounded-lg ${iconCls}`}>
         <Icon className="size-4" />
       </span>
       <div className={`pr-10 text-xs font-medium uppercase leading-4 tracking-[0.06em] ${GREY}`}>{label}</div>
-      <div className={`mt-[17px] text-2xl font-bold leading-8 ${NAVY}`}>{fmt(value)}</div>
+      <div className={`mt-[17px] text-2xl font-bold leading-8 ${NAVY}`}>{loading ? <Bone className="h-8 w-16" /> : fmt(value)}</div>
       <div className={`mt-[4px] flex items-center gap-1.5 text-xs leading-4 ${GREY}`}>{children}</div>
     </div>
   );
@@ -303,18 +304,18 @@ export function EventsView() {
 
       {/* KPIs */}
       <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Event metrics">
-        <Kpi label="Total Events" value={all.length} icon={CalendarCheck} iconCls="bg-[#F6E6EA] text-[#6B0F2A]">
+        <Kpi label="Total Events" loading={catalog.isPending} value={all.length} icon={CalendarCheck} iconCls="bg-[#F6E6EA] text-[#6B0F2A]">
           {cityCount ? `across ${fmt(cityCount)} ${cityCount === 1 ? "city" : "cities"}` : "in the catalog"}
         </Kpi>
-        <Kpi label="Published" value={published} icon={BadgeCheck} iconCls="bg-emerald-50 text-emerald-700">
+        <Kpi label="Published" loading={catalog.isPending} value={published} icon={BadgeCheck} iconCls="bg-emerald-50 text-emerald-700">
           <span className="size-2 rounded-full bg-emerald-600" />
           {percent(published, all.length)} of catalog
         </Kpi>
-        <Kpi label="Draft & Staging" value={staged} icon={FilePenLine} iconCls="bg-amber-50 text-amber-700">
+        <Kpi label="Draft & Staging" loading={catalog.isPending} value={staged} icon={FilePenLine} iconCls="bg-amber-50 text-amber-700">
           <span className="size-2 rounded-full bg-amber-500" />
           {percent(staged, all.length)} of catalog
         </Kpi>
-        <Kpi label="Cancelled / Unpublished" value={stopped} icon={CalendarX2} iconCls="bg-rose-50 text-rose-600">
+        <Kpi label="Cancelled / Unpublished" loading={catalog.isPending} value={stopped} icon={CalendarX2} iconCls="bg-rose-50 text-rose-600">
           <span className="size-2 rounded-full bg-rose-500" />
           {percent(stopped, all.length)} of catalog
         </Kpi>

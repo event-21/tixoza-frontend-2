@@ -7,6 +7,7 @@ import { Banknote, CalendarDays, ChevronRight, Copy, Download, HandCoins, Percen
 import { Dropdown } from "@/components/ui/Dropdown";
 import { ExportDataModal } from "@/components/portal/modals/ExportDataModal";
 import { DataState } from "@/components/portal/ui/DataState";
+import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 import { ADMIN_FINANCE, ADMIN_PAYOUTS, ADMIN_PLATFORM_RULES, ADMIN_REFUNDS } from "@/lib/organizer";
 import { ACCOUNT_TYPES, count, inr, pickNumber, plural, revenueFromSeries, scalarTiles, settlementFigures, toBalanceRow, toLedgerRow, TX_TYPES, txLabel, type RevenueView } from "@/lib/portal/moneyAdapters";
 import { useAdminRevenueSeries, useLedgerBalances, useLedgerEntries, useMoneyRefresh, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
@@ -32,7 +33,21 @@ function FilterSelect({ label, value, onChange, options, className }: { label: s
   );
 }
 
-function Summary({ label, value, note, cards, loaded }: { label: string; value: string; note: string; cards: { label: string; icon: React.ElementType; value: string; note: string }[]; loaded: boolean }) {
+/** Line/bar chart placeholder while the revenue series loads. */
+function ChartSkeleton() {
+  const heights = [30, 48, 40, 62, 55, 72, 50, 66, 80, 58, 70, 88];
+  return (
+    <SkeletonRegion label="Loading revenue chart" className="flex h-[240px] items-end gap-2 sm:gap-3">
+      {heights.map((h, i) => (
+        <span key={i} className="flex-1" style={{ height: `${h}%` }}>
+          <Bone className="size-full rounded-b-none rounded-t-md" />
+        </span>
+      ))}
+    </SkeletonRegion>
+  );
+}
+
+function Summary({ label, value, note, cards, loaded, loading }: { label: string; value: string; note: string; cards: { label: string; icon: React.ElementType; value: string; note: string; loading?: boolean }[]; loaded: boolean; loading?: boolean }) {
   return (
     <section className={`${CARD} grid grid-cols-1 overflow-hidden lg:h-[199px] lg:grid-cols-[515px_1fr]`} aria-label="Revenue summary">
       <div className="bg-[linear-gradient(135deg,#FDFBFF_0%,#FFFFFF_100%)] px-6 py-5 lg:pt-6">
@@ -42,7 +57,7 @@ function Summary({ label, value, note, cards, loaded }: { label: string; value: 
           </span>
           {label}
         </span>
-        <div className="mt-[21px] text-[34px] font-bold leading-10 text-brand-accent">{loaded ? value : "—"}</div>
+        <div className="mt-[21px] text-[34px] font-bold leading-10 text-brand-accent">{loading ? <Bone className="h-10 w-48" /> : loaded ? value : "—"}</div>
         <p className={`mt-0.5 text-[13px] leading-[18px] ${GREY}`}>{note}</p>
       </div>
       <div className="grid grid-cols-1 divide-y divide-[#F4F4F5] border-t border-[#F4F4F5] sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:border-l lg:border-t-0">
@@ -52,7 +67,7 @@ function Summary({ label, value, note, cards, loaded }: { label: string; value: 
               <span className={`text-[11px] font-medium uppercase tracking-[0.06em] ${GREY}`}>{c.label}</span>
               <c.icon className="size-4 text-[#3F3F46]" />
             </div>
-            <div className="mt-[11px] text-xl font-bold leading-[26px] text-black">{loaded ? c.value : "—"}</div>
+            <div className="mt-[11px] text-xl font-bold leading-[26px] text-black">{loading || c.loading ? <Bone className="h-[26px] w-24" /> : loaded ? c.value : "—"}</div>
             <div className={`mt-1.5 text-[11px] leading-4 ${GREY}`}>{c.note}</div>
           </div>
         ))}
@@ -184,10 +199,11 @@ export function FinanceView() {
           value={inr(money.platform)}
           note="Total platform earnings from the settlement report"
           loaded={!!settlement.data}
+          loading={settlement.isPending}
           cards={[
             { label: "Organizer Balances", icon: Upload, value: inr(money.organizers), note: "Pending payout" },
             { label: "Escrow", icon: Banknote, value: inr(money.escrow), note: "Refunds in flight" },
-            { label: "Refunds", icon: RotateCcw, value: analytics.data ? inr(refunded) : "—", note: refundCount === null ? "Across the platform" : plural(refundCount, "refund") },
+            { label: "Refunds", icon: RotateCcw, loading: analytics.isPending, value: analytics.data ? inr(refunded) : "—", note: refundCount === null ? "Across the platform" : plural(refundCount, "refund") },
           ]}
         />
         {(settlement.isError || analytics.isError) && <p className="mt-2 text-xs text-[#BE123C]">Some figures couldn&apos;t be loaded. Use refresh to try again.</p>}
@@ -219,7 +235,7 @@ export function FinanceView() {
             </div>
           </div>
           <div className="mt-[20px]">
-            <DataState query={chart} empty={!points.length} emptyLabel="No ledger movement in the last 30 days">
+            <DataState query={chart} empty={!points.length} emptyLabel="No ledger movement in the last 30 days" skeleton={<ChartSkeleton />}>
               {points.length > 0 && <RevenueChart key={view} points={points} view={view} />}
             </DataState>
           </div>

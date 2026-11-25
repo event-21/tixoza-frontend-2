@@ -2,7 +2,7 @@
 
 import React from "react";
 import { notFound } from "next/navigation";
-import { Badge, KeyValues, Panel, PAGE } from "@/components/portal/ui/DetailKit";
+import { Badge, DetailSkeleton, KeyValues, Panel, PAGE } from "@/components/portal/ui/DetailKit";
 import { DataState } from "@/components/portal/ui/DataState";
 import { ApiError } from "@/lib/api/client";
 import { orderStatus, shortId, toOrderView, type OrderView } from "@/lib/portal/moneyAdapters";
@@ -16,7 +16,7 @@ export function OrderLoader({ code, children }: { code: string; children: (order
   if (query.error instanceof ApiError && query.error.status === 404) notFound();
   return (
     <div className={PAGE}>
-      <DataState query={query}>{query.data && children(toOrderView(query.data))}</DataState>
+      <DataState query={query} skeleton={<DetailSkeleton panels={4} />}>{query.data && children(toOrderView(query.data))}</DataState>
     </div>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { AWAITING_PAYMENT, orderToCheckout } from "@/lib/api/attendeeAdapters";
 import { ApiError } from "@/lib/api/client";
 import { useOrder } from "@/lib/attendeeQueries";
 import { CheckoutNotice } from "../CheckoutNotice";
 import { readOrderSession } from "../orderSession";
 import { ConfirmationView } from "./ConfirmationView";
+import { ConfirmationSkeleton } from "../CheckoutSkeletons";
 
 const CLOSED: Record<string, { title: string; text: string }> = {
   expired: { title: "This reservation expired", text: "The order wasn't paid in time, so no tickets were issued." },
@@ -42,11 +42,7 @@ export function ConfirmationScreen({ code }: { code: string }) {
     );
   }
   if (!view) {
-    return (
-      <div className="grid min-h-[50vh] place-items-center" aria-busy="true" aria-label="Loading">
-        <Loader2 className="size-6 animate-spin text-brand-accent" aria-hidden="true" />
-      </div>
-    );
+    return <ConfirmationSkeleton />;
   }
 
   if (view.status === "paid") return <ConfirmationView order={view} />;
