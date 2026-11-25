@@ -80,7 +80,7 @@ export function OrdersTab() {
       <div className="flex flex-wrap items-center gap-3">
         <ToolbarSearch
           aria-label="Search orders"
-          placeholder="Search by buyer name, email, or order code…"
+          placeholder="Search by buyer name or order code…"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

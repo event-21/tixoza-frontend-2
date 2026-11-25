@@ -3,8 +3,7 @@
 // Modal 21, Order Details. Self-contained: give it an order code and it fetches the order itself, so the dashboard's
 // Orders tab and the event's Orders tab open the same thing.
 import React from "react";
-import QRCode from "react-qr-code";
-import { CalendarDays, FileText, IndianRupee, Mail, QrCode, Ticket, User } from "lucide-react";
+import { CalendarDays, FileText, IndianRupee, Ticket, User } from "lucide-react";
 import type { OrganizerOrderDetail } from "@/lib/api/organizers";
 import { useOrderDetail } from "@/lib/organizer-flow/dashboard";
 import { pickNumber, pickText } from "@/lib/portal/moneyAdapters";
@@ -39,8 +38,7 @@ function Tile({ label, value, accent, className }: { label: string; value: React
   );
 }
 
-const shortEventId = (id: string) => (id ? `EVT-${/^\d+$/.test(id) ? id.padStart(5, "0") : id.replace(/-/g, "").slice(0, 8).toUpperCase()}` : "");
-
+/** Organizers see the buyer's name only: no email, payment id, event id, ticket UIDs or QR codes (a QR here could be used to get in). */
 function Body({ order }: { order: OrganizerOrderDetail }) {
   const event = order.event;
   const eventTitle = pickText(order, "event_title", "event.title");
@@ -65,12 +63,6 @@ function Body({ order }: { order: OrganizerOrderDetail }) {
             <User className="size-4 shrink-0 text-body" aria-hidden="true" />
             {order.buyer_name || "—"}
           </span>
-          {order.buyer_email && (
-            <span className="flex min-w-0 items-center gap-2 break-all">
-              <Mail className="size-4 shrink-0 text-body" aria-hidden="true" />
-              {order.buyer_email}
-            </span>
-          )}
         </div>
       </Section>
 
@@ -80,14 +72,12 @@ function Body({ order }: { order: OrganizerOrderDetail }) {
           <Tile label="Quantity" value={order.quantity ?? (tickets.length || "—")} />
           <Tile label="Total Amount" value={formatINR(order.total_amount)} accent />
           <Tile label="Booked At" value={order.created_at ? `${formatDate(order.created_at)} · ${formatTime(order.created_at)}` : "—"} />
-          <Tile label="Payment ID" value={order.payment_id} className="sm:col-span-2" />
         </div>
       </Section>
 
       <Section icon={CalendarDays} title="Event Details">
         <div className="grid gap-2.5 sm:grid-cols-2">
-          <Tile label="Event Title" value={eventTitle} />
-          <Tile label="Event ID" value={shortEventId(pickText(event, "id"))} />
+          <Tile label="Event Title" value={eventTitle} className="sm:col-span-2" />
           <Tile label="Event Date" value={start ? formatDate(start) : "—"} />
           <Tile label="Event Time" value={start ? (end ? `${formatTime(start)} – ${formatTime(end)}` : formatTime(start)) : "—"} />
         </div>
@@ -131,37 +121,6 @@ function Body({ order }: { order: OrganizerOrderDetail }) {
           <p className="text-sm text-body">No tickets were issued for this order.</p>
         )}
       </Section>
-
-      {tickets.length > 0 && (
-        <Section icon={QrCode} title="QR Code & Entry Status">
-          <ul className="space-y-2.5">
-            {tickets.map((t) => (
-              <li key={t.id || t.uuid} className="flex flex-col gap-4 rounded-xl border border-line bg-[#FDF9F9] p-4 sm:flex-row sm:items-center">
-                <div className="w-fit rounded-lg border border-line bg-white p-2">
-                  <QRCode value={t.uuid} size={96} level="M" aria-label={`QR code for ticket ${t.uuid}`} />
-                </div>
-                <div className="min-w-0 space-y-2 text-sm">
-                  <div>
-                    <div className="text-xs text-body">Ticket UID</div>
-                    <div className="break-all font-mono text-[13px] font-semibold text-ink">{t.uuid}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-body">Entry Status</div>
-                    <div className="mt-1">
-                      {t.checked_in ? (
-                        <StatusBadge label={t.checked_in_at ? `Scanned · ${formatDate(t.checked_in_at)}, ${formatTime(t.checked_in_at)}` : "Scanned"} tone="green" />
-                      ) : (
-                        <StatusBadge label="Not Scanned" tone="amber" />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2.5 text-xs text-body">Each QR code is valid for single entry only</p>
-        </Section>
-      )}
     </>
   );
 }
