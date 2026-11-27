@@ -3,6 +3,7 @@
 // Screen 02: the organizer's events with search, status filter and pagination.
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Menu } from "@base-ui/react/menu";
 import { CalendarDays, CalendarPlus, Eye, MapPin, MoreVertical, Pencil, Plus } from "lucide-react";
 import { ORGANIZER_NEW_EVENT, organizerEvent, organizerEventEdit, type OrganizerEventTab } from "@/lib/organizer";
@@ -11,6 +12,7 @@ import { Card, Chip, cx, EmptyState, LinkButton, StatusBadge, type BadgeTone } f
 import { DataTable, Pagination, usePage, type Column } from "../ui/table";
 import { Select } from "../ui/form";
 import { ToolbarSearch } from "./parts";
+import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 import { formatCount, formatNumericDate } from "../ui/format";
 
 const PAGE_SIZE = 6;
@@ -59,7 +61,11 @@ function MoreMenu({ event }: { event: DashboardEvent }) {
   );
 }
 
+/** Links and buttons inside a clickable row handle their own click; this keeps it from also opening the row. */
+const stopRowClick = (e: React.SyntheticEvent) => e.stopPropagation();
+
 export function EventsTab() {
+  const router = useRouter();
   const events = useMyEvents();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -93,7 +99,7 @@ export function EventsTab() {
       className: "w-[300px]",
       cell: (e) => (
         <div className="min-w-0">
-          <Link href={organizerEvent(e.id)} className="font-semibold text-ink hover:text-brand-accent">
+          <Link href={organizerEvent(e.id)} onClick={stopRowClick} className="font-semibold text-ink hover:text-brand-accent">
             {e.name}
           </Link>
           {e.tags.length > 0 && (
@@ -130,7 +136,8 @@ export function EventsTab() {
       key: "actions",
       header: "Actions",
       cell: (e) => (
-        <div className="flex items-center gap-2">
+        // The ⋮ menu is portalled, but React still bubbles its clicks through this div, so this guards it too.
+        <div className="flex w-fit items-center gap-2" onClick={stopRowClick}>
           <Link href={organizerEvent(e.id)} aria-label={`View ${e.name}`} title="View" className={cx(ICON_LINK, "bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE]")}>
             <Eye className="size-4" />
           </Link>
@@ -188,6 +195,13 @@ export function EventsTab() {
           columns={columns}
           rows={view.slice}
           rowKey={(e) => e.id}
+          onRowClick={(e) => {
+            // Selecting text in a row shouldn't open the event.
+            if (window.getSelection()?.toString()) return;
+            const href = organizerEvent(e.id);
+            startNavigationProgress(href);
+            router.push(href);
+          }}
           loading={events.isPending}
           error={events.error}
           onRetry={() => void events.refetch()}
