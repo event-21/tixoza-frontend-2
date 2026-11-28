@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#421824"/><stop offset="1" stop-color="#C73F50"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/><path stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M112 190V112H190"/><path stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M322 112H400V190"/><path stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M400 322V400H322"/><path stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M190 400H112V322"/><path fill="#fff" fill-rule="evenodd" transform="translate(256 256) scale(7.304288046747443) translate(-70.1858 -16.7278)" d="M70.1858 5.09082C76.6127 5.09082 81.8227 10.3009 81.8227 16.7278C81.8227 23.1547 76.6127 28.3647 70.1858 28.3647C63.7589 28.3647 58.5488 23.1547 58.5488 16.7278C58.5488 10.3009 63.7589 5.09082 70.1858 5.09082ZM68.3895 14.2553H62.5767L67.2794 17.6724L65.4831 23.2004L70.1858 19.7833L74.8884 23.2004L73.0922 17.6724L77.7948 14.2553H71.982L70.1858 8.72736L68.3895 14.2553Z"/></svg>
