@@ -170,5 +170,5 @@ export function formatPrice(price: number) {
 
 /** Card price: API events with no active ticket have no price yet. */
 export function formatFromPrice(price: number | null) {
-  return price === null ? "Soon" : formatPrice(price);
+  return price === null ? "Coming soon" : formatPrice(price);
 }

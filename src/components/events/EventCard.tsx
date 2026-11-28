@@ -111,10 +111,11 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
 
         <div className="self-stretch pt-2 sm:pt-2.5 border-t border-slate-100 inline-flex justify-between items-center w-full">
           <div className="flex flex-col justify-start items-start">
+            {/* "From ₹499" only for paid events; free ones say "Entry · Free", and no ticket yet says "Tickets · Coming soon". */}
             <span className="text-neutral-500 text-[8px] sm:text-[10px] font-medium uppercase leading-tight">
-              FROM
+              {event.price === null ? "Tickets" : event.price === 0 ? "Entry" : "From"}
             </span>
-            <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5">
+            <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5 whitespace-nowrap">
               {formatFromPrice(event.price)}
             </span>
           </div>

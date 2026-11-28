@@ -171,7 +171,9 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
             <h2 className="text-white text-xl sm:text-2xl font-black font-['Martel_Sans'] leading-tight">
               {centerSlide.title}
             </h2>
-            <p className="text-white text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{eventLine(centerSlide)}</p>
+            {/* Phone width: date and venue on their own lines, so a long venue never leaves one word hanging. */}
+            <p className="truncate text-white text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{formatLongDate(centerSlide.startsAt)}</p>
+            <p className="truncate text-white/90 text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{centerSlide.venue}</p>
           </div>
         </Link>
       </div>

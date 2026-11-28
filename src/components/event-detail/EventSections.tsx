@@ -50,7 +50,7 @@ export function EventHeader({ event }: { event: EventDetail }) {
         <h1 className="text-[26px] sm:text-[34px] font-bold leading-8 sm:leading-10 tracking-[-0.02em] text-brand-deep">
           {event.title}
         </h1>
-        <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-slate-700">
+        <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm sm:text-[13px] text-slate-700">
           <li className="flex items-center gap-1.5">
             <CalendarDays className="size-3.5 text-brand-accent" aria-hidden="true" />
             {dateRange}
@@ -73,7 +73,7 @@ export function EventHeader({ event }: { event: EventDetail }) {
         </ul>
       </div>
 
-      <div className="relative mt-4 sm:mt-5 -mx-4 sm:mx-0 h-[240px] sm:h-[350px] overflow-hidden sm:rounded-2xl bg-slate-200">
+      <div className="relative mt-4 sm:mt-5 -mx-4 sm:mx-0 aspect-video sm:aspect-auto sm:h-[350px] overflow-hidden sm:rounded-2xl bg-slate-200">
         <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute inset-x-3 sm:inset-x-[18px] bottom-3 sm:bottom-[18px] flex items-end justify-between gap-2">
@@ -182,14 +182,14 @@ export function LocationSection({ event }: { event: EventDetail }) {
           href={directions}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-deep"
+          className="-mr-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-brand-accent hover:bg-rose-50 hover:text-brand-deep sm:text-xs"
         >
           <Navigation className="size-3.5" aria-hidden="true" />
           Get Directions
         </a>
       </div>
       <p className="mt-3 text-sm font-medium text-slate-900">{event.venue.name}</p>
-      <p className="mt-0.5 text-[11px] text-slate-500">{event.venue.address}</p>
+      <p className="mt-0.5 text-[13px] sm:text-[11px] text-slate-500">{event.venue.address}</p>
 
       {coords && (
         <iframe
@@ -227,12 +227,12 @@ export function OrganizerSection({ event }: { event: EventDetail }) {
                 <BadgeCheck className="size-4 text-brand-accent" aria-label="Verified organizer" />
               )}
             </p>
-            <p className="mt-1 max-w-[520px] text-[11px] leading-[18px] text-slate-500">{organizer.bio}</p>
+            <p className="mt-1 max-w-[520px] text-[13px] leading-5 sm:text-[11px] sm:leading-[18px] text-slate-500">{organizer.bio}</p>
           </div>
         </div>
         <Link
           href={organizerHref(organizer)}
-          className="self-start sm:self-center pl-[72px] sm:pl-0 text-xs font-medium text-brand-accent hover:text-brand-deep whitespace-nowrap"
+          className="self-start sm:self-center ml-[72px] sm:ml-0 inline-flex min-h-11 items-center text-sm sm:text-xs font-medium text-brand-accent hover:text-brand-deep whitespace-nowrap"
         >
           View organizer profile →
         </Link>

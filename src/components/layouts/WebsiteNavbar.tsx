@@ -88,7 +88,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
     {/* Desktop top gap lives outside the sticky header so it scrolls away naturally.
         Toggling it as header padding changed the page height on scroll, which flipped
         isScrolled back and forth and made the bar jitter. */}
-    <div className="hidden xl:block h-5 shrink-0 bg-white print:hidden" aria-hidden="true" />
+    <div className="hidden lg:block h-5 shrink-0 bg-white print:hidden" aria-hidden="true" />
     <header
       className={`sticky top-0 z-50 w-full transition-[background-color,box-shadow] duration-300 [font-family:'Roboto',Helvetica,sans-serif] print:hidden ${
         isScrolled ? "bg-[#ffeaf0]/95 backdrop-blur-md shadow-md" : "bg-white"
@@ -99,7 +99,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
       {/* ==================================================================== */}
       {/* MOBILE NATIVE APP HEADER (Logo + Location + Search Icon)             */}
       {/* ==================================================================== */}
-      <div className="xl:hidden w-full bg-[#ffeaf0] px-4 py-2.5 border-b border-rose-200/60 shadow-xs">
+      <div className="lg:hidden w-full bg-[#ffeaf0] px-4 py-2.5 border-b border-rose-200/60 shadow-xs">
         
         {/* Main Bar: Brand Logo on Left + Location & Search Icon on Right */}
         <div className="flex items-center justify-between w-full h-9">
@@ -179,19 +179,19 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
       {/* ==================================================================== */}
       {/* DESKTOP CENTER-ALIGNED HEADER (Flexbox + 100px Side Padding)        */}
       {/* ==================================================================== */}
-      <div className="hidden xl:block w-full h-[60px] bg-[#ffeaf0]">
-        <div className="w-full max-w-[1440px] mx-auto h-full px-4 sm:px-8 xl:px-[100px] flex items-center gap-[30px]">
+      <div className="hidden lg:block w-full h-[60px] bg-[#ffeaf0]">
+        <div className="w-full max-w-[1440px] mx-auto h-full px-4 sm:px-8 xl:px-[100px] flex items-center gap-3 xl:gap-[30px]">
 
           {/* Left Group: Logo + Location + Search Bar */}
-          <div className="flex items-center gap-[30px] shrink-0">
+          <div className="flex items-center gap-3 xl:gap-[30px] shrink-0">
             {/* 1. Logo */}
             <Link
-              className="block h-[33px] w-[130px] -translate-y-0.5 hover:opacity-90 transition-opacity shrink-0"
+              className="block h-[33px] w-[110px] xl:w-[130px] -translate-y-0.5 hover:opacity-90 transition-opacity shrink-0"
               href="/"
               aria-label="Go to homepage"
             >
               <Image
-                className="h-[33px] w-[130px] object-contain"
+                className="h-[33px] w-[110px] xl:w-[130px] object-contain"
                 alt="TixOza Logo"
                 src="/logo.svg"
                 width={130}
@@ -220,13 +220,13 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
 
             {/* 3. Search Bar */}
             <HeaderSearch
-              className="h-9 w-[237px] rounded-full border border-brand-accent bg-white flex items-center pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-brand-accent/25 transition-shadow shrink-0"
+              className="h-9 w-[160px] xl:w-[237px] rounded-full border border-brand-accent bg-white flex items-center pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-brand-accent/25 transition-shadow shrink-0"
               inputClassName="[font-family:'Roboto',Helvetica] text-xs font-normal text-neutral-800 placeholder-neutral-500"
             />
           </div>
 
           {/* Center Group: Navigation Links */}
-          <nav className="flex items-center gap-[30px]">
+          <nav className="flex items-center gap-4 xl:gap-[30px]">
             {/* Home Link */}
             <div className="relative flex flex-col items-center">
               <Link
@@ -363,7 +363,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                     {meLoading ? (
                       <Bone className="my-[3px] h-2.5 w-16" />
                     ) : (
-                      <span className="text-black text-xs font-bold leading-[16.5px] whitespace-nowrap">
+                      <span className="block max-w-[110px] truncate text-black text-xs font-bold leading-[16.5px] whitespace-nowrap" title={user.name}>
                         {user.name}
                       </span>
                     )}

@@ -45,7 +45,8 @@ function FooterLink({ item, active, compact }: { item: FooterLinkItem; active: b
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`${compact ? "text-xs sm:text-sm" : "text-sm transition-colors"} font-normal font-['Roboto'] ${
+      // Compact (phones/tablets): a 44px-tall row so each link is an easy tap target.
+      className={`${compact ? "inline-flex min-h-11 w-fit items-center text-xs sm:text-sm" : "text-sm transition-colors"} font-normal font-['Roboto'] ${
         active ? `w-fit text-brand-accent underline underline-offset-2${compact ? "" : " hover:text-brand-deep"}` : "text-neutral-500 hover:text-brand-accent"
       }`}
     >
@@ -263,8 +264,8 @@ export function WebsiteFooter() {
             <div className="md:col-span-7 grid grid-cols-3 gap-4 sm:gap-8">
               {FOOTER_COLUMNS.map((col) => (
                 <div key={col.title}>
-                  <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-3">{col.title}</div>
-                  <div className="flex flex-col space-y-2">
+                  <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-1">{col.title}</div>
+                  <div className="flex flex-col">
                     {col.links.map((item) => (
                       <FooterLink key={item.href} item={item} active={isCurrent(pathname, item.href)} compact />
                     ))}
@@ -278,10 +279,10 @@ export function WebsiteFooter() {
       </div>
 
       {/* 100% Full-Width Dark Burgundy Sub-footer Bar */}
-      <div className="w-full h-12 bg-brand-deep flex items-center justify-center mb-16 lg:mb-0">
+      <div className="w-full h-12 bg-brand-deep flex items-center justify-center mb-[calc(61px+max(10px,env(safe-area-inset-bottom)))] lg:mb-0">
         <div className="text-center">
           <span className="text-white text-xs sm:text-sm font-normal font-['Roboto']">
-            @ {currentYear}{" "}
+            © {currentYear}{" "}
           </span>
           <span className="text-white text-xs sm:text-sm font-extrabold font-['Roboto']">
             TixOza

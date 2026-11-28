@@ -74,7 +74,7 @@ export function BottomBar({
 }) {
   const checkIcon = step >= 3;
   return (
-    <div className="sticky bottom-[calc(61px+max(10px,env(safe-area-inset-bottom)))] z-10 flex xl:bottom-0 items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-5 sm:px-[33px]">
+    <div className="sticky bottom-[calc(61px+max(10px,env(safe-area-inset-bottom)))] z-10 flex lg:bottom-0 items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-5 sm:px-[33px]">
       <Button variant="neutral" onClick={onPrevious} disabled={step === 0 || busy} className="px-[18px] text-ink">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Previous

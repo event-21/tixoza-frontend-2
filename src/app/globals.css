@@ -51,6 +51,11 @@
   --animate-spin: spin 1s linear infinite;
 }
 
+/* In-page anchors (#faqs, #openings…) land below the sticky header instead of under it. */
+html {
+  scroll-padding-top: 88px;
+}
+
 html, body {
   background-color: var(--background);
   color: var(--foreground);

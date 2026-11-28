@@ -112,14 +112,15 @@ export async function OrganizerLanding() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:mt-[22px] lg:grid-cols-3 lg:gap-[22px]">
+        {/* Two compact columns on phones, so the page isn't one long stack of cards. */}
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:mt-[22px] lg:grid-cols-3 lg:gap-[22px]">
           {SMALL_FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-[20px] border border-[#F4ECEE] bg-white p-7 lg:min-h-[260px] lg:px-[37px] lg:pt-[37px]">
-              <span className="grid size-14 place-items-center rounded-xl bg-[#FFE7EA]">
-                <Icon className="size-6 text-brand-accent" aria-hidden="true" />
+            <div key={title} className="rounded-[20px] border border-[#F4ECEE] bg-white p-4 sm:p-7 lg:min-h-[260px] lg:px-[37px] lg:pt-[37px]">
+              <span className="grid size-11 place-items-center rounded-xl bg-[#FFE7EA] sm:size-14">
+                <Icon className="size-5 text-brand-accent sm:size-6" aria-hidden="true" />
               </span>
-              <h3 className="mt-[25px] text-[22px] font-semibold leading-7 text-[#171513]">{title}</h3>
-              <p className="mt-4 text-[15px] leading-[25px] text-[#6C6C6C]">{text}</p>
+              <h3 className="mt-3 text-[16px] font-semibold leading-5 text-[#171513] sm:mt-[25px] sm:text-[22px] sm:leading-7">{title}</h3>
+              <p className="mt-1.5 text-[13px] leading-5 text-[#6C6C6C] sm:mt-4 sm:text-[15px] sm:leading-[25px]">{text}</p>
             </div>
           ))}
         </div>
@@ -142,22 +143,22 @@ export async function OrganizerLanding() {
             <h2 className={SECTION_TITLE}>How It Works</h2>
             <p className={SECTION_SUB}>Get your event live in just 4 simple steps</p>
           </div>
-          <ol className="relative mt-10 grid gap-10 sm:mt-[42px] sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+          <ol className="relative mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-[42px] sm:gap-10 lg:grid-cols-4 lg:gap-0">
             {/* Connector from the first to the last circle centre */}
             <span
               className="absolute left-[12.5%] right-[12.5%] top-10 hidden h-0.5 bg-[linear-gradient(90deg,#F3D6DC_0%,#DC8593_55%,#C73F50_100%)] lg:block"
               aria-hidden="true"
             />
             {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="relative flex flex-col items-center px-4 text-center">
-                <span className="grid size-20 place-items-center rounded-full border-[3px] border-brand-accent bg-white">
-                  <span className="grid size-[62px] place-items-center rounded-full bg-brand-accent">
-                    <Icon className="size-6 text-white" aria-hidden="true" />
+              <li key={title} className="relative flex flex-col items-center px-1 text-center sm:px-4">
+                <span className="grid size-16 place-items-center rounded-full border-[3px] border-brand-accent bg-white sm:size-20">
+                  <span className="grid size-[48px] place-items-center rounded-full bg-brand-accent sm:size-[62px]">
+                    <Icon className="size-5 text-white sm:size-6" aria-hidden="true" />
                   </span>
                 </span>
-                <span className="mt-[22px] text-[11px] font-bold tracking-[0.16em] text-brand-accent">STEP {String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 text-[19px] font-semibold leading-6 text-[#171513]">{title}</h3>
-                <p className="mt-3 max-w-[240px] text-[13.5px] leading-[23px] text-[#6C6C6C]">{text}</p>
+                <span className="mt-4 text-[11px] font-bold tracking-[0.16em] text-brand-accent sm:mt-[22px]">STEP {String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-2 text-[16px] font-semibold leading-5 text-[#171513] sm:mt-3 sm:text-[19px] sm:leading-6">{title}</h3>
+                <p className="mt-2 max-w-[240px] text-[13px] leading-5 text-[#6C6C6C] sm:mt-3 sm:text-[13.5px] sm:leading-[23px]">{text}</p>
               </li>
             ))}
           </ol>

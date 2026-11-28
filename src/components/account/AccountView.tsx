@@ -493,7 +493,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
       {note && (
         <p
           role="status"
-          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs text-white shadow-lg xl:bottom-8"
+          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs text-white shadow-lg lg:bottom-8"
         >
           {note}
         </p>

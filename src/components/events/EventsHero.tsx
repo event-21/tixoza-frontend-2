@@ -13,8 +13,8 @@ export function EventsHero({ city }: EventsHeroProps) {
           <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
           Live in {city} • Curated Events
         </span>
-        {/* Visible headline removed by design; keep the page's h1 for screen readers and SEO. */}
-        <h1 id="events-title" className="sr-only">
+        {/* Desktop design has no visible headline (screen readers and SEO still get the h1); phones and tablets show it. */}
+        <h1 id="events-title" className="mt-2.5 text-[22px] font-bold leading-7 text-slate-900 sm:text-[26px] sm:leading-8 lg:sr-only">
           Events in {city}
         </h1>
         <p className="mt-2 text-sm sm:text-base leading-6 text-slate-600">

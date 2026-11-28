@@ -57,8 +57,16 @@ export function TrendingNearYou({ events }: { events: EventCardData[] }) {
                 </div>
 
                 <div>
+                  {/* The time never splits across lines ("08:00" / "PM"); the date wraps before it instead. */}
                   <span className="text-brand-accent text-[11px] sm:text-xs font-medium font-['Roboto'] leading-5">
-                    {formatLongDate(event.startsAt)}
+                    {(() => {
+                      const [date, time] = formatLongDate(event.startsAt).split(" • ");
+                      return (
+                        <>
+                          {date} • <span className="whitespace-nowrap">{time}</span>
+                        </>
+                      );
+                    })()}
                   </span>
                 </div>
               </div>
