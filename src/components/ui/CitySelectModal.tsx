@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Crosshair, Loader2, MapPin, X } from "lucide-react";
+import { CityLandmarkIcon } from "./CityLandmarkIcon";
 import { toast } from "sonner";
 import { getEventsMeta } from "@/lib/api/platform";
 import { ALL_CITIES } from "@/lib/selectedCity";
@@ -94,10 +95,9 @@ function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
 /** "85 Events" from the API's upcoming-event count; nothing invented when the city has none. */
 const countLabel = (count: number | undefined) => (count ? `${count.toLocaleString("en-IN")} ${count === 1 ? "Event" : "Events"}` : "No events yet");
 
-/** Landmark line art cut from the design, tinted through a CSS mask so it can follow the selected state. */
+/** Landmark line art as vector SVG (sharp at any size), coloured by the tile's text colour so it follows the selected state. */
 function CityIcon({ icon }: { icon: string }) {
-  const url = `url(/cities/${icon}.png)`;
-  return <span aria-hidden="true" className="block size-[22px] bg-current" style={{ maskImage: url, WebkitMaskImage: url, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }} />;
+  return <CityLandmarkIcon city={icon} />;
 }
 
 function MetroCard({ city, count, selected, onPick }: { city: City; count: number | undefined; selected: boolean; onPick: () => void }) {
