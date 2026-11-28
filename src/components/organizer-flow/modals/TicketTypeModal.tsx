@@ -9,6 +9,8 @@ import { Modal } from "@/components/organizer-flow/ui/modal";
 import { Field, Input, PrefixInput } from "@/components/organizer-flow/ui/form";
 import { apiFieldErrors } from "@/lib/api/client";
 import { fromIstInput, toIstInput } from "@/lib/portal/eventsAdapters";
+import { istNow } from "@/lib/organizer-flow/wizard";
+import { DateTimePicker } from "@/components/organizer-flow/wizard/DateTimePicker";
 import { useSaveTicket, type TicketRow } from "@/lib/organizer-flow/event";
 import { ticketCreateSchema, ticketUpdateSchema, validate, type TicketInput } from "@/lib/validation";
 
@@ -21,7 +23,7 @@ function initial(ticket?: TicketRow): Form {
     name: ticket?.name ?? "",
     price: str(ticket?.price),
     quantity: str(ticket?.quantity),
-    salesStart: toIstInput(ticket?.salesStart ?? ""),
+    salesStart: ticket ? toIstInput(ticket.salesStart ?? "") : `${istNow().date}T${istNow().time}`,
     salesEnd: toIstInput(ticket?.salesEnd ?? ""),
     maxPerOrder: ticket ? str(ticket.maxPerOrder) : "5",
     isActive: ticket?.isActive ?? true,
@@ -43,13 +45,16 @@ export function TicketTypeModal({
   eventId,
   eventTitle,
   eventStart,
+  eventEnd,
   ticket,
   onClose,
 }: {
   eventId: string;
   eventTitle: string;
-  /** ISO start of the event: sales can't end after it. */
+  /** ISO start of the event. */
   eventStart: string;
+  /** ISO end of the event: sales can run until then, not later. */
+  eventEnd: string;
   /** Pass to edit; leave out to create. */
   ticket?: TicketRow;
   onClose: () => void;
@@ -64,6 +69,13 @@ export function TicketTypeModal({
     setForm((f) => ({ ...f, [key]: value }));
     setServerErrors((current) => Object.fromEntries(Object.entries(current).filter(([k]) => k !== API_FIELD[key])));
   };
+
+  // The picker works in IST date + time; the form keeps "yyyy-mm-ddTHH:mm".
+  const now = istNow();
+  const [startDate = "", startTime = ""] = form.salesStart.split("T");
+  const [endDate = "", endTime = ""] = form.salesEnd.split("T");
+  const [eventEndDate, eventEndTime] = toIstInput(eventEnd).split("T");
+  const joinIst = (v: { date: string; time: string }) => (v.date ? `${v.date}T${v.time}` : "");
 
   const salesStart = fromIstInput(form.salesStart);
   const salesEnd = fromIstInput(form.salesEnd);
@@ -84,8 +96,10 @@ export function TicketTypeModal({
     if (form.price === "") errors.price = "Enter a price";
     if (form.quantity === "") errors.quantity = "Enter a quantity";
     else if (!ticket && Number(form.quantity) < 1) errors.quantity = "Quantity must be at least 1";
-    if (salesEnd && eventStart && Date.parse(salesEnd) > Date.parse(eventStart)) errors.sales_end = "Sales end can't be after the event starts";
-    if (salesStart && eventStart && Date.parse(salesStart) >= Date.parse(eventStart)) errors.sales_start = "Sales start must be before the event starts";
+    // Sales window: from now until the event ends (same rule as the event wizard).
+    if (salesStart && eventEnd && Date.parse(salesStart) >= Date.parse(eventEnd)) errors.sales_start = "Sales must open before the event ends";
+    if (salesEnd && eventEnd && Date.parse(salesEnd) > Date.parse(eventEnd)) errors.sales_end = "Sales must close by the time the event ends";
+    if (salesStart && salesEnd && Date.parse(salesEnd) <= Date.parse(salesStart)) errors.sales_end = "Sales end must be after sales start";
     return errors;
   };
   const errors = { ...(submitted ? check() : {}), ...serverErrors };
@@ -151,11 +165,43 @@ export function TicketTypeModal({
           <Field label="Quantity" required htmlFor="tt-qty" error={errors.quantity}>
             <Input id="tt-qty" type="number" inputMode="numeric" min={ticket ? 0 : 1} step={1} value={form.quantity} onChange={(e) => set("quantity", e.target.value)} placeholder="100" invalid={!!errors.quantity} />
           </Field>
+          {/* From now until the event ends; Sales End can't be before Sales Start. */}
           <Field label="Sales Start" htmlFor="tt-start" error={errors.sales_start}>
-            <Input id="tt-start" type="datetime-local" value={form.salesStart} onChange={(e) => set("salesStart", e.target.value)} invalid={!!errors.sales_start} />
+            <DateTimePicker
+              id="tt-start"
+              mode="datetime"
+              floating
+              date={startDate}
+              time={startTime}
+              minDate={now.date}
+              minTime={now.time}
+              maxDate={eventEndDate || undefined}
+              maxTime={eventEndTime || undefined}
+              defaultTime={now.time}
+              invalid={!!errors.sales_start}
+              placeholder="Select date & time"
+              onChange={(v) => set("salesStart", joinIst(v))}
+              onClear={() => set("salesStart", "")}
+            />
           </Field>
           <Field label="Sales End" htmlFor="tt-end" error={errors.sales_end}>
-            <Input id="tt-end" type="datetime-local" value={form.salesEnd} onChange={(e) => set("salesEnd", e.target.value)} invalid={!!errors.sales_end} />
+            <DateTimePicker
+              id="tt-end"
+              mode="datetime"
+              floating
+              align="end"
+              date={endDate}
+              time={endTime}
+              minDate={startDate || now.date}
+              minTime={startDate ? startTime : now.time}
+              maxDate={eventEndDate || undefined}
+              maxTime={eventEndTime || undefined}
+              defaultTime={eventEndTime || undefined}
+              invalid={!!errors.sales_end}
+              placeholder="Select date & time"
+              onChange={(v) => set("salesEnd", joinIst(v))}
+              onClear={() => set("salesEnd", "")}
+            />
           </Field>
           <Field label="Max per Order" htmlFor="tt-max" error={errors.max_per_order}>
             <Input id="tt-max" type="number" inputMode="numeric" min={1} max={100} step={1} value={form.maxPerOrder} onChange={(e) => set("maxPerOrder", e.target.value)} invalid={!!errors.max_per_order} />

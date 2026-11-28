@@ -4,7 +4,8 @@
 // hour · minute · AM/PM picker. Every pick updates the field at once (no Apply); the panel closes on outside click or Esc.
 // Values stay in the wizard's own formats (yyyy-mm-dd, HH:mm, IST). Days outside min/max are disabled, and a time
 // outside the range is pulled back to its edge (e.g. a time earlier than now on today's date becomes now).
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, isBefore, isSameDay, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek } from "date-fns";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { cx } from "../ui/kit";
@@ -47,10 +48,16 @@ export function DateTimePicker({
   placeholder,
   align = mode === "time" ? "end" : "start",
   defaultTime,
+  floating,
   onChange,
   onClear,
 }: {
   id?: string;
+  /**
+   * Inside a modal or any box that clips its content: the panel is rendered on <body> at a fixed position under the
+   * field (flipping above when there's no room below) instead of inside the field's own box.
+   */
+  floating?: boolean;
   mode: Mode;
   /** Which edge of the field the panel lines up with; "end" for fields in the right-hand column. */
   align?: "start" | "end";
@@ -77,10 +84,15 @@ export function DateTimePicker({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [floatStyle, setFloatStyle] = useState<React.CSSProperties>({ visibility: "hidden" });
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: PointerEvent) => !rootRef.current?.contains(e.target as Node) && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
+    };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -89,6 +101,37 @@ export function DateTimePicker({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  // Floating panel: keep it under (or above) the field, inside the viewport, while the page or modal scrolls.
+  useLayoutEffect(() => {
+    if (!open || !floating) return;
+    const place = () => {
+      const field = rootRef.current?.getBoundingClientRect();
+      const panel = panelRef.current;
+      if (!field || !panel) return;
+      const gap = 8;
+      const width = Math.min(panel.offsetWidth, window.innerWidth - 2 * gap);
+      const height = panel.offsetHeight;
+      const preferred = align === "end" ? field.right - width : field.left;
+      const left = Math.max(gap, Math.min(preferred, window.innerWidth - width - gap));
+      const below = field.bottom + gap;
+      const above = field.top - gap - height;
+      // Below if it fits, else above; on a short screen where neither fits, slide it up so all of it stays on screen.
+      const top = below + height <= window.innerHeight - gap ? below : above >= gap ? above : Math.max(gap, window.innerHeight - height - gap);
+      setFloatStyle({ position: "fixed", top, left, width });
+    };
+    place();
+    // The panel grows or shrinks with the month (5 or 6 week rows): place it again when its size changes.
+    const resize = new ResizeObserver(place);
+    if (panelRef.current) resize.observe(panelRef.current);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, floating, align]);
 
   const label =
     mode === "time" ? showTime(time) : mode === "date" ? showDate(date) : date ? [showDate(date), showTime(time)].filter(Boolean).join("  ·  ") : "";
@@ -107,8 +150,12 @@ export function DateTimePicker({
         <span className={cx("truncate whitespace-pre", !label && "text-hint")}>{label || placeholder}</span>
         <Icon className="size-[18px] shrink-0 text-body" aria-hidden="true" />
       </button>
-      {open && (
+      {open &&
+        (() => {
+          const panel = (
         <Panel
+          panelRef={panelRef}
+          floatingStyle={floating ? floatStyle : undefined}
           mode={mode}
           date={date}
           time={time}
@@ -133,12 +180,16 @@ export function DateTimePicker({
             if (mode === "date") setOpen(false);
           }}
         />
-      )}
+          );
+          return floating ? createPortal(panel, document.body) : panel;
+        })()}
     </div>
   );
 }
 
 function Panel({
+  panelRef,
+  floatingStyle,
   mode,
   date,
   time,
@@ -152,6 +203,9 @@ function Panel({
   onDone,
   onChange,
 }: {
+  panelRef: React.RefObject<HTMLDivElement | null>;
+  /** Set when the panel floats on <body>; replaces the absolute placement under the field. */
+  floatingStyle?: React.CSSProperties;
   mode: Mode;
   date: string;
   time: string;
@@ -204,11 +258,15 @@ function Panel({
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
       aria-label={mode === "time" ? "Select time" : "Select date"}
+      style={floatingStyle}
       className={cx(
-        "absolute top-[calc(100%+8px)] z-30 rounded-xl border border-line-neutral bg-white p-4 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] max-sm:inset-x-0 sm:p-5",
-        align === "end" ? "sm:right-0" : "sm:left-0",
+        "rounded-xl border border-line-neutral bg-white p-4 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] sm:p-5",
+        floatingStyle
+          ? "z-[120] max-h-[calc(100dvh-16px)] overflow-y-auto font-['Roboto',sans-serif] max-sm:w-[calc(100vw-16px)]"
+          : cx("absolute top-[calc(100%+8px)] z-30 max-sm:inset-x-0", align === "end" ? "sm:right-0" : "sm:left-0"),
         mode === "datetime" ? "sm:w-[546px]" : mode === "date" ? "sm:w-[322px]" : "sm:w-[260px]",
       )}
     >

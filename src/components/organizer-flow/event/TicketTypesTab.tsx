@@ -73,7 +73,7 @@ export function TicketTypesTab({ event }: { event: EventDetailData }) {
         />
       </div>
 
-      {editing && <TicketTypeModal eventId={event.id} eventTitle={event.name} eventStart={event.startAt} ticket={editing.ticket} onClose={() => setEditing(null)} />}
+      {editing && <TicketTypeModal eventId={event.id} eventTitle={event.name} eventStart={event.startAt} eventEnd={event.endAt} ticket={editing.ticket} onClose={() => setEditing(null)} />}
       {deleting && <DeleteTicket eventId={event.id} ticket={deleting} onClose={() => setDeleting(null)} />}
     </Card>
   );
