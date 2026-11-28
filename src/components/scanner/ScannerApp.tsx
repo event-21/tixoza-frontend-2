@@ -233,6 +233,10 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
     setDownloading(true);
     try {
       const saved = saveDataset(await getOfflineDataset());
+      if (!saved) {
+        toast.error("No tickets came back for this event, so nothing was saved. Check that tickets are sold for it, then try again.");
+        return;
+      }
       setDataset(saved);
       toast.success(`Saved ${saved.valid.length + saved.used.length} tickets for offline use`);
     } catch (err) {
