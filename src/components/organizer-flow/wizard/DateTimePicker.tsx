@@ -1,9 +1,11 @@
 "use client";
 
 // Date and time field for the event wizard: a field-styled button that opens a month calendar and/or an
-// hour · minute · AM/PM picker, with Cancel / Apply. Values stay in the wizard's own formats (yyyy-mm-dd, HH:mm, IST).
+// hour · minute · AM/PM picker. Every pick updates the field at once (no Apply); the panel closes on outside click or Esc.
+// Values stay in the wizard's own formats (yyyy-mm-dd, HH:mm, IST). Days outside min/max are disabled, and a time
+// outside the range is pulled back to its edge (e.g. a time earlier than now on today's date becomes now).
 import React, { useEffect, useRef, useState } from "react";
-import { addDays, addMonths, endOfMonth, endOfWeek, format, isBefore, isSameDay, isSameMonth, parseISO, startOfMonth, startOfWeek } from "date-fns";
+import { addDays, addMonths, endOfMonth, endOfWeek, format, isBefore, isSameDay, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek } from "date-fns";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { cx } from "../ui/kit";
 import { controlClass } from "../ui/form";
@@ -22,6 +24,9 @@ function splitTime(time: string) {
 }
 const joinTime = (hour: number, minute: number, pm: boolean) => `${pad((hour % 12) + (pm ? 12 : 0))}:${pad(minute)}`;
 
+/** "yyyy-mm-ddTHH:mm": compares correctly as a plain string. */
+const stamp = (date: string, time: string) => `${date}T${time || "00:00"}`;
+
 const showDate = (date: string) => (date ? format(parseISO(date), "dd/MM/yyyy") : "");
 const showTime = (time: string) => {
   if (!time) return "";
@@ -35,11 +40,14 @@ export function DateTimePicker({
   date = "",
   time = "",
   minDate,
+  minTime,
   maxDate,
+  maxTime,
   invalid,
   placeholder,
   align = mode === "time" ? "end" : "start",
-  onApply,
+  defaultTime,
+  onChange,
   onClear,
 }: {
   id?: string;
@@ -52,11 +60,18 @@ export function DateTimePicker({
   time?: string;
   /** yyyy-mm-dd; earlier days are disabled */
   minDate?: string;
+  /** HH:mm; on minDate, earlier times are pulled up to this */
+  minTime?: string;
   /** yyyy-mm-dd; later days are disabled */
   maxDate?: string;
+  /** HH:mm; on maxDate, later times are pulled down to this */
+  maxTime?: string;
   invalid?: boolean;
   placeholder?: string;
-  onApply: (value: { date: string; time: string }) => void;
+  /** Time used when a date is picked before any time (HH:mm). Defaults to 07:00 PM. */
+  defaultTime?: string;
+  /** Called on every pick, with the value already kept inside min/max. */
+  onChange: (value: { date: string; time: string }) => void;
   /** Optional fields: shows "Clear" in the panel to empty the value */
   onClear?: () => void;
 }) {
@@ -98,7 +113,10 @@ export function DateTimePicker({
           date={date}
           time={time}
           minDate={minDate}
+          minTime={minTime}
           maxDate={maxDate}
+          maxTime={maxTime}
+          defaultTime={defaultTime}
           align={align}
           onClear={
             onClear && (date || time)
@@ -108,10 +126,11 @@ export function DateTimePicker({
                 }
               : undefined
           }
-          onCancel={() => setOpen(false)}
-          onApply={(v) => {
-            onApply(v);
-            setOpen(false);
+          onDone={() => setOpen(false)}
+          onChange={(v) => {
+            onChange(v);
+            // A date-only field is finished as soon as a day is picked.
+            if (mode === "date") setOpen(false);
           }}
         />
       )}
@@ -124,21 +143,27 @@ function Panel({
   date,
   time,
   minDate,
+  minTime,
   maxDate,
+  maxTime,
+  defaultTime,
   align,
   onClear,
-  onCancel,
-  onApply,
+  onDone,
+  onChange,
 }: {
   mode: Mode;
   date: string;
   time: string;
   minDate?: string;
+  minTime?: string;
   maxDate?: string;
+  maxTime?: string;
+  defaultTime?: string;
   align: "start" | "end";
   onClear?: () => void;
-  onCancel: () => void;
-  onApply: (value: { date: string; time: string }) => void;
+  onDone: () => void;
+  onChange: (value: { date: string; time: string }) => void;
 }) {
   const withDate = mode !== "time";
   const withTime = mode !== "date";
@@ -149,14 +174,29 @@ function Panel({
 
   const [day, setDay] = useState<Date | null>(date ? parseISO(date) : null);
   const [month, setMonth] = useState(() => startOfMonth(initialDay));
-  const t = splitTime(time);
+  const t = splitTime(time || defaultTime || "");
   const [hour, setHour] = useState(t.hour);
   const [minute, setMinute] = useState(t.minute);
   const [pm, setPm] = useState(t.pm);
 
-  const pickedDate = day ? format(day, "yyyy-MM-dd") : "";
-  const pickedTime = joinTime(hour, minute, pm);
-  const ready = !withDate || !!day;
+  /** Keep a pick inside min/max, show it in the columns, and send it to the field straight away. */
+  const commit = (next: { day?: Date | null; hour?: number; minute?: number; pm?: boolean }) => {
+    const d = next.day !== undefined ? next.day : day;
+    let nextTime = joinTime(next.hour ?? hour, next.minute ?? minute, next.pm ?? pm);
+    const nextDate = d ? format(d, "yyyy-MM-dd") : "";
+    if (withTime && nextDate) {
+      if (minDate && minTime && stamp(nextDate, nextTime) < stamp(minDate, minTime)) nextTime = minTime;
+      if (maxDate && maxTime && stamp(nextDate, nextTime) > stamp(maxDate, maxTime)) nextTime = maxTime;
+    }
+    const c = splitTime(nextTime);
+    setHour(c.hour);
+    setMinute(c.minute);
+    setPm(c.pm);
+    if (next.day !== undefined) setDay(d);
+    // A datetime field with no day yet keeps the time in the columns and writes nothing until a day is picked.
+    if (withDate && !nextDate) return;
+    onChange({ date: withDate ? nextDate : "", time: withTime ? nextTime : "" });
+  };
 
   const summary = [day && withDate ? format(day, "EEE, d MMM yyyy") : "", withTime ? `${pad(hour)}:${pad(minute)} ${pm ? "PM" : "AM"}` : ""]
     .filter(Boolean)
@@ -173,7 +213,7 @@ function Panel({
       )}
     >
       <div className="flex flex-col gap-5 sm:flex-row">
-        {withDate && <Calendar month={month} setMonth={setMonth} day={day} setDay={setDay} min={min} max={max} />}
+        {withDate && <Calendar month={month} setMonth={setMonth} day={day} setDay={(d) => commit({ day: d })} min={min} max={max} />}
         {withTime && (
           <div className={cx("flex-1", withDate && "border-line-neutral max-sm:border-t max-sm:pt-4 sm:border-l sm:pl-5")}>
             <p className="text-[15px] font-semibold text-ink">Select time</p>
@@ -181,11 +221,11 @@ function Panel({
               <p className="text-[11px] font-medium text-body">Hour</p>
               <p className="text-[11px] font-medium text-body">Min</p>
               <span />
-              <TimeColumn label="Hour" values={HOURS} value={hour} onPick={setHour} />
-              <TimeColumn label="Minute" values={MINUTES} value={minute} onPick={setMinute} />
+              <TimeColumn label="Hour" values={HOURS} value={hour} onPick={(v) => commit({ hour: v })} />
+              <TimeColumn label="Minute" values={MINUTES} value={minute} onPick={(v) => commit({ minute: v })} />
               <div className="flex flex-col gap-1" role="listbox" aria-label="AM or PM">
                 {[false, true].map((isPm) => (
-                  <Cell key={String(isPm)} active={pm === isPm} onClick={() => setPm(isPm)}>
+                  <Cell key={String(isPm)} active={pm === isPm} onClick={() => commit({ pm: isPm })}>
                     {isPm ? "PM" : "AM"}
                   </Cell>
                 ))}
@@ -207,16 +247,9 @@ function Panel({
               Clear
             </button>
           )}
-          <button type="button" onClick={onCancel} className="h-10 rounded-lg border border-line-neutral bg-white px-5 text-sm font-medium text-ink transition-colors hover:bg-zinc-50">
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={!ready}
-            onClick={() => onApply({ date: pickedDate, time: pickedTime })}
-            className="h-10 rounded-lg bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-[26px] text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Apply
+          {/* Picks are already saved; this only closes the panel (so does a click outside or Esc). */}
+          <button type="button" onClick={onDone} className="h-10 rounded-lg border border-line-neutral bg-white px-5 text-sm font-medium text-ink transition-colors hover:bg-zinc-50">
+            Close
           </button>
         </div>
       </div>
@@ -284,10 +317,12 @@ function Calendar({
                   "grid aspect-square w-full max-w-10 place-items-center rounded-full text-[13px] transition-colors",
                   selected
                     ? "bg-[linear-gradient(135deg,#421824_0%,#8E2A3B_100%)] font-semibold text-white"
-                    : outside || disabled
-                      ? "text-[#C4C4C4] hover:bg-zinc-50"
-                      : "text-ink hover:bg-[#FDE8EE] hover:text-brand-accent",
-                  disabled && "cursor-not-allowed hover:bg-transparent",
+                    : disabled
+                      ? "cursor-not-allowed text-[#D4D4D8] line-through decoration-[#E4E4E7]"
+                      : outside
+                        ? "text-[#A1A1AA] hover:bg-[#FDE8EE] hover:text-brand-accent"
+                        : "text-ink hover:bg-[#FDE8EE] hover:text-brand-accent",
+                  isToday(d) && !selected && !disabled && "font-semibold text-brand-accent ring-1 ring-inset ring-[#F3C9D2]",
                 )}
               >
                 {format(d, "d")}

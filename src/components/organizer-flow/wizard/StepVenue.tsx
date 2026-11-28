@@ -1,17 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
-import { COUNTRIES } from "@/lib/organizer-flow/wizard";
+import { COUNTRIES, istNow } from "@/lib/organizer-flow/wizard";
 import { Field, Input, Select, Textarea } from "../ui/form";
 import { DateTimePicker } from "./DateTimePicker";
 import type { StepProps } from "./parts";
 
 const OTHER = "__other";
 
-export function StepVenue({ form, update, errors, cities, editing }: StepProps & { cities: string[]; editing: boolean }) {
+export function StepVenue({ form, update, errors, cities }: StepProps & { cities: string[]; editing: boolean }) {
   // A city outside the list (typed earlier, or restored from a draft) switches to free text.
   const [otherCity, setOtherCity] = useState(() => !!form.city && !cities.includes(form.city));
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  // Past days are disabled, and on today a time earlier than now is pulled up to now.
+  const now = istNow();
 
   return (
     <div className="grid grid-cols-1 gap-x-[21px] gap-y-[18px] sm:grid-cols-2 md:grid-cols-4">
@@ -38,10 +39,11 @@ export function StepVenue({ form, update, errors, cities, editing }: StepProps &
           mode="datetime"
           date={form.startDate}
           time={form.startTime}
-          minDate={editing ? undefined : today}
+          minDate={now.date}
+          minTime={now.time}
           invalid={!!(errors.startDate || errors.startTime)}
           placeholder="Select date & time"
-          onApply={({ date, time }) =>
+          onChange={({ date, time }) =>
             update({ startDate: date, startTime: time, ...((!form.endDate || form.endDate < date) && { endDate: date }) })
           }
         />
@@ -53,10 +55,12 @@ export function StepVenue({ form, update, errors, cities, editing }: StepProps &
           align="end"
           date={form.endDate}
           time={form.endTime}
-          minDate={form.startDate || (editing ? undefined : today)}
+          minDate={form.startDate || now.date}
+          minTime={form.startDate ? form.startTime : now.time}
+          defaultTime={form.startDate === form.endDate || !form.endDate ? form.startTime : undefined}
           invalid={!!(errors.endDate || errors.endTime)}
           placeholder="Select date & time"
-          onApply={({ date, time }) => update({ endDate: date, endTime: time })}
+          onChange={({ date, time }) => update({ endDate: date, endTime: time })}
         />
       </Field>
 

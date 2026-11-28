@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ChevronDown, Plus, Ticket, Trash2 } from "lucide-react";
-import { emptyTier, tierPath, type TierDraft } from "@/lib/organizer-flow/wizard";
+import { emptyTier, istNow, tierPath, type TierDraft } from "@/lib/organizer-flow/wizard";
 import { cx, IconButton } from "../ui/kit";
 import { Field, Input, PrefixInput } from "../ui/form";
 import { DateTimePicker } from "./DateTimePicker";
@@ -16,6 +16,10 @@ export function StepTickets({
   onToggle,
   onRemove,
 }: StepProps & { collapsed: Set<string>; onToggle: (key: string) => void; onRemove: (tier: TierDraft) => void }) {
+  // Sales window: from now until the event ends. Days outside it are disabled in the pickers.
+  const now = istNow();
+  const eventEndDate = form.endDate || form.startDate || undefined;
+  const eventEndTime = form.endDate ? form.endTime : form.startTime || undefined;
   const setTier = (key: string, patch: Partial<TierDraft>) => update({ tiers: form.tiers.map((t) => (t.key === key ? { ...t, ...patch } : t)) });
 
   return (
@@ -90,10 +94,14 @@ export function StepTickets({
                       mode="datetime"
                       date={t.salesStartDate}
                       time={t.salesStartTime}
-                      maxDate={form.startDate || undefined}
+                      minDate={now.date}
+                      minTime={now.time}
+                      maxDate={eventEndDate}
+                      maxTime={eventEndTime}
+                      defaultTime={now.time}
                       invalid={!!(err("salesStartDate") || err("salesStartTime"))}
                       placeholder="Select date & time"
-                      onApply={({ date, time }) => setTier(t.key, { salesStartDate: date, salesStartTime: time })}
+                      onChange={({ date, time }) => setTier(t.key, { salesStartDate: date, salesStartTime: time })}
                       onClear={() => setTier(t.key, { salesStartDate: "", salesStartTime: "" })}
                     />
                   </Field>
@@ -109,11 +117,14 @@ export function StepTickets({
                       align="end"
                       date={t.salesEndDate}
                       time={t.salesEndTime}
-                      minDate={t.salesStartDate || undefined}
-                      maxDate={form.startDate || undefined}
+                      minDate={t.salesStartDate || now.date}
+                      minTime={t.salesStartDate ? t.salesStartTime : now.time}
+                      maxDate={eventEndDate}
+                      maxTime={eventEndTime}
+                      defaultTime={eventEndTime}
                       invalid={!!(err("salesEndDate") || err("salesEndTime"))}
                       placeholder="Select date & time"
-                      onApply={({ date, time }) => setTier(t.key, { salesEndDate: date, salesEndTime: time })}
+                      onChange={({ date, time }) => setTier(t.key, { salesEndDate: date, salesEndTime: time })}
                       onClear={() => setTier(t.key, { salesEndDate: "", salesEndTime: "" })}
                     />
                   </Field>

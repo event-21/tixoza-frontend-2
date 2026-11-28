@@ -32,8 +32,6 @@ export const MAX_DESCRIPTION_WORDS = 100;
 export const MAX_GALLERY = 10;
 export const MAX_GUESTS = 5000;
 const MAX_GUEST_FILE_BYTES = 5 * 1024 * 1024;
-/** The design's rule for a new tier's sales window. */
-const SALES_LEAD_MS = 5 * 60 * 60 * 1000;
 
 export const STANDARD_CITIES = ["Ahmedabad", "Bengaluru", "Delhi", "Gandhinagar", "Mumbai", "Surat", "Vadodara"];
 export const COUNTRIES = ["India"];
@@ -99,13 +97,24 @@ export interface WizardFiles {
 let tierSeq = 0;
 export const newTierKey = () => `t${Date.now().toString(36)}${(tierSeq++).toString(36)}`;
 
+/** Current date and time in IST, in the wizard's formats: { date: "yyyy-mm-dd", time: "HH:mm" }. */
+export function istNow(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+}
+
+/** A new ticket type goes on sale now by default; the organizer can move it later. */
 export const emptyTier = (): TierDraft => ({
   key: newTierKey(),
   name: "",
   price: "",
   quantity: "",
-  salesStartDate: "",
-  salesStartTime: "",
+  salesStartDate: istNow().date,
+  salesStartTime: istNow().time,
   salesEndDate: "",
   salesEndTime: "",
   maxPerOrder: "",
@@ -289,15 +298,14 @@ export function tierErrors(t: TierDraft, form: WizardForm, ctx: CheckContext): P
   const now = ctx.now ?? Date.now();
   const salesStart = Date.parse(input.sales_start ?? "");
   const salesEnd = Date.parse(input.sales_end ?? "");
-  const eventStart = Date.parse(startAtOf(form));
+  // Sales can run from now (the default) until the event ends.
+  const eventEnd = Date.parse(endAtOf(form));
   const original = t.serverId ? ctx.originalTiers.get(t.serverId) : undefined;
-  const startChanged = !original || original.salesStartDate !== t.salesStartDate || original.salesStartTime !== t.salesStartTime;
   if (!e.salesStartDate && !Number.isNaN(salesStart)) {
-    if (startChanged && salesStart < now + SALES_LEAD_MS) e.salesStartDate = "Sales start must be at least 5 hours from now";
-    else if (!Number.isNaN(eventStart) && salesStart >= eventStart) e.salesStartDate = "Sales must open before the event starts";
+    if (!Number.isNaN(eventEnd) && salesStart >= eventEnd) e.salesStartDate = "Sales must open before the event ends";
   }
   if (!e.salesEndDate && !Number.isNaN(salesEnd)) {
-    if (!Number.isNaN(eventStart) && salesEnd >= eventStart) e.salesEndDate = "Sales must close before the event starts";
+    if (!Number.isNaN(eventEnd) && salesEnd > eventEnd) e.salesEndDate = "Sales must close by the time the event ends";
     else if (!Number.isNaN(salesStart) && salesEnd <= salesStart) e.salesEndDate = "Sales end must be after sales start";
     else if (salesEnd <= now && (isNew || original?.salesEndDate !== t.salesEndDate || original?.salesEndTime !== t.salesEndTime)) e.salesEndDate = "Sales end can't be in the past";
   }
