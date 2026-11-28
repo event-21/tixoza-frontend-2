@@ -31,15 +31,11 @@ import {
   Printer,
   ReceiptText,
   ScanLine,
-  Send,
   ShieldCheck,
   SunMedium,
   Ticket,
-  Wallet,
   Zap,
 } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { formatPrice } from "@/data/events";
 import { formatTime } from "@/data/eventDetails";
 import { expiresAt, paidFor, refundFor, type GatePass, type PassState } from "@/data/passes";
@@ -95,8 +91,8 @@ interface StateConfig {
   pdfVoid?: string;
   /** Post-event utility buttons: refund (credit note, save offline) or archive (receipt, memories) */
   utilities?: "refund" | "archive";
-  /** Message shown when wallet/transfer are tapped on a pass that can't use them */
-  locked?: { wallet: string; transfer: string };
+  /** A used or cancelled pass: its Save Offline button is plain instead of the live gradient. */
+  locked?: boolean;
   pill: { label: string; cls: string };
   text: (p: GatePass) => string;
   clearance: { icon: React.ElementType; iconCls: string; title: string; sub: (p: GatePass) => string };
@@ -142,10 +138,7 @@ const STATES: Record<PassState, StateConfig> = {
       detailCls: "whitespace-nowrap",
       qrCls: "opacity-40 blur-[3px]",
     },
-    locked: {
-      wallet: "This pass has already been used for entry, so it can't be added to a wallet.",
-      transfer: "A pass that has already been scanned can't be transferred.",
-    },
+    locked: true,
     pill: { label: "Entry Recorded", cls: "bg-emerald-100 text-emerald-700" },
     text: (p) => {
       const s = scanInfo(p);
@@ -173,10 +166,7 @@ const STATES: Record<PassState, StateConfig> = {
     },
     warning: { text: "Turnstile admission rejected for cancelled passes", tone: "brand" },
     pdfVoid: "CANCELLED - NOT VALID",
-    locked: {
-      wallet: "This pass was cancelled, so it can't be added to a wallet.",
-      transfer: "Cancelled passes can't be transferred.",
-    },
+    locked: true,
     pill: { label: "Booking Cancel", cls: "bg-rose-100 text-brand-accent" },
     text: (p) =>
       `This digital ticket was cancelled on request and the admission token has been invalidated. Entry at ${p.event.venue.name} turnstiles with this pass will not be permitted.`,
@@ -260,10 +250,6 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
   const [token, setToken] = useState(0);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [transferOpen, setTransferOpen] = useState(false);
-  const [transfer, setTransfer] = useState({ name: "", phone: "" });
-  const [transferError, setTransferError] = useState<string | null>(null);
-  const [transferredTo, setTransferredTo] = useState<string | null>(null);
 
   const cfg = STATES[state];
   const active = state === "valid";
@@ -327,15 +313,6 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
       refundTo: r.source,
       reference: r.txnId,
     });
-  };
-
-  const submitTransfer = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (transfer.name.trim().length < 2) return setTransferError("Enter the recipient's full name");
-    if (!/^(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}$/.test(transfer.phone.trim()))
-      return setTransferError("Enter a valid 10-digit mobile number");
-    setTransferError(null);
-    setTransferredTo(transfer.name.trim());
   };
 
   const utility =
@@ -645,28 +622,6 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
                 Save Offline
               </button>
-              <button
-                type="button"
-                disabled={!liveLook}
-                onClick={() =>
-                  flash(cfg.locked?.wallet ?? "Wallet passes unlock 4 hours before gates open — we'll notify you on WhatsApp.")
-                }
-                className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}
-              >
-                <Wallet className="size-4" aria-hidden="true" />
-                Add to Wallet
-              </button>
-              <button
-                type="button"
-                disabled={!liveLook || Boolean(transferredTo)}
-                onClick={() =>
-                  cfg.locked ? flash(cfg.locked.transfer) : setTransferOpen(true)
-                }
-                className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}
-              >
-                <Send className="size-4" aria-hidden="true" />
-                {transferredTo ? "Transfer Pending" : "Transfer Pass"}
-              </button>
               <button type="button" onClick={() => window.print()} className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
                 <Printer className="size-4" aria-hidden="true" />
                 Print Pass
@@ -754,74 +709,6 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
         </div>
       </div>
 
-      {/* Transfer */}
-      <Dialog
-        open={transferOpen}
-        onOpenChange={(open) => {
-          setTransferOpen(open);
-          if (!open) setTransferError(null);
-        }}
-      >
-        {transferredTo ? (
-          <div className="py-2 text-center">
-            <span className="mx-auto grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="size-6" aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 text-base font-semibold text-slate-900">Transfer invite sent</h2>
-            <p className="mt-1.5 text-sm text-slate-500">
-              {transferredTo} will receive a WhatsApp link to accept {pass.ticketId}. Your pass stays active until they accept.
-            </p>
-            <button
-              type="button"
-              onClick={() => setTransferOpen(false)}
-              className="mt-5 h-10 w-full rounded-full bg-brand-accent text-sm font-semibold text-white cursor-pointer"
-            >
-              Done
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={submitTransfer} noValidate>
-            <h2 className="text-base font-semibold text-slate-900">Transfer {pass.ticketId}</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              The recipient must carry a photo ID matching the name below. Transfers close 2 hours before gates open.
-            </p>
-            <label htmlFor="transfer-name" className="mt-4 block text-xs font-semibold text-slate-900">
-              Recipient full name
-            </label>
-            <Input
-              id="transfer-name"
-              value={transfer.name}
-              onChange={(e) => setTransfer({ ...transfer, name: e.target.value })}
-              className="mt-1.5 h-11 rounded-lg border-slate-200 shadow-none"
-              autoComplete="off"
-            />
-            <label htmlFor="transfer-phone" className="mt-3 block text-xs font-semibold text-slate-900">
-              WhatsApp number
-            </label>
-            <Input
-              id="transfer-phone"
-              type="tel"
-              inputMode="tel"
-              value={transfer.phone}
-              onChange={(e) => setTransfer({ ...transfer, phone: e.target.value })}
-              placeholder="+91 XXXXX XXXXX"
-              className="mt-1.5 h-11 rounded-lg border-slate-200 shadow-none"
-              autoComplete="off"
-            />
-            {transferError && (
-              <p role="alert" className="mt-2 text-[11px] text-red-600">
-                {transferError}
-              </p>
-            )}
-            <button
-              type="submit"
-              className="mt-5 h-11 w-full rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,#C73F50_100%)] text-sm font-semibold text-white cursor-pointer"
-            >
-              Send transfer invite
-            </button>
-          </form>
-        )}
-      </Dialog>
     </div>
   );
 }
