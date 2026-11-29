@@ -50,6 +50,7 @@ import { StepVenue } from "./StepVenue";
 import { StepTickets } from "./StepTickets";
 import { StepPhotos } from "./StepPhotos";
 import { StepPreview } from "./StepPreview";
+import { SubmittedForReview } from "./SubmittedForReview";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
 const NO_FILES: WizardFiles = { thumbnail: null, gallery: [], removedAttachments: [], guests: null };
@@ -152,6 +153,8 @@ function Wizard({
   const [checked, setChecked] = useState<Set<number>>(() => new Set());
   const [serverErrors, setServerErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
+  /** Set after an event goes to review: the "submitted for review" popup, then its page. */
+  const [reviewRedirect, setReviewRedirect] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(() => restored?.savedAt ?? null);
   const [now, setNow] = useState(() => Date.now());
@@ -268,16 +271,22 @@ function Wizard({
     } else scrollToError();
   };
 
-  const finish = async (outcome: SubmitOutcome, successText: string) => {
+  const openPage = (href: string) => {
+    startNavigationProgress(href);
+    router.push(href);
+  };
+
+  /** `forReview`: the event went to the review team, so the organizer sees that popup for 5 seconds before its page opens. */
+  const finish = async (outcome: SubmitOutcome, successText: string, forReview = false) => {
     submitted.current = true;
     clearDraft(key);
     await queryClient.invalidateQueries({ queryKey: ORG_KEYS.all });
     if (outcome.problems.length)
       toast.error(editing ? "Some changes didn't go through" : "Event created, but not everything went through", { description: outcome.problems.join(" "), duration: 20_000 });
-    else toast.success(successText);
+    else if (!forReview) toast.success(successText);
     const next = organizerEvent(outcome.id, outcome.tab);
-    startNavigationProgress(next);
-    router.push(next);
+    if (forReview) setReviewRedirect(next);
+    else openPage(next);
   };
 
   const create = async () => {
@@ -297,7 +306,7 @@ function Wizard({
     setBusy(true);
     try {
       const outcome = await createEventFlow(organizerId, form, files);
-      await finish(outcome, "Event submitted for approval");
+      await finish(outcome, "Event submitted for approval", true);
     } catch (err) {
       setBusy(false);
       showFailure(err);
@@ -310,7 +319,7 @@ function Wizard({
     setBusy(true);
     try {
       const outcome = await saveEditFlow(event!.id, plan);
-      await finish(outcome, plan.submitForApproval ? "Changes saved and sent for approval" : "Changes saved");
+      await finish(outcome, plan.submitForApproval ? "Changes saved and sent for approval" : "Changes saved", plan.submitForApproval);
     } catch (err) {
       setBusy(false);
       showFailure(err);
@@ -500,6 +509,8 @@ function Wizard({
           </p>
         </ConfirmDialog>
       )}
+
+      {reviewRedirect && <SubmittedForReview eventName={form.title.trim() || "Your event"} onContinue={() => openPage(reviewRedirect)} />}
     </Frame>
   );
 }
