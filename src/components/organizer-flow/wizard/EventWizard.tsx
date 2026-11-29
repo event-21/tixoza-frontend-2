@@ -280,7 +280,11 @@ function Wizard({
   const finish = async (outcome: SubmitOutcome, successText: string, forReview = false) => {
     submitted.current = true;
     clearDraft(key);
-    await queryClient.invalidateQueries({ queryKey: ORG_KEYS.all });
+    // Only what an event save changes: its own data, the events list and the dashboard numbers. Profile, payouts,
+    // orders and documents stay cached instead of all being fetched again.
+    await Promise.all(
+      [ORG_KEYS.event(outcome.id), ORG_KEYS.events, ORG_KEYS.kpis, ORG_KEYS.monthlySales].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    );
     if (outcome.problems.length)
       toast.error(editing ? "Some changes didn't go through" : "Event created, but not everything went through", { description: outcome.problems.join(" "), duration: 20_000 });
     else if (!forReview) toast.success(successText);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { AppNotification, NotificationKind } from "@/data/notifications";
 import { formatTime } from "@/data/eventDetails";
+import { TabFade, TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 type Filter = "all" | "unread";
 
@@ -162,6 +163,8 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
   };
   const markAllRead = () => persist(new Set([...readIds, ...items.filter((n) => n.unread).map((n) => n.id)]));
 
+  const tabList = useRef<HTMLDivElement>(null);
+  const slider = useSlidingIndicator(tabList, filter);
   const tab = (id: Filter, label: string, count: number) => {
     const active = filter === id;
     return (
@@ -170,8 +173,10 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
         role="tab"
         aria-selected={active}
         onClick={() => setFilter(id)}
-        className={`flex h-[34px] cursor-pointer items-center gap-2 rounded-full px-3 text-base leading-5 transition-colors ${
-          active ? "bg-white font-semibold text-[#AE0000] shadow-[0_1px_3px_rgba(199,63,80,0.08)]" : "font-medium text-[#6C6C6C] hover:text-brand-accent"
+        className={`relative z-10 flex h-[34px] cursor-pointer items-center gap-2 rounded-full px-3 text-base leading-5 transition-colors duration-200 ${
+          active
+            ? `font-semibold text-[#AE0000] ${slider.ready ? "" : "bg-white shadow-[0_1px_3px_rgba(199,63,80,0.08)]"}`
+            : "font-medium text-[#6C6C6C] hover:text-brand-accent"
         }`}
       >
         {label}
@@ -212,7 +217,8 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
         </div>
 
         <div className="flex flex-wrap items-center gap-3.5 lg:mb-px">
-          <div role="tablist" aria-label="Filter notifications" className="flex h-[42px] items-center rounded-full bg-[#FFF1F2] p-1">
+          <div ref={tabList} role="tablist" aria-label="Filter notifications" className="relative flex h-[42px] items-center rounded-full bg-[#FFF1F2] p-1">
+            <TabIndicator state={slider} className="rounded-full bg-white shadow-[0_1px_3px_rgba(199,63,80,0.08)]" />
             {tab("all", "All", items.length)}
             {tab("unread", "Unread", unreadCount)}
           </div>
@@ -230,6 +236,7 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
 
       {/* Feed */}
       <div className="mt-8 overflow-hidden rounded-sm border-t border-[#FFF8F8] bg-white shadow-[0_1px_4px_rgba(15,23,42,0.05)] lg:mt-12">
+        <TabFade tabKey={filter}>
         <Group label="Today" items={todayItems} today onRead={markRead} />
         <Group label="Earlier" items={earlierItems} today={false} onRead={markRead} />
         {!shown.length && (
@@ -243,6 +250,7 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
             </p>
           </div>
         )}
+        </TabFade>
       </div>
 
     </div>

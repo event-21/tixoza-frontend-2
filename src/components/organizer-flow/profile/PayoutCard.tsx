@@ -2,7 +2,7 @@
 
 // Figma 18/19: "Payout Settings" with Bank Account | UPI (VPA). A UPI ID can be verified, but only the bank account can
 // be saved: the API has no UPI payout account yet (saveUpiPayout in missing.ts), so UPI's save stays disabled.
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Info, Landmark, Phone, ShieldCheck, Wallet } from "lucide-react";
@@ -13,6 +13,7 @@ import { payoutAccountSchema, validate } from "@/lib/validation";
 import { Button, StatusBadge, cx, type BadgeTone } from "../ui/kit";
 import { Field, Input } from "../ui/form";
 import { Panel, PanelTitle, without } from "./parts";
+import { TabFade, TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 type Method = "bank" | "upi";
 type Key = "account_holder_name" | "bank_name" | "account_number" | "ifsc" | "branch_name";
@@ -33,6 +34,8 @@ const PAYOUT_STATUS: Record<string, [string, BadgeTone]> = {
 
 export function PayoutCard({ org }: { org: OrganizerProfile }) {
   const [method, setMethod] = useState<Method>("bank");
+  const methodList = useRef<HTMLDivElement>(null);
+  const methodSlider = useSlidingIndicator(methodList, method);
   const update = useUpdateOrganizer();
   const saved = org.payout_account && typeof org.payout_account === "object" ? org.payout_account : null;
   const savedMask = saved?.account_number ? maskTail(saved.account_number) : "";
@@ -79,11 +82,13 @@ export function PayoutCard({ org }: { org: OrganizerProfile }) {
     <Panel className="flex flex-col p-6">
       <PanelTitle title="Payout Settings" subtitle="Where we send your event earnings" action={status && <StatusBadge label={status[0]} tone={status[1]} />} />
       <form onSubmit={save} noValidate className="flex flex-1 flex-col">
-        <div role="tablist" aria-label="Payout method" className="mt-[22px] grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F4F5] p-1">
-          <MethodTab active={method === "bank"} onClick={() => setMethod("bank")} icon={Landmark} label="Bank Account" />
-          <MethodTab active={method === "upi"} onClick={() => setMethod("upi")} icon={Phone} label="UPI (VPA)" />
+        <div ref={methodList} role="tablist" aria-label="Payout method" className="relative mt-[22px] grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F4F5] p-1">
+          <TabIndicator state={methodSlider} className="rounded-lg bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]" />
+          <MethodTab active={method === "bank"} sliding={methodSlider.ready} onClick={() => setMethod("bank")} icon={Landmark} label="Bank Account" />
+          <MethodTab active={method === "upi"} sliding={methodSlider.ready} onClick={() => setMethod("upi")} icon={Phone} label="UPI (VPA)" />
         </div>
 
+        <TabFade tabKey={method}>
         {method === "bank" ? (
           <div role="tabpanel" aria-label="Bank Account" className="mt-[22px] space-y-5 [&_label]:mb-px [&_label]:leading-4">
             {FIELDS.map((f) => (
@@ -110,6 +115,7 @@ export function PayoutCard({ org }: { org: OrganizerProfile }) {
         ) : (
           <UpiPanel />
         )}
+        </TabFade>
 
         <div className="mt-auto pt-6">
           <Button
@@ -128,7 +134,7 @@ export function PayoutCard({ org }: { org: OrganizerProfile }) {
   );
 }
 
-function MethodTab({ active, onClick, icon: Icon, label }: { active: boolean; onClick: () => void; icon: React.ElementType; label: string }) {
+function MethodTab({ active, sliding, onClick, icon: Icon, label }: { active: boolean; sliding: boolean; onClick: () => void; icon: React.ElementType; label: string }) {
   return (
     <button
       type="button"
@@ -136,8 +142,8 @@ function MethodTab({ active, onClick, icon: Icon, label }: { active: boolean; on
       aria-selected={active}
       onClick={onClick}
       className={cx(
-        "flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
-        active ? "bg-white text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.08)]" : "text-[#52525B] hover:text-ink",
+        "relative z-10 flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors duration-200",
+        active ? cx("text-brand-accent", !sliding && "bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]") : "text-[#52525B] hover:text-ink",
       )}
     >
       <Icon className="size-4" aria-hidden="true" />

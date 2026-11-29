@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -40,6 +40,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TabFade, TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 type TabId = "all" | OrderStatus;
 type SortId = "recent" | "oldest" | "amount";
@@ -301,6 +302,8 @@ function StatCard({ icon, label: title, value }: { icon: React.ReactNode; label:
 
 export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userName: string }) {
   const [tab, setTab] = useState<TabId>("all");
+  const tabList = useRef<HTMLDivElement>(null);
+  const slider = useSlidingIndicator(tabList, tab);
   const [sort, setSort] = useState<SortId>("recent");
   const [query, setQuery] = useState("");
 
@@ -361,7 +364,8 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
 
       {/* Tabs + search + sort */}
       <div className="mt-4 flex flex-col gap-3 lg:mt-[13px] lg:flex-row lg:items-center lg:justify-between">
-        <div role="tablist" aria-label="Order status" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
+        <div ref={tabList} role="tablist" aria-label="Order status" className="relative -mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
+          <TabIndicator state={slider} className="rounded-full bg-brand-accent" />
           {TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -372,8 +376,8 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
                 aria-selected={active}
                 aria-controls="orders-panel"
                 onClick={() => setTab(t.id)}
-                className={`h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
-                  active ? "bg-brand-accent text-white" : "text-[#6C6C6C] hover:bg-rose-50 hover:text-brand-accent"
+                className={`relative z-10 h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors duration-200 ${
+                  active ? `text-white ${slider.ready ? "" : "bg-brand-accent"}` : "text-[#6C6C6C] hover:bg-rose-50 hover:text-brand-accent"
                 }`}
               >
                 {t.label} ({counts[t.id]})
@@ -420,6 +424,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
       </div>
 
       {/* Orders */}
+      <TabFade tabKey={tab}>
       <div id="orders-panel" role="tabpanel" className="mt-5 flex flex-col gap-4 sm:mt-[30px] sm:gap-[17px]">
         {list.length ? (
           list.map((o) => <OrderCard key={o.orderId} order={o} userName={userName} />)
@@ -435,6 +440,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
           </div>
         )}
       </div>
+      </TabFade>
 
       {/* GST note */}
       <section className="mt-6 flex flex-col gap-3 rounded-xl bg-rose-50 px-4 py-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:pt-[17px] sm:pb-[17px]">

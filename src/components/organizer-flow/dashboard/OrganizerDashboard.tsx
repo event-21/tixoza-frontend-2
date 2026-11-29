@@ -13,6 +13,7 @@ import { OverviewTab } from "./OverviewTab";
 import { EventsTab } from "./EventsTab";
 import { OrdersTab } from "./OrdersTab";
 import { PayoutsTab } from "./PayoutsTab";
+import { TabFade } from "@/components/ui/SlidingTabs";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -80,12 +81,12 @@ export function OrganizerDashboard(_props: { eventId?: string }) {
         <PillTabs tabs={[...TABS]} label="Dashboard sections" />
       </div>
 
-      <div className="mt-7">
+      <TabFade tabKey={tab} className="mt-7">
         {tab === "overview" && <OverviewTab />}
         {tab === "events" && <EventsTab />}
         {tab === "orders" && <OrdersTab />}
         {tab === "payouts" && <PayoutsTab />}
-      </div>
+      </TabFade>
     </PageContainer>
   );
 }

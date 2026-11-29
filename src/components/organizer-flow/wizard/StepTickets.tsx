@@ -64,7 +64,7 @@ export function StepTickets({
                       value={t.price}
                       invalid={!!err("price")}
                       onChange={(e) => setTier(t.key, { price: e.target.value })}
-                      placeholder="0"
+                      placeholder="e.g. 499"
                     />
                   </Field>
                   <Field label="Quantity" required htmlFor={id("quantity")} error={err("quantity")}>

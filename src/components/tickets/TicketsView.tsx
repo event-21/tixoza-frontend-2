@@ -20,6 +20,7 @@ import type { Booking, BookingTab } from "@/data/bookings";
 import { ticketIdFor } from "@/data/passes";
 import { downloadTicketPdf } from "@/lib/ticketPdf";
 import { RefundIcon } from "@/components/ui/RefundIcon";
+import { TabFade } from "@/components/ui/SlidingTabs";
 
 const TABS: { id: BookingTab; label: string }[] = [
   { id: "upcoming", label: "Upcoming" },
@@ -257,6 +258,7 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
       </div>
 
       {/* List */}
+      <TabFade tabKey={tab}>
       <div id="bookings-panel" role="tabpanel" className="mt-6 sm:mt-[30px] flex flex-col gap-4 sm:gap-[25px]">
         {list.length ? (
           list.map((b) => <BookingCard key={b.bookingId} booking={b} userName={userName} />)
@@ -276,6 +278,7 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
           </div>
         )}
       </div>
+      </TabFade>
     </div>
   );
 }

@@ -160,10 +160,10 @@ export function TicketTypeModal({
         </Field>
         <div className="grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2">
           <Field label="Price (₹)" required htmlFor="tt-price" error={errors.price}>
-            <PrefixInput id="tt-price" prefix="₹" type="number" inputMode="decimal" min={0} step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} placeholder="0.00" invalid={!!errors.price} />
+            <PrefixInput id="tt-price" prefix="₹" type="number" inputMode="decimal" min={0} step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} placeholder="e.g. 499" invalid={!!errors.price} />
           </Field>
           <Field label="Quantity" required htmlFor="tt-qty" error={errors.quantity}>
-            <Input id="tt-qty" type="number" inputMode="numeric" min={ticket ? 0 : 1} step={1} value={form.quantity} onChange={(e) => set("quantity", e.target.value)} placeholder="100" invalid={!!errors.quantity} />
+            <Input id="tt-qty" type="number" inputMode="numeric" min={ticket ? 0 : 1} step={1} value={form.quantity} onChange={(e) => set("quantity", e.target.value)} placeholder="e.g. 200" invalid={!!errors.quantity} />
           </Field>
           {/* From now until the event ends; Sales End can't be before Sales Start. */}
           <Field label="Sales Start" htmlFor="tt-start" error={errors.sales_start}>

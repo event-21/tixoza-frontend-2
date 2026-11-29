@@ -1,4 +1,4 @@
-import React from "react";
+import React, { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BadgeCheck, MapPin } from "lucide-react";
@@ -12,14 +12,15 @@ interface OrganizerPageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function loadOrganizer(slug: string) {
+/** Cached per request, so generateMetadata and the page make one call between them. */
+const loadOrganizer = cache(async (slug: string) => {
   try {
     return await getPublicOrganizer(slug);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
-}
+});
 
 export async function generateMetadata({ params }: OrganizerPageProps): Promise<Metadata> {
   const organizer = await loadOrganizer((await params).slug);

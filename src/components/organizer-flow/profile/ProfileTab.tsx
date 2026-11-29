@@ -123,7 +123,7 @@ function PersonalInfo({ me }: { me: Profile }) {
               inputMode="numeric"
               maxLength={11}
               autoComplete="tel-national"
-              placeholder={editing ? "10-digit mobile number" : "Not added"}
+              placeholder={editing ? "e.g. 98765 43210" : "Not added"}
             />
           </Field>
           <Field label="Email ID" htmlFor="pi-email" hint="Email cannot be changed as it's used for login" className="md:col-span-2">

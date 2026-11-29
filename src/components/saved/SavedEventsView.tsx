@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, Heart, ListFilter, MapPin } from "lucide-react";
 import { formatPrice } from "@/data/events";
@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TabFade, TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 type SortId = "soonest" | "latest" | "price";
 
@@ -131,6 +132,8 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
   const filters = filtersFor(saved);
   // Removing the last event of a month takes its chip away.
   const active = filters.find((f) => f.id === filter) ?? filters[0];
+  const tabList = useRef<HTMLDivElement>(null);
+  const slider = useSlidingIndicator(tabList, active.id);
   const list = saved.filter(active.match).sort(SORTERS[sort]);
   const count = saved.length;
 
@@ -199,10 +202,12 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:mt-[39px]">
           <div
+            ref={tabList}
             role="tablist"
             aria-label="Filter saved events"
-            className="-mx-4 flex gap-1 overflow-x-auto px-4 py-1 scrollbar-none sm:mx-0 sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+            className="relative -mx-4 flex gap-1 overflow-x-auto px-4 py-1 scrollbar-none sm:mx-0 sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
           >
+            <TabIndicator state={slider} className="rounded-full bg-brand-accent" />
             {filters.map((f) => {
               const on = f.id === active.id;
               return (
@@ -212,8 +217,10 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
                   role="tab"
                   aria-selected={on}
                   onClick={() => setFilter(f.id)}
-                  className={`h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition ${
-                    on ? "bg-brand-accent text-white" : "bg-white text-slate-600 hover:text-brand-accent max-sm:ring-1 max-sm:ring-slate-200"
+                  className={`relative z-10 h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-colors duration-200 ${
+                    on
+                      ? `text-white ${slider.ready ? "" : "bg-brand-accent"}`
+                      : "text-slate-600 hover:text-brand-accent max-sm:bg-white max-sm:ring-1 max-sm:ring-slate-200"
                   }`}
                 >
                   {f.id === "all" ? `All (${count})` : f.label}
@@ -263,11 +270,11 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
 
       {/* Cards */}
       {list.length > 0 ? (
-        <div className="mt-6 sm:mt-[30px] grid gap-[26px] sm:grid-cols-2 xl:grid-cols-4">
+        <TabFade tabKey={active.id} className="mt-6 sm:mt-[30px] grid gap-[26px] sm:grid-cols-2 xl:grid-cols-4">
           {list.map((event) => (
             <SavedCard key={event.id} event={event} onRemove={() => remove(event)} />
           ))}
-        </div>
+        </TabFade>
       ) : (
         <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-rose-200 bg-[#FFF8FA] px-6 py-14 text-center">
           <span className="grid size-12 place-items-center rounded-full bg-white shadow-sm">

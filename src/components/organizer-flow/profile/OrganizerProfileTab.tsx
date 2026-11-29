@@ -134,7 +134,7 @@ function OrganizerInfo({ org }: { org: OrganizerProfile }) {
               invalid={!!errors.phone}
               inputMode="numeric"
               maxLength={11}
-              placeholder={editing ? "10-digit mobile number" : "—"}
+              placeholder={editing ? "e.g. 98765 43210" : "—"}
             />
           </Field>
           <Field label="Tax ID (GSTIN)" htmlFor="org-tax" error={errors.tax_id} hint={editing ? "PAN or GSTIN" : undefined}>
@@ -146,7 +146,7 @@ function OrganizerInfo({ org }: { org: OrganizerProfile }) {
               invalid={!!errors.tax_id}
               maxLength={15}
               autoComplete="off"
-              placeholder={editing ? "22ABCDE1234F1Z5" : "—"}
+              placeholder={editing ? "e.g. 24ABCDE1234F1Z5" : "—"}
             />
           </Field>
           <Field label="City" htmlFor="org-city" error={errors.city}>
@@ -186,7 +186,7 @@ function OrganizerInfo({ org }: { org: OrganizerProfile }) {
             />
           </Field>
           <Field label="Address" htmlFor="org-address" error={errors.address}>
-            <Input id="org-address" value={shown.address} readOnly={!editing} onChange={(e) => set("address", e.target.value)} invalid={!!errors.address} maxLength={300} autoComplete="street-address" placeholder={editing ? "Street, area" : "—"} />
+            <Input id="org-address" value={shown.address} readOnly={!editing} onChange={(e) => set("address", e.target.value)} invalid={!!errors.address} maxLength={300} autoComplete="street-address" placeholder={editing ? "e.g. CG Road, Navrangpura" : "—"} />
           </Field>
           <Field label="Short Bio" htmlFor="org-bio" error={errors.short_bio} className="md:col-span-2 xl:col-span-3">
             <Textarea
@@ -235,7 +235,7 @@ function Onboarding() {
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-6 text-body">Name your organization to get started. You can then add its details, KYC documents and a payout account here.</p>
       <form onSubmit={submit} noValidate className="mx-auto mt-6 max-w-sm space-y-4 text-left">
         <Field label="Organization Name" required htmlFor="onboard-name" error={error}>
-          <Input id="onboard-name" value={name} onChange={(e) => (setName(e.target.value), setError(""))} invalid={!!error} maxLength={200} placeholder="e.g. MusicWorld Events" />
+          <Input id="onboard-name" value={name} onChange={(e) => (setName(e.target.value), setError(""))} invalid={!!error} maxLength={200} placeholder="e.g. Rhythm Events" />
         </Field>
         <Button type="submit" loading={onboard.isPending} className="w-full">
           Create Organizer Profile

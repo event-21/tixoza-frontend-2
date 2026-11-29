@@ -33,8 +33,9 @@ export function useUpdateMe() {
   return useMutation({
     mutationFn: (patch: ProfileUpdate) => updateMe(patch),
     onSuccess: (me) => {
+      // The PATCH answers with the saved profile: use it, and only fetch again when it didn't come back whole.
       if (me && typeof me === "object" && "id" in me) client.setQueryData<Profile>(ME_QUERY_KEY, me);
-      return client.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      else return client.invalidateQueries({ queryKey: ME_QUERY_KEY });
     },
   });
 }
@@ -44,8 +45,9 @@ export function useUpdateOrganizer() {
   return useMutation({
     mutationFn: (patch: Parameters<typeof updateMyOrganizer>[0]) => updateMyOrganizer(patch),
     onSuccess: (org) => {
+      // Same here: the response is the saved organizer profile, so no second GET unless it's missing.
       if (org && typeof org === "object" && "id" in org) client.setQueryData<OrganizerProfile>(ORG_KEYS.profile, org);
-      return client.invalidateQueries({ queryKey: ORG_KEYS.profile });
+      else return client.invalidateQueries({ queryKey: ORG_KEYS.profile });
     },
   });
 }

@@ -54,7 +54,8 @@ export function useAdminEvent(id: string) {
   return useQuery({ queryKey: [...EVENTS_KEY, "admin", id], queryFn: () => getAdminEvent(id), enabled: admin, select: toEventDetail });
 }
 
-export const useEventsMeta = () => useQuery({ queryKey: ["portal", "events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000 });
+/** Same key as the events listing, city picker and profile form, so one `events/meta` call serves them all. */
+export const useEventsMeta = () => useQuery({ queryKey: ["events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000 });
 
 /** One filtered list per category: the admin rows carry no category to count locally. */
 export function useCategoryCounts(categories: string[]) {

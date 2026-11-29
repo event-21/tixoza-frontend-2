@@ -51,6 +51,9 @@ export function HomeContent({ allCities }: { allCities: HomeEvents }) {
     queryKey: ["events", "home", city],
     queryFn: () => loadHomeEvents(city ?? undefined),
     enabled: !!city,
+    // 4–5 calls per city (upcoming, trending, featured, its detail); public shelves change slowly, so switching
+    // cities back and forth reuses them for 5 minutes.
+    staleTime: 5 * 60_000,
   });
   const data = city ? forCity.data : allCities;
   const loading = !!city && forCity.isPending;

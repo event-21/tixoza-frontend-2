@@ -9,6 +9,7 @@ import { GradientTitle, PageContainer, PillTabs, useActiveTab } from "../ui/kit"
 import { ProfileTab } from "./ProfileTab";
 import { OrganizerProfileTab as OrganizerTab } from "./OrganizerProfileTab";
 import { SettingsTab } from "./SettingsTab";
+import { TabFade } from "@/components/ui/SlidingTabs";
 
 const TABS: { id: OrganizerProfileTab; label: string }[] = [
   { id: "profile", label: "Profile" },
@@ -28,11 +29,11 @@ export function ProfileSettingsView() {
       <div className="mt-[26px]">
         <PillTabs tabs={TABS} label="Profile sections" />
       </div>
-      <div className="mt-[30px]">
+      <TabFade tabKey={tab} className="mt-[30px]">
         {tab === "profile" && <ProfileTab />}
         {tab === "organizer" && <OrganizerTab />}
         {tab === "settings" && <SettingsTab />}
-      </div>
+      </TabFade>
     </PageContainer>
   );
 }

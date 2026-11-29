@@ -31,6 +31,7 @@ import { ScannerTab } from "./ScannerTab";
 import { UploadsTab } from "./UploadsTab";
 import { OrdersTab } from "./OrdersTab";
 import { ReviewsTab } from "./ReviewsTab";
+import { TabFade } from "@/components/ui/SlidingTabs";
 
 const TABS: { id: OrganizerEventTab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -144,14 +145,14 @@ function EventDetail({ event }: { event: OrgEventDetail }) {
         <PillTabs tabs={TABS} label="Event sections" />
       </div>
 
-      <div className="mt-7">
+      <TabFade tabKey={tab} className="mt-7">
         {tab === "overview" && <OverviewTab event={event} gross={gross} netRows={net.rows} />}
         {tab === "tickets" && <TicketTypesTab event={event} />}
         {tab === "scanner" && <ScannerTab eventId={event.id} />}
         {tab === "uploads" && <UploadsTab event={event} />}
         {tab === "orders" && <OrdersTab event={event} meta={meta} orders={orders} />}
         {tab === "reviews" && <ReviewsTab eventId={event.id} />}
-      </div>
+      </TabFade>
 
       {dialog === "share" && <ShareEventModal title={event.name} slug={event.slug} published={event.status === "published"} onClose={() => setDialog(null)} />}
       {dialog === "delete" && (

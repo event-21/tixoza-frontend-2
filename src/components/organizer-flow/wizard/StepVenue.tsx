@@ -26,7 +26,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
           value={form.capacity}
           invalid={!!errors.capacity}
           onChange={(e) => update({ capacity: e.target.value })}
-          placeholder="e.g. 100"
+          placeholder="e.g. 500"
         />
       </Field>
       <Field label="Country" htmlFor="wz-country" className="sm:col-span-2">
@@ -65,7 +65,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
       </Field>
 
       <Field label="Venue Name" required htmlFor="wz-venue" error={errors.venue} className="sm:col-span-2">
-        <Input id="wz-venue" value={form.venue} maxLength={200} invalid={!!errors.venue} onChange={(e) => update({ venue: e.target.value })} placeholder="e.g. Test Ground V" />
+        <Input id="wz-venue" value={form.venue} maxLength={200} invalid={!!errors.venue} onChange={(e) => update({ venue: e.target.value })} placeholder="e.g. Sardar Patel Stadium" />
       </Field>
       <Field label="City" required htmlFor="wz-city" error={errors.city} className="sm:col-span-2">
         <Select
@@ -81,7 +81,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
           options={[...cities.map((c) => ({ value: c, label: c })), { value: OTHER, label: "Other city…" }]}
         />
         {otherCity && (
-          <Input aria-label="City name" className="mt-2" value={form.city} maxLength={100} invalid={!!errors.city} onChange={(e) => update({ city: e.target.value })} placeholder="Enter the city" autoFocus />
+          <Input aria-label="City name" className="mt-2" value={form.city} maxLength={100} invalid={!!errors.city} onChange={(e) => update({ city: e.target.value })} placeholder="e.g. Vadodara" autoFocus />
         )}
       </Field>
 
@@ -93,7 +93,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
           value={form.address}
           invalid={!!errors.address}
           onChange={(e) => update({ address: e.target.value })}
-          placeholder="Street, area, city and PIN code"
+          placeholder="e.g. Stadium Road, Navrangpura, Ahmedabad 380009"
           className="h-24 resize-none"
         />
       </Field>

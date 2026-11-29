@@ -45,7 +45,7 @@ export function FeeCalculator({ tiers }: { tiers: PlatformFeeTier[] }) {
           inputMode="numeric"
           min={0}
           value={price || ""}
-          placeholder="0"
+          placeholder="e.g. 499"
           onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
           className="w-full bg-transparent text-sm font-medium text-slate-900 outline-none"
         />

@@ -141,7 +141,7 @@ export function AttendeeCard({ total, tierName, value, errors, showErrors, onCha
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="+91 XXXXX XXXXX"
+            placeholder="+91 98765 43210"
             className={`mt-[7px] ${inputClass(Boolean(err("phone")))}`}
           />
           {error("phone")}

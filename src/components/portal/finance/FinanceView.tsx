@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useDeferredValue, useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Banknote, CalendarDays, ChevronRight, Copy, Download, HandCoins, Percent, RefreshCcw, RotateCcw, Search, Upload, Wallet } from "lucide-react";
@@ -13,6 +13,7 @@ import { ACCOUNT_TYPES, count, inr, pickNumber, plural, revenueFromSeries, scala
 import { useAdminRevenueSeries, useLedgerBalances, useLedgerEntries, useMoneyRefresh, useRefundAnalytics, useSettlement } from "@/lib/portal/moneyQueries";
 import { Pager } from "./Pager";
 import { RevenueChart } from "./RevenueChart";
+import { TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -118,6 +119,8 @@ function BalancesPanel() {
 export function FinanceView() {
   const [exporting, setExporting] = useState(false);
   const [view, setView] = useState<RevenueView>("Daily");
+  const viewList = useRef<HTMLDivElement>(null);
+  const viewSlider = useSlidingIndicator(viewList, view);
   const [filters, setFilters] = useState(DEFAULTS);
   const [page, setPage] = useState(1);
   const refresh = useMoneyRefresh();
@@ -226,9 +229,10 @@ export function FinanceView() {
               <h2 className="text-base font-semibold leading-6 tracking-tight text-black">Revenue Performance</h2>
               <p className={`text-[13px] leading-5 ${GREY}`}>Platform account ledger movement, last {CHART_DAYS} days</p>
             </div>
-            <div role="tablist" aria-label="Revenue view" className="flex rounded-lg bg-[#F0F0FF] p-0.5">
+            <div ref={viewList} role="tablist" aria-label="Revenue view" className="relative flex rounded-lg bg-[#F0F0FF] p-0.5">
+              <TabIndicator state={viewSlider} className="rounded-md bg-white shadow-sm" />
               {VIEWS.map((v) => (
-                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`h-[22px] rounded-md px-2.5 text-[11px] font-medium cursor-pointer ${view === v ? "bg-white text-brand-accent shadow-sm" : "text-[#5B4B4F]"}`}>
+                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`relative z-10 h-[22px] rounded-md px-2.5 text-[11px] font-medium transition-colors duration-200 cursor-pointer ${view === v ? `text-brand-accent ${viewSlider.ready ? "" : "bg-white shadow-sm"}` : "text-[#5B4B4F]"}`}>
                   {v}
                 </button>
               ))}

@@ -1,10 +1,11 @@
 "use client";
 
 // Building blocks of the organizer flow (Figma "Organizer side pages"). Pages compose these instead of repeating markup.
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -198,9 +199,13 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
     const q = next.toString();
     return q ? `${pathname}?${q}` : pathname;
   };
+  const listRef = useRef<HTMLDivElement>(null);
+  const slider = useSlidingIndicator(listRef, active);
   return (
     <nav aria-label={label} className="max-w-full overflow-x-auto scrollbar-none">
-      <div className="inline-flex items-center gap-1 rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+      <div ref={listRef} className="relative inline-flex items-center gap-1 rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+        {/* The gradient pill glides to the active tab; before it's measured, the active tab paints its own. */}
+        <TabIndicator state={slider} className="rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" />
         {tabs.map((t) => (
           <Link
             key={t.id}
@@ -209,8 +214,10 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
             scroll={false}
             aria-current={active === t.id ? "page" : undefined}
             className={cx(
-              "flex h-9 shrink-0 items-center rounded-full px-[21px] text-sm font-medium transition-colors",
-              active === t.id ? "bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] font-semibold text-white" : "text-[#52525B] hover:text-ink",
+              "relative z-10 flex h-9 shrink-0 items-center rounded-full px-[21px] text-sm font-medium transition-colors duration-200",
+              active === t.id
+                ? cx("font-semibold text-white", !slider.ready && "bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]")
+                : "text-[#52525B] hover:text-ink",
             )}
           >
             {t.label}

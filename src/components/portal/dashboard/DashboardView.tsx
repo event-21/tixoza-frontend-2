@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -39,6 +39,7 @@ import {
 import { useAdminDashboard, useAdminOrders, useBookingsSeries, useMoneyRefresh, useSettlement } from "@/lib/portal/moneyQueries";
 import type { ChartRange } from "@/lib/api/admin";
 import { BookingActivityChart } from "./BookingActivityChart";
+import { TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
 const CARD = "rounded-xl border border-zinc-200 bg-white";
 const MONO = "font-['Roboto_Mono',monospace]";
@@ -264,6 +265,8 @@ export function DashboardView() {
   const orders = useAdminOrders(true);
   const settlement = useSettlement(true);
   const [range, setRange] = useState<BookingRange>("30D");
+  const rangeList = useRef<HTMLDivElement>(null);
+  const rangeSlider = useSlidingIndicator(rangeList, range);
   const serverRange = SERVER_RANGE[range];
   const series = useBookingsSeries(!!serverRange, serverRange ?? "30d");
   const queries = serverRange ? [dashboard, orders, settlement, series] : [dashboard, orders, settlement];
@@ -345,9 +348,10 @@ export function DashboardView() {
               <h2 className={CARD_HEAD}>Booking Activity</h2>
               <p className={CARD_SUB}>{plural(total, "booking")} in this period</p>
             </div>
-            <div role="tablist" aria-label="Range" className="flex w-fit rounded border border-zinc-200 bg-zinc-100 p-0.5">
+            <div ref={rangeList} role="tablist" aria-label="Range" className="relative flex w-fit rounded border border-zinc-200 bg-zinc-100 p-0.5">
+              <TabIndicator state={rangeSlider} className="rounded-sm bg-brand-accent" />
               {RANGES.map((r) => (
-                <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={`h-[26px] rounded-sm px-2.5 text-xs cursor-pointer ${range === r ? "bg-brand-accent font-semibold text-white" : "text-zinc-500 hover:text-zinc-900"}`}>
+                <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={`relative z-10 h-[26px] rounded-sm px-2.5 text-xs transition-colors duration-200 cursor-pointer ${range === r ? `font-semibold text-white ${rangeSlider.ready ? "" : "bg-brand-accent"}` : "text-zinc-500 hover:text-zinc-900"}`}>
                   {r}
                 </button>
               ))}

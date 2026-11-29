@@ -1,8 +1,11 @@
-import React from "react";
+import React, { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventDetailView } from "@/components/event-detail/EventDetailView";
-import { getEvent, listRelated, resolveEventDetail, toEventCard, toEventDetail } from "@/lib/api/events";
+import { getEvent, listRelated, toEventCard, toEventDetail } from "@/lib/api/events";
+
+/** One request per page view: metadata and the page share it (apiFetch's timeout signal opts out of Next's fetch dedupe). */
+const loadEvent = cache(getEvent);
 
 /** `id` is the API slug. */
 interface EventPageProps {
@@ -11,8 +14,9 @@ interface EventPageProps {
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { id } = await params;
-  const event = await resolveEventDetail(id);
-  if (!event) return { title: "Event not found | TixOza" };
+  const raw = await loadEvent(id);
+  if (!raw) return { title: "Event not found | TixOza" };
+  const event = toEventDetail(raw);
   return {
     title: `${event.title} | TixOza`,
     description: event.about[0],
@@ -22,7 +26,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
 export default async function EventDetailPage({ params }: EventPageProps) {
   const { id } = await params;
-  const raw = await getEvent(id);
+  const raw = await loadEvent(id);
   if (!raw) notFound();
 
   const related = await listRelated(id)

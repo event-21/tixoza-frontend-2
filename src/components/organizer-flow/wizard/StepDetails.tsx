@@ -42,13 +42,13 @@ export function StepDetails({
         />
       </Field>
       <Field label="Tags" required info="Words people search for, like the artist or the occasion" htmlFor="wz-tags" error={errors.tags}>
-        <TagInput id="wz-tags" value={form.tags} onChange={(tags) => update({ tags })} invalid={!!errors.tags} placeholder="Type a tag and press Enter" />
+        <TagInput id="wz-tags" value={form.tags} onChange={(tags) => update({ tags })} invalid={!!errors.tags} placeholder="e.g. garba, navratri (press Enter after each)" />
       </Field>
       <Field label="Highlights" info="Key attractions shown on the event page" htmlFor="wz-highlights" error={errors.highlights}>
-        <TagInput id="wz-highlights" value={form.highlights} onChange={(highlights) => update({ highlights })} maxLength={200} placeholder="Type a highlight and press Enter" />
+        <TagInput id="wz-highlights" value={form.highlights} onChange={(highlights) => update({ highlights })} maxLength={200} placeholder="e.g. Live dhol and DJ (press Enter after each)" />
       </Field>
       <Field label="Facilities" info="What's available at the venue, like parking or food stalls" htmlFor="wz-facilities" error={errors.facilities}>
-        <TagInput id="wz-facilities" value={form.facilities} onChange={(facilities) => update({ facilities })} maxLength={200} placeholder="Type a facility and press Enter" />
+        <TagInput id="wz-facilities" value={form.facilities} onChange={(facilities) => update({ facilities })} maxLength={200} placeholder="e.g. Free parking (press Enter after each)" />
       </Field>
       <div className="hidden md:block" aria-hidden="true" />
 
@@ -59,7 +59,7 @@ export function StepDetails({
             value={form.description}
             invalid={!!errors.description}
             onChange={(e) => update({ description: e.target.value })}
-            placeholder="Tell attendees what to expect"
+            placeholder="e.g. A night of live garba with dhol, food stalls and prizes for the best-dressed."
             className="h-[140px]"
             aria-describedby="wz-description-count"
           />

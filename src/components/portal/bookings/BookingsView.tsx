@@ -13,6 +13,7 @@ import { ADMIN_BOOKINGS } from "@/lib/organizer";
 import { count, countBy, dayKey, ORDER_STATUS, orderStatus, plural, toOrderRow, type OrderGroup, type Tone } from "@/lib/portal/moneyAdapters";
 import { useAdminOrders, useMoneyRefresh } from "@/lib/portal/moneyQueries";
 import { AdminTicketsPanel } from "./AdminTicketsPanel";
+import { TabFade } from "@/components/ui/SlidingTabs";
 
 const GREY = "text-[#6C6C6C]";
 const NAVY = "text-[#131B2E]";
@@ -170,20 +171,21 @@ export function BookingsView() {
                     setTab(t.value);
                     setPage(1);
                   }}
-                  className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium cursor-pointer ${active ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}
+                  className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${active ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}
                 >
                   {t.label}
                   <span className={`rounded-full px-2 text-[11px] font-semibold leading-[18px] ${active ? "bg-brand-accent text-white" : "bg-zinc-100 text-zinc-600"}`}>{count(t.value === "all" ? all.length : (groups[t.value] ?? 0))}</span>
                 </button>
               );
             })}
-            <button type="button" role="tab" aria-selected={view === "tickets"} onClick={() => setView("tickets")} className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium cursor-pointer ${view === "tickets" ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}>
+            <button type="button" role="tab" aria-selected={view === "tickets"} onClick={() => setView("tickets")} className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${view === "tickets" ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}>
               Tickets
             </button>
           </div>
           <p className={`text-xs ${GREY}`}>Today: {plural(newToday, "new booking")}</p>
         </section>
 
+        <TabFade tabKey={view === "tickets" ? "tickets" : tab}>
         {view === "tickets" ? (
           <AdminTicketsPanel />
         ) : (
@@ -291,6 +293,7 @@ export function BookingsView() {
             </div>
           </section>
         )}
+        </TabFade>
       </div>
 
       {exporting && (
