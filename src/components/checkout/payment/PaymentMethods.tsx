@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CreditCard, FileCheck2, Gauge, History, Landmark, Lock, QrCode, ShieldCheck, Wallet, Zap } from "lucide-react";
+import { CreditCard, Gauge, Landmark, QrCode, ShieldCheck, Wallet, Zap } from "lucide-react";
 import type { PaymentMethodId } from "@/data/checkout";
 
 interface MethodDef {
@@ -158,21 +158,6 @@ export function PaymentMethods({ value, onChange }: PaymentMethodsProps) {
           );
         })}
       </div>
-
-      <ul className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-lg bg-rose-50 px-4 py-3 sm:h-10 sm:py-0 text-xs font-medium text-slate-800">
-        <li className="flex items-center gap-2">
-          <Lock className="size-4 text-brand-accent" aria-hidden="true" />
-          256-Bit SSL Encrypted Link
-        </li>
-        <li className="flex items-center gap-2">
-          <FileCheck2 className="size-4 text-brand-accent" aria-hidden="true" />
-          RBI Tokenized Storage
-        </li>
-        <li className="flex items-center gap-2">
-          <History className="size-4 text-brand-accent" aria-hidden="true" />
-          Instant Failed Settle Refund
-        </li>
-      </ul>
     </section>
   );
 }
