@@ -33,22 +33,10 @@ const shortDay = (iso: string) =>
     .format(new Date(iso))
     .replace(/^(\w+) /, "$1, ");
 
-const HEADER_COPY: Record<BookingTab, { subtitle: (total: number) => string; pill: string; dot: string }> = {
-  upcoming: {
-    subtitle: (total) => `Managing ${total} event bookings & passes for`,
-    pill: "TixOZA Instant Verification Sync",
-    dot: "bg-brand-accent",
-  },
-  past: {
-    subtitle: () => "Viewing past event passes and completed experiences for",
-    pill: "Past Events Archive • Verified Attendance",
-    dot: "bg-emerald-500",
-  },
-  cancelled: {
-    subtitle: () => "Viewing cancelled ticket reservations and refund tracking for",
-    pill: "Cancellation Archive • Instant Processing",
-    dot: "bg-[#FF0020]",
-  },
+const SUBTITLE: Record<BookingTab, (total: number) => string> = {
+  upcoming: (total) => `Managing ${total} event bookings & passes for`,
+  past: () => "Viewing past event passes and completed experiences for",
+  cancelled: () => "Viewing cancelled ticket reservations and refund tracking for",
 };
 
 const whitePill =
@@ -204,21 +192,15 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-[51px] pb-12 xl:pb-[51px]">
       {/* Heading */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs tracking-[0.04em] text-brand-accent">
-            <Ticket className="size-3.5" aria-hidden="true" />
-            Attendee Dashboard
-          </p>
-          <h1 className="mt-[5px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">My Tickets</h1>
-          <p className="mt-[5px] text-sm text-slate-600">
-            {HEADER_COPY[tab].subtitle(bookings.length)}{" "}
-            <span className="text-base font-medium text-slate-900">{userName}</span>
-          </p>
-        </div>
-        <p className="inline-flex h-[30px] w-fit items-center gap-2.5 rounded-full border border-slate-200 px-4 text-xs text-slate-600 lg:-mb-[3px]">
-          <span className={`size-2.5 rounded-full ${HEADER_COPY[tab].dot}`} aria-hidden="true" />
-          {HEADER_COPY[tab].pill}
+      <div>
+        <p className="flex items-center gap-1.5 text-xs tracking-[0.04em] text-brand-accent">
+          <Ticket className="size-3.5" aria-hidden="true" />
+          Attendee Dashboard
+        </p>
+        <h1 className="mt-[5px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">My Tickets</h1>
+        <p className="mt-[5px] text-sm text-slate-600">
+          {SUBTITLE[tab](bookings.length)}{" "}
+          <span className="text-base font-medium text-slate-900">{userName}</span>
         </p>
       </div>
 
