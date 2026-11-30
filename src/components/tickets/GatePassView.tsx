@@ -83,7 +83,7 @@ interface StateConfig {
   };
   /** Shown instead of the brightness tip */
   warning?: { text: string; tone: "brand" | "muted"; icon?: React.ElementType };
-  /** Replaces the "Verifiable Pass Token" / "v2.4 SECURE" footers */
+  /** Replaces the "Verifiable Pass Token" footer */
   voidLabel?: string;
   voidIcon?: React.ElementType;
   /** Stamp printed on the offline PDF */
@@ -523,10 +523,6 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   )}
                 </span>
               </div>
-            </div>
-
-            <div className="mt-[11px] flex items-center justify-end text-[10px] text-slate-500">
-              <span>{cfg.voidLabel ?? "v2.4 SECURE"}</span>
             </div>
           </div>
         </section>
