@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { COUNTRIES, istNow } from "@/lib/organizer-flow/wizard";
-import { Field, Input, Select, Textarea } from "../ui/form";
+import { Ban, RotateCcw } from "lucide-react";
+import { Field, InfoTip, Input, RadioCard, Select, Textarea } from "../ui/form";
 import { DateTimePicker } from "./DateTimePicker";
 import type { StepProps } from "./parts";
 
@@ -32,6 +33,33 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
       <Field label="Country" info="Where the event takes place. Events are listed in India for now." htmlFor="wz-country" className="sm:col-span-2">
         <Select id="wz-country" value={form.country} onChange={(e) => update({ country: e.target.value })} options={COUNTRIES.map((c) => ({ value: c, label: c }))} />
       </Field>
+
+      <div className="sm:col-span-2 md:col-span-4">
+        <div className="mb-2 flex items-center gap-1">
+          <span id="wz-refund" className="text-[13px] font-semibold text-ink">
+            Refund Policy <span className="text-brand-accent">*</span>
+          </span>
+          <InfoTip text="Refundable: attendees can cancel their booking and get their money back. Non-refundable: tickets can't be cancelled for a refund." />
+        </div>
+        <div role="radiogroup" aria-labelledby="wz-refund" className="grid grid-cols-1 gap-[17px] md:grid-cols-2">
+          <RadioCard
+            name="wz-refund"
+            checked={!form.refundable}
+            onSelect={() => update({ refundable: false })}
+            icon={Ban}
+            title="Non-refundable"
+            text="Tickets can't be cancelled for a refund."
+          />
+          <RadioCard
+            name="wz-refund"
+            checked={form.refundable}
+            onSelect={() => update({ refundable: true })}
+            icon={RotateCcw}
+            title="Refundable"
+            text="Attendees can cancel and get their money back."
+          />
+        </div>
+      </div>
 
       <Field label="Start Date & Time" required htmlFor="wz-start" error={errors.startDate ?? errors.startTime} className="sm:col-span-2">
         <DateTimePicker

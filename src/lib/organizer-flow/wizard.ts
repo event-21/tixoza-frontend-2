@@ -65,6 +65,8 @@ export interface WizardForm {
   capacity: string;
   /** Shown in the design; the event API has no country field, so it isn't sent. */
   country: string;
+  /** `is_refundable`: whether attendees may cancel for a refund. Off by default, as on the backend. */
+  refundable: boolean;
   startDate: string;
   startTime: string;
   endDate: string;
@@ -131,6 +133,7 @@ export const emptyForm = (): WizardForm => ({
   visibility: "public",
   capacity: "",
   country: "India",
+  refundable: false,
   startDate: "",
   startTime: "",
   endDate: "",
@@ -172,6 +175,7 @@ export function formFromServer(event: EventDetailData, tickets: TicketRow[]): Wi
     visibility: event.privacy === "private" ? "private" : "public",
     capacity: event.capacity === null ? "" : String(event.capacity),
     country: "India",
+    refundable: event.isRefundable ?? false,
     startDate: start.date,
     startTime: start.time,
     endDate: end.date,
@@ -211,6 +215,7 @@ export function eventInput(form: WizardForm): EventInput {
     capacity: form.capacity,
     currency: CURRENCY,
     privacy_type: form.visibility,
+    is_refundable: form.refundable,
   };
 }
 
@@ -596,7 +601,7 @@ export function eventPatch(form: WizardForm, original: WizardForm): Partial<Even
   const next = eventInput(form);
   const before = eventInput(original);
   const patch: Partial<EventInput> = {};
-  const keys: (keyof EventInput)[] = ["title", "description", "category", "tags", "highlights", "facilities", "venue", "address", "city", "capacity", "privacy_type"];
+  const keys: (keyof EventInput)[] = ["title", "description", "category", "tags", "highlights", "facilities", "venue", "address", "city", "capacity", "privacy_type", "is_refundable"];
   for (const key of keys) if (JSON.stringify(next[key] ?? null) !== JSON.stringify(before[key] ?? null)) (patch as Record<string, unknown>)[key] = next[key];
   if (Date.parse(next.start_at) !== Date.parse(before.start_at)) patch.start_at = next.start_at;
   if (Date.parse(next.end_at) !== Date.parse(before.end_at)) patch.end_at = next.end_at;
