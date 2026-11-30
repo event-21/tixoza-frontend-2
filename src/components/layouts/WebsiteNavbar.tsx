@@ -13,8 +13,6 @@ import {
   Star,
   Settings,
   ArrowLeft,
-  ReceiptText,
-  Bell,
   LayoutGrid,
 } from "lucide-react";
 import { LoginModal } from "@/components/ui/LoginModal";
@@ -486,8 +484,6 @@ function menuItems(user: MenuUser, pathname: string): MenuItem[] {
     { href: "/account", label: "My Account", icon: User, active: pathname === "/account" },
     tickets,
     { href: "/saved", label: "Saved Events", icon: Star, active: pathname.startsWith("/saved") },
-    { href: "/account/orders", label: "Orders / Payments", icon: ReceiptText, active: pathname.startsWith("/account/orders") },
-    { href: "/account/notifications", label: "Notifications", icon: Bell, active: pathname.startsWith("/account/notifications") },
     { href: "/account/settings", label: "Settings", icon: Settings, active: pathname.startsWith("/account/settings") },
   ];
 }
