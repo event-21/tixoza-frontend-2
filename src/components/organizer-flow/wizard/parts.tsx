@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button, cx } from "../ui/kit";
 import { useStickyBottom } from "@/lib/useStickyBottom";
@@ -15,8 +15,20 @@ export interface StepProps {
 
 /** Five step cards: done = green check + green underline, active = pink fill + maroon border + gradient number. */
 export function Stepper({ step, onSelect }: { step: number; onSelect: (index: number) => void }) {
+  // On phones the cards scroll sideways; bring the current one to the middle so step 5 doesn't sit off-screen while
+  // the row still shows step 2. Only the row scrolls, never the page.
+  const row = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = row.current;
+    const card = list?.children[step] as HTMLElement | undefined;
+    if (!list || !card || list.scrollWidth <= list.clientWidth) return;
+    // Measured on screen: offsetLeft would be relative to whichever ancestor is positioned, not this row.
+    const left = card.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+    list.scrollTo({ left: left - (list.clientWidth - card.offsetWidth) / 2, behavior: "smooth" });
+  }, [step]);
+
   return (
-    <ol className="-mx-4 flex gap-[13px] overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0">
+    <ol ref={row} className="-mx-4 flex gap-[13px] overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0">
       {STEPS.map((name, i) => {
         const state = i < step ? "done" : i === step ? "active" : "upcoming";
         return (
