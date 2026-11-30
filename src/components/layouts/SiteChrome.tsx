@@ -4,6 +4,7 @@ import React, { createContext, useContext } from "react";
 import { WebsiteNavbar } from "@/components/layouts/WebsiteNavbar";
 import { WebsiteFooter } from "@/components/layouts/WebsiteFooter";
 import { MobileBottomNav } from "@/components/layouts/MobileBottomNav";
+import { ScrollToTop } from "@/components/layouts/ScrollToTop";
 import { MockModeBadge } from "@/components/providers/MockModeBadge";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,6 +22,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <QueryProvider>
       <ChromeContext.Provider value>
+        <ScrollToTop />
         <div className="flex flex-col min-h-screen bg-white">
           <WebsiteNavbar />
           <main className="flex-1">{children}</main>

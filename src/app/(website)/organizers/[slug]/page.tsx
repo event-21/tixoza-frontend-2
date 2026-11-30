@@ -6,7 +6,6 @@ import { EventCard } from "@/components/events/EventCard";
 import { ApiError } from "@/lib/api/client";
 import { toEventCard } from "@/lib/api/events";
 import { getPublicOrganizer } from "@/lib/api/platform";
-import { ScrollToTop } from "@/components/layouts/ScrollToTop";
 
 interface OrganizerPageProps {
   params: Promise<{ slug: string }>;
@@ -38,7 +37,6 @@ export default async function PublicOrganizerPage({ params }: OrganizerPageProps
 
   return (
     <div className="w-full bg-white font-['Roboto',sans-serif]">
-      <ScrollToTop />
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-12 pb-12 xl:pb-[60px]">
         <header className="flex items-start gap-4">
           {/* The API has no organizer logo. */}
