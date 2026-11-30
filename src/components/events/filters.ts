@@ -22,7 +22,9 @@ export interface EventFilters {
   customDate: string;
   /** A city from events/meta, or "all" */
   location: string;
-  /** null = no price limit */
+  /** null = no lower price limit */
+  minPrice: number | null;
+  /** null = no upper price limit */
   maxPrice: number | null;
 }
 
@@ -31,6 +33,7 @@ export const DEFAULT_FILTERS: EventFilters = {
   date: null,
   customDate: "",
   location: "all",
+  minPrice: null,
   maxPrice: null,
 };
 
@@ -96,6 +99,7 @@ export function toListParams(filters: EventFilters, sort: SortKey, now = Date.no
   return {
     category: filters.category === "all" ? undefined : filters.category,
     location: filters.location === "all" ? undefined : filters.location,
+    price_min: filters.minPrice ?? undefined,
     price_max: filters.maxPrice ?? undefined,
     date_from: range?.[0],
     date_to: range?.[1],
@@ -116,12 +120,20 @@ export function splitAtToday(params: EventListParams, now = Date.now()) {
   };
 }
 
+/** Chip text for a price range: "₹500 – ₹1,500", "₹500+" or "Up to ₹1,500". */
+export function priceLabel(min: number | null, max: number | null) {
+  const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  if (min !== null && max !== null) return `${inr(min)} – ${inr(max)}`;
+  if (min !== null) return `${inr(min)}+`;
+  return max !== null ? `Up to ${inr(max)}` : "";
+}
+
 /** Number of filters that differ from the defaults. */
 export function countActiveFilters(filters: EventFilters) {
   return (
     (filters.location !== "all" ? 1 : 0) +
     (filters.category !== "all" ? 1 : 0) +
     (filters.date ? 1 : 0) +
-    (filters.maxPrice !== null ? 1 : 0)
+    (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0)
   );
 }

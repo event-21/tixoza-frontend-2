@@ -20,6 +20,8 @@ interface FilterPanelProps {
   loading?: boolean;
 }
 
+const PRICE_STEP = 250;
+
 /** Every category row starts with an emoji, so "All" gets one too. */
 const ALL_EMOJI = "🎉";
 
@@ -63,8 +65,10 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
 
   const categories = ["all", ...facets.categories];
   const locations = ["all", ...facets.cities];
-  const shownPrice = Math.min(value.maxPrice ?? facets.priceCap, facets.priceCap);
-  const pricePct = (shownPrice / facets.priceCap) * 100;
+  const cap = facets.priceCap;
+  const shownPrice = Math.min(value.maxPrice ?? cap, cap);
+  // Kept a step below the maximum so the two thumbs never swap places.
+  const minShown = Math.min(value.minPrice ?? 0, shownPrice - PRICE_STEP);
 
   return (
     <div className="divide-y divide-slate-100">
@@ -194,27 +198,48 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
           className="mb-2.5 lg:mb-3"
           aside={
             <span className="text-xs font-semibold text-brand-accent">
-              ₹0 - ₹{shownPrice.toLocaleString("en-IN")}
+              ₹{minShown.toLocaleString("en-IN")} - ₹{shownPrice.toLocaleString("en-IN")}
             </span>
           }
         >
           Price Range
         </SectionLabel>
-        <input
-          type="range"
-          min={0}
-          max={facets.priceCap}
-          step={250}
-          value={shownPrice}
-          onChange={(e) => {
-            const next = Number(e.target.value);
-            set("maxPrice", next >= facets.priceCap ? null : next);
-          }}
-          aria-label="Maximum ticket price"
-          aria-valuetext={`Up to ₹${shownPrice}`}
-          className="range-brand w-full"
-          style={{ "--range-pct": `${pricePct}%` } as React.CSSProperties}
-        />
+        {/* Two range inputs share one track: the left thumb sets the minimum, the right one the maximum. */}
+        <div
+          className="relative h-5"
+          style={{ "--range-lo": `${(minShown / cap) * 100}%`, "--range-hi": `${(shownPrice / cap) * 100}%` } as React.CSSProperties}
+        >
+          <div aria-hidden="true" className="range-dual-track absolute inset-x-0 top-1/2 h-[5px] -translate-y-1/2 rounded-full" />
+          <input
+            type="range"
+            min={0}
+            max={cap}
+            step={PRICE_STEP}
+            value={minShown}
+            onChange={(e) => {
+              const next = Math.min(Number(e.target.value), shownPrice - PRICE_STEP);
+              onChange({ ...value, minPrice: next <= 0 ? null : next });
+            }}
+            aria-label="Minimum ticket price"
+            aria-valuetext={`From ₹${minShown}`}
+            // When both thumbs meet at the top end, the minimum must sit on top or it can never be dragged back down.
+            className={`range-dual absolute inset-0 w-full ${minShown > cap / 2 ? "z-20" : "z-10"}`}
+          />
+          <input
+            type="range"
+            min={0}
+            max={cap}
+            step={PRICE_STEP}
+            value={shownPrice}
+            onChange={(e) => {
+              const next = Math.max(Number(e.target.value), minShown + PRICE_STEP);
+              onChange({ ...value, maxPrice: next >= cap ? null : next });
+            }}
+            aria-label="Maximum ticket price"
+            aria-valuetext={`Up to ₹${shownPrice}`}
+            className="range-dual absolute inset-0 z-10 w-full"
+          />
+        </div>
         <div className="mt-1 flex justify-between text-[10px] text-slate-400">
           <span>₹0 (Free)</span>
           <span>₹{facets.priceCap.toLocaleString("en-IN")}</span>

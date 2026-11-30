@@ -22,6 +22,7 @@ import {
   EMPTY_FACETS,
   SORT_OPTIONS,
   countActiveFilters,
+  priceLabel,
   splitAtToday,
   toListParams,
   type EventFacets,
@@ -193,8 +194,12 @@ export function EventsListing({
           onRemove: () => commit({ ...applied, date: null, customDate: "" }),
         }]
       : []),
-    ...(applied.maxPrice !== null
-      ? [{ key: "price", label: `Up to ₹${applied.maxPrice.toLocaleString("en-IN")}`, onRemove: () => commit({ ...applied, maxPrice: null }) }]
+    ...(applied.minPrice !== null || applied.maxPrice !== null
+      ? [{
+          key: "price",
+          label: priceLabel(applied.minPrice, applied.maxPrice),
+          onRemove: () => commit({ ...applied, minPrice: null, maxPrice: null }),
+        }]
       : []),
   ];
 

@@ -147,51 +147,60 @@ html, body {
   display: none;
 }
 
-/* Brand range slider: grey track, crimson fill up to --range-pct, white-ringed crimson thumb */
-.range-brand {
+/*
+ * Dual price slider: two range inputs stacked on one track. The inputs themselves ignore the pointer so a tap reaches
+ * the thumb under it; only the thumbs take clicks and drags. The filled part between the thumbs is the track div.
+ */
+.range-dual-track {
+  background: linear-gradient(
+    to right,
+    #e2e8f0 0 var(--range-lo, 0%),
+    #c73f50 var(--range-lo, 0%) var(--range-hi, 100%),
+    #e2e8f0 var(--range-hi, 100%) 100%
+  );
+}
+.range-dual {
   -webkit-appearance: none;
   appearance: none;
   height: 20px;
+  margin: 0;
   background: transparent;
-  cursor: pointer;
+  pointer-events: none;
 }
-.range-brand::-webkit-slider-runnable-track {
+.range-dual::-webkit-slider-runnable-track {
   height: 5px;
-  border-radius: 9999px;
-  background: linear-gradient(to right, #c73f50 0 var(--range-pct, 0%), #e2e8f0 var(--range-pct, 0%) 100%);
+  background: transparent;
 }
-.range-brand::-moz-range-track {
+.range-dual::-moz-range-track {
   height: 5px;
-  border-radius: 9999px;
-  background: #e2e8f0;
+  background: transparent;
 }
-.range-brand::-moz-range-progress {
-  height: 5px;
-  border-radius: 9999px;
-  background: #c73f50;
-}
-.range-brand::-webkit-slider-thumb {
+.range-dual::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -4.5px;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  margin-top: -6.5px;
   border-radius: 9999px;
   background: #c73f50;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgba(199, 63, 80, 0.35), 0 1px 3px rgba(15, 23, 42, 0.2);
 }
-.range-brand::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+.range-dual::-moz-range-thumb {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: #c73f50;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgba(199, 63, 80, 0.35), 0 1px 3px rgba(15, 23, 42, 0.2);
 }
-.range-brand:focus-visible {
+.range-dual:focus-visible {
   outline: none;
 }
-.range-brand:focus-visible::-webkit-slider-thumb {
+.range-dual:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 4px rgba(199, 63, 80, 0.25);
 }
 
