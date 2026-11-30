@@ -283,25 +283,3 @@ export function TicketInfoSection({ event }: { event: EventDetail }) {
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Contact card                                                         */
-/* ------------------------------------------------------------------ */
-export function ContactCard({ event }: { event: EventDetail }) {
-  return (
-    <section className="mt-12 sm:mt-16 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl bg-[#FDE8EE] px-5 sm:px-6 py-5 sm:py-[26px]">
-      <div>
-        <h2 className="text-sm font-semibold text-slate-900">Questions about this event?</h2>
-        <p className="mt-1 text-[11px] text-slate-500">
-          Contact {event.organizer.name} for corporate table bookings and special assistance.
-        </p>
-      </div>
-      <Link
-        href={organizerHref(event.organizer)}
-        className="inline-flex h-10 sm:h-8 shrink-0 items-center justify-center rounded-full bg-white px-4 text-xs font-medium text-brand-accent shadow-sm transition hover:bg-rose-50"
-      >
-        Contact Organizer
-      </Link>
-    </section>
-  );
-}

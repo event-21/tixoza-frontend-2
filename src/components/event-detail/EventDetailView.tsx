@@ -11,7 +11,6 @@ import { EventReviews } from "./EventReviews";
 import { TicketPanel } from "./TicketPanel";
 import {
   AboutSection,
-  ContactCard,
   DateTimeSection,
   EventHeader,
   LocationSection,
@@ -57,7 +56,6 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
           <OrganizerSection event={event} />
           <TicketInfoSection event={event} />
           {reviewsFor && <EventReviews eventId={reviewsFor} />}
-          <ContactCard event={event} />
           {related.length > 0 && (
             <section aria-labelledby="related-title" className="mt-12 sm:mt-16">
               <h2 id="related-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">
