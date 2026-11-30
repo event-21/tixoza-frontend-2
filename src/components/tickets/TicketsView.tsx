@@ -51,9 +51,6 @@ const HEADER_COPY: Record<BookingTab, { subtitle: (total: number) => string; pil
   },
 };
 
-const REFUND_NOTE =
-  "Full refund up to 7 days before the event. Within 7 days, tickets can be resold at face value on the TixOZA Fan-to-Fan Marketplace.";
-
 const whitePill =
   "inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 sm:px-3.5 text-xs font-medium text-slate-900 transition hover:text-brand-accent active:scale-[0.98] cursor-pointer disabled:opacity-60";
 
@@ -169,29 +166,28 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
             </Link>
           </div>
 
-          <div className="relative self-end sm:self-auto">
-            <>
-                <button
-                  type="button"
-                  aria-expanded={showRefund}
-                  onClick={() => setShowRefund((v) => !v)}
-                  className="flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-deep cursor-pointer"
+          {/* Only a cancelled booking with a real refund gets a note; the event's own policy lives on the event page. */}
+          {cancelled && booking.refund ? (
+            <div className="relative self-end sm:self-auto">
+              <button
+                type="button"
+                aria-expanded={showRefund}
+                onClick={() => setShowRefund((v) => !v)}
+                className="flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-deep cursor-pointer"
+              >
+                <RefundIcon />
+                Refund status
+              </button>
+              {showRefund && (
+                <p
+                  role="status"
+                  className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-[11px] leading-4 text-slate-600 shadow-lg"
                 >
-                  <RefundIcon />
-                  Refunds apply
-                </button>
-                {showRefund && (
-                  <p
-                    role="status"
-                    className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-[11px] leading-4 text-slate-600 shadow-lg"
-                  >
-                    {cancelled && booking.refund
-                      ? `${formatPrice(booking.refund)} refunded to your original payment method. It usually reflects within 5–7 working days.`
-                      : REFUND_NOTE}
-                  </p>
-                )}
-              </>
-          </div>
+                  {formatPrice(booking.refund)} refunded to your original payment method. It usually reflects within 5–7 working days.
+                </p>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </article>
