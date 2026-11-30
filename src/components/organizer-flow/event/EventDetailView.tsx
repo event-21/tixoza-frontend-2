@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/organizer-flow/ui/modal";
 import { formatCount, formatDate, formatDateTime, formatINR } from "@/components/organizer-flow/ui/format";
 import { CancelEventModal } from "@/components/organizer-flow/modals/CancelEventModal";
 import { DeleteEventModal } from "@/components/organizer-flow/modals/DeleteEventModal";
+import { InfoTip } from "@/components/organizer-flow/ui/form";
 import { ShareEventModal } from "@/components/organizer-flow/modals/ShareEventModal";
 import { organizerDashboardTab, organizerEventEdit, type OrganizerEventTab } from "@/lib/organizer";
 import {
@@ -112,7 +113,8 @@ function EventDetail({ event }: { event: OrgEventDetail }) {
       {/* Header actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink />
-        <div className="flex items-center gap-3">
+        {/* Phones: Back on its own line, then the actions filling the width so their edges line up with the card. */}
+        <div className="grid w-full grid-cols-[1fr_1fr_auto] items-center gap-3 sm:flex sm:w-auto">
           <LinkButton href={organizerEventEdit(event.id)} className="h-10 px-[18px]">
             <Pencil className="size-4" aria-hidden="true" />
             Edit Event
@@ -202,14 +204,17 @@ function Hero({ event, onSubmit }: { event: EventDetailData; onSubmit: () => voi
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h1 className="min-w-0 text-[22px] font-bold leading-[30px] text-ink [overflow-wrap:anywhere]">{event.name}</h1>
-          <div className="flex items-center gap-3 pt-1" title={locked}>
+          <div className="flex items-center gap-2 pt-1">
             <span className={cx("text-[13px] font-semibold", STATUS_TEXT[status] ?? "text-body")}>{label}</span>
-            <Toggle
-              checked={status === "published"}
-              onChange={onSubmit}
-              disabled={!!locked}
-              label={locked ? `${label}. ${locked}` : "Submit for review"}
-            />
+            {/* A switch only where it does something: a draft can be submitted for review. Otherwise the status is
+                read-only, and the ⓘ says who changes it. */}
+            {locked ? (
+              <InfoTip text={locked} endOnWide />
+            ) : (
+              <span className="ml-1">
+                <Toggle checked={status === "published"} onChange={onSubmit} label="Submit for review" />
+              </span>
+            )}
           </div>
         </div>
         {event.category && <Chip className="mt-3.5">{event.category}</Chip>}

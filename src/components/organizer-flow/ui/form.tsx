@@ -17,7 +17,8 @@ export const controlClass = (invalid?: boolean, className?: string) =>
  * The ⓘ next to a field label. A native `title` tooltip only appears on mouse hover, so phones never showed it: this
  * opens on tap (and on hover with a mouse) and closes on a tap anywhere else or Escape.
  */
-function InfoTip({ text }: { text: string }) {
+/** `endOnWide`: from the sm breakpoint the tip opens leftwards, for an icon that sits at the right edge there. */
+export function InfoTip({ text, endOnWide = false }: { text: string; endOnWide?: boolean }) {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
   const id = useId();
@@ -63,7 +64,7 @@ function InfoTip({ text }: { text: string }) {
           role="tooltip"
           // Starts at the icon and runs right: these icons sit just after a short label near the left edge, so a centred
           // tip would be cut off on a phone.
-          className="absolute -left-2 top-full z-30 mt-2 w-max max-w-[min(240px,calc(100vw-96px))] rounded-lg bg-[#1F1F23] px-3 py-2 text-xs font-normal leading-4 text-white shadow-lg"
+          className={`absolute -left-2 ${endOnWide ? "sm:left-auto sm:-right-2" : ""} top-full z-30 mt-2 w-max max-w-[min(240px,calc(100vw-96px))] rounded-lg bg-[#1F1F23] px-3 py-2 text-xs font-normal leading-4 text-white shadow-lg`}
         >
           {text}
         </span>
