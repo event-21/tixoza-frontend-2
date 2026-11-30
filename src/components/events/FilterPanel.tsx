@@ -5,7 +5,6 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 import { categoryMeta } from "@/data/events";
 import { Bone } from "@/components/ui/skeletons";
 import { InlineCalendar } from "./InlineCalendar";
-import { categoryIcon } from "./categoryIcon";
 import {
   DATE_LABELS,
   type DatePreset,
@@ -20,6 +19,9 @@ interface FilterPanelProps {
   /** Categories and cities are still loading: show placeholder rows under "All". */
   loading?: boolean;
 }
+
+/** Every category row starts with an emoji, so "All" gets one too. */
+const ALL_EMOJI = "🎉";
 
 /** Placeholder option rows for a facet list that is still loading. */
 function FacetRows({ count, className }: { count: number; className: string }) {
@@ -73,7 +75,6 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
         <div className="flex flex-col lg:gap-0">
           {categories.map((cat) => {
             const checked = value.category === cat;
-            const Icon = categoryIcon(cat);
             return (
               <label
                 key={cat}
@@ -89,8 +90,10 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
                   onChange={() => set("category", cat)}
                 />
                 <Radio checked={checked} />
-                <Icon className={`size-4 shrink-0 ${checked ? "text-brand-accent" : "text-slate-500"}`} aria-hidden="true" />
-                <span className="flex-1 truncate">{cat === "all" ? "All Categories" : categoryMeta(cat).label}</span>
+                <span className="flex-1 truncate">
+                  <span aria-hidden="true" className="mr-1">{cat === "all" ? ALL_EMOJI : categoryMeta(cat).emoji}</span>
+                  {cat === "all" ? "All Categories" : categoryMeta(cat).label}
+                </span>
               </label>
             );
           })}

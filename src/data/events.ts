@@ -26,14 +26,14 @@ export interface EventItem {
 
 export const CATEGORY_META: Record<
   EventCategory,
-  { badge: string; label: string }
+  { badge: string; label: string; emoji: string }
 > = {
-  music: { badge: "MUSIC", label: "Music & Concerts" },
-  sports: { badge: "SPORTS", label: "Sports & Fitness" },
-  navratri: { badge: "NAVRATRI", label: "Navratri Garba" },
-  comedy: { badge: "COMEDY", label: "Standup Comedy" },
-  food: { badge: "FOOD", label: "Food & Drinks" },
-  workshop: { badge: "WORKSHOP", label: "Workshops & Talks" },
+  music: { badge: "MUSIC", label: "Music & Concerts", emoji: "🎵" },
+  sports: { badge: "SPORTS", label: "Sports & Fitness", emoji: "🏏" },
+  navratri: { badge: "NAVRATRI", label: "Navratri Garba", emoji: "💃" },
+  comedy: { badge: "COMEDY", label: "Standup Comedy", emoji: "🎤" },
+  food: { badge: "FOOD", label: "Food & Drinks", emoji: "🍔" },
+  workshop: { badge: "WORKSHOP", label: "Workshops & Talks", emoji: "🎨" },
 };
 
 /** What an event card needs; built from mock `EventItem`s or API events (`id` is the slug there). */
@@ -56,7 +56,7 @@ export interface EventCardData {
 /** Category meta for any category string; API categories are free text, so unknown ones get a generic badge. */
 export function categoryMeta(category: string) {
   const known = CATEGORY_META[category.toLowerCase() as EventCategory];
-  return known ?? { badge: category.toUpperCase() || "EVENT", label: category || "Event" };
+  return known ?? { badge: category.toUpperCase() || "EVENT", label: category || "Event", emoji: "🎟️" };
 }
 
 export const LOCATION_LABELS: Record<EventLocation, string> = {
