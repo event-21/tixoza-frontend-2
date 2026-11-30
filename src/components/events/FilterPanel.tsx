@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 import { categoryMeta } from "@/data/events";
 import { Bone } from "@/components/ui/skeletons";
 import { InlineCalendar } from "./InlineCalendar";
+import { categoryIcon } from "./categoryIcon";
 import {
   DATE_LABELS,
   type DatePreset,
@@ -72,6 +73,7 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
         <div className="flex flex-col lg:gap-0">
           {categories.map((cat) => {
             const checked = value.category === cat;
+            const Icon = categoryIcon(cat);
             return (
               <label
                 key={cat}
@@ -87,16 +89,8 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
                   onChange={() => set("category", cat)}
                 />
                 <Radio checked={checked} />
-                <span className="flex-1 truncate">
-                  {cat === "all" ? (
-                    "All Categories"
-                  ) : (
-                    <>
-                      <span aria-hidden="true" className="mr-1">{categoryMeta(cat).emoji}</span>
-                      {categoryMeta(cat).label}
-                    </>
-                  )}
-                </span>
+                <Icon className={`size-4 shrink-0 ${checked ? "text-brand-accent" : "text-slate-500"}`} aria-hidden="true" />
+                <span className="flex-1 truncate">{cat === "all" ? "All Categories" : categoryMeta(cat).label}</span>
               </label>
             );
           })}
