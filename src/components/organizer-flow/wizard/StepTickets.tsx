@@ -67,7 +67,7 @@ export function StepTickets({
                       placeholder="e.g. 499"
                     />
                   </Field>
-                  <Field label="Quantity" required htmlFor={id("quantity")} error={err("quantity")}>
+                  <Field label="Quantity" required info="How many tickets of this type you will sell. Together, all ticket types can't go above the event capacity." htmlFor={id("quantity")} error={err("quantity")}>
                     <Input
                       id={id("quantity")}
                       type="number"

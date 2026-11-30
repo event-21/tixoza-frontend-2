@@ -16,7 +16,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
 
   return (
     <div className="grid grid-cols-1 gap-x-[21px] gap-y-[18px] sm:grid-cols-2 md:grid-cols-4">
-      <Field label="Capacity" required htmlFor="wz-capacity" error={errors.capacity} className="sm:col-span-2">
+      <Field label="Capacity" required info="The most people the venue can take. All your ticket quantities together can't go above it." htmlFor="wz-capacity" error={errors.capacity} className="sm:col-span-2">
         <Input
           id="wz-capacity"
           type="number"
@@ -29,7 +29,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
           placeholder="e.g. 500"
         />
       </Field>
-      <Field label="Country" htmlFor="wz-country" className="sm:col-span-2">
+      <Field label="Country" info="Where the event takes place. Events are listed in India for now." htmlFor="wz-country" className="sm:col-span-2">
         <Select id="wz-country" value={form.country} onChange={(e) => update({ country: e.target.value })} options={COUNTRIES.map((c) => ({ value: c, label: c }))} />
       </Field>
 
