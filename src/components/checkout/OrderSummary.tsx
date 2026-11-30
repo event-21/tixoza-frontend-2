@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { CalendarDays, Headset, Info, Loader2, MapPin, ShieldCheck, Tag } from "lucide-react";
+import { CalendarDays, Info, Loader2, MapPin, Tag } from "lucide-react";
 import { BACKEND_PENDING } from "@/components/portal/ui/DataState";
 import { Input } from "@/components/ui/input";
 import { categoryMeta, formatPrice, type EventCategory } from "@/data/events";
@@ -131,23 +130,6 @@ export function OrderSummary({ event, lines, ticketCount, price, onPay, paying }
         {paying ? "Securing your seats…" : "Payment"}
       </button>
       <p className="mt-2 hidden lg:block text-center text-[10px] text-slate-500">256-Bit SSL Encrypted • UPI, Cards, NetBanking</p>
-
-      <div className="mt-2 border-t border-slate-100 pt-4">
-        <p className="flex items-center gap-2 text-[10px] text-brand-accent">
-          <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-          100% Genuine Buyer Guarantee — Authorized Box Office
-        </p>
-        <Link
-          href="/help"
-          className="mt-2 flex h-8 items-center justify-between rounded-md bg-rose-50 px-2.5 text-[10px] text-slate-600 transition hover:bg-rose-100"
-        >
-          <span className="flex items-center gap-2">
-            <Headset className="size-3.5 text-brand-accent" aria-hidden="true" />
-            Need help with this booking?
-          </span>
-          <span className="font-semibold text-brand-accent">Help Center</span>
-        </Link>
-      </div>
     </div>
   );
 }
