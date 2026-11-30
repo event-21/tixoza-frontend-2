@@ -435,6 +435,16 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     }
     return ok({ detail: "Done." });
   }
+  if (path === "organizers/onboard/" && method === "POST") {
+    const denied = requireAuth();
+    if (denied) return denied;
+    const name = (input.organization_name ?? "").trim();
+    if (name.length < 2) return fail(400, { organization_name: ["Ensure this field has at least 2 characters."] });
+    if (s.profile.role === "organizer") return fail(400, { detail: "You are already an organizer." });
+    s.profile = { ...s.profile, role: "organizer" };
+    persist();
+    return ok({ id: "org-mock-new", organization_name: name, status: "pending" }, 201);
+  }
   if (path === "accounts/me/") {
     const denied = requireAuth();
     if (denied) return denied;

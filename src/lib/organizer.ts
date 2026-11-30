@@ -10,26 +10,28 @@ export const ORGANIZER_PROFILE = "/organizer/profile";
 /** The organizer landing with the "Become an organizer" form opened for a signed-in attendee. */
 export const ORGANIZER_ONBOARD = "/organizer?onboard=1";
 
-// Sign-up can't create an organizer: the account has to verify its email and log in first, and only then can it
-// onboard. The choice made on the sign-up form is kept on this device until that first login.
+// Sign-up can't create an organizer: organizers/onboard/ needs a token, and register gives none until the email is
+// verified and the person logs in. So the organizer choice and organization name from the sign-up form are kept on
+// this device, and the first login with that email calls onboard with them.
 const ORGANIZER_SIGNUP_KEY = "tixoza-organizer-signup";
 
-export function rememberOrganizerSignup(email: string) {
+export function rememberOrganizerSignup(email: string, organizationName: string) {
   try {
-    localStorage.setItem(ORGANIZER_SIGNUP_KEY, email.trim().toLowerCase());
+    localStorage.setItem(ORGANIZER_SIGNUP_KEY, JSON.stringify({ email: email.trim().toLowerCase(), organizationName: organizationName.trim() }));
   } catch {
     // Storage blocked: the user can still become an organizer from the For Organizers page.
   }
 }
 
-/** True once, on the first login with the email that signed up as an organizer. */
-export function takeOrganizerSignup(email: string) {
+/** The organizer sign-up for this email, once: it is forgotten as soon as it is read. */
+export function takeOrganizerSignup(email: string): { organizationName: string } | null {
   try {
-    if (localStorage.getItem(ORGANIZER_SIGNUP_KEY) !== email.trim().toLowerCase()) return false;
+    const saved = JSON.parse(localStorage.getItem(ORGANIZER_SIGNUP_KEY) ?? "null") as { email?: string; organizationName?: string } | null;
+    if (!saved || saved.email !== email.trim().toLowerCase()) return null;
     localStorage.removeItem(ORGANIZER_SIGNUP_KEY);
-    return true;
+    return { organizationName: saved.organizationName ?? "" };
   } catch {
-    return false;
+    return null;
   }
 }
 export type OrganizerDashboardTab = "overview" | "events" | "orders" | "payouts";

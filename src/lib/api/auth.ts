@@ -38,7 +38,15 @@ export type SignupRole = "attendee" | "organizer";
  * Returns no tokens: the user must verify their email before logging in.
  * `role` is what the sign-up form asked; the backend ignores it until §9.1 of docs/BACKEND_REQUIREMENTS.md ships.
  */
-export const register = (input: { name: string; email: string; password: string; phone?: string; role: SignupRole }) =>
+export const register = (input: {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  role: SignupRole;
+  /** Organizers only; the backend ignores it for now and the frontend onboards with it after the first login. */
+  organization_name?: string;
+}) =>
   apiFetch<{ id: string; email: string; name: string; phone: string | null }>("accounts/register/", {
     method: "POST",
     body: { ...input, phone: input.phone || undefined },

@@ -258,11 +258,22 @@ The organizer area moved to `/organizer` and the admin portal to `/admin`. These
 
 ### 9.1 Role on sign-up (Attendee / Organizer)
 
-The sign-up form now asks "Attendee" or "Organizer", and `POST accounts/register/` sends it:
+The sign-up form now asks "Attendee" or "Organizer" (and the organization name for an organizer), and
+`POST accounts/register/` sends them:
 
 ```json
-{ "name": "Harshil Munjapara", "email": "…", "password": "…", "phone": "…", "role": "attendee" | "organizer" }
+{ "name": "Harshil Munjapara", "email": "…", "password": "…", "phone": "…", "role": "attendee" | "organizer", "organization_name": "…" }
 ```
+
+`organization_name` is only sent with `"role": "organizer"`. The product asks for `POST organizers/onboard/` to run right
+after an organizer signs up, but onboard needs a Bearer token and register returns none (login is refused until the
+email is verified). So today the frontend keeps the choice and the name in the browser and calls `organizers/onboard/`
+itself on the first login with that email. Either of these would let it happen at sign-up instead:
+
+- **Preferred:** when register gets `"role": "organizer"` with an `organization_name`, create the organizer profile in
+  the same request (the same work as `organizers/onboard/`). The account still has to verify its email before it can
+  log in, so nothing is reachable early.
+- Or return a short-lived token from register that only allows `organizers/onboard/`.
 
 Today the backend drops `role` without a word (checked with an invalid request: no field error, even for `"role": 12345`), so the choice is only remembered in the browser that signed up. Needed:
 

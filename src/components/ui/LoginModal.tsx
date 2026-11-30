@@ -10,9 +10,10 @@ import { Check, Eye, EyeOff, Loader2, MailCheck, Store, User } from "lucide-reac
 import { toast } from "sonner";
 import { getMe, login, register, requestPasswordReset, resendVerification, type SignupRole } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import { homeFor, isOrganizer, ORGANIZER_ONBOARD, rememberOrganizerSignup, takeOrganizerSignup } from "@/lib/organizer";
+import { homeFor, isOrganizer, ORGANIZER_DASHBOARD, ORGANIZER_ONBOARD, ORGANIZER_PROFILE, rememberOrganizerSignup, takeOrganizerSignup } from "@/lib/organizer";
+import { onboardOrganizer } from "@/lib/api/organizers";
 import { ME_QUERY_KEY } from "@/lib/session";
-import { emailSchema } from "@/lib/validation";
+import { emailSchema, onboardSchema } from "@/lib/validation";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 import { useFitVisibleScreen } from "@/lib/useFitVisibleScreen";
 
@@ -117,6 +118,7 @@ export function LoginModal({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [signupRole, setSignupRole] = useState<SignupRole>("attendee");
+  const [organizationName, setOrganizationName] = useState("");
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -178,6 +180,10 @@ export function LoginModal({
     if (mode === "login" && !password) errors["auth-password"] = "Enter your password";
     if (mode === "signup") {
       if (!fullName.trim()) errors["auth-name"] = "Enter your full name";
+      if (signupRole === "organizer") {
+        const org = onboardSchema.safeParse({ organization_name: organizationName });
+        if (!org.success) errors["auth-org"] = org.error.issues[0]?.message ?? "Enter your organization name";
+      }
       if (phone.trim() && !/^[0-9+ ]{7,15}$/.test(phone.trim())) errors["auth-phone"] = "Enter a valid phone number";
       if (password.length < 8) errors["auth-password"] = "Use at least 8 characters";
       if (password !== confirmPassword) errors["auth-confirm"] = "Passwords do not match";
@@ -190,6 +196,28 @@ export function LoginModal({
     "aria-invalid": !!fieldErrors[id],
     "aria-describedby": fieldErrors[id] ? `${id}-error` : undefined,
   });
+
+  /**
+   * First login after signing up as an organizer: create the organizer profile with the name given on the sign-up
+   * form (POST organizers/onboard/), so nobody has to type it twice. If that fails, the form on the organizer page
+   * takes over with the error shown there.
+   */
+  const finishOrganizerSignup = async (organization_name: string) => {
+    try {
+      await onboardOrganizer({ organization_name });
+      await queryClient.invalidateQueries({ queryKey: ["organizer"] });
+      // The role can change a moment after onboarding; the fresh profile decides where to go.
+      const fresh = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: getMe, staleTime: 0 }).catch(() => null);
+      toast.success(`Organizer profile created for ${organization_name}`);
+      const next = isOrganizer(fresh) ? ORGANIZER_PROFILE : ORGANIZER_DASHBOARD;
+      startNavigationProgress(next);
+      router.push(next);
+    } catch (err) {
+      toast.error(`Couldn't create the organizer profile: ${errorText(err)}`);
+      startNavigationProgress(ORGANIZER_ONBOARD);
+      router.push(ORGANIZER_ONBOARD);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,23 +241,35 @@ export function LoginModal({
         onSuccess?.();
         close();
         toast.success("Logged in successfully");
+        // Read (and forget) an organizer sign-up from this device before anything else.
+        const organizerSignup = takeOrganizerSignup(email);
         if (isOrganizer(me)) {
           startNavigationProgress(homeFor(me));
           router.push(homeFor(me));
-        } else if (me && (takeOrganizerSignup(email) || me.signup_role === "organizer")) {
-          // Signed up as an organizer (remembered on this device, or by the backend once it stores it): continue to
-          // setting up the organizer profile.
+        } else if (me && organizerSignup?.organizationName) {
+          await finishOrganizerSignup(organizerSignup.organizationName);
+        } else if (me && (organizerSignup || me.signup_role === "organizer")) {
+          // Chose Organizer but no organization name is known here (another device, or the backend remembered it):
+          // the "Become an organizer" form asks for it.
           startNavigationProgress(ORGANIZER_ONBOARD);
           router.push(ORGANIZER_ONBOARD);
         }
       } else if (mode === "signup") {
-        await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim(), role: signupRole });
-        if (signupRole === "organizer") rememberOrganizerSignup(email);
+        const organizer = signupRole === "organizer";
+        await register({
+          name: fullName.trim(),
+          email: email.trim(),
+          password,
+          phone: phone.trim(),
+          role: signupRole,
+          organization_name: organizer ? organizationName.trim() : undefined,
+        });
+        if (organizer) rememberOrganizerSignup(email, organizationName);
         setNotice({
           title: "Verify your email",
           body:
             signupRole === "organizer"
-              ? `We sent a verification link to ${email.trim()}. Open it, then log in to set up your organizer profile.`
+              ? `We sent a verification link to ${email.trim()}. Open it, then log in: we'll create the organizer profile for ${organizationName.trim()} straight away.`
               : `We sent a verification link to ${email.trim()}. Open it to activate your account, then log in.`,
           resendTo: email.trim(),
         });
@@ -374,6 +414,28 @@ export function LoginModal({
               /* ================== SIGNUP / REGISTER FIELDS ================== */
               <>
                 <RoleSelect value={signupRole} onChange={setSignupRole} />
+
+                {signupRole === "organizer" && (
+                  <div className="space-y-1 text-left">
+                    <label htmlFor="auth-org" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                      Organization Name
+                    </label>
+                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                      <input
+                        id="auth-org"
+                        type="text"
+                        required
+                        {...invalidProps("auth-org")}
+                        autoComplete="organization"
+                        value={organizationName}
+                        onChange={(e) => setOrganizationName(e.target.value)}
+                        placeholder="Your company, club or brand"
+                        className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                      />
+                    </div>
+                    <FieldError id="auth-org" errors={fieldErrors} />
+                  </div>
+                )}
 
                 {/* Row 1: Full Name & Email Address (2 columns on sm+) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
