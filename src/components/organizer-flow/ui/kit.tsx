@@ -1,7 +1,7 @@
 "use client";
 
 // Building blocks of the organizer flow (Figma "Organizer side pages"). Pages compose these instead of repeating markup.
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -200,10 +200,23 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
     return q ? `${pathname}?${q}` : pathname;
   };
   const listRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const slider = useSlidingIndicator(listRef, active);
+
+  // Phones scroll the row sideways: keep the open tab in view (only the row scrolls, never the page).
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = listRef.current?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
+    const left = tab.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollTo({ left: left - (nav.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+  }, [active]);
+
   return (
-    <nav aria-label={label} className="max-w-full overflow-x-auto scrollbar-none">
-      <div ref={listRef} className="relative inline-flex items-center gap-1 rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+    // Below sm the row runs to the screen edges (cancelling the page padding) so tabs scroll in from the edge instead
+    // of being cut off inside the padding; the padding keeps the first and last tab lined up with the content.
+    <nav ref={navRef} aria-label={label} className="-mx-4 flex overflow-x-auto pl-4 scrollbar-none sm:mx-0 sm:block sm:max-w-full sm:pl-0">
+      <div ref={listRef} className="relative inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
         {/* The gradient pill glides to the active tab; before it's measured, the active tab paints its own. */}
         <TabIndicator state={slider} className="rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" />
         {tabs.map((t) => (
@@ -224,6 +237,8 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
           </Link>
         ))}
       </div>
+      {/* End gap: Safari ignores right padding inside a scrolling row. */}
+      <span aria-hidden="true" className="w-4 shrink-0 sm:hidden" />
     </nav>
   );
 }

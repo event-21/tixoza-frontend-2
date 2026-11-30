@@ -75,7 +75,7 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
           <ErrorState error={trend.error} onRetry={() => trend.refetch()} />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={view.points} margin={{ top: 10, right: 12, bottom: 0, left: -28 }}>
+            <AreaChart data={view.points} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
               <defs>
                 <linearGradient id="ev-sales-stroke" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="#421824" />
@@ -88,7 +88,7 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
               </defs>
               <CartesianGrid vertical={false} stroke="#EEEEEE" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} interval="preserveStartEnd" minTickGap={16} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} width={40} />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} width={36} />
               <Tooltip
                 cursor={{ stroke: "#F0E2E4" }}
                 contentStyle={{ borderRadius: 10, border: "1px solid #F0E2E4", fontSize: 12 }}
