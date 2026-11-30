@@ -21,19 +21,20 @@ export function CheckoutSteps({ current, bookingId }: CheckoutStepsProps) {
             return (
               <React.Fragment key={step}>
                 {i > 0 && (
-                  <li aria-hidden="true" className="text-slate-300">
+                  // Green once the step before it is finished, so the path walked so far reads as one line.
+                  <li aria-hidden="true" className={i <= current ? "text-emerald-400" : "text-slate-300"}>
                     /
                   </li>
                 )}
                 <li
                   aria-current={active ? "step" : undefined}
                   className={`flex items-center gap-1.5 ${
-                    active ? "font-semibold text-brand-accent" : done ? "text-slate-600" : "text-slate-400"
+                    active ? "font-semibold text-brand-accent" : done ? "font-medium text-emerald-700" : "text-slate-400"
                   }`}
                 >
                   {done ? (
                     <>
-                      <CheckCircle2 className="size-4 text-slate-500" aria-hidden="true" />
+                      <CheckCircle2 className="size-4 text-emerald-600" aria-label="Completed" />
                       <span>
                         {i + 1}. {step}
                       </span>
