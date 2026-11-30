@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Info, Search, Upload, X } from "lucide-react";
 import { cx } from "./kit";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -12,6 +12,65 @@ export const controlClass = (invalid?: boolean, className?: string) =>
     invalid ? "border-[#DC2626] focus:border-[#DC2626]" : "border-line-neutral focus:border-brand-accent",
     className,
   );
+
+/**
+ * The ⓘ next to a field label. A native `title` tooltip only appears on mouse hover, so phones never showed it: this
+ * opens on tap (and on hover with a mouse) and closes on a tap anywhere else or Escape.
+ */
+function InfoTip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(false);
+  const id = useId();
+  const box = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const shown = open || hover;
+  return (
+    <span
+      ref={box}
+      className="relative inline-flex"
+      // Mouse only: a tap also fires emulated hover on phones, which would leave the tip stuck open.
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHover(false)}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="More info"
+        aria-expanded={open}
+        aria-describedby={shown ? id : undefined}
+        // 24px tap target around a 14px icon.
+        className={`-m-[5px] grid size-6 place-items-center rounded-full transition-colors cursor-pointer ${shown ? "text-brand-accent" : "text-hint hover:text-brand-accent"}`}
+      >
+        <Info className="size-3.5" aria-hidden="true" />
+      </button>
+      {shown && (
+        <span
+          id={id}
+          role="tooltip"
+          // Starts at the icon and runs right: these icons sit just after a short label near the left edge, so a centred
+          // tip would be cut off on a phone.
+          className="absolute -left-2 top-full z-30 mt-2 w-max max-w-[min(240px,calc(100vw-96px))] rounded-lg bg-[#1F1F23] px-3 py-2 text-xs font-normal leading-4 text-white shadow-lg"
+        >
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
 
 /** Label, control, helper and error. Pass the control as children; `htmlFor` ties the label to it. */
 export function Field({
@@ -37,15 +96,13 @@ export function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-2 flex items-center gap-1 text-[13px] font-semibold text-ink">
-        {label}
-        {required && <span className="text-brand-accent">*</span>}
-        {info && (
-          <span title={info} className="text-hint">
-            <Info className="size-3.5" aria-label={info} />
-          </span>
-        )}
-      </label>
+      <div className="mb-2 flex items-center gap-1">
+        <label htmlFor={htmlFor} className="flex items-center gap-1 text-[13px] font-semibold text-ink">
+          {label}
+          {required && <span className="text-brand-accent">*</span>}
+        </label>
+        {info && <InfoTip text={info} />}
+      </div>
       {children}
       {error ? (
         <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
