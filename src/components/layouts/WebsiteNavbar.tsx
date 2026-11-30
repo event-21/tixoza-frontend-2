@@ -68,6 +68,8 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   const { data: me, isLoading: meLoading } = useCurrentUser();
   const user: MenuUser = {
     name: me?.name || me?.email.split("@")[0] || "My Account",
+    // "HM" for Harshil Munjapara; empty until the profile loads, when the person icon shows instead.
+    initials: me ? initialsOf(me.name || me.email.split("@")[0]) : "",
     role: "My Account",
     email: me?.email ?? "",
     organizerOnly: isOrganizerOnly(me),
@@ -155,7 +157,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   aria-expanded={isUserMenuOpen}
                   className="size-8 rounded-full bg-[#490101] ring-2 ring-white flex items-center justify-center text-white shadow-2xs active:scale-95 transition-transform cursor-pointer"
                 >
-                  <User className="size-4" />
+                  {user.initials ? <span className="text-[11px] font-semibold leading-none">{user.initials}</span> : <User className="size-4" />}
                 </button>
                 {isUserMenuOpen && <UserMenu user={user} pathname={pathname} onClose={() => setIsUserMenuOpen(false)} onLogout={handleLogout} />}
               </div>
@@ -357,7 +359,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   aria-expanded={isUserMenuOpen}
                 >
                   <div className="size-9 bg-[#490101] ring-2 ring-white rounded-full flex justify-center items-center text-white shrink-0">
-                    <User className="size-[18px]" />
+                    {user.initials ? <span className="text-xs font-semibold leading-none">{user.initials}</span> : <User className="size-[18px]" />}
                   </div>
                   <div className="ml-2.5 -mt-[3px] flex flex-col items-start text-left [font-family:'Roboto',Helvetica]">
                     {meLoading ? (
@@ -436,8 +438,18 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
   );
 }
 
+/** First letters of the first two words: "Harshil Munjapara" → "HM", "riya" → "R". */
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
 interface MenuUser {
   name: string;
+  initials: string;
   role: string;
   email: string;
   organizerOnly: boolean;
@@ -504,7 +516,7 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
             className="grid size-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] text-base font-bold text-white"
             aria-hidden="true"
           >
-            {(user.name[0] ?? "?").toUpperCase()}
+            {user.initials || (user.name[0] ?? "?").toUpperCase()}
           </span>
           <div className="min-w-0">
             <p className="truncate text-[15px] font-bold leading-5 text-[#131B2E]">{user.name}</p>
