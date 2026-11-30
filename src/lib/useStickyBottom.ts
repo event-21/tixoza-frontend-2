@@ -14,8 +14,9 @@ export function isIOS() {
  * visual viewport, so a fixed bottom bar ends up floating in the middle of the page. This moves the bar up by the
  * gap between the two, so it sits right above the keyboard. Other browsers resize the layout viewport and need nothing.
  * A callback ref, so it also works for bars that mount later (after loading or a state change).
+ * `keepPadding` leaves the bar's own bottom padding alone (for bars whose padding isn't the safe-area inset).
  */
-export function useStickyBottom<T extends HTMLElement>() {
+export function useStickyBottom<T extends HTMLElement>({ keepPadding = false }: { keepPadding?: boolean } = {}) {
   return useCallback((el: T | null) => {
     const viewport = typeof window === "undefined" ? null : window.visualViewport;
     if (!el || !viewport || !isIOS()) return;
@@ -24,12 +25,13 @@ export function useStickyBottom<T extends HTMLElement>() {
     const place = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        // Pinch zoom also moves the visual viewport; only follow it for the keyboard.
-        const gap = viewport.scale > 1.01 ? 0 : document.documentElement.clientHeight - (viewport.offsetTop + viewport.height);
+        // Both are in layout pixels, so this also holds while the page is zoomed (which is exactly when the bar used to
+        // end up mid-screen above the keyboard).
+        const gap = document.documentElement.clientHeight - (viewport.offsetTop + viewport.height);
         const lifted = gap > 1;
         el.style.transform = lifted ? `translateY(${-gap}px)` : "";
         // The home-indicator inset is under the keyboard then, so drop it.
-        el.style.paddingBottom = lifted ? "10px" : "";
+        if (!keepPadding) el.style.paddingBottom = lifted ? "10px" : "";
       });
     };
 
@@ -41,7 +43,7 @@ export function useStickyBottom<T extends HTMLElement>() {
       viewport.removeEventListener("resize", place);
       viewport.removeEventListener("scroll", place);
       el.style.transform = "";
-      el.style.paddingBottom = "";
+      if (!keepPadding) el.style.paddingBottom = "";
     };
-  }, []);
+  }, [keepPadding]);
 }

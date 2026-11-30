@@ -3,6 +3,8 @@
 import React from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button, cx } from "../ui/kit";
+import { useStickyBottom } from "@/lib/useStickyBottom";
+import { useTyping } from "@/lib/useTyping";
 import { STEPS, type Errors, type WizardForm } from "@/lib/organizer-flow/wizard";
 
 export interface StepProps {
@@ -73,8 +75,14 @@ export function BottomBar({
   onNext: () => void;
 }) {
   const checkIcon = step >= 3;
+  // Sits above the mobile tab bar, which hides while typing; on iPhone it is also lifted above the keyboard.
+  const typing = useTyping();
+  const keepAboveKeyboard = useStickyBottom<HTMLDivElement>({ keepPadding: true });
   return (
-    <div className="sticky bottom-[calc(61px+max(10px,env(safe-area-inset-bottom)))] z-10 flex lg:bottom-0 items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-5 sm:px-[33px]">
+    <div
+      ref={keepAboveKeyboard}
+      className={`sticky ${typing ? "bottom-0" : "bottom-[calc(61px+max(10px,env(safe-area-inset-bottom)))]"} z-10 flex lg:bottom-0 items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-5 sm:px-[33px]`}
+    >
       <Button variant="neutral" onClick={onPrevious} disabled={step === 0 || busy} className="px-[18px] text-ink">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Previous

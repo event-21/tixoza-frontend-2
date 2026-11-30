@@ -8,6 +8,7 @@ import { LoginModal } from "@/components/ui/LoginModal";
 import { isOrganizerOnly, ORGANIZER_DASHBOARD, ORGANIZER_PROFILE } from "@/lib/organizer";
 import { useCurrentUser, useSignedIn } from "@/lib/session";
 import { useStickyBottom } from "@/lib/useStickyBottom";
+import { useTyping } from "@/lib/useTyping";
 
 interface MobileBottomNavProps {
   initialLoggedIn?: boolean;
@@ -18,6 +19,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
   const isLoggedIn = useSignedIn() || initialLoggedIn;
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const stickyBar = useStickyBottom<HTMLElement>();
+  const typing = useTyping();
   // Organizers swap "Saved" for their dashboard, and "Profile" opens the organizer Profile & Settings page.
   const organizer = isOrganizerOnly(useCurrentUser().data);
   const inOrganizerArea = /^\/organizer(\/|$)/.test(pathname);
@@ -100,7 +102,8 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
     <>
       <nav
         ref={stickyBar}
-        hidden={hideTabBar}
+        // Hidden while typing too: the keyboard needs the room, and on iPhone a fixed bar can't sit cleanly above it.
+        hidden={hideTabBar || typing}
         aria-label="Mobile Navigation"
         className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/92 backdrop-blur-2xl border-t border-slate-100 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2 px-3 transition-all"
       >
