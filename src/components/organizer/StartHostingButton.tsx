@@ -69,10 +69,12 @@ const subscribeNothing = () => () => {};
  * Signed out: login. Attendee: onboarding. Organizer or admin: straight to the portal.
  * With a `label`, organizers keep that label and go to the event builder instead of the dashboard.
  */
-export function StartHostingButton({ className, label }: { className: string; label?: string }) {
+export function StartHostingButton({ className, label, autoOpen = false }: { className: string; label?: string; autoOpen?: boolean }) {
   const status = useAuthStatus();
   const me = useCurrentUser();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   // The server can't know the session, so the first client render must match its HTML: react to the profile only
   // after hydration.
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
@@ -85,12 +87,25 @@ export function StartHostingButton({ className, label }: { className: string; la
     );
   }
 
+  // ORGANIZER_ONBOARD (?onboard=1, after signing up as an organizer) opens the form straight away for an attendee.
+  // Read from the address directly (after hydration): useSearchParams would need a Suspense boundary on every page
+  // that shows this button.
+  const onboardRequested = hydrated && new URLSearchParams(window.location.search).get("onboard") === "1";
+  const autoOpened = autoOpen && onboardRequested && !dismissed && status === "signed-in" && !!me.data;
+  const close = () => {
+    setOpen(false);
+    if (autoOpened) {
+      setDismissed(true);
+      router.replace(ORGANIZER_DASHBOARD, { scroll: false });
+    }
+  };
+
   return (
     <>
       <button type="button" disabled={hydrated && me.isLoading} onClick={() => (status === "signed-in" ? setOpen(true) : requestLogin())} className={`${className} cursor-pointer disabled:cursor-wait`}>
         {label ?? "Start Hosting"} <ArrowRight className="size-4" />
       </button>
-      {open && <BecomeOrganizerModal onClose={() => setOpen(false)} />}
+      {(open || autoOpened) && <BecomeOrganizerModal onClose={close} />}
     </>
   );
 }

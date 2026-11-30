@@ -7,6 +7,31 @@ import type { Profile } from "@/lib/api/auth";
 export const ORGANIZER_DASHBOARD = "/organizer";
 export const ORGANIZER_NEW_EVENT = "/organizer/events/new";
 export const ORGANIZER_PROFILE = "/organizer/profile";
+/** The organizer landing with the "Become an organizer" form opened for a signed-in attendee. */
+export const ORGANIZER_ONBOARD = "/organizer?onboard=1";
+
+// Sign-up can't create an organizer: the account has to verify its email and log in first, and only then can it
+// onboard. The choice made on the sign-up form is kept on this device until that first login.
+const ORGANIZER_SIGNUP_KEY = "tixoza-organizer-signup";
+
+export function rememberOrganizerSignup(email: string) {
+  try {
+    localStorage.setItem(ORGANIZER_SIGNUP_KEY, email.trim().toLowerCase());
+  } catch {
+    // Storage blocked: the user can still become an organizer from the For Organizers page.
+  }
+}
+
+/** True once, on the first login with the email that signed up as an organizer. */
+export function takeOrganizerSignup(email: string) {
+  try {
+    if (localStorage.getItem(ORGANIZER_SIGNUP_KEY) !== email.trim().toLowerCase()) return false;
+    localStorage.removeItem(ORGANIZER_SIGNUP_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
 export type OrganizerDashboardTab = "overview" | "events" | "orders" | "payouts";
 export type OrganizerEventTab = "overview" | "tickets" | "scanner" | "uploads" | "orders" | "reviews";
 export type OrganizerProfileTab = "profile" | "organizer" | "settings";

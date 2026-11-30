@@ -6,17 +6,58 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2, MailCheck, Store, User } from "lucide-react";
 import { toast } from "sonner";
-import { getMe, login, register, requestPasswordReset, resendVerification } from "@/lib/api/auth";
+import { getMe, login, register, requestPasswordReset, resendVerification, type SignupRole } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import { homeFor, isOrganizer } from "@/lib/organizer";
+import { homeFor, isOrganizer, ORGANIZER_ONBOARD, rememberOrganizerSignup, takeOrganizerSignup } from "@/lib/organizer";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { emailSchema } from "@/lib/validation";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 import { useFitVisibleScreen } from "@/lib/useFitVisibleScreen";
 
 type Mode = "login" | "signup" | "forgot";
+
+const ROLES: { value: SignupRole; label: string; hint: string; icon: React.ElementType }[] = [
+  { value: "attendee", label: "Attendee", hint: "Book tickets", icon: User },
+  { value: "organizer", label: "Organizer", hint: "Host events", icon: Store },
+];
+
+/** Picture-card radio group: who the new account is for. */
+function RoleSelect({ value, onChange }: { value: SignupRole; onChange: (role: SignupRole) => void }) {
+  return (
+    <fieldset className="text-left">
+      <legend className="mb-1.5 block text-sm font-medium leading-4 text-black font-['Roboto']">Select Your Role</legend>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        {ROLES.map(({ value: role, label, hint, icon: Icon }) => {
+          const selected = value === role;
+          return (
+            <label
+              key={role}
+              className={`relative flex cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#C73F50]/40 ${
+                selected ? "border-[#C73F50] bg-[#FFF1F2]" : "border-neutral-200 bg-white hover:border-[#C73F50]/40"
+              }`}
+            >
+              <input type="radio" name="signup-role" value={role} checked={selected} onChange={() => onChange(role)} className="sr-only" />
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#421824_0%,#C73F50_100%)] text-white">
+                <Icon className="size-[18px]" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold leading-4 text-black">{label}</span>
+                <span className="block text-[11px] leading-4 text-neutral-500">{hint}</span>
+              </span>
+              {selected && (
+                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-[#C73F50] text-white" aria-hidden="true">
+                  <Check className="size-2.5 stroke-[3]" />
+                </span>
+              )}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -75,6 +116,7 @@ export function LoginModal({
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
+  const [signupRole, setSignupRole] = useState<SignupRole>("attendee");
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -174,12 +216,21 @@ export function LoginModal({
         if (isOrganizer(me)) {
           startNavigationProgress(homeFor(me));
           router.push(homeFor(me));
+        } else if (me && (takeOrganizerSignup(email) || me.signup_role === "organizer")) {
+          // Signed up as an organizer (remembered on this device, or by the backend once it stores it): continue to
+          // setting up the organizer profile.
+          startNavigationProgress(ORGANIZER_ONBOARD);
+          router.push(ORGANIZER_ONBOARD);
         }
       } else if (mode === "signup") {
-        await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim() });
+        await register({ name: fullName.trim(), email: email.trim(), password, phone: phone.trim(), role: signupRole });
+        if (signupRole === "organizer") rememberOrganizerSignup(email);
         setNotice({
           title: "Verify your email",
-          body: `We sent a verification link to ${email.trim()}. Open it to activate your account, then log in.`,
+          body:
+            signupRole === "organizer"
+              ? `We sent a verification link to ${email.trim()}. Open it, then log in to set up your organizer profile.`
+              : `We sent a verification link to ${email.trim()}. Open it to activate your account, then log in.`,
           resendTo: email.trim(),
         });
         setMode("login");
@@ -322,6 +373,8 @@ export function LoginModal({
             {isSignup ? (
               /* ================== SIGNUP / REGISTER FIELDS ================== */
               <>
+                <RoleSelect value={signupRole} onChange={setSignupRole} />
+
                 {/* Row 1: Full Name & Email Address (2 columns on sm+) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="space-y-1 text-left">

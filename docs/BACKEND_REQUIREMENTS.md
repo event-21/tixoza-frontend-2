@@ -254,6 +254,22 @@ The organizer area moved to `/organizer` and the admin portal to `/admin`. These
 | Organizer profile | `created_at` on `organizers/me/` ("Organizer since"). |
 | Create event | A `country` field; Excel guest lists (CSV only today); a documented invitations upload response; one call that creates the event with its tiers, or a server-side check before `pending_approval`. Document the default sales start and whether a tier with sales can be deleted. |
 | Thumbnail | A way to remove an event image (it can only be replaced). |
+| Sign-up role | See 9.1. |
+
+### 9.1 Role on sign-up (Attendee / Organizer)
+
+The sign-up form now asks "Attendee" or "Organizer", and `POST accounts/register/` sends it:
+
+```json
+{ "name": "Harshil Munjapara", "email": "…", "password": "…", "phone": "…", "role": "attendee" | "organizer" }
+```
+
+Today the backend drops `role` without a word (checked with an invalid request: no field error, even for `"role": 12345`), so the choice is only remembered in the browser that signed up. Needed:
+
+- Accept `role` on register, allowing only `"attendee"` or `"organizer"`; refuse anything else with a field error. It must never grant an admin or staff role.
+- Do **not** make the account an organizer at sign-up. Store it as the person's intent (for example `signup_role`), because an organizer still has to verify their email and create an organization through `POST organizers/onboard/` (name, then KYC and payouts).
+- Return it on `GET accounts/me/` as `"signup_role": "attendee" | "organizer"`. The frontend reads it after login: an attendee whose `signup_role` is `"organizer"` is taken straight to the "Become an organizer" form, on any device.
+- Optional: clear it, or ignore it, once `organizers/onboard/` has succeeded.
 
 ---
 

@@ -420,6 +420,9 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     if (!input.email || !input.password)
       return fail(400, { email: ["This field is required."], password: ["This field is required."] });
     if (input.email.toLowerCase() === s.profile.email.toLowerCase()) return fail(400, { email: ["user with this email already exists."] });
+    // The contract asked of the backend (docs/BACKEND_REQUIREMENTS.md §9.1): only these two, never an access role.
+    if (input.role !== undefined && input.role !== "attendee" && input.role !== "organizer")
+      return fail(400, { role: [`"${input.role}" is not a valid choice.`] });
     return ok({ id: "user-mock-new", email: input.email, name: input.name ?? "", phone: input.phone ?? null }, 201);
   }
   if (["accounts/password-reset/", "accounts/email-verify/resend/"].includes(path)) return ok({ detail: "Sent." });

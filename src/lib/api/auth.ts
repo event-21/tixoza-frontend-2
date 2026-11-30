@@ -14,6 +14,11 @@ export interface Profile {
   is_email_verified: boolean;
   is_phone_verified: boolean;
   role: string;
+  /**
+   * What the person picked on the sign-up form. Not an access role: an organizer still onboards after login.
+   * Not sent by the backend yet (docs/BACKEND_REQUIREMENTS.md §9.1).
+   */
+  signup_role?: SignupRole | null;
   /** False while the account is suspended or scheduled for deletion. */
   is_active?: boolean;
   date_joined: string;
@@ -27,8 +32,13 @@ export async function login(email: string, password: string, remember: boolean) 
   setTokens({ access: tokens.access, refresh: tokens.refresh }, remember);
 }
 
-/** Returns no tokens: the user must verify their email before logging in. */
-export const register = (input: { name: string; email: string; password: string; phone?: string }) =>
+export type SignupRole = "attendee" | "organizer";
+
+/**
+ * Returns no tokens: the user must verify their email before logging in.
+ * `role` is what the sign-up form asked; the backend ignores it until §9.1 of docs/BACKEND_REQUIREMENTS.md ships.
+ */
+export const register = (input: { name: string; email: string; password: string; phone?: string; role: SignupRole }) =>
   apiFetch<{ id: string; email: string; name: string; phone: string | null }>("accounts/register/", {
     method: "POST",
     body: { ...input, phone: input.phone || undefined },

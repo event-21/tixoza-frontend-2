@@ -72,7 +72,7 @@ export async function OrganizerLanding() {
             Create, promote, and manage amazing events with our all-in-one platform.
             <br className="hidden sm:block" /> Built for the next generation of event creators.
           </p>
-          <StartHostingButton label="Create Your Event" className={`${PRIMARY_BUTTON} mt-7 sm:mt-[30px]`} />
+          <StartHostingButton autoOpen label="Create Your Event" className={`${PRIMARY_BUTTON} mt-7 sm:mt-[30px]`} />
         </div>
 
         <div className={`${CONTAINER} mt-10 sm:mt-[69px]`}>
