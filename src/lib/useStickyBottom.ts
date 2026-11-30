@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 
 /** iPhone/iPad, including iPadOS that reports itself as a Mac. Every iOS browser uses WebKit, so all have the bug. */
-function isIOS() {
+export function isIOS() {
   return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 

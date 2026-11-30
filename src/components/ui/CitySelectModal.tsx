@@ -8,6 +8,7 @@ import { CityLandmarkIcon } from "./CityLandmarkIcon";
 import { toast } from "sonner";
 import { getEventsMeta } from "@/lib/api/platform";
 import { ALL_CITIES } from "@/lib/selectedCity";
+import { useFitVisibleScreen } from "@/lib/useFitVisibleScreen";
 
 interface CitySelectModalProps {
   isOpen: boolean;
@@ -159,6 +160,7 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
   const [query, setQuery] = useState("");
   const [detecting, setDetecting] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const overlayRef = useFitVisibleScreen<HTMLDivElement>();
   const meta = useQuery({ queryKey: ["events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000, retry: false, enabled: isOpen });
 
   useEffect(() => {
@@ -225,14 +227,14 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
   const otherCount = GROUPS.reduce((n, g) => n + g.cities.length, 0);
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-xs animate-fadeIn sm:p-5" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={overlayRef} className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-black/50 p-3 backdrop-blur-xs animate-fadeIn sm:p-5" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="city-title"
         className="relative my-auto w-full max-w-[1150px] rounded-[26px] border border-red-500 bg-gradient-to-br from-pink-950/30 to-red-500/30 p-2 shadow-2xl animate-scaleUp sm:p-2.5"
       >
-        <div className="relative max-h-[calc(100vh-48px)] w-full overflow-y-auto rounded-[20px] bg-white px-4 pb-5 pt-6 font-['Roboto',sans-serif] sm:px-5 sm:pt-[44px]">
+        <div className="relative max-h-[calc(var(--vv-height,100vh)-48px)] w-full overflow-y-auto rounded-[20px] bg-white px-4 pb-5 pt-6 font-['Roboto',sans-serif] sm:px-5 sm:pt-[44px]">
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">

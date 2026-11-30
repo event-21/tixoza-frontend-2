@@ -14,6 +14,7 @@ import { homeFor, isOrganizer } from "@/lib/organizer";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { emailSchema } from "@/lib/validation";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
+import { useFitVisibleScreen } from "@/lib/useFitVisibleScreen";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -60,6 +61,7 @@ export function LoginModal({
   initialMode = "login",
 }: LoginModalProps) {
   const queryClient = useQueryClient();
+  const overlayRef = useFitVisibleScreen<HTMLDivElement>();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -217,7 +219,7 @@ export function LoginModal({
   const isForgot = mode === "forgot";
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-fadeIn select-none overflow-y-auto">
+    <div ref={overlayRef} className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-fadeIn select-none overflow-y-auto">
       {/* Backdrop Click */}
       <div
         className="fixed inset-0 cursor-pointer"
