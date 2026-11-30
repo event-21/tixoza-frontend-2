@@ -284,7 +284,8 @@ export function AccountView({ user, summary }: AccountViewProps) {
               <IdentityCard
                 label="Contact Phone"
                 value={phone}
-                corner={user.is_phone_verified ? <VerifiedPill /> : undefined}
+                // The API can report is_phone_verified with no number on file; there is nothing verified then.
+                corner={user.phone && user.is_phone_verified ? <VerifiedPill /> : undefined}
                 meta={user.phone && !user.is_phone_verified ? "Not verified yet" : undefined}
               />
             </div>
