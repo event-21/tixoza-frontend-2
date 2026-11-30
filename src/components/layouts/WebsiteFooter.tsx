@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 
 type FooterLinkItem = { href: string; label: string; short?: string };
 
@@ -112,6 +113,48 @@ function YouTubeIcon({ className = "size-6" }: { className?: string }) {
   );
 }
 
+const SOCIALS = [
+  { href: "https://instagram.com", label: "Instagram", Icon: InstagramIcon, small: false },
+  { href: "https://facebook.com", label: "Facebook", Icon: FacebookIcon, small: false },
+  { href: "https://x.com", label: "X", Icon: XIcon, small: true },
+  { href: "https://youtube.com", label: "YouTube", Icon: YouTubeIcon, small: false },
+];
+
+/** Circle sizes: desktop 48px, tablet 44px, phone 40px. X's glyph is drawn a step smaller to look the same weight. */
+const SOCIAL_SIZES = {
+  lg: { circle: "size-12", icon: "size-6", small: "size-5" },
+  md: { circle: "size-11", icon: "size-5", small: "size-4" },
+  sm: { circle: "size-10", icon: "size-[18px]", small: "size-4" },
+};
+
+function SocialLinks({ className, size }: { className: string; size: keyof typeof SOCIAL_SIZES }) {
+  const s = SOCIAL_SIZES[size];
+  return (
+    <div className={className}>
+      {SOCIALS.map(({ href, label, Icon, small }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          className={`${s.circle} shrink-0 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer`}
+        >
+          <Icon className={small ? s.small : s.icon} />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function FooterLogo({ className = "h-[33px]" }: { className?: string }) {
+  return (
+    <Link href="/" className="inline-flex items-center hover:opacity-90 transition-opacity">
+      <Image src="/logo.svg" alt="TixOza" width={130} height={33} className={`${className} w-auto object-contain`} />
+    </Link>
+  );
+}
+
 export function WebsiteFooter() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname() ?? "";
@@ -126,66 +169,14 @@ export function WebsiteFooter() {
           <div className="hidden lg:flex items-start justify-between">
             {/* 1. Brand & Tagline */}
             <div className="flex flex-col items-start max-w-[200px]">
-              <Link href="/" className="inline-flex items-center hover:opacity-90 transition-opacity">
-                <Image
-                  src="/logo.svg"
-                  alt="TixOza"
-                  width={130}
-                  height={33}
-                  className="h-[33px] w-auto object-contain"
-                />
-              </Link>
+              <FooterLogo />
               <p className="w-full max-w-[190px] mt-4 text-black text-sm font-normal font-['Roboto'] leading-4">
                 Your gateway to unforgettable experiences, Discover, book and enjoy the best events around you.
               </p>
             </div>
 
             {/* 2. Middle Social Media Circles (Figma position & Brand Colors) */}
-            <div className="flex items-center space-x-[13px] pt-[35px]">
-              {/* Instagram */}
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="size-12 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer"
-              >
-                <InstagramIcon className="size-6" />
-              </a>
-
-              {/* Facebook */}
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="size-12 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer"
-              >
-                <FacebookIcon className="size-6" />
-              </a>
-
-              {/* X (Twitter) */}
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="X"
-                className="size-12 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer"
-              >
-                <XIcon className="size-5" />
-              </a>
-
-              {/* YouTube */}
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="size-12 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer"
-              >
-                <YouTubeIcon className="size-6" />
-              </a>
-            </div>
+            <SocialLinks className="flex items-center gap-[13px] pt-[35px]" size="lg" />
 
             {/* 3. Link Columns: Company | Support | Categories */}
             <div className="flex items-start">
@@ -202,69 +193,20 @@ export function WebsiteFooter() {
             </div>
           </div>
 
-          {/* TABLET & MOBILE (< 1024px) - Clean 2-Column Responsive Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:hidden items-start">
-            <div className="md:col-span-5 flex flex-col items-start">
-              <Link href="/" className="inline-flex items-center hover:opacity-90 transition-opacity">
-                <Image
-                  src="/logo.svg"
-                  alt="TixOza"
-                  width={130}
-                  height={33}
-                  className="h-[33px] w-auto object-contain"
-                />
-              </Link>
+          {/* TABLET (768–1023px): brand on the left, three link columns on the right */}
+          <div className="hidden md:grid lg:hidden grid-cols-12 gap-8 items-start">
+            <div className="col-span-5 flex flex-col items-start">
+              <FooterLogo />
               <p className="w-full max-w-[280px] mt-4 text-black text-sm font-normal font-['Roboto'] leading-relaxed">
                 Your gateway to unforgettable experiences, Discover, book and enjoy the best events around you.
               </p>
-              <div className="flex items-center space-x-3 mt-5">
-                {/* Instagram */}
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="size-11 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs"
-                >
-                  <InstagramIcon className="size-5" />
-                </a>
-                {/* Facebook */}
-                <a
-                  href="https://facebook.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                  className="size-11 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs"
-                >
-                  <FacebookIcon className="size-5" />
-                </a>
-                {/* X */}
-                <a
-                  href="https://x.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="X"
-                  className="size-11 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs"
-                >
-                  <XIcon className="size-4" />
-                </a>
-                {/* YouTube */}
-                <a
-                  href="https://youtube.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube"
-                  className="size-11 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs"
-                >
-                  <YouTubeIcon className="size-5" />
-                </a>
-              </div>
+              <SocialLinks className="flex items-center gap-3 mt-5" size="md" />
             </div>
 
-            <div className="md:col-span-7 grid grid-cols-3 gap-4 sm:gap-8">
+            <div className="col-span-7 grid grid-cols-3 gap-8">
               {FOOTER_COLUMNS.map((col) => (
                 <div key={col.title}>
-                  <div className="text-brand-accent text-sm sm:text-base font-bold font-['Roboto'] mb-1">{col.title}</div>
+                  <div className="text-brand-accent text-base font-bold font-['Roboto'] mb-1">{col.title}</div>
                   <div className="flex flex-col">
                     {col.links.map((item) => (
                       <FooterLink key={item.href} item={item} active={isCurrent(pathname, item.href)} compact />
@@ -272,6 +214,36 @@ export function WebsiteFooter() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* PHONE (< 768px): logo + socials in one row, link groups fold away so the footer stays short */}
+          <div className="md:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <FooterLogo className="h-7" />
+              <SocialLinks className="flex items-center gap-2" size="sm" />
+            </div>
+
+            <div className="mt-5 border-t border-brand-accent/15">
+              {FOOTER_COLUMNS.map((col) => {
+                const hasCurrent = col.links.some((item) => isCurrent(pathname, item.href));
+                return (
+                  // key includes the open state so moving to a page in another group re-opens the right one.
+                  <details key={`${col.title}-${hasCurrent}`} open={hasCurrent} className="group border-b border-brand-accent/15">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-bold text-brand-accent [&::-webkit-details-marker]:hidden">
+                      {col.title}
+                      <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <ul className="grid grid-cols-2 gap-x-4 pb-2">
+                      {col.links.map((item) => (
+                        <li key={item.href}>
+                          <FooterLink item={item} active={isCurrent(pathname, item.href)} compact />
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                );
+              })}
             </div>
           </div>
 
