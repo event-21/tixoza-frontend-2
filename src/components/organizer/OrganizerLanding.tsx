@@ -91,48 +91,58 @@ export async function OrganizerLanding() {
           <p className={SECTION_SUB}>Professional tools that make hosting events easy, profitable, and fun.</p>
         </div>
 
-        <div className="mt-8 grid gap-5 sm:mt-[46px] lg:grid-cols-[758fr_420fr]">
-          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] p-7 lg:min-h-[248px] lg:px-[43px] lg:pb-[34px] lg:pt-[43px]">
-            <span className="grid size-14 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]">
-              <ChartColumn className="size-6 text-brand-accent" aria-hidden="true" />
-            </span>
-            <h3 className="mt-[18px] text-[26px] font-semibold leading-8 text-[#2A1218] sm:text-[28px]">Real-time Analytics</h3>
-            <p className="mt-3.5 max-w-[590px] text-[17px] leading-[28px] text-[#55484C]">
+        <div className="mt-8 grid gap-3 sm:mt-[46px] sm:gap-5 lg:grid-cols-[758fr_420fr]">
+          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] p-5 sm:p-7 lg:min-h-[248px] lg:px-[43px] lg:pb-[34px] lg:pt-[43px]">
+            {/* Phones: title next to the icon (one line instead of two); desktop keeps the stacked design. */}
+            <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-0">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)] lg:size-14">
+                <ChartColumn className="size-6 text-brand-accent" aria-hidden="true" />
+              </span>
+              <h3 className="text-[20px] font-semibold leading-7 text-[#2A1218] sm:text-[26px] sm:leading-8 lg:mt-[18px] lg:text-[28px]">Real-time Analytics</h3>
+            </div>
+            <p className="mt-3.5 max-w-[590px] text-[15px] leading-[25px] text-[#55484C] sm:text-[17px] sm:leading-[28px]">
               Track ticket sales, revenue, and attendee insights with powerful dashboard analytics.
             </p>
           </div>
-          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(180deg,#C2404F_0%,#8C173A_100%)] p-7 text-white lg:min-h-[248px] lg:px-[43px] lg:pb-[34px] lg:pt-[43px]">
-            <span className="grid size-14 place-items-center rounded-xl bg-white">
-              <Zap className="size-6 text-brand-accent" aria-hidden="true" />
-            </span>
-            <h3 className="mt-[18px] text-[26px] font-semibold leading-8 sm:text-[28px]">Fast Payouts</h3>
+          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(180deg,#C2404F_0%,#8C173A_100%)] p-5 text-white sm:p-7 lg:min-h-[248px] lg:px-[43px] lg:pb-[34px] lg:pt-[43px]">
+            <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-0">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white lg:size-14">
+                <Zap className="size-6 text-brand-accent" aria-hidden="true" />
+              </span>
+              <h3 className="text-[20px] font-semibold leading-7 sm:text-[26px] sm:leading-8 lg:mt-[18px] lg:text-[28px]">Fast Payouts</h3>
+            </div>
             <p className="mt-3.5 text-[15px] leading-[25px] text-white/90">
               Withdraw your earnings to your bank once your event ends. No complex procedures.
             </p>
           </div>
         </div>
 
-        {/* Two compact columns on phones, so the page isn't one long stack of cards. */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:mt-[22px] lg:grid-cols-3 lg:gap-[22px]">
+        {/* Below lg every card has the same shape: icon and title on one line, the text full width under them, so
+            icons, titles and text line up down the page. (Three cards in two columns also left one alone.) lg: the
+            three stacked cards of the design. */}
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-5 lg:mt-[22px] lg:grid-cols-3 lg:gap-[22px]">
           {SMALL_FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-[20px] border border-[#F4ECEE] bg-white p-4 sm:p-7 lg:min-h-[260px] lg:px-[37px] lg:pt-[37px]">
-              <span className="grid size-11 place-items-center rounded-xl bg-[#FFE7EA] sm:size-14">
-                <Icon className="size-5 text-brand-accent sm:size-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-3 text-[16px] font-semibold leading-5 text-[#171513] sm:mt-[25px] sm:text-[22px] sm:leading-7">{title}</h3>
-              <p className="mt-1.5 text-[13px] leading-5 text-[#6C6C6C] sm:mt-4 sm:text-[15px] sm:leading-[25px]">{text}</p>
+            <div key={title} className="rounded-[20px] border border-[#F4ECEE] bg-white p-[19px] sm:p-[27px] lg:min-h-[260px] lg:px-[37px] lg:pt-[37px]">
+              <div className="flex items-center gap-4 lg:block">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#FFE7EA] lg:size-14">
+                  <Icon className="size-6 text-brand-accent" aria-hidden="true" />
+                </span>
+                <h3 className="text-[20px] font-semibold leading-7 text-[#171513] sm:text-[22px] lg:mt-[25px]">{title}</h3>
+              </div>
+              <p className="mt-3.5 text-[15px] leading-[25px] text-[#6C6C6C] lg:mt-4">{text}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-5 flex items-center gap-5 rounded-[20px] bg-[#431824] p-6 text-white lg:mt-[22px] lg:min-h-[134px] lg:px-[43px]">
-          <span className="grid size-[63px] shrink-0 place-items-center rounded-xl bg-[#5A2533]">
-            <Clock className="size-7 text-[#E9A3AE]" aria-hidden="true" />
+        {/* Below lg: icon and title on one line, text under both (like the cards above). lg: icon on the left of both. */}
+        <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3.5 rounded-[20px] bg-[#431824] p-5 text-white sm:mt-5 sm:p-7 lg:mt-[22px] lg:gap-x-5 lg:gap-y-1.5 lg:p-6 lg:min-h-[134px] lg:px-[43px]">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#5A2533] lg:row-span-2 lg:size-[63px]">
+            <Clock className="size-6 text-[#E9A3AE] lg:size-7" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <h3 className="text-[22px] font-semibold leading-7 sm:text-[26px] sm:leading-8">Quick Setup</h3>
-            <p className="mt-1.5 text-[15px] leading-6 text-white/85">Create and publish your event in under 5 minutes with our intuitive builder.</p>
-          </div>
+          <h3 className="text-[20px] font-semibold leading-7 sm:text-[26px] sm:leading-8 lg:self-end">Quick Setup</h3>
+          <p className="col-span-2 text-[15px] leading-[25px] text-white/85 lg:col-span-1 lg:col-start-2 lg:self-start lg:leading-6">
+            Create and publish your event in under 5 minutes with our intuitive builder.
+          </p>
         </div>
       </section>
 
