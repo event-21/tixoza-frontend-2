@@ -9,6 +9,7 @@ import { trackEventVisit } from "@/lib/api/platform";
 import { priceOrder } from "@/lib/pricing";
 import { EventReviews } from "./EventReviews";
 import { TicketPanel } from "./TicketPanel";
+import { useStickyBottom } from "@/lib/useStickyBottom";
 import {
   AboutSection,
   DateTimeSection,
@@ -23,6 +24,7 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
   const [tierId, setTierId] = useState(() => (event.tiers.find((t) => !t.unavailableReason) ?? event.tiers[0])?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const stickyBar = useStickyBottom<HTMLDivElement>();
 
   const tier = event.tiers.find((t) => t.id === tierId) ?? event.tiers[0];
   const total = tier ? priceOrder(tier.price * quantity, tier.price > 0 ? quantity : 0, event).total : 0;
@@ -80,7 +82,7 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
       </div>
 
       {/* Mobile / tablet: app-style booking bar, opens the same panel in a sheet */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 px-4">
+      <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 px-4">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-slate-500">

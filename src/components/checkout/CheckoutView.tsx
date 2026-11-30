@@ -20,6 +20,7 @@ import { OrderSummary } from "./OrderSummary";
 import { rememberBooking } from "./orderSession";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 import { CheckoutSkeleton } from "./CheckoutSkeletons";
+import { useStickyBottom } from "@/lib/useStickyBottom";
 
 type Touched = Partial<Record<keyof Attendee, boolean>>;
 
@@ -70,6 +71,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
   const [loginOpen, setLoginOpen] = useState(false);
   const [focusErrorTick, setFocusErrorTick] = useState(0);
   const formRef = useRef<HTMLDivElement>(null);
+  const stickyBar = useStickyBottom<HTMLDivElement>();
 
   const booking = useMutation({ mutationFn: createBooking });
   // Stays on after success: the page is on its way out and a second click would reserve a second order.
@@ -253,7 +255,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
       </div>
 
       {/* Mobile / tablet pay bar */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
+      <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] text-slate-500">

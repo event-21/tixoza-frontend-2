@@ -7,6 +7,7 @@ import { Compass, Ticket, Heart, QrCode, User, Sparkles, LayoutGrid } from "luci
 import { LoginModal } from "@/components/ui/LoginModal";
 import { isOrganizerOnly, ORGANIZER_DASHBOARD, ORGANIZER_PROFILE } from "@/lib/organizer";
 import { useCurrentUser, useSignedIn } from "@/lib/session";
+import { useStickyBottom } from "@/lib/useStickyBottom";
 
 interface MobileBottomNavProps {
   initialLoggedIn?: boolean;
@@ -16,6 +17,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
   const pathname = usePathname();
   const isLoggedIn = useSignedIn() || initialLoggedIn;
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const stickyBar = useStickyBottom<HTMLElement>();
   // Organizers swap "Saved" for their dashboard, and "Profile" opens the organizer Profile & Settings page.
   const organizer = isOrganizerOnly(useCurrentUser().data);
   const inOrganizerArea = /^\/organizer(\/|$)/.test(pathname);
@@ -97,6 +99,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
   return (
     <>
       <nav
+        ref={stickyBar}
         hidden={hideTabBar}
         aria-label="Mobile Navigation"
         className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/92 backdrop-blur-2xl border-t border-slate-100 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2 px-3 transition-all"

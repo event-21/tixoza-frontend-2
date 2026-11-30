@@ -21,6 +21,7 @@ import { loadRazorpay, type RazorpayCheckout } from "./razorpay";
 import { formatCountdown, useCountdown } from "./useCountdown";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 import { CheckoutSkeleton } from "../CheckoutSkeletons";
+import { useStickyBottom } from "@/lib/useStickyBottom";
 
 type Mode = "select" | "processing" | "confirming" | "timeout" | "failed" | "cancelled";
 
@@ -61,6 +62,7 @@ export function PaymentView({ code }: { code: string }) {
   /** The attempt already ended, so the dismiss that follows closing the window changes nothing. */
   const settled = useRef(false);
   const checkout = useRef<RazorpayCheckout | null>(null);
+  const stickyBar = useStickyBottom<HTMLDivElement>();
 
   const { data, refetch } = order;
   const view = useMemo(() => (data ? orderToCheckout(data, session.booking) : null), [data, session.booking]);
@@ -254,7 +256,7 @@ export function PaymentView({ code }: { code: string }) {
 
       {/* Mobile / tablet pay bar */}
       {(mode === "select" || mode === "processing") && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
+        <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[11px] text-slate-500">Pay via {PAYMENT_METHOD_LABELS[method]}</p>
