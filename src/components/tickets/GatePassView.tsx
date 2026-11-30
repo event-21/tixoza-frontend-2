@@ -34,7 +34,6 @@ import {
   ShieldCheck,
   SunMedium,
   Ticket,
-  Zap,
 } from "lucide-react";
 import { formatPrice } from "@/data/events";
 import { formatTime } from "@/data/eventDetails";
@@ -526,11 +525,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               </div>
             </div>
 
-            <div className="mt-[11px] flex items-center justify-between text-[10px] text-slate-500">
-              <span className="flex items-center gap-1">
-                <Zap className="size-3.5" aria-hidden="true" />
-                {liveLook ? "Live admission token updates every 15s" : "Admission token paused"}
-              </span>
+            <div className="mt-[11px] flex items-center justify-end text-[10px] text-slate-500">
               <span>{cfg.voidLabel ?? "v2.4 SECURE"}</span>
             </div>
           </div>
