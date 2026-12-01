@@ -7,6 +7,9 @@ import { formatLongDate, type EventCardData } from "@/data/events";
 
 const eventLine = (e: EventCardData) => `${formatLongDate(e.startsAt)} | ${e.venue}`;
 
+/** How long each slide stays up; the active dot fills over this time and its animation end moves to the next. */
+const AUTOPLAY_MS = 5000;
+
 /** Stands in when no current event can be promoted; carries no date, so it can't go stale. */
 function BrandBanner() {
   return (
@@ -35,6 +38,10 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
   // The list changes with the city, so an old position may no longer exist.
   const currentIndex = slides.length ? index % slides.length : 0;
   const [isHovered, setIsHovered] = useState(false);
+  /** Which way the last move went, so the incoming slide enters from that side. */
+  const [direction, setDirection] = useState<"next" | "prev">("next");
+  /** The slide shown before the last move (null until the first one): it animates out, and nothing animates on load. */
+  const [fromIndex, setFromIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const isDragging = useRef<boolean>(false);
@@ -45,22 +52,24 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
   /** A drag that moved the carousel shouldn't also open the banner under the pointer. */
   const dragged = useRef(false);
 
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % totalSlides);
-  }, [totalSlides]);
+  const move = useCallback(
+    (to: number, dir: "next" | "prev") => {
+      setFromIndex(currentIndex);
+      setDirection(dir);
+      setCurrentIndex(to);
+    },
+    [currentIndex],
+  );
+  const nextSlide = useCallback(() => move((currentIndex + 1) % totalSlides, "next"), [move, currentIndex, totalSlides]);
+  const prevSlide = useCallback(() => move((currentIndex - 1 + totalSlides) % totalSlides, "prev"), [move, currentIndex, totalSlides]);
+  const goTo = (i: number) => {
+    if (i !== currentIndex) move(i, i > currentIndex ? "next" : "prev");
+  };
 
-  const prevSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
-  }, [totalSlides]);
-
-  // Autoplay
-  useEffect(() => {
-    if (isHovered || !hasPeeks) return;
-    const interval = setInterval(() => {
-      nextSlide();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isHovered, hasPeeks, nextSlide]);
+  // Autoplay is the active dot's fill animation: it pauses on hover and advances the slide when it ends (see the dots).
+  const moved = fromIndex !== null && fromIndex !== currentIndex;
+  /** Slow zoom-and-pan while a slide is up; alternates direction so consecutive slides don't drift the same way. */
+  const kenBurns = currentIndex % 2 ? "animate-hero-kb-b" : "animate-hero-kb-a";
 
   // Keyboard navigation
   useEffect(() => {
@@ -155,31 +164,49 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           href={centerHref}
           onClick={openUnlessDragged}
           draggable={false}
-          className="relative block aspect-video w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg"
+          className="relative block aspect-video w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg bg-brand-deep"
         >
-          <img
+          {moved && fromIndex !== null && slides[fromIndex] && (
+            <div
+              key={`mobile-out-${fromIndex}-${currentIndex}`}
+              aria-hidden="true"
+              className={`absolute inset-0 overflow-hidden ${direction === "next" ? "animate-hero-out-next" : "animate-hero-out-prev"}`}
+            >
+              <img src={slides[fromIndex].image} alt="" draggable={false} className="w-full h-full object-cover" />
+            </div>
+          )}
+          <div
             key={`mobile-${centerSlide.id}`}
-            src={centerSlide.image}
-            alt={centerSlide.title}
-            draggable={false}
-            className="w-full h-full object-cover animate-fadeIn"
-          />
+            className={`absolute inset-0 overflow-hidden ${moved ? (direction === "next" ? "animate-hero-push-next" : "animate-hero-push-prev") : ""}`}
+          >
+            <img
+              src={centerSlide.image}
+              alt={centerSlide.title}
+              draggable={false}
+              className={`w-full h-full object-cover ${kenBurns}`}
+            />
+            <span className="hero-shine" aria-hidden="true" />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
           {/* Bottom Event Details */}
-          <div className="absolute bottom-4 right-4 left-4 text-right space-y-0.5 drop-shadow-md pointer-events-none">
-            <h2 className="text-white text-xl sm:text-2xl font-black font-['Martel_Sans'] leading-tight">
+          <div key={`mobile-text-${centerSlide.id}`} className="absolute bottom-4 right-4 left-4 text-right space-y-0.5 drop-shadow-md pointer-events-none">
+            <h2 className="animate-hero-text [--hero-delay:150ms] text-white text-xl sm:text-2xl font-black font-['Martel_Sans'] leading-tight">
               {centerSlide.title}
             </h2>
             {/* Phone width: date and venue on their own lines, so a long venue never leaves one word hanging. */}
-            <p className="truncate text-white text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{formatLongDate(centerSlide.startsAt)}</p>
-            <p className="truncate text-white/90 text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{centerSlide.venue}</p>
+            <p className="animate-hero-text [--hero-delay:250ms] truncate text-white text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{formatLongDate(centerSlide.startsAt)}</p>
+            <p className="animate-hero-text [--hero-delay:320ms] truncate text-white/90 text-xs sm:text-sm font-semibold font-['Martel_Sans'] leading-tight">{centerSlide.venue}</p>
           </div>
         </Link>
       </div>
 
       {/* DESKTOP & TABLET 3-PANEL 3D CAROUSEL CONTAINER (Screen >= md) — all banners use the 16:9 YouTube banner template ratio (2560x1440) */}
-      <div className="hidden md:block relative h-[394px] w-[2032px] left-1/2 -translate-x-1/2 rounded-[20px]">
+      {/* Keyed by slide, so after each move the strip starts one panel over and glides back: the side banner travels into the middle. */}
+      <div
+        key={`strip-${currentIndex}`}
+        className={`hidden md:block relative h-[394px] w-[2032px] left-1/2 -translate-x-1/2 rounded-[20px] ${moved ? (direction === "next" ? "animate-hero-strip-next" : "animate-hero-strip-prev") : ""}`}
+      >
 
         {/* Left Peek Banner (Clickable, 10px gap from center banner) */}
         {hasPeeks && <button
@@ -207,25 +234,28 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           href={centerHref}
           onClick={openUnlessDragged}
           draggable={false}
-          className="block w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100"
+          className="block w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100 bg-brand-deep"
         >
-          <img
-            key={`center-${centerSlide.id}`}
-            src={centerSlide.image}
-            alt={centerSlide.title}
-            draggable={false}
-            className="w-full h-full object-cover group-hover/main:scale-105 transition-transform duration-700 animate-fadeIn"
-          />
+          <div className="absolute inset-0 overflow-hidden">
+            {/* Ken Burns moves via `transform`; hover adds the `scale` property on top, so the two don't fight. */}
+            <img
+              src={centerSlide.image}
+              alt={centerSlide.title}
+              draggable={false}
+              className={`w-full h-full object-cover group-hover/main:scale-105 transition-[scale] duration-700 ${kenBurns}`}
+            />
+            <span className="hero-shine" aria-hidden="true" />
+          </div>
 
           {/* Bottom Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/10" />
 
           {/* Bottom Right Event Details */}
-          <div className="absolute bottom-5 right-6 text-right space-y-1 drop-shadow-md pointer-events-none">
-            <h2 className="text-white text-2xl sm:text-3xl font-black font-['Martel_Sans'] leading-tight">
+          <div key={`center-text-${centerSlide.id}`} className="absolute bottom-5 right-6 text-right space-y-1 drop-shadow-md pointer-events-none">
+            <h2 className="animate-hero-text [--hero-delay:200ms] text-white text-2xl sm:text-3xl font-black font-['Martel_Sans'] leading-tight">
               {centerSlide.title}
             </h2>
-            <p className="text-white text-sm sm:text-base font-semibold font-['Martel_Sans'] leading-tight">{eventLine(centerSlide)}</p>
+            <p className="animate-hero-text [--hero-delay:320ms] text-white text-sm sm:text-base font-semibold font-['Martel_Sans'] leading-tight">{eventLine(centerSlide)}</p>
           </div>
         </Link>
 
@@ -262,15 +292,21 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           return (
             <button
               key={slide.id}
-              onClick={() => setCurrentIndex(index)}
+              onClick={() => goTo(index)}
               type="button"
               aria-label={`Go to slide ${index + 1}: ${slide.title}`}
               aria-current={isActive ? "true" : "false"}
-              className="w-5 h-6 md:w-4 md:h-5 flex items-center justify-center cursor-pointer transition-all duration-300 group/dot focus:outline-none"
+              className={`${isActive ? "w-10 md:w-9" : "w-5 md:w-4"} h-6 md:h-5 flex items-center justify-center cursor-pointer transition-[width] duration-300 group/dot focus:outline-none`}
             >
               {isActive ? (
-                <span className="w-3 h-3 rounded-full bg-[#F3D9DE] flex items-center justify-center transition-all duration-300">
-                  <span className="w-[7px] h-[7px] rounded-full bg-brand-deep" />
+                // The fill is the autoplay timer: paused while hovered, and its end moves to the next slide.
+                <span className="block h-1.5 w-7 overflow-hidden rounded-full bg-[#F3D9DE]">
+                  <span
+                    key={`progress-${currentIndex}`}
+                    className="block h-full w-full rounded-full bg-brand-deep animate-hero-progress"
+                    style={{ animationDuration: `${AUTOPLAY_MS}ms`, animationPlayState: isHovered ? "paused" : "running" }}
+                    onAnimationEnd={nextSlide}
+                  />
                 </span>
               ) : (
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E4E4E7] group-hover/dot:bg-brand-accent/50 transition-all duration-300" />
