@@ -12,6 +12,7 @@ import { Button } from "../ui/kit";
 import { Field } from "../ui/form";
 import { ConfirmDialog } from "../ui/modal";
 import { Panel, PanelTitle, PasswordInput, without } from "./parts";
+import { DeviceSessions } from "./DeviceSessions";
 
 type Key = "current" | "next" | "confirm";
 const EMPTY: Record<Key, string> = { current: "", next: "", confirm: "" };
@@ -21,6 +22,7 @@ export function SettingsTab() {
     <Panel className="p-6">
       <PanelTitle title="Account Settings" subtitle="Manage your account preferences and security" />
       <ChangePassword />
+      <DeviceSessions />
     </Panel>
   );
 }
