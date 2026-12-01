@@ -48,6 +48,7 @@ export function Modal({
   children?: React.ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const close = () => !busy && onClose();
 
@@ -55,10 +56,32 @@ export function Modal({
     const opener = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    (panel.current?.querySelector<HTMLElement>("input,select,textarea") ?? panel.current)?.focus();
+    // On touch screens focusing an input pops the keyboard over half the dialog, so focus the dialog itself there.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    ((touch ? null : panel.current?.querySelector<HTMLElement>("input,select,textarea")) ?? panel.current)?.focus({ preventScroll: touch });
     return () => {
       document.body.style.overflow = overflow;
       opener?.focus?.();
+    };
+  }, []);
+
+  // iOS keeps fixed elements on the full screen when the keyboard opens and pans the page to show the input, which
+  // pushes the dialog's header off the top. Fit the overlay to the visible area instead so it scrolls inside it.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = overlay.current;
+    if (!vv || !el) return;
+    const fit = () => {
+      el.style.top = `${vv.offsetTop}px`;
+      el.style.height = `${vv.height}px`;
+      el.style.bottom = "auto";
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
     };
   }, []);
 
@@ -82,7 +105,9 @@ export function Modal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/45 p-4 font-['Roboto',sans-serif]" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    // The dialog never grows past the visible area: header and footer stay put and only the body scrolls, so nothing
+    // ends up above the screen or under the phone keyboard.
+    <div ref={overlay} className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-black/45 p-4 font-['Roboto',sans-serif] sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div
         ref={panel}
         role="dialog"
@@ -90,10 +115,10 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="my-8 w-full overflow-hidden rounded-[20px] bg-white shadow-[0_24px_60px_rgba(0,0,0,0.18)] outline-none"
+        className="flex max-h-full w-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_24px_60px_rgba(0,0,0,0.18)] outline-none"
         style={{ maxWidth: width }}
       >
-        <header className="flex items-center gap-3.5 border-b border-[#EEEEEE] px-6 py-5">
+        <header className="flex shrink-0 items-center gap-3.5 border-b border-[#EEEEEE] px-6 py-5">
           {Icon && (
             <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", ICON_TONE[tone])}>
               <Icon className="size-5" aria-hidden="true" />
@@ -113,8 +138,8 @@ export function Modal({
             <X className="size-4" />
           </button>
         </header>
-        {children && <div className="px-6 py-5 text-sm leading-6 text-body">{children}</div>}
-        {footer && <footer className="flex flex-wrap justify-end gap-3 border-t border-[#EEEEEE] bg-page px-6 py-4">{footer}</footer>}
+        {children && <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 text-sm leading-6 text-body">{children}</div>}
+        {footer && <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#EEEEEE] bg-page px-6 py-4">{footer}</footer>}
       </div>
     </div>,
     document.body,

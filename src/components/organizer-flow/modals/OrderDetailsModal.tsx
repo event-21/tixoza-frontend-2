@@ -169,10 +169,8 @@ export function OrderDetailsModal({ orderCode, onClose }: { orderCode: string; o
         </button>
       }
     >
-      {/* The body scrolls inside the dialog so the header and Close stay in view. */}
-      <div className="-mx-6 -my-5 max-h-[min(640px,calc(100dvh-230px))] overflow-y-auto px-6 py-5">
-        {query.isPending ? <LoadingBody /> : query.isError ? <ErrorState error={query.error} onRetry={() => void query.refetch()} /> : <Body order={query.data} />}
-      </div>
+      {/* Modal scrolls its body and keeps the header and Close in view. */}
+      {query.isPending ? <LoadingBody /> : query.isError ? <ErrorState error={query.error} onRetry={() => void query.refetch()} /> : <Body order={query.data} />}
     </Modal>
   );
 }
