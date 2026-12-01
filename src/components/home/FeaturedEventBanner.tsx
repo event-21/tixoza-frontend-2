@@ -2,12 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
-import { MapPin, Calendar, ArrowRight } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, QrCode, ShieldCheck } from "lucide-react";
 import { formatLongDate, formatPrice, type EventCardData } from "@/data/events";
 
+/** Only promises the site keeps: QR passes appear in My Tickets right after booking, and payments go through Razorpay. */
 const BENEFITS = [
-  { icon: "/home/best-seats.png", title: "Best Seats", subtitle: "Available" },
-  { icon: "/home/secure-booking.png", title: "Secure", subtitle: "Booking" },
+  { icon: QrCode, title: "Instant", subtitle: "E-Tickets" },
+  { icon: ShieldCheck, title: "Secure", subtitle: "Booking" },
 ];
 
 const priceLabel = (price: number | null) => (price === null ? "Coming soon" : price > 0 ? formatPrice(price) : "Free");
@@ -19,19 +20,15 @@ const interestLabel = (n: number) =>
 /** The design's image band: gently curved left and right edges (measured from the Figma export, in a 450×300 box). */
 const BAND_CLIP = "path('M38 0 L439 0 C448 70 454 170 419 300 L3 300 L1 230 C1 170 14 80 38 0 Z')";
 
-/**
- * Top card: how many people viewed the event (its unique visitors), or the starting price while there's no count.
- * The avatar strip is decorative artwork from the design, not the actual visitors.
- */
+/** Top card: how many people viewed the event (its unique visitors), or the starting price while there's no count. */
 function InterestCard({ interested, price, compact }: { interested: number | null; price: number | null; compact?: boolean }) {
   if (interested && interested > 0) {
     return (
       <>
         <div className={compact ? "text-lg font-bold leading-6 text-brand-deep" : "text-[22px] font-bold leading-[26px] text-brand-deep"}>{interestLabel(interested)}</div>
         <div className={compact ? "text-xs leading-4 text-black" : "mt-0.5 text-sm leading-[18px] text-black"}>
-          {interested === 1 ? "Person Interested" : "People Interested"}
+          {interested === 1 ? "person viewed this event" : "people viewed this event"}
         </div>
-        <img src="/home/interested-avatars.png" alt="" className={compact ? "mt-2 h-7 w-auto" : "mt-[9px] h-[43px] w-auto -ml-[3px]"} />
       </>
     );
   }
@@ -115,7 +112,7 @@ export function FeaturedEventBanner({ event, interested = null }: { event: Event
             {BENEFITS.map((benefit) => (
               <div key={benefit.title} className="flex items-center gap-2.5">
                 <div className="size-10 rounded-full border border-solid border-[#c73f50] bg-white flex items-center justify-center shrink-0">
-                  <img src={benefit.icon} alt="" className="size-[26px] object-contain" />
+                  <benefit.icon className="size-[22px] text-brand-accent" aria-hidden="true" />
                 </div>
                 <div className="flex flex-col text-left leading-tight">
                   <span className="text-black text-sm font-bold">{benefit.title}</span>
@@ -173,7 +170,7 @@ export function FeaturedEventBanner({ event, interested = null }: { event: Event
                 {BENEFITS.map((benefit) => (
                   <div key={benefit.title} className="flex items-center gap-2">
                     <div className="size-8 rounded-full bg-white border border-[#c73f50] flex items-center justify-center shrink-0">
-                      <img src={benefit.icon} alt="" className="size-5 object-contain" />
+                      <benefit.icon className="size-[18px] text-brand-accent" aria-hidden="true" />
                     </div>
                     <div className="text-left text-xs leading-tight">
                       <div className="font-bold">{benefit.title}</div>
