@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { NavigationProgress } from "@/components/layouts/NavigationProgress";
 import { PwaSetup } from "@/components/pwa/PwaSetup";
+import { PressFeedback } from "@/components/layouts/PressFeedback";
 
 export const metadata: Metadata = {
   title: "TixOza | Discover & Book Unforgettable Live Events",
@@ -34,6 +35,7 @@ export default function RootLayout({
           This only ignores attribute differences on <body> itself; mismatches inside it are still reported. */}
       <body className="bg-white text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased" suppressHydrationWarning>
         <PwaSetup />
+        <PressFeedback />
         <NavigationProgress />
         {children}
       </body>

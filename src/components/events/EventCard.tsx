@@ -42,7 +42,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
         href={`/events/${event.id}`}
         aria-hidden="true"
         tabIndex={-1}
-        className="absolute inset-0 z-[1]"
+        className="card-hit absolute inset-0 z-[1]"
       />
 
       {/* Event Image Banner */}

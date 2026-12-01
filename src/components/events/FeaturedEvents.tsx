@@ -70,7 +70,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
               className="relative snap-start shrink-0 w-[85%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.06)] group"
             >
               {/* Whole card opens the detail page; Book Now sits above this layer */}
-              <Link href={`/events/${event.id}`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-[1]" />
+              <Link href={`/events/${event.id}`} aria-hidden="true" tabIndex={-1} className="card-hit absolute inset-0 z-[1]" />
               <div className="relative h-[176px] overflow-hidden bg-slate-200">
                 <img
                   src={event.image}

@@ -79,8 +79,12 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
     }
   };
 
+  const passHref = booking.passHref ?? `/tickets/${ticketIdFor(booking.bookingId, 0)}`;
+
   return (
-    <article className="flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-white">
+    <article className="relative flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-white hover:border-rose-300 hover:shadow-[0_8px_24px_-12px_rgba(199,63,80,0.35)]">
+      {/* Whole card opens the pass; the action buttons and refund note sit above this layer */}
+      <Link href={passHref} aria-hidden="true" tabIndex={-1} className="card-hit absolute inset-0 z-[1]" />
       {/* Phones show a 64px thumbnail next to the title instead of this 160px-tall image block. */}
       <div className="relative hidden shrink-0 bg-slate-200 sm:block sm:w-[288px]">
         <img
@@ -141,9 +145,9 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
 
         {/* Action band */}
         <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-2.5 sm:py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
-          <div className="grid grid-cols-3 gap-2 sm:flex">
+          <div className="relative z-[2] grid grid-cols-3 gap-2 sm:flex">
             <Link
-              href={booking.passHref ?? `/tickets/${ticketIdFor(booking.bookingId, 0)}`}
+              href={passHref}
               className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
             >
               {cancelled ? <Ticket className="size-3.5" aria-hidden="true" /> : <QrCode className="size-3.5" aria-hidden="true" />}
@@ -166,7 +170,7 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
 
           {/* Only a cancelled booking with a real refund gets a note; the event's own policy lives on the event page. */}
           {cancelled && booking.refund ? (
-            <div className="relative self-end sm:self-auto">
+            <div className="relative z-[2] self-end sm:self-auto">
               <button
                 type="button"
                 aria-expanded={showRefund}
