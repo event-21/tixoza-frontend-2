@@ -93,9 +93,10 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         },
       ];
 
-  // Event detail and checkout screens show their own bottom action bar instead of the tab bar.
+  // Event detail, checkout and the create/edit event wizard show their own bottom action bar instead of the tab bar.
   const hideTabBar =
     /^\/events\/[^/]+\/?$/.test(pathname) ||
+    /^\/organizer\/events\/(new|[^/]+\/edit)\/?$/.test(pathname) ||
     (pathname.startsWith("/checkout") && !pathname.startsWith("/checkout/confirmation"));
 
   return (

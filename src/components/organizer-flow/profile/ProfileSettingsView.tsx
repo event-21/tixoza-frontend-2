@@ -25,11 +25,11 @@ export function ProfileSettingsView() {
   return (
     <PageContainer>
       <GradientTitle>My Dashboard</GradientTitle>
-      <p className="mt-0.5 text-[15px] leading-[22px] text-body">{firstName ? `Welcome back, ${firstName}` : "Welcome back"}</p>
-      <div className="mt-[26px]">
+      <p className="mt-0.5 text-sm leading-5 text-body sm:text-[15px] sm:leading-[22px]">{firstName ? `Welcome back, ${firstName}` : "Welcome back"}</p>
+      <div className="mt-4 sm:mt-[26px]">
         <PillTabs tabs={TABS} label="Profile sections" />
       </div>
-      <TabFade tabKey={tab} className="mt-[30px]">
+      <TabFade tabKey={tab} className="mt-4 sm:mt-[30px]">
         {tab === "profile" && <ProfileTab />}
         {tab === "organizer" && <OrganizerTab />}
         {tab === "settings" && <SettingsTab />}

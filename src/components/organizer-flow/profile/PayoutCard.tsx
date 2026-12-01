@@ -79,7 +79,7 @@ export function PayoutCard({ org }: { org: OrganizerProfile }) {
   };
 
   return (
-    <Panel className="flex flex-col p-6">
+    <Panel className="flex flex-col p-4 sm:p-6">
       <PanelTitle title="Payout Settings" subtitle="Where we send your event earnings" action={status && <StatusBadge label={status[0]} tone={status[1]} />} />
       <form onSubmit={save} noValidate className="flex flex-1 flex-col">
         <div ref={methodList} role="tablist" aria-label="Payout method" className="relative mt-[22px] grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F4F5] p-1">

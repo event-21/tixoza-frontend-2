@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button, cx } from "../ui/kit";
 import { useStickyBottom } from "@/lib/useStickyBottom";
-import { useTyping } from "@/lib/useTyping";
 import { STEPS, type Errors, type WizardForm } from "@/lib/organizer-flow/wizard";
 
 export interface StepProps {
@@ -13,26 +12,44 @@ export interface StepProps {
   errors: Errors;
 }
 
-/** Five step cards: done = green check + green underline, active = pink fill + maroon border + gradient number. */
-export function Stepper({ step, onSelect }: { step: number; onSelect: (index: number) => void }) {
-  // On phones the cards scroll sideways; bring the current one to the middle so step 5 doesn't sit off-screen while
-  // the row still shows step 2. Only the row scrolls, never the page.
-  const row = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const list = row.current;
-    const card = list?.children[step] as HTMLElement | undefined;
-    if (!list || !card || list.scrollWidth <= list.clientWidth) return;
-    // Measured on screen: offsetLeft would be relative to whichever ancestor is positioned, not this row.
-    const left = card.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
-    list.scrollTo({ left: left - (list.clientWidth - card.offsetWidth) / 2, behavior: "smooth" });
-  }, [step]);
+const stateOf = (i: number, step: number) => (i < step ? "done" : i === step ? "active" : "upcoming");
 
+/**
+ * Phones: five small numbered circles joined by a line (the current step's name is in the header).
+ * Larger screens: five step cards: done = green check + green underline, active = pink fill + maroon border + gradient number.
+ */
+export function Stepper({ step, onSelect }: { step: number; onSelect: (index: number) => void }) {
   return (
-    <ol ref={row} className="-mx-4 flex gap-[13px] overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0">
+    <>
+      <ol aria-label="Steps" className="flex items-center sm:hidden">
+        {STEPS.map((name, i) => {
+          const state = stateOf(i, step);
+          return (
+            <li key={name} className="flex flex-1 items-center last:flex-none">
+              <button
+                type="button"
+                onClick={() => onSelect(i)}
+                aria-current={state === "active" ? "step" : undefined}
+                aria-label={`Step ${i + 1}: ${name}${state === "done" ? " (completed)" : state === "active" ? " (current step)" : ""}`}
+                className={cx(
+                  "grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold transition-colors cursor-pointer",
+                  state === "done" && "bg-[#059669] text-white",
+                  state === "active" && "bg-[linear-gradient(135deg,#C73F50_0%,#421824_100%)] text-white ring-4 ring-[#FBE3EA]",
+                  state === "upcoming" && "border-[1.5px] border-[#E4E4E7] bg-white text-hint",
+                )}
+              >
+                {state === "done" ? <Check className="size-4" strokeWidth={2.6} aria-hidden="true" /> : i + 1}
+              </button>
+              {i < STEPS.length - 1 && <span className={cx("mx-1.5 h-0.5 flex-1 rounded-full", i < step ? "bg-[#059669]" : "bg-[#E4E4E7]")} aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
+      <ol className="hidden gap-[13px] sm:grid sm:grid-cols-5">
       {STEPS.map((name, i) => {
-        const state = i < step ? "done" : i === step ? "active" : "upcoming";
+        const state = stateOf(i, step);
         return (
-          <li key={name} className="min-w-[180px] sm:min-w-0">
+          <li key={name} className="min-w-0">
             <button
               type="button"
               onClick={() => onSelect(i)}
@@ -64,7 +81,8 @@ export function Stepper({ step, onSelect }: { step: number; onSelect: (index: nu
           </li>
         );
       })}
-    </ol>
+      </ol>
+    </>
   );
 }
 
@@ -87,13 +105,12 @@ export function BottomBar({
   onNext: () => void;
 }) {
   const checkIcon = step >= 3;
-  // Sits above the mobile tab bar, which hides while typing; on iPhone it is also lifted above the keyboard.
-  const typing = useTyping();
+  // The mobile tab bar is hidden on the wizard, so this bar owns the bottom edge; on iPhone it is also lifted above the keyboard.
   const keepAboveKeyboard = useStickyBottom<HTMLDivElement>({ keepPadding: true });
   return (
     <div
       ref={keepAboveKeyboard}
-      className={`sticky ${typing ? "bottom-0" : "bottom-[calc(61px+max(10px,env(safe-area-inset-bottom)))]"} z-10 flex lg:bottom-0 items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-5 sm:px-[33px]`}
+      className="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-[33px] sm:py-5"
     >
       <Button variant="neutral" onClick={onPrevious} disabled={step === 0 || busy} className="px-[18px] text-ink">
         <ArrowLeft className="size-4" aria-hidden="true" />

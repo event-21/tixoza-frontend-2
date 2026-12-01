@@ -8,7 +8,7 @@ import { Menu } from "@base-ui/react/menu";
 import { CalendarDays, CalendarPlus, Eye, MapPin, MoreVertical, Pencil, Plus } from "lucide-react";
 import { ORGANIZER_NEW_EVENT, organizerEvent, organizerEventEdit, type OrganizerEventTab } from "@/lib/organizer";
 import { EVENT_FILTERS, toDashboardEvent, useMyEvents, type DashboardEvent } from "@/lib/organizer-flow/dashboard";
-import { Card, Chip, cx, EmptyState, LinkButton, StatusBadge, type BadgeTone } from "../ui/kit";
+import { Card, Chip, cx, EmptyState, ErrorState, LinkButton, Skeleton, StatusBadge, type BadgeTone } from "../ui/kit";
 import { DataTable, Pagination, usePage, type Column } from "../ui/table";
 import { Select } from "../ui/form";
 import { ToolbarSearch } from "./parts";
@@ -58,6 +58,40 @@ function MoreMenu({ event }: { event: DashboardEvent }) {
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
+  );
+}
+
+/** Phone row: poster, name, date · place and status open the event; edit and ⋮ sit on the right. */
+function EventListItem({ event: e }: { event: DashboardEvent }) {
+  const place = e.city || e.venue;
+  return (
+    <li className="flex items-center gap-2 rounded-xl border border-line bg-white p-2.5">
+      <Link href={organizerEvent(e.id)} className="flex min-w-0 flex-1 items-center gap-3">
+        {e.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- API images come from any host
+          <img src={e.image} alt="" className="h-[54px] w-[72px] shrink-0 rounded-lg object-cover" />
+        ) : (
+          <span className="h-[54px] w-[72px] shrink-0 rounded-lg bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" aria-hidden="true" />
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 text-sm font-semibold leading-5 text-ink">{e.name}</span>
+          <span className="mt-0.5 block truncate text-xs leading-4 text-body">{[formatNumericDate(e.startAt), place].filter(Boolean).join(" · ")}</span>
+          <StatusBadge status={e.displayStatus} tone={TONE[e.displayStatus]} className="mt-1.5" />
+        </span>
+      </Link>
+      <div className="flex shrink-0 flex-col items-center gap-1.5">
+        {e.status === "cancelled" ? (
+          <span title="Cancelled events can't be edited" aria-disabled="true" className={cx(ICON_LINK, "bg-[#FEF2F2] text-[#DC2626] opacity-50")}>
+            <Pencil className="size-4" />
+          </span>
+        ) : (
+          <Link href={organizerEventEdit(e.id)} aria-label={`Edit ${e.name}`} title="Edit" className={cx(ICON_LINK, "bg-[#FEF2F2] text-[#DC2626] hover:bg-[#FEE2E2]")}>
+            <Pencil className="size-4" />
+          </Link>
+        )}
+        <MoreMenu event={e} />
+      </div>
+    </li>
   );
 }
 
@@ -157,10 +191,26 @@ export function EventsTab() {
   ];
 
   const hasEvents = !!events.data?.length;
+  const empty = hasEvents ? (
+    <p className="px-6 py-14 text-center text-sm text-body">No events match your search.</p>
+  ) : (
+    <EmptyState
+      icon={CalendarPlus}
+      title="No events yet"
+      text="Create your first event to start selling tickets."
+      action={
+        <LinkButton href={ORGANIZER_NEW_EVENT}>
+          <Plus className="size-4" aria-hidden="true" />
+          Create Event
+        </LinkButton>
+      }
+    />
+  );
 
   return (
-    <Card className="p-6">
-      <div className="flex flex-wrap items-center gap-3">
+    <Card className="p-4 sm:p-6">
+      {/* Phones: search on its own row, then the status filter and a compact "+ Create" side by side. */}
+      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
         <ToolbarSearch
           aria-label="Search events"
           placeholder="Search events…"
@@ -180,15 +230,43 @@ export function EventsTab() {
             setPage(1);
           }}
           options={EVENT_FILTERS}
-          className="w-full sm:w-[200px]"
+          className="min-w-0 flex-1 sm:w-[200px] sm:flex-none"
         />
-        <LinkButton href={ORGANIZER_NEW_EVENT} className="h-10 px-5 sm:ml-auto">
+        <LinkButton href={ORGANIZER_NEW_EVENT} size="lg" aria-label="Create Event" className="sm:ml-auto sm:h-10">
           <Plus className="size-4" aria-hidden="true" />
-          Create Event
+          <span className="sm:hidden">Create</span>
+          <span className="hidden sm:inline">Create Event</span>
         </LinkButton>
       </div>
 
-      <div className="mt-5">
+      {/* Phones: a compact list instead of the 1,100px-wide table that scrolled sideways. */}
+      <div className="mt-4 md:hidden">
+        {events.isPending ? (
+          <ul aria-label="Loading events" className="space-y-2.5">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="flex gap-3 rounded-xl border border-line p-3">
+                <Skeleton className="h-[54px] w-[72px] shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : events.isError ? (
+          <ErrorState error={events.error} onRetry={() => void events.refetch()} />
+        ) : view.slice.length ? (
+          <ul aria-label="Your events" className="space-y-2.5">
+            {view.slice.map((e) => (
+              <EventListItem key={e.id} event={e} />
+            ))}
+          </ul>
+        ) : (
+          empty
+        )}
+      </div>
+
+      <div className="mt-5 hidden md:block">
         <DataTable
           caption="Your events"
           head="soft"
@@ -206,23 +284,7 @@ export function EventsTab() {
           error={events.error}
           onRetry={() => void events.refetch()}
           minWidth={1100}
-          empty={
-            hasEvents ? (
-              <p className="px-6 py-14 text-center text-sm text-body">No events match your search.</p>
-            ) : (
-              <EmptyState
-                icon={CalendarPlus}
-                title="No events yet"
-                text="Create your first event to start selling tickets."
-                action={
-                  <LinkButton href={ORGANIZER_NEW_EVENT}>
-                    <Plus className="size-4" aria-hidden="true" />
-                    Create Event
-                  </LinkButton>
-                }
-              />
-            )
-          }
+          empty={empty}
         />
       </div>
       <Pagination from={view.from} to={view.to} total={view.total} noun={view.total === 1 ? "event" : "events"} page={view.current} pages={view.pages} onPage={setPage} />

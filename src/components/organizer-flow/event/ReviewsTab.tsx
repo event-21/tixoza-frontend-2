@@ -35,7 +35,7 @@ const columns: Column<ReviewRow>[] = [
   },
   { key: "rating", header: "Rating", className: "w-[140px]", cell: (r) => <Stars rating={r.rating} /> },
   { key: "title", header: "Title", className: "w-[180px]", cell: (r) => <span className="font-semibold">{r.title || "—"}</span> },
-  { key: "body", header: "Review", cell: (r) => <span className="line-clamp-2 text-[13px] text-body">{r.body || "—"}</span> },
+  { key: "body", header: "Review", mobile: "full", cell: (r) => <span className="line-clamp-2 text-[13px] text-body">{r.body || "—"}</span> },
   { key: "date", header: "Date", className: "w-[155px]", cell: (r) => <span className="whitespace-nowrap text-[13px] text-body">{formatDate(r.date)}</span> },
 ];
 

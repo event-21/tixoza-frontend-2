@@ -56,7 +56,7 @@ export function FeeCalculator({ tiers }: { tiers: PlatformFeeTier[] }) {
             key={p}
             type="button"
             onClick={() => setPrice(p)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex h-8 items-center rounded-full border px-3.5 text-xs font-medium transition-colors cursor-pointer sm:h-auto sm:px-3 sm:py-1 ${
               price === p
                 ? "border-brand-accent bg-[#FFEAF0] text-brand-accent"
                 : "border-slate-200 text-neutral-600 hover:border-brand-accent/50"

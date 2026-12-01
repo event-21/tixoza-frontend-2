@@ -377,23 +377,25 @@ function Wizard({
   return (
     <Frame>
       <div ref={root} className="scroll-mt-24">
-        <Card as="div" className="mt-[31px]">
-          <div className="rounded-t-2xl bg-page px-4 pb-[33px] pt-[33px] sm:px-[33px]">
+        <Card as="div" className="mt-3 sm:mt-[31px]">
+          {/* Phones: smaller title, no subtitle, the step's name beside "Step n of 5" and the compact step circles. */}
+          <div className="rounded-t-2xl bg-page px-4 pb-4 pt-4 sm:px-[33px] sm:pb-[33px] sm:pt-[33px]">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <div className="min-w-0">
-                <h1 className="text-2xl font-extrabold leading-8 text-[#421824] sm:text-[26px]">{editing ? "Edit Event" : "Create New Event"}</h1>
-                <p className="text-sm text-body">{editing ? "Update the details of your event listing." : "Fill in the details below to create a new event listing."}</p>
+                <h1 className="text-xl font-extrabold leading-7 text-[#421824] sm:text-[26px] sm:leading-8">{editing ? "Edit Event" : "Create New Event"}</h1>
+                <p className="hidden text-sm text-body sm:block">{editing ? "Update the details of your event listing." : "Fill in the details below to create a new event listing."}</p>
               </div>
               <p className="text-[13px] font-semibold text-brand-accent" aria-live="polite">
                 Step {step + 1} of {STEPS.length}
+                <span className="sm:hidden"> · {STEPS[step]}</span>
               </p>
             </div>
-            <div className="mt-[21px]">
+            <div className="mt-3.5 sm:mt-[21px]">
               <Stepper step={step} onSelect={goTo} />
             </div>
           </div>
 
-          <div className="px-4 pb-[33px] pt-[30px] sm:px-[33px]">
+          <div className="px-4 pb-6 pt-5 sm:px-[33px] sm:pb-[33px] sm:pt-[30px]">
             {restored && (
               <div className="mb-6 flex items-start gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-[13px] text-[#1E3A8A]" role="status">
                 <History className="mt-0.5 size-4 shrink-0 text-[#2563EB]" aria-hidden="true" />

@@ -56,13 +56,13 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
 
         {/* Category Badge */}
         <div className="px-1.5 sm:px-2 py-0.5 left-2 sm:left-[10px] top-2 sm:top-[10px] absolute bg-brand-accent rounded-[3px] flex flex-col justify-start items-start shadow-2xs">
-          <div className="justify-center text-white text-[9px] sm:text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide">
+          <div className="justify-center text-white text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide">
             {categoryMeta(event.category).badge}
           </div>
         </div>
 
         {event.ended && (
-          <span className="absolute left-2 sm:left-[10px] bottom-2 sm:bottom-[10px] rounded-[3px] bg-slate-900/85 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide text-white">
+          <span className="absolute left-2 sm:left-[10px] bottom-2 sm:bottom-[10px] rounded-[3px] bg-slate-900/85 px-1.5 sm:px-2 py-0.5 text-[10px] font-bold uppercase leading-3 sm:leading-4 tracking-wide text-white">
             Ended
           </span>
         )}
@@ -74,10 +74,10 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
           disabled={toggle.isPending}
           aria-label={liked ? "Remove from saved events" : "Save event"}
           aria-pressed={liked}
-          className="z-[2] size-7 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
+          className="z-[2] size-8 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
         >
           <Heart
-            className={`size-3.5 transition-colors ${
+            className={`size-4 transition-colors ${
               liked ? "fill-brand-accent text-brand-accent" : "text-neutral-500"
             }`}
           />
@@ -103,7 +103,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
 
           <div className="self-stretch inline-flex justify-start items-center gap-1 min-w-0">
             <MapPin className="w-2.5 h-3 text-neutral-500 shrink-0" />
-            <span className="text-neutral-500 text-[10px] sm:text-xs font-normal leading-tight sm:leading-4 truncate">
+            <span className="text-neutral-500 text-[11px] sm:text-xs font-normal leading-tight sm:leading-4 truncate">
               {event.venue}
             </span>
           </div>
@@ -112,7 +112,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
         <div className="self-stretch pt-2 sm:pt-2.5 border-t border-slate-100 inline-flex justify-between items-center w-full">
           <div className="flex flex-col justify-start items-start">
             {/* "From ₹499" only for paid events; free ones say "Entry · Free", and no ticket yet says "Tickets · Coming soon". */}
-            <span className="text-neutral-500 text-[8px] sm:text-[10px] font-medium uppercase leading-tight">
+            <span className="text-neutral-500 text-[10px] font-medium uppercase leading-tight">
               {event.price === null ? "Tickets" : event.price === 0 ? "Entry" : "From"}
             </span>
             <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5 whitespace-nowrap">
@@ -123,7 +123,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
           {!event.ended && (
             <Link
               href={`/events/${event.id}`}
-              className="relative z-[2] px-2.5 sm:px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[10px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
+              className="relative z-[2] h-8 px-3 sm:h-auto sm:px-3.5 sm:py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-[11px] sm:text-xs font-semibold leading-tight sm:leading-4 transition-all"
             >
               <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
               <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />

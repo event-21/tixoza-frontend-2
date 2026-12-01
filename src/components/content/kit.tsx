@@ -35,18 +35,18 @@ export function PageHero({
 }) {
   const centered = align === "center";
   return (
-    <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-10 pt-10 sm:pb-[60px] sm:pt-[64px]">
+    <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-8 pt-7 sm:pb-[60px] sm:pt-[64px]">
       <div className={`${CONTAINER} flex flex-col ${centered ? "items-center text-center" : "items-start"}`}>
         <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
           <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
           {eyebrow}
         </span>
-        <h1 className="mt-5 max-w-[860px] text-[32px] font-bold leading-[40px] tracking-[-0.02em] text-[#171513] sm:text-[46px] sm:leading-[56px]">
+        <h1 className="mt-4 max-w-[860px] text-[28px] font-bold leading-9 sm:mt-5 tracking-[-0.02em] text-[#171513] sm:text-[46px] sm:leading-[56px]">
           {accent && <span className="text-brand-accent">{accent} </span>}
           {title}
         </h1>
-        <p className={`mt-4 max-w-[680px] text-[15px] leading-[26px] text-[#6C6C6C] sm:text-[17px] sm:leading-[28px]`}>{intro}</p>
-        {actions && <div className={`mt-7 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>{actions}</div>}
+        <p className={`mt-3 max-w-[680px] text-[15px] leading-6 text-[#6C6C6C] sm:mt-4 sm:text-[17px] sm:leading-[28px]`}>{intro}</p>
+        {actions && <div className={`mt-5 flex flex-wrap gap-3 sm:mt-7 ${centered ? "justify-center" : ""}`}>{actions}</div>}
       </div>
     </section>
   );
@@ -63,12 +63,15 @@ export function SectionHeading({ title, sub, align = "center" }: { title: string
 
 export function IconCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
-    <div className="rounded-[20px] border border-[#F4ECEE] bg-white p-6 sm:p-7">
-      <span className="grid size-12 place-items-center rounded-xl bg-[#FFE7EA]">
-        <Icon className="size-[22px] text-brand-accent" aria-hidden="true" />
+    // Phones: icon beside the text in a shorter card; sm+: icon above, as designed.
+    <div className="flex gap-3.5 rounded-[20px] border border-[#F4ECEE] bg-white p-4 sm:block sm:p-7">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFE7EA] sm:size-12">
+        <Icon className="size-5 text-brand-accent sm:size-[22px]" aria-hidden="true" />
       </span>
-      <h3 className="mt-5 text-[19px] font-semibold leading-7 text-[#171513]">{title}</h3>
-      <p className="mt-2.5 text-[14.5px] leading-6 text-[#6C6C6C]">{text}</p>
+      <div className="min-w-0">
+      <h3 className="text-[17px] font-semibold leading-6 text-[#171513] sm:mt-5 sm:text-[19px] sm:leading-7">{title}</h3>
+      <p className="mt-1 text-sm leading-[22px] text-[#6C6C6C] sm:mt-2.5 sm:text-[14.5px] sm:leading-6">{text}</p>
+      </div>
     </div>
   );
 }
@@ -76,8 +79,8 @@ export function IconCard({ icon: Icon, title, text }: { icon: LucideIcon; title:
 /** Wine-coloured closing band with one or two buttons. */
 export function CtaBand({ title, text, primary, secondary }: { title: string; text: string; primary: { href: string; label: string }; secondary?: { href: string; label: string } }) {
   return (
-    <section className={`${CONTAINER} pb-14 sm:pb-[72px]`}>
-      <div className="flex flex-col items-start gap-6 rounded-[24px] bg-[linear-gradient(110deg,#431824_0%,#8C173A_100%)] p-7 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:px-14">
+    <section className={`${CONTAINER} pb-10 sm:pb-[72px]`}>
+      <div className="flex flex-col items-start gap-5 rounded-[24px] bg-[linear-gradient(110deg,#431824_0%,#8C173A_100%)] p-6 text-white sm:gap-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:px-14">
         <div className="max-w-[640px]">
           <h2 className="text-[24px] font-bold leading-8 sm:text-[30px] sm:leading-[38px]">{title}</h2>
           <p className="mt-2 text-[15px] leading-6 text-white/85">{text}</p>

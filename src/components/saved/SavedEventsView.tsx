@@ -65,52 +65,54 @@ const cardDay = (iso: string) =>
 
 function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => void }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.07)] ring-1 ring-slate-100">
-      <div className="relative h-[180px] shrink-0 bg-slate-200">
+    // Phones: image left (112px) and details right, so two or three saved events fit a screen. sm+: the tall grid card.
+    <article className="group relative flex overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.07)] ring-1 ring-slate-100 sm:flex-col">
+      <div className="relative min-h-[112px] w-[112px] shrink-0 self-stretch bg-slate-200 sm:h-[180px] sm:min-h-0 sm:w-auto sm:self-auto">
         <img
           src={event.image}
           alt={event.title}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3.5 flex h-[22px] items-center rounded-[3px] bg-white px-2 text-[10px] font-medium text-brand-accent">
+        <span className="absolute left-3 top-3.5 hidden h-[22px] items-center rounded-[3px] bg-white px-2 text-[10px] font-medium text-brand-accent sm:flex">
           {event.tag}
         </span>
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${event.title} from saved events`}
-          className="absolute z-[2] right-3.5 top-3 grid size-9 cursor-pointer place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95"
+          className="absolute z-[2] right-1.5 top-1.5 grid size-8 cursor-pointer place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95 sm:right-3.5 sm:top-3 sm:size-9"
         >
-          <Heart className="size-[18px] fill-brand-accent text-brand-accent" aria-hidden="true" />
+          <Heart className="size-4 fill-brand-accent text-brand-accent sm:size-[18px]" aria-hidden="true" />
         </button>
-        <span className="absolute bottom-3 left-3 flex h-5 items-center rounded-[3px] bg-slate-800/80 px-2 text-[10px] text-white">
+        <span className="absolute bottom-3 left-3 hidden h-5 items-center rounded-[3px] bg-slate-800/80 px-2 text-[10px] text-white sm:flex">
           {event.label}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pt-[17px] pb-4">
-        <p className="flex items-center gap-1.5 text-xs font-medium leading-4 text-brand-accent">
+      <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5 sm:px-4 sm:pt-[17px] sm:pb-4">
+        <p className="flex items-center gap-1.5 text-[11px] font-medium leading-4 text-brand-accent sm:text-xs">
           <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
           {cardDay(event.startsAt)} • {formatTime(event.startsAt)}
         </p>
-        <h2 className="mt-[10px] truncate text-base font-medium leading-5 text-slate-900">
+        <h2 className="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-slate-900 sm:mt-[10px] sm:truncate sm:text-base sm:font-medium">
           <Link href={event.href} className="transition-colors group-hover:text-brand-accent after:absolute after:inset-0 after:z-[1]">
             {event.title}
           </Link>
         </h2>
-        <p className="mt-[11px] flex min-w-0 items-center gap-1 text-xs leading-4 text-slate-600">
+        <p className="mt-1 flex min-w-0 items-center gap-1 text-xs leading-4 text-slate-600 sm:mt-[11px]">
           <MapPin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
           <span className="truncate">{event.venue}</span>
         </p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-[26px]">
-          <div>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-2 sm:pt-[26px]">
+          <div className="flex items-baseline gap-1.5 sm:block">
             <p className="text-[10px] leading-3 text-slate-600">{event.priceLabel}</p>
-            <p className="mt-1 text-base font-bold leading-5 text-brand-accent">{formatPrice(event.price)}</p>
+            <p className="text-sm font-bold leading-5 text-brand-accent sm:mt-1 sm:text-base">{formatPrice(event.price)}</p>
           </div>
+          {/* Phones: the whole card opens the event, so the button only shows from sm up. */}
           <Link
             href={event.href}
-            className="relative z-[2] flex h-[30px] items-center gap-1 rounded-full bg-[#FFF2F2] px-3.5 text-xs font-medium text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition hover:bg-rose-100 hover:text-brand-accent active:scale-95"
+            className="relative z-[2] hidden h-[30px] items-center gap-1 rounded-full sm:flex bg-[#FFF2F2] px-3.5 text-xs font-medium text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition hover:bg-rose-100 hover:text-brand-accent active:scale-95"
           >
             Details
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -181,9 +183,9 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
       </div>
 
       {/* Heading + filters */}
-      <div className="mt-[12px] flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mt-2.5 flex flex-col gap-3.5 sm:mt-[12px] sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
+          <div className="hidden items-center gap-2.5 sm:flex">
             <span className="flex h-5 items-center rounded-full bg-[#FEF0F0] px-2.5 text-xs font-medium tracking-[0.02em] text-brand-deep">
               WISHLIST
             </span>
@@ -192,20 +194,20 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
               {count} {count === 1 ? "Event" : "Events"} Bookmarked
             </span>
           </div>
-          <h1 className="mt-[12px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">Saved Events</h1>
-          <p className="mt-[10px] max-w-[610px] text-sm leading-5 text-[#6C6C6C]">
+          <h1 className="text-2xl font-bold leading-8 tracking-[-0.03em] text-slate-900 sm:mt-[12px] sm:text-4xl sm:leading-10">Saved Events</h1>
+          <p className="mt-1 max-w-[610px] text-[13px] leading-5 text-[#6C6C6C] sm:mt-[10px] sm:text-sm">
             {count === 0
               ? "You haven't saved any events yet."
               : `You have ${count} bookmarked ${count === 1 ? "event" : "events"}${whereText(saved)}, saved to your account.`}
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:mt-[39px]">
+        <div className="flex items-center gap-2 sm:gap-3 lg:mt-[39px]">
           <div
             ref={tabList}
             role="tablist"
             aria-label="Filter saved events"
-            className="relative -mx-4 flex gap-1 overflow-x-auto px-4 py-1 scrollbar-none sm:mx-0 sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+            className="relative -ml-4 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 pl-4 scrollbar-none sm:ml-0 sm:flex-none sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
           >
             <TabIndicator state={slider} className="rounded-full bg-brand-accent" />
             {filters.map((f) => {
@@ -231,14 +233,16 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
+              {/* Phones: an icon button at the end of the chip row; the full "Sort: ..." label from sm up. */}
               <button
                 type="button"
-                className="flex h-9 w-fit shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-xs text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:ring-0"
+                aria-label={`Sort: ${SORTS.find((s) => s.id === sort)?.label}`}
+                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-xs text-brand-accent shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:flex sm:h-9 sm:w-fit sm:items-center sm:gap-1.5 sm:whitespace-nowrap sm:px-3.5 sm:text-slate-600 sm:ring-0"
               >
                 <ListFilter className="size-4" aria-hidden="true" />
-                Sort:
-                <span className="font-medium text-slate-900">{SORTS.find((s) => s.id === sort)?.label}</span>
-                <ChevronDown className="size-3.5 text-slate-900" aria-hidden="true" />
+                <span className="hidden sm:inline">Sort:</span>
+                <span className="hidden font-medium text-slate-900 sm:inline">{SORTS.find((s) => s.id === sort)?.label}</span>
+                <ChevronDown className="hidden size-3.5 text-slate-900 sm:block" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48 rounded-xl border-slate-200 p-1 shadow-lg">
@@ -270,7 +274,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
 
       {/* Cards */}
       {list.length > 0 ? (
-        <TabFade tabKey={active.id} className="mt-6 sm:mt-[30px] grid gap-[26px] sm:grid-cols-2 xl:grid-cols-4">
+        <TabFade tabKey={active.id} className="mt-4 sm:mt-[30px] grid gap-3 sm:gap-[26px] sm:grid-cols-2 xl:grid-cols-4">
           {list.map((event) => (
             <SavedCard key={event.id} event={event} onRemove={() => remove(event)} />
           ))}

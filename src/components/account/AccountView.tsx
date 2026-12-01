@@ -119,12 +119,12 @@ export function AccountView({ user, summary }: AccountViewProps) {
   };
 
   const card = "rounded-2xl border border-slate-200 bg-white";
-  const sectionCard = `${card} scroll-mt-24 px-4 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6`;
+  const sectionCard = `${card} scroll-mt-24 px-4 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-6`;
   const heading = "flex items-center gap-2 text-lg font-semibold leading-6 text-slate-900";
   const sub = "mt-[5px] text-xs leading-4 text-slate-600";
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[21px] pb-12 xl:pb-[49px]">
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-4 sm:pt-[21px] pb-12 xl:pb-[49px]">
       {/* Header */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs leading-4 text-slate-600">
         <Link href="/" className="hover:text-brand-accent">
@@ -137,16 +137,16 @@ export function AccountView({ user, summary }: AccountViewProps) {
           Profile &amp; Settings
         </span>
       </nav>
-      <div className="mt-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="mt-2.5 flex flex-col gap-2.5 sm:mt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-[28px] sm:text-4xl font-bold leading-10 tracking-[-0.02em] text-slate-900">Account &amp; Profile</h1>
+            <h1 className="text-2xl leading-8 sm:text-4xl sm:leading-10 font-bold tracking-[-0.02em] text-slate-900">Account &amp; Profile</h1>
             <span className="flex h-[23px] w-fit items-center gap-1.5 rounded-full bg-[#FFE4EA] px-3 text-[11px] text-slate-800">
               <span className="size-1.5 rounded-full bg-green-500" aria-hidden="true" />
               Account Status: Active
             </span>
           </div>
-          <p className="mt-[7px] text-sm leading-5 text-slate-600">
+          <p className="mt-[7px] hidden text-sm leading-5 text-slate-600 sm:block">
             Manage your personal details, tickets, and signed-in devices.
           </p>
         </div>
@@ -156,24 +156,29 @@ export function AccountView({ user, summary }: AccountViewProps) {
         </span>
       </div>
 
-      <div className="mt-6 sm:mt-[29px] grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[287px_minmax(0,1fr)] xl:gap-[34px]">
+      <div className="mt-4 sm:mt-[29px] grid items-start gap-4 sm:gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[287px_minmax(0,1fr)] xl:gap-[34px]">
         {/* Left column */}
         {/* Sticks below the navbar on desktop while the right column scrolls */}
-        <aside className="flex flex-col gap-6 sm:gap-7 lg:sticky lg:top-20 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto scrollbar-none xl:top-[84px] xl:max-h-[calc(100vh-100px)]">
-          <section aria-label="Profile summary" className={`${card} px-4 sm:px-6 pt-6 pb-6 text-center`}>
-            <div className="relative mx-auto size-20">
-              <span className="grid size-20 place-items-center rounded-full bg-[#C64251] text-[26px] font-semibold text-white">{initials}</span>
+        <aside className="flex flex-col gap-4 sm:gap-7 lg:sticky lg:top-20 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto scrollbar-none xl:top-[84px] xl:max-h-[calc(100vh-100px)]">
+          {/* Below lg: a compact row (avatar left, name right) with the facts on one wrapped line. lg sidebar: centered card. */}
+          <section aria-label="Profile summary" className={`${card} px-4 py-4 sm:px-6 lg:pt-6 lg:pb-6 lg:text-center`}>
+            <div className="flex items-center gap-3.5 lg:block">
+            <div className="relative size-14 shrink-0 lg:mx-auto lg:size-20">
+              <span className="grid size-14 place-items-center rounded-full bg-[#C64251] text-xl font-semibold text-white lg:size-20 lg:text-[26px]">{initials}</span>
               {user.is_email_verified && (
-                <span className="absolute -right-0.5 bottom-0.5 grid size-[22px] place-items-center rounded-full border-2 border-white bg-green-500 text-white">
-                  <Check className="size-3 stroke-[3]" aria-label="Email verified" />
+                <span className="absolute -right-0.5 bottom-0 grid size-[18px] place-items-center rounded-full border-2 border-white bg-green-500 text-white lg:bottom-0.5 lg:size-[22px]">
+                  <Check className="size-2.5 stroke-[3] lg:size-3" aria-label="Email verified" />
                 </span>
               )}
             </div>
-            <p className="mt-[11px] text-lg font-semibold leading-6 text-slate-900">{profile.name}</p>
-            <span className="mx-auto mt-1.5 flex h-[18px] w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[10px] font-medium text-brand-deep">
+            <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-semibold leading-6 text-slate-900 lg:mt-[11px] lg:text-lg">{profile.name}</p>
+            <span className="mt-1 flex h-[18px] w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[10px] font-medium text-brand-deep lg:mx-auto lg:mt-1.5">
               {MEMBER_LABEL}
             </span>
-            <ul className="mt-5 space-y-1.5 rounded-xl bg-[#FFF2F2] px-3.5 py-3 text-left text-xs leading-4 text-slate-600">
+            </div>
+            </div>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl bg-[#FFF2F2] px-3.5 py-2.5 text-left text-xs leading-4 text-slate-600 lg:mt-5 lg:block lg:space-y-1.5 lg:py-3">
               <li className="flex items-center gap-2">
                 <CalendarDays className="size-3.5 text-brand-accent" aria-hidden="true" />
                 Member since {monthYear(user.date_joined)}
@@ -190,16 +195,16 @@ export function AccountView({ user, summary }: AccountViewProps) {
             <button
               type="button"
               onClick={() => setDialog("edit")}
-              className="mt-[11px] flex h-[31px] w-full items-center justify-center gap-1.5 rounded-full bg-[#FFF2F2] text-xs font-semibold text-brand-accent transition hover:bg-rose-100 active:scale-[0.98] cursor-pointer"
+              className="mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#FFF2F2] text-xs font-semibold lg:mt-[11px] lg:h-[31px] text-brand-accent transition hover:bg-rose-100 active:scale-[0.98] cursor-pointer"
             >
               <Pencil className="size-3.5" aria-hidden="true" />
               Edit Profile Details
             </button>
           </section>
 
-          <nav aria-label="Account menu" className={`${card} px-3 pt-[21px] pb-[11px]`}>
-            <p className="px-3 text-[11px] font-medium uppercase leading-[14px] tracking-[0.08em] text-slate-600">Account Menu</p>
-            <ul className="mt-2.5 space-y-1">
+          <nav aria-label="Account menu" className={`${card} px-3 py-1.5 lg:pt-[21px] lg:pb-[11px]`}>
+            <p className="hidden px-3 text-[11px] font-medium uppercase leading-[14px] tracking-[0.08em] text-slate-600 lg:block">Account Menu</p>
+            <ul className="mt-2.5 hidden space-y-1 lg:block">
               {MENU_SECTIONS.map((s) => {
                 const on = active === s.id;
                 return (
@@ -227,8 +232,8 @@ export function AccountView({ user, summary }: AccountViewProps) {
               })}
             </ul>
             {/* Pages of their own; on phones the navbar user menu isn't shown, so this is the way in */}
-            <div className="mx-3 mt-[9px] border-t border-slate-100" />
-            <ul className="mt-1.5 space-y-1">
+            <div className="mx-3 mt-[9px] hidden border-t border-slate-100 lg:block" />
+            <ul className="space-y-1 lg:mt-1.5">
               {PAGE_LINKS.map((p) => (
                 <li key={p.href}>
                   <Link
@@ -247,7 +252,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
         </aside>
 
         {/* Right column */}
-        <div className="flex min-w-0 flex-col gap-6 sm:gap-7">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-7">
           <section id="personal" aria-labelledby="personal-title" className={sectionCard}>
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
@@ -266,7 +271,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               </button>
             </div>
             <div className="mt-2 border-t border-slate-100" />
-            <div className="mt-[25px] grid gap-3 sm:grid-cols-2 xl:grid-cols-3 xl:gap-4">
+            <div className="mt-3.5 sm:mt-[25px] grid gap-2.5 sm:gap-3 sm:grid-cols-2 xl:grid-cols-3 xl:gap-4">
               <IdentityCard
                 label="Full Name"
                 value={profile.name}
@@ -293,7 +298,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               Ticketing &amp; Orders
             </h2>
             <p className={sub}>Your tickets and saved events.</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:gap-4">
+            <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3 xl:gap-4">
               <RecordCard
                 icon={Ticket}
                 pill={<span className="rounded-full bg-brand-accent px-2 py-0.5 text-[10px] leading-3 font-medium text-white">{summary.activeTickets} Active</span>}
@@ -313,7 +318,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             </div>
 
             {summary.nextPass && (
-              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-slate-100 px-4 py-4 sm:h-[82px] sm:flex-nowrap sm:py-0">
+              <div className="mt-3.5 sm:mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-slate-100 px-3.5 py-3.5 sm:px-4 sm:py-4 sm:h-[82px] sm:flex-nowrap sm:py-0">
                 <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-[#C84153] text-white">
                   <span className="text-[9px] font-semibold uppercase leading-3">{monthShort(summary.nextPass.startsAt)}</span>
                   <span className="text-lg font-bold leading-5">{dayNum(summary.nextPass.startsAt)}</span>
@@ -517,7 +522,7 @@ function VerifiedPill() {
 
 function IdentityCard({ label, value, corner, meta }: { label: string; value: string; corner?: React.ReactNode; meta?: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-[#FFF2F2] px-4 pt-[17px] pb-4 sm:h-[93px]">
+    <div className="min-w-0 rounded-xl bg-[#FFF2F2] px-3.5 py-3 sm:px-4 sm:pt-[17px] sm:pb-4 sm:h-[93px]">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-medium uppercase leading-[14px] tracking-[0.08em] text-slate-600">{label}</p>
         {corner}
@@ -546,16 +551,16 @@ function RecordCard({
   cta: string;
 }) {
   return (
-    <div className="flex flex-col rounded-xl bg-[#FFF2F2] px-4 pt-[17px] pb-[18px]">
+    <div className="flex min-w-0 flex-col rounded-xl bg-[#FFF2F2] px-3 pt-3 pb-3 sm:px-4 sm:pt-[17px] sm:pb-[18px]">
       <div className="flex items-start justify-between gap-2">
-        <span className="grid size-10 place-items-center rounded-lg bg-white text-brand-accent">
-          <Icon className="size-[18px]" aria-hidden="true" />
+        <span className="grid size-9 place-items-center rounded-lg bg-white text-brand-accent sm:size-10">
+          <Icon className="size-4 sm:size-[18px]" aria-hidden="true" />
         </span>
         <span className="mt-[9px]">{pill}</span>
       </div>
-      <p className="mt-[13px] text-base font-semibold leading-5 text-slate-900">{title}</p>
-      <p className="mt-[7px] max-w-[215px] flex-1 text-xs leading-[18px] text-slate-600">{text}</p>
-      <Link href={href} className="mt-[21px] flex w-fit items-center gap-1 text-xs font-semibold leading-4 text-brand-accent hover:text-brand-deep">
+      <p className="mt-2.5 text-sm font-semibold leading-5 text-slate-900 sm:mt-[13px] sm:text-base">{title}</p>
+      <p className="mt-[7px] hidden max-w-[215px] flex-1 text-xs leading-[18px] text-slate-600 sm:block">{text}</p>
+      <Link href={href} className="mt-2 flex w-fit items-center gap-1 text-xs font-semibold leading-4 text-brand-accent hover:text-brand-deep sm:mt-[21px]">
         {cta}
         <ArrowRight className="size-3.5" aria-hidden="true" />
       </Link>

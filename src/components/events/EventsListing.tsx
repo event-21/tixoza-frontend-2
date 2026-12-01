@@ -238,14 +238,14 @@ export function EventsListing({
 
       <div className="min-w-0">
         {/* Results header */}
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-5 sm:pt-[21px] sm:pb-5 shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:px-5 sm:pt-[21px] sm:pb-5 shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]">
+          <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900">
+              <h2 className="text-base sm:text-[23px] font-bold leading-6 sm:leading-7 tracking-[-0.01em] text-slate-900">
                 {applied.location === "all" ? "Upcoming Events" : `Upcoming Events in ${applied.location}`}
               </h2>
               {search && <p className="mt-0.5 truncate text-sm text-slate-700">Results for “{search}”</p>}
-              <p className="mt-1 text-xs text-slate-500" aria-live="polite">
+              <p className="mt-0.5 sm:mt-1 text-xs text-slate-500" aria-live="polite">
                 {query.isLoading ? (
                   <Bone className="inline-block h-3 w-52 align-middle" />
                 ) : (
@@ -309,12 +309,17 @@ export function EventsListing({
             </div>
           </div>
 
-          <div className="mt-4 sm:mt-[18px] border-t border-slate-100 pt-3.5 flex items-center gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+          {/* Phones: the row only appears once a filter is set ("Active: None" was a whole row saying nothing). */}
+          <div
+            className={`mt-3 sm:mt-[18px] border-t border-slate-100 pt-3 sm:pt-3.5 items-center gap-2 overflow-x-auto scrollbar-none -mx-3.5 px-3.5 sm:mx-0 sm:px-0 sm:flex-wrap ${
+              chips.length ? "flex" : "hidden sm:flex"
+            }`}
+          >
             <span className="text-xs text-slate-400 shrink-0">Active:</span>
             {chips.map((chip) => (
               <span
                 key={chip.key}
-                className="inline-flex h-7 sm:h-6 shrink-0 items-center gap-1.5 rounded-full border border-brand-accent/30 bg-rose-50 pl-2.5 pr-1.5 text-xs text-brand-accent"
+                className="inline-flex h-8 sm:h-6 shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border border-brand-accent/30 bg-rose-50 pl-3 sm:pl-2.5 pr-0.5 sm:pr-1.5 text-xs text-brand-accent"
               >
                 {chip.label}
                 {chip.onRemove ? (
@@ -322,9 +327,10 @@ export function EventsListing({
                     type="button"
                     onClick={chip.onRemove}
                     aria-label={`Remove ${chip.label} filter`}
-                    className="grid size-5 place-items-center rounded-full hover:bg-rose-100 cursor-pointer"
+                    // 28px on phones so the × is easy to hit; 20px inside the shorter desktop chip.
+                    className="grid size-7 sm:size-5 place-items-center rounded-full hover:bg-rose-100 cursor-pointer"
                   >
-                    <X className="size-3" />
+                    <X className="size-3.5 sm:size-3" />
                   </button>
                 ) : (
                   <span className="w-1" />
@@ -346,11 +352,11 @@ export function EventsListing({
 
         {/* Results grid */}
         {query.isLoading ? (
-          <div className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]">
+          <div className="mt-3 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]">
             {Array.from({ length: 6 }, (_, i) => <EventCardSkeleton key={i} />)}
           </div>
         ) : query.isError ? (
-          <div role="alert" className="mt-4 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div role="alert" className="mt-3 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h3 className="text-base font-semibold text-slate-900">Couldn&apos;t load events</h3>
             <p className="mt-1 max-w-xs text-sm text-slate-500">Please check your connection and try again.</p>
             <button
@@ -365,7 +371,7 @@ export function EventsListing({
           <div
             ref={gridRef}
             aria-busy={loadingMore}
-            className="mt-4 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]"
+            className="mt-3 sm:mt-[26px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 xl:gap-[21px]"
           >
             {shown.map((event) => (
               <EventCard key={event.id} event={event} />
@@ -375,7 +381,7 @@ export function EventsListing({
             {hasMore && <div ref={sentinelRef} className="col-span-full h-px -mt-px" aria-hidden="true" />}
           </div>
         ) : (
-          <div className="mt-4 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="mt-3 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">
               <SearchX className="size-6" />
             </span>

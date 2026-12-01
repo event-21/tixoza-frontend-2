@@ -68,7 +68,7 @@ export default async function AboutPage() {
         </section>
       )}
 
-      <section className={`${CONTAINER} pt-14 sm:pt-[72px]`}>
+      <section className={`${CONTAINER} pt-10 sm:pt-[72px]`}>
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
           <div>
             <SectionHeading title="Our story" align="left" />
@@ -95,21 +95,21 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className={`${CONTAINER} pt-14 sm:pt-[72px]`}>
+      <section className={`${CONTAINER} pt-10 sm:pt-[72px]`}>
         <SectionHeading title="What we stand for" sub="The promises behind every ticket on TixOza." />
-        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map((v) => (
             <IconCard key={v.title} {...v} />
           ))}
         </div>
       </section>
 
-      <section className={`${CONTAINER} py-14 sm:py-[72px]`}>
+      <section className={`${CONTAINER} py-10 sm:py-[72px]`}>
         <SectionHeading title="How TixOza works" sub="From finding an event to walking through the gate." />
-        <ol className="mt-8 grid gap-5 sm:mt-10 md:grid-cols-3">
+        <ol className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
           {JOURNEY.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="flex gap-4 rounded-[20px] border border-[#F4ECEE] bg-white p-6">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent text-white">
+            <li key={title} className="flex gap-3.5 rounded-[20px] border border-[#F4ECEE] bg-white p-4 sm:gap-4 sm:p-6">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-accent text-white sm:size-12">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div>

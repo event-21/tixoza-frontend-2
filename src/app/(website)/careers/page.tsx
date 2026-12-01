@@ -35,14 +35,14 @@ export default function CareersPage() {
 
       <section className={`${CONTAINER} pt-4 sm:pt-6`}>
         <SectionHeading title="How we work" sub="What you can expect from us, and what we value in each other." />
-        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CULTURE.map((c) => (
             <IconCard key={c.title} {...c} />
           ))}
         </div>
       </section>
 
-      <section className={`${CONTAINER} pt-14 sm:pt-[72px]`}>
+      <section className={`${CONTAINER} pt-10 sm:pt-[72px]`}>
         <SectionHeading title="Teams we hire for" sub="Roles open up across the company as we grow." />
         <ul className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10">
           {TEAMS.map((team) => (
@@ -54,7 +54,7 @@ export default function CareersPage() {
         </ul>
       </section>
 
-      <section id="openings" className={`${CONTAINER} scroll-mt-24 py-14 sm:py-[72px]`}>
+      <section id="openings" className={`${CONTAINER} scroll-mt-24 py-10 sm:py-[72px]`}>
         <SectionHeading title="Open positions" />
         <div className="mx-auto mt-8 flex max-w-[760px] flex-col items-center rounded-[24px] bg-white px-6 py-10 text-center shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:mt-10 sm:px-12">
           <span className="grid size-14 place-items-center rounded-full bg-[#FFE7EA]">

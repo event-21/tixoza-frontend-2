@@ -55,20 +55,22 @@ export function OrganizerDashboard(_props: { eventId?: string }) {
 
   return (
     <PageContainer>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* Phones: title and a compact "+ Create" share one row; larger screens keep the full button. */}
+      <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <GradientTitle>Organizer Dashboard</GradientTitle>
-          <p className="mt-[3px] text-[15px] leading-6 text-body">
+          <p className="mt-0.5 truncate text-sm leading-5 text-body sm:mt-[3px] sm:text-[15px] sm:leading-6">
             {profile.isPending ? <Skeleton className="mt-1 h-4 w-48" /> : `Welcome back, ${profile.data?.organization_name || "Organizer"}!`}
           </p>
         </div>
-        <LinkButton href={ORGANIZER_NEW_EVENT} className="mt-[7px] h-10 px-5">
+        <LinkButton href={ORGANIZER_NEW_EVENT} size="sm" aria-label="Create Event" className="mt-0.5 sm:mt-[7px] sm:h-10 sm:px-5 sm:text-sm">
           <Plus className="size-4" aria-hidden="true" />
-          Create Event
+          <span className="sm:hidden">Create</span>
+          <span className="hidden sm:inline">Create Event</span>
         </LinkButton>
       </div>
 
-      <div className="mt-[23px] grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-[23px] sm:gap-5 xl:grid-cols-4">
         <StatCard label="Total Revenue" value={formatINR(stats.revenue, { whole: true })} icon={IndianRupee} tone="green" loading={kpiLoading} />
         <StatCard label="Active Events" value={formatCount(stats.activeEvents)} icon={CalendarDays} tone="red" loading={events.isPending} />
         <StatCard label="Tickets Sold" value={formatCount(stats.ticketsSold)} icon={Users} tone="blue" loading={kpiLoading} />

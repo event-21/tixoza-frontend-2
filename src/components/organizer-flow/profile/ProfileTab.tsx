@@ -18,7 +18,7 @@ export function ProfileTab() {
   if (me.isError) return <Panel><ErrorState error={me.error} onRetry={() => me.refetch()} /></Panel>;
   if (!me.data) return <ProfileSkeleton />;
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <IdentityCard me={me.data} />
       <PersonalInfo me={me.data} />
     </div>
@@ -29,18 +29,21 @@ function IdentityCard({ me }: { me: Profile }) {
   const avatar = safeHttpUrl(me.avatar);
   const name = me.name || me.email.split("@")[0] || "";
   return (
-    <Panel className="flex flex-col items-center justify-center px-6 py-8 text-center">
+    // Below lg the card is full width: a compact row (avatar left, details right). The lg sidebar keeps the centered card.
+    <Panel className="flex items-center gap-4 p-4 sm:p-5 lg:flex-col lg:justify-center lg:gap-0 lg:px-6 lg:py-8 lg:text-center">
       {avatar ? (
         // eslint-disable-next-line @next/next/no-img-element -- API-hosted avatar on an unknown host
-        <img src={avatar} alt="" className="size-[110px] rounded-full object-cover" />
+        <img src={avatar} alt="" className="size-16 shrink-0 rounded-full object-cover lg:size-[110px]" />
       ) : (
-        <InitialsAvatar text={(name[0] ?? "?").toUpperCase()} className="size-[110px] text-[40px]" />
+        <InitialsAvatar text={(name[0] ?? "?").toUpperCase()} className="size-16 text-2xl lg:size-[110px] lg:text-[40px]" />
       )}
-      <h2 className="mt-[11px] max-w-full break-words text-xl font-bold leading-7 text-ink">{name}</h2>
-      <p className="mt-2 max-w-full break-all text-[13px] leading-5 text-body">{me.email}</p>
-      <div className="mt-2.5 flex flex-wrap justify-center gap-2">
-        <StatusBadge label="Organizer" tone="green" />
-        {me.is_email_verified && <StatusBadge label="Verified" tone="green" />}
+      <div className="min-w-0 flex-1 lg:flex lg:w-full lg:flex-col lg:items-center">
+        <h2 className="max-w-full break-words text-lg font-bold leading-6 text-ink lg:mt-[11px] lg:text-xl lg:leading-7">{name}</h2>
+        <p className="mt-0.5 max-w-full break-all text-[13px] leading-5 text-body lg:mt-2">{me.email}</p>
+        <div className="mt-2 flex flex-wrap gap-2 lg:mt-2.5 lg:justify-center">
+          <StatusBadge label="Organizer" tone="green" />
+          {me.is_email_verified && <StatusBadge label="Verified" tone="green" />}
+        </div>
       </div>
     </Panel>
   );
@@ -92,14 +95,14 @@ function PersonalInfo({ me }: { me: Profile }) {
   };
 
   return (
-    <Panel className="p-6">
+    <Panel className="p-4 sm:p-6">
       <form id="personal-info" onSubmit={save} noValidate>
         <PanelTitle
           title="Personal Information"
           subtitle="Your basic account details"
           action={<EditActions editing={editing} saving={update.isPending} onEdit={start} onCancel={cancel} formId="personal-info" />}
         />
-        <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2 [&_label]:mb-1.5 [&_label]:leading-4">
+        <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:gap-y-5 md:grid-cols-2 [&_label]:mb-1.5 [&_label]:leading-4">
           <Field label="Full Name" htmlFor="pi-name" error={errors.name}>
             <Input
               id="pi-name"

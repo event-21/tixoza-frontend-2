@@ -47,20 +47,20 @@ function StatusPill({ tab }: { tab: BookingTab }) {
     return (
       <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-[#FFEBF1] px-2.5 text-xs text-[#6C6C6C]">
         <span className="size-1.5 rounded-full bg-[#6C6C6C]" aria-hidden="true" />
-        Status: Booking Cancelled
+        <span className="hidden sm:inline">Status: Booking</span> Cancelled
       </span>
     );
   if (tab === "past")
     return (
       <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-[#F3F3F3] px-2.5 text-xs text-[#8A8A8A]">
         <span className="size-1.5 rounded-full bg-[#8A8A8A]" aria-hidden="true" />
-        Status: Event Completed
+        <span className="hidden sm:inline">Status: Event</span> Completed
       </span>
     );
   return (
     <span className="inline-flex h-[22px] items-center gap-1.5 rounded-full bg-rose-100 px-3 text-xs text-brand-accent">
       <BadgeCheck className="size-3.5" aria-hidden="true" />
-      Status: Confirmed &amp; Ready
+      <span className="hidden sm:inline">Status:</span> Confirmed<span className="hidden sm:inline"> &amp; Ready</span>
     </span>
   );
 }
@@ -81,7 +81,8 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
 
   return (
     <article className="flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-white">
-      <div className="relative h-40 sm:h-auto sm:w-[288px] shrink-0 bg-slate-200">
+      {/* Phones show a 64px thumbnail next to the title instead of this 160px-tall image block. */}
+      <div className="relative hidden shrink-0 bg-slate-200 sm:block sm:w-[288px]">
         <img
           src={booking.image}
           alt={booking.title}
@@ -103,38 +104,47 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className={`relative px-4 pt-4 sm:px-6 sm:pt-[25px] pb-3 ${cancelled ? "sm:pb-[5px]" : "sm:pb-[9px]"}`}>
+        <div className={`relative px-3.5 pt-3.5 sm:px-6 sm:pt-[25px] pb-3 ${cancelled ? "sm:pb-[5px]" : "sm:pb-[9px]"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusPill tab={booking.tab} />
-            <p className="text-xs text-slate-600">
+            <p className="hidden text-xs text-slate-600 sm:block">
               Booking ID: <span className="font-semibold text-slate-900">{booking.bookingId}</span>
             </p>
           </div>
-          <h2 className="mt-1 text-base font-medium leading-6 text-slate-900">{booking.title}</h2>
+          <div className="mt-2 flex gap-3 sm:mt-0 sm:block">
+            {/* eslint-disable-next-line @next/next/no-img-element -- API images come from any host */}
+            <img src={booking.image} alt="" loading="lazy" className="size-16 shrink-0 rounded-lg bg-slate-200 object-cover sm:hidden" />
+            <div className="min-w-0 flex-1">
+          <h2 className="line-clamp-2 text-[15px] font-semibold leading-5 text-slate-900 sm:mt-1 sm:text-base sm:font-medium sm:leading-6">{booking.title}</h2>
           <div className="grid gap-x-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)] lg:grid-cols-[minmax(0,436px)_minmax(0,1fr)]">
             <div className="min-w-0">
-              <p className="mt-2.5 flex items-center gap-2 text-xs text-slate-600">
+              <p className="mt-1 flex items-center gap-2 text-xs text-slate-600 sm:mt-2.5">
                 <CalendarDays className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
                 {shortDay(booking.startsAt)} • {formatTime(booking.startsAt)} IST
               </p>
-              <p className="mt-3 flex items-center gap-2 text-xs text-slate-600">
+              <p className="mt-1 flex items-center gap-2 text-xs text-slate-600 sm:mt-3">
                 <MapPin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
                 <span className="truncate">{booking.venueLine}</span>
               </p>
             </div>
-            <p className="mt-3 sm:mt-2 flex items-center gap-2 text-sm font-medium text-slate-900 sm:self-start">
-              <Ticket className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
+            <p className="mt-1 sm:mt-2 flex items-center gap-2 text-xs font-medium text-slate-900 sm:self-start sm:text-sm">
+              <Ticket className="size-3.5 shrink-0 text-brand-accent sm:size-4" aria-hidden="true" />
               {booking.ticketsLabel}
             </p>
           </div>
+            </div>
+          </div>
+          <p className="mt-2 truncate text-[11px] text-slate-500 sm:hidden">
+            Booking ID: <span className="font-semibold text-slate-800">{booking.bookingId}</span>
+          </p>
         </div>
 
         {/* Action band */}
-        <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
+        <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-2.5 sm:py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
           <div className="grid grid-cols-3 gap-2 sm:flex">
             <Link
               href={booking.passHref ?? `/tickets/${ticketIdFor(booking.bookingId, 0)}`}
-              className="inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
+              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
             >
               {cancelled ? <Ticket className="size-3.5" aria-hidden="true" /> : <QrCode className="size-3.5" aria-hidden="true" />}
               View Ticket
@@ -190,22 +200,22 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
     .sort((a, b) => (tab === "upcoming" ? a.startsAt.localeCompare(b.startsAt) : b.startsAt.localeCompare(a.startsAt)));
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-[51px] pb-12 xl:pb-[51px]">
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-4 sm:pt-[51px] pb-12 xl:pb-[51px]">
       {/* Heading */}
       <div>
         <p className="flex items-center gap-1.5 text-xs tracking-[0.04em] text-brand-accent">
           <Ticket className="size-3.5" aria-hidden="true" />
           Attendee Dashboard
         </p>
-        <h1 className="mt-[5px] text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.03em] text-slate-900">My Tickets</h1>
-        <p className="mt-[5px] text-sm text-slate-600">
+        <h1 className="mt-1 text-2xl font-bold leading-8 tracking-[-0.03em] text-slate-900 sm:mt-[5px] sm:text-4xl sm:leading-10">My Tickets</h1>
+        <p className="mt-1 text-[13px] text-slate-600 sm:mt-[5px] sm:text-sm">
           {SUBTITLE[tab](bookings.length)}{" "}
-          <span className="text-base font-medium text-slate-900">{userName}</span>
+          <span className="font-medium text-slate-900 sm:text-base">{userName}</span>
         </p>
       </div>
 
       {/* Tabs */}
-      <div role="tablist" aria-label="Booking status" className="mt-6 sm:mt-[31px] -mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Booking status" className="mt-4 sm:mt-[31px] -mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
         {TABS.map((t) => {
           const active = t.id === tab;
           return (
@@ -216,7 +226,7 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
               aria-selected={active}
               aria-controls="bookings-panel"
               onClick={() => setTab(t.id)}
-              className={`inline-flex h-[38px] shrink-0 items-center gap-2.5 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex h-9 sm:h-[38px] shrink-0 items-center gap-2.5 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
                 active
                   ? "bg-brand-accent px-4 text-white"
                   : "border border-[#F5E2E5] bg-brand-pink px-[15px] text-[#6C6C6C] hover:border-rose-200 hover:text-slate-800"
@@ -237,7 +247,7 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
 
       {/* List */}
       <TabFade tabKey={tab}>
-      <div id="bookings-panel" role="tabpanel" className="mt-6 sm:mt-[30px] flex flex-col gap-4 sm:gap-[25px]">
+      <div id="bookings-panel" role="tabpanel" className="mt-4 sm:mt-[30px] flex flex-col gap-3 sm:gap-[25px]">
         {list.length ? (
           list.map((b) => <BookingCard key={b.bookingId} booking={b} userName={userName} />)
         ) : (

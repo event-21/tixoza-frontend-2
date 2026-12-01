@@ -25,7 +25,7 @@ export function PageContainer({ children, className }: { children: React.ReactNo
 /** "Organizer Dashboard": one gradient across the whole title. */
 export function GradientTitle({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <h1 className={cx("w-fit bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] bg-clip-text text-[26px] font-extrabold leading-9 text-transparent sm:text-[32px] sm:leading-[40px]", className)}>
+    <h1 className={cx("w-fit bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] bg-clip-text text-[22px] font-extrabold leading-8 text-transparent sm:text-[32px] sm:leading-[40px]", className)}>
       {children}
     </h1>
   );
@@ -138,18 +138,20 @@ const STAT_TONE = {
 } as const;
 export type Tone = keyof typeof STAT_TONE;
 
-/** Dashboard stat: colored 3px top border, value left, tinted icon circle right. */
+/** Dashboard stat: colored 3px top border, value left, tinted icon circle right. Compact on phones (two per row). */
 export function StatCard({ label, value, icon: Icon, tone, loading }: { label: string; value: React.ReactNode; icon: React.ElementType; tone: Tone; loading?: boolean }) {
   return (
-    <div className="relative overflow-hidden rounded-xl bg-white px-5 pb-[17px] pt-[22px] shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
+    <div className="relative overflow-hidden rounded-xl bg-white px-3.5 pb-3 pt-4 shadow-[0_4px_20px_rgba(0,0,0,0.05)] sm:px-5 sm:pb-[17px] sm:pt-[22px]">
       <span className={cx("absolute inset-x-0 top-0 h-[3px]", STAT_TONE[tone].bar)} aria-hidden="true" />
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <div className="text-[13px] font-medium leading-5 text-[#52525B]">{label}</div>
-          <div className="mt-[3px] text-[28px] font-bold leading-9 text-ink">{loading ? <Skeleton className="mt-1 h-7 w-16" /> : value}</div>
+          <div className="truncate text-xs font-medium leading-4 text-[#52525B] sm:text-[13px] sm:leading-5">{label}</div>
+          <div className="mt-1 truncate text-[22px] font-bold leading-7 text-ink sm:mt-[3px] sm:text-[28px] sm:leading-9">
+            {loading ? <Skeleton className="mt-1 h-6 w-14 sm:h-7 sm:w-16" /> : value}
+          </div>
         </div>
-        <span className={cx("mt-1.5 grid size-11 shrink-0 place-items-center rounded-full", STAT_TONE[tone].icon)}>
-          <Icon className="size-5" aria-hidden="true" />
+        <span className={cx("grid size-8 shrink-0 place-items-center rounded-full sm:mt-1.5 sm:size-11", STAT_TONE[tone].icon)}>
+          <Icon className="size-4 sm:size-5" aria-hidden="true" />
         </span>
       </div>
     </div>

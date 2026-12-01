@@ -81,7 +81,7 @@ export default function AppPage() {
 
       <section className={`${CONTAINER} pb-14 sm:pb-[72px]`}>
         <SectionHeading title="How to install" sub="Works on Android, iPhone, iPad and computers." />
-        <ol className="mt-8 grid gap-5 sm:mt-10 md:grid-cols-3">
+        <ol className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex gap-4 rounded-[20px] border border-[#F4ECEE] bg-white p-6">
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent text-white">

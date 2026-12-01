@@ -1,7 +1,7 @@
 "use client";
 
 // Screen 01 body: monthly ticket sales, performance metrics and the next three events.
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CalendarDays, CalendarX2, IndianRupee, Star, Users } from "lucide-react";
@@ -24,6 +24,20 @@ import { formatDate, formatINR } from "../ui/format";
 
 const LINE = "#C73F50";
 
+/** Below Tailwind's `sm` (640px): the chart switches to one-letter months so all twelve fit. */
+const PHONE_QUERY = "(max-width: 639px)";
+function useIsPhone() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(PHONE_QUERY);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => false,
+  );
+}
+
 function MonthlySalesCard() {
   const sales = useMonthlySales();
   const years = useMemo(() => chartYears(sales.data), [sales.data]);
@@ -31,23 +45,27 @@ function MonthlySalesCard() {
   const points = useMemo(() => yearSeries(sales.data, year), [sales.data, year]);
   const max = Math.max(...points.map((p) => p.tickets), 0);
   const top = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  // Even steps (0, 12, 24, 36, 48): left to itself the axis picked 0, 15, 30, 48.
+  const yTicks = [0, top / 4, top / 2, (top * 3) / 4, top];
+  const phone = useIsPhone();
 
   return (
-    <Card className="min-w-0 p-6">
-      <CardHeader
-        title="Monthly Ticket Sales"
-        subtitle="Tickets sold per month across all events"
-        action={
-          <Select
-            aria-label="Year"
-            className="w-[110px]"
-            value={String(year)}
-            onChange={(e) => setYear(Number(e.target.value))}
-            options={years.map((y) => ({ value: String(y), label: String(y) }))}
-          />
-        }
-      />
-      <div className="mt-4 h-[272px]">
+    <Card className="min-w-0 p-4 sm:p-6">
+      {/* Own header row so the year picker stays beside the title on phones instead of wrapping under it. */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold leading-6 text-ink sm:text-lg">Monthly Ticket Sales</h2>
+          <p className="mt-0.5 text-xs leading-4 text-body sm:text-[13px] sm:leading-5">Tickets sold per month across all events</p>
+        </div>
+        <Select
+          aria-label="Year"
+          className="w-[92px] shrink-0 sm:w-[110px]"
+          value={String(year)}
+          onChange={(e) => setYear(Number(e.target.value))}
+          options={years.map((y) => ({ value: String(y), label: String(y) }))}
+        />
+      </div>
+      <div className="mt-3 h-[200px] sm:mt-4 sm:h-[272px]">
         {sales.isPending ? (
           <Skeleton className="h-full w-full rounded-xl" />
         ) : sales.isError ? (
@@ -55,7 +73,7 @@ function MonthlySalesCard() {
         ) : (
           <div className="h-full w-full" role="img" aria-label={`Tickets sold per month in ${year}: ${points.map((p) => `${p.month} ${p.tickets}`).join(", ")}`}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={points} margin={{ top: 6, right: 18, bottom: 0, left: -18 }}>
+              <AreaChart data={points} margin={{ top: 6, right: phone ? 6 : 18, bottom: 0, left: phone ? -24 : -18 }}>
                 <defs>
                   <linearGradient id="org-monthly-fill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={LINE} stopOpacity={0.25} />
@@ -63,8 +81,19 @@ function MonthlySalesCard() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="#F1F1F3" />
-                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={7} interval="preserveStartEnd" minTickGap={2} tick={{ fontSize: 11, fill: "#A1A1AA" }} padding={{ left: 22, right: 0 }} />
-                <YAxis domain={[0, top]} tickCount={5} allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} />
+                <XAxis
+                  dataKey="month"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={7}
+                  // Phones: J F M A … so every month gets a label instead of a crowded, skipping row.
+                  interval={phone ? 0 : "preserveStartEnd"}
+                  minTickGap={phone ? 0 : 2}
+                  tickFormatter={phone ? (m: string) => m.charAt(0) : undefined}
+                  tick={{ fontSize: 11, fill: "#A1A1AA" }}
+                  padding={{ left: phone ? 10 : 22, right: phone ? 4 : 0 }}
+                />
+                <YAxis domain={[0, top]} ticks={yTicks} allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} />
                 <Tooltip
                   cursor={{ stroke: "#E4E4E7", strokeDasharray: "3 3" }}
                   content={({ active, payload }) => {
@@ -98,18 +127,48 @@ function MonthlySalesCard() {
   );
 }
 
-function MetricRow({ icon: Icon, tone, value, label, loading }: { icon: React.ElementType; tone: string; value: React.ReactNode; label: string; loading: boolean }) {
+/** Three tiles side by side below `lg` (the card is full width there); a stacked list in the desktop sidebar. */
+function MetricRow({
+  icon: Icon,
+  tone,
+  value,
+  title,
+  label,
+  short,
+  loading,
+}: {
+  icon: React.ElementType;
+  tone: string;
+  value: React.ReactNode;
+  title?: string;
+  label: string;
+  /** Phone label: the card subtitle already says these are averages. */
+  short: string;
+  loading: boolean;
+}) {
   return (
-    <div className="flex items-center gap-[18px] rounded-xl border border-line bg-page px-[18px] py-[14px]">
-      <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", tone)}>
-        <Icon className="size-5" aria-hidden="true" />
+    <div className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-line bg-page p-3 lg:flex-row lg:items-center lg:gap-[18px] lg:px-[18px] lg:py-[14px]">
+      <span className={cx("grid size-8 shrink-0 place-items-center rounded-full lg:size-10", tone)}>
+        <Icon className="size-4 lg:size-5" aria-hidden="true" />
       </span>
-      <div className="min-w-0">
-        <div className="text-xl font-bold leading-7 text-ink">{loading ? <Skeleton className="my-1 h-5 w-14" /> : value}</div>
-        <div className="text-[13px] leading-5 text-[#52525B]">{label}</div>
+      <div className="min-w-0 max-w-full">
+        <div title={title} className="truncate text-base font-bold leading-6 text-ink sm:text-lg lg:text-xl lg:leading-7">
+          {loading ? <Skeleton className="my-1 h-5 w-12 lg:w-14" /> : value}
+        </div>
+        <div className="text-xs leading-4 text-[#52525B] lg:text-[13px] lg:leading-5">
+          <span className="sm:hidden">{short}</span>
+          <span className="hidden sm:inline">{label}</span>
+        </div>
       </div>
     </div>
   );
+}
+
+/** "₹12.3L" / "₹1.2Cr" from one lakh up, so the amount fits a third of a phone screen; smaller amounts stay exact. */
+function compactINR(value: number | null | undefined) {
+  if (value === null || value === undefined || !Number.isFinite(value) || Math.abs(value) < 100_000) return formatINR(value, { whole: true });
+  const [div, unit] = Math.abs(value) >= 10_000_000 ? [10_000_000, "Cr"] : [100_000, "L"];
+  return `₹${(value / div).toLocaleString("en-IN", { maximumFractionDigits: 1 })}${unit}`;
 }
 
 function PerformanceCard() {
@@ -118,15 +177,24 @@ function PerformanceCard() {
   const m = performanceMetrics(kpis.data, events.data);
   const loading = kpis.isPending || events.isPending;
   return (
-    <Card className="p-6">
+    <Card className="p-4 sm:p-6">
       <CardHeader title="Performance Metrics" subtitle="Averages across your events" />
-      <div className="mt-[13px] space-y-4">
-        <MetricRow icon={IndianRupee} tone="bg-[#ECFDF5] text-[#059669]" value={formatINR(m.avgRevenue, { whole: true })} label="Average Event Revenue" loading={loading} />
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-[13px] sm:gap-3 lg:grid-cols-1 lg:gap-4">
+        <MetricRow
+          icon={IndianRupee}
+          tone="bg-[#ECFDF5] text-[#059669]"
+          value={compactINR(m.avgRevenue)}
+          title={formatINR(m.avgRevenue, { whole: true })}
+          label="Average Event Revenue"
+          short="Revenue"
+          loading={loading}
+        />
         <MetricRow
           icon={Users}
           tone="bg-[#EFF6FF] text-[#2563EB]"
           value={m.attendanceRate === null ? "—" : `${m.attendanceRate.toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`}
           label="Average Attendance Rate"
+          short="Attendance"
           loading={loading}
         />
         <MetricRow
@@ -134,6 +202,7 @@ function PerformanceCard() {
           tone="bg-[#FFFBEB] text-[#D97706]"
           value={m.avgRating === null ? <span title="No reviews yet">—</span> : `${m.avgRating.toFixed(1)}★`}
           label="Average Event Rating"
+          short="Rating"
           loading={loading}
         />
       </div>

@@ -1,7 +1,19 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
 
 const isDev = process.env.NODE_ENV !== "production";
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://tixoza.com/api/").origin;
+
+/**
+ * Dev only: this machine's local-network IPv4 addresses (e.g. 192.168.1.4), so a phone on the same Wi-Fi can open
+ * http://<ip>:3000. Next blocks dev assets from other origins and the CSP below would block the reload socket otherwise.
+ */
+const lanHosts = isDev
+  ? Object.values(networkInterfaces())
+      .flat()
+      .filter((a) => a && a.family === "IPv4" && !a.internal)
+      .map((a) => a!.address)
+  : [];
 
 /**
  * 'unsafe-inline' for scripts is needed because Next's bootstrap scripts carry no nonce on statically rendered pages.
@@ -14,7 +26,7 @@ const contentSecurityPolicy = [
   "font-src 'self' data: https://fonts.gstatic.com",
   // Event posters come from organizer uploads and several image hosts.
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' ${apiOrigin} https://*.razorpay.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
+  `connect-src 'self' ${apiOrigin} https://*.razorpay.com${isDev ? ` ws://localhost:* http://localhost:*${lanHosts.map((h) => ` ws://${h}:* http://${h}:*`).join("")}` : ""}`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -36,6 +48,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: lanHosts,
   experimental: {
     // Enables unauthorized() / forbidden() and the app/unauthorized.tsx 401 page.
     authInterrupts: true,

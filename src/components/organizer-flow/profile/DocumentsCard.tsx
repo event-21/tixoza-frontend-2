@@ -65,7 +65,7 @@ export function DocumentsCard({ org }: { org: OrganizerProfile }) {
   };
 
   return (
-    <Panel className="flex flex-col p-6">
+    <Panel className="flex flex-col p-4 sm:p-6">
       <PanelTitle title="Document Verification" subtitle="Upload PAN Card and Aadhaar Card for verification. Minimum 2 documents required." />
       <Dropzone input={input} file={file} onFiles={pick} onClear={() => setFile(null)} invalid={!!error} disabled={upload.isPending} />
       {error && (

@@ -75,9 +75,9 @@ export default async function PressPage() {
         </div>
       </section>
 
-      <section className={`${CONTAINER} py-14 sm:py-[72px]`}>
+      <section className={`${CONTAINER} py-10 sm:py-[72px]`}>
         <SectionHeading title="Brand assets" sub="Please use the logo as provided, without stretching or recolouring it." />
-        <div className="mt-8 grid gap-5 sm:mt-10 lg:grid-cols-2">
+        <div className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-2">
           <div className="flex flex-col rounded-[20px] border border-[#F4ECEE] bg-white p-6">
             <div className="grid h-[160px] place-items-center rounded-2xl bg-[#FFF5F7]">
               <Image src="/logo.svg" alt="TixOza logo" width={200} height={51} className="h-[51px] w-auto" />

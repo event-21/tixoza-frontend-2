@@ -57,7 +57,7 @@ export async function OrganizerLanding() {
   return (
     <div className="w-full bg-[#FEFCFB] font-['Roboto',sans-serif]">
       {/* Hero */}
-      <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-[60px] pt-10 sm:pb-[88px] sm:pt-[72px]">
+      <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-8 pt-6 sm:pb-[88px] sm:pt-[72px]">
         <div className={`${CONTAINER} flex flex-col items-center text-center`}>
           {organizers ? (
             <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
@@ -65,17 +65,17 @@ export async function OrganizerLanding() {
               Trusted by {organizers}+ {organizers === 1 ? "Organizer" : "Organizers"}
             </span>
           ) : null}
-          <h1 className="mt-5 text-[38px] font-bold leading-[46px] tracking-[-0.02em] text-[#171513] sm:mt-[22px] sm:text-[56px] sm:leading-[66px] lg:text-[64px] lg:leading-[78px]">
+          <h1 className="mt-3.5 text-[33px] font-bold leading-[40px] tracking-[-0.02em] text-[#171513] sm:mt-[22px] sm:text-[56px] sm:leading-[66px] lg:text-[64px] lg:leading-[78px]">
             <span className="text-brand-accent">Host Events</span> That People Love
           </h1>
-          <p className="mt-4 max-w-[640px] text-base leading-[29px] text-[#6C6C6C] sm:mt-[18px] sm:text-[18px]">
+          <p className="mt-3 max-w-[640px] text-[15px] leading-6 text-[#6C6C6C] sm:mt-[18px] sm:text-[18px] sm:leading-[29px]">
             Create, promote, and manage amazing events with our all-in-one platform.
             <br className="hidden sm:block" /> Built for the next generation of event creators.
           </p>
-          <StartHostingButton autoOpen label="Create Your Event" className={`${PRIMARY_BUTTON} mt-7 sm:mt-[30px]`} />
+          <StartHostingButton autoOpen label="Create Your Event" className={`${PRIMARY_BUTTON} mt-5 sm:mt-[30px]`} />
         </div>
 
-        <div className={`${CONTAINER} mt-10 sm:mt-[69px]`}>
+        <div className={`${CONTAINER} mt-7 sm:mt-[69px]`}>
           <img
             src="/organizer/host-events-hero.webp"
             alt="A crowd in front of a lit concert stage hosted on TixOza"
