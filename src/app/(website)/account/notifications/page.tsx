@@ -1,19 +1,6 @@
-import React from "react";
-import type { Metadata } from "next";
-import { RequireAuth } from "@/components/auth/RequireAuth";
-import { NotificationsScreen } from "@/components/attendee/AttendeeScreens";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Notifications | TixOza",
-  robots: { index: false },
-};
-
+// Notifications is hidden for attendees for now; NotificationsScreen in AttendeeScreens is kept for when it comes back.
 export default function NotificationsPage() {
-  return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
-      <RequireAuth>
-        <NotificationsScreen />
-      </RequireAuth>
-    </div>
-  );
+  redirect("/account");
 }

@@ -25,7 +25,6 @@ import {
   Smartphone,
   TabletSmartphone,
   Ticket,
-  Wallet,
   AlarmClock,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -61,11 +60,8 @@ const HIDDEN_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(["alerts"]);
 const isShown = (id: SectionId) => !HIDDEN_SECTIONS.has(id);
 const MENU_SECTIONS = SECTIONS.filter((s) => isShown(s.id));
 
-const PAGE_LINKS = [
-  { href: "/account/orders", label: "Orders & Payments", icon: ReceiptText },
-  { href: "/account/notifications", label: "Notifications", icon: Bell },
-  { href: "/account/settings", label: "Settings", icon: Settings },
-] as const;
+// Orders & Payments and Notifications are hidden for attendees for now (their routes redirect back here).
+const PAGE_LINKS = [{ href: "/account/settings", label: "Settings", icon: Settings }] as const;
 
 const ALERT_ICONS: Record<AlertPref["id"], React.ElementType> = {
   reminders: AlarmClock,
@@ -296,8 +292,8 @@ export function AccountView({ user, summary }: AccountViewProps) {
               <Archive className="size-5 text-brand-accent" aria-hidden="true" />
               Ticketing &amp; Orders
             </h2>
-            <p className={sub}>Your tickets, saved events, and order history.</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 xl:gap-4">
+            <p className={sub}>Your tickets and saved events.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:gap-4">
               <RecordCard
                 icon={Ticket}
                 pill={<span className="rounded-full bg-brand-accent px-2 py-0.5 text-[10px] leading-3 font-medium text-white">{summary.activeTickets} Active</span>}
@@ -313,14 +309,6 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 text="The events you bookmarked to come back to later."
                 href="/saved"
                 cta="View Saved Events"
-              />
-              <RecordCard
-                icon={Wallet}
-                pill={<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] leading-3 font-medium text-emerald-700">Razorpay Secured</span>}
-                title="Orders & Invoices"
-                text="Your payments, refunds, and downloadable receipts."
-                href="/account/orders"
-                cta="Manage Payments"
               />
             </div>
 

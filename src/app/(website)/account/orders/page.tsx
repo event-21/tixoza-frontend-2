@@ -1,19 +1,6 @@
-import React from "react";
-import type { Metadata } from "next";
-import { RequireAuth } from "@/components/auth/RequireAuth";
-import { OrdersScreen } from "@/components/attendee/AttendeeScreens";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Orders & Payments | TixOza",
-  robots: { index: false },
-};
-
+// Orders & Payments is hidden for attendees for now; OrdersScreen in AttendeeScreens is kept for when it comes back.
 export default function OrdersPage() {
-  return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
-      <RequireAuth>
-        <OrdersScreen />
-      </RequireAuth>
-    </div>
-  );
+  redirect("/account");
 }
