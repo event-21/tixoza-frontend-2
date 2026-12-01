@@ -37,7 +37,7 @@ export function EventReviews({ eventId }: { eventId: string }) {
   const kpis = kpisQuery.data ? toReviewKpis(kpisQuery.data) : null;
 
   return (
-    <section aria-labelledby="reviews-title" className="border-t border-rose-100 pt-8 pb-[31px]">
+    <section aria-labelledby="reviews-title" className="border-t border-rose-100 pt-5 pb-5 sm:pt-8 sm:pb-[31px]">
       <h2 id="reviews-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">
         Reviews
       </h2>

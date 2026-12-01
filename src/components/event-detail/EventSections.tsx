@@ -111,7 +111,7 @@ const HIGHLIGHT_ICONS: Record<EventHighlight["icon"], React.ElementType> = {
 
 export function AboutSection({ event }: { event: EventDetail }) {
   return (
-    <section aria-labelledby="about-title" className="mt-8">
+    <section aria-labelledby="about-title" className="mt-6 sm:mt-8">
       <SectionTitle id="about-title">About This Event</SectionTitle>
       <div className="mt-3 space-y-3 text-sm leading-[23px] text-slate-600">
         {event.about.map((p, i) => (
@@ -145,9 +145,9 @@ export function DateTimeSection({ event }: { event: EventDetail }) {
     ? formatFullDay(event.startsAt)
     : `${formatFullDay(event.startsAt)} — ${formatFullDay(event.endsAt)}`;
   return (
-    <section aria-labelledby="date-title" className="mt-12 sm:mt-[69px] pb-8 sm:pb-[51px]">
+    <section aria-labelledby="date-title" className="mt-7 sm:mt-[69px] pb-5 sm:pb-[51px]">
       <SectionTitle id="date-title">Date &amp; Time</SectionTitle>
-      <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 rounded-xl px-0 sm:px-3 pb-3 shadow-[0_1px_0_#f1f5f9]">
+      <div className="mt-3 sm:mt-6 flex items-center gap-3 sm:gap-4 rounded-xl px-0 sm:px-3 pb-3 shadow-[0_1px_0_#f1f5f9]">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div className="grid size-[50px] shrink-0 place-content-center rounded-lg bg-rose-100 text-center text-brand-accent">
             <span className="text-[10px] font-semibold leading-3">{badge.month}</span>
@@ -160,7 +160,8 @@ export function DateTimeSection({ event }: { event: EventDetail }) {
         </div>
         <AddToCalendarMenu
           event={event}
-          className="inline-flex h-10 sm:h-8 w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-rose-50 px-3.5 text-xs font-medium text-slate-800 transition hover:bg-rose-100 cursor-pointer"
+          shortLabel="Add"
+          className="inline-flex h-9 sm:h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-rose-50 px-3 sm:px-3.5 text-xs font-medium text-slate-800 transition hover:bg-rose-100 cursor-pointer"
         />
       </div>
     </section>
@@ -175,7 +176,7 @@ export function LocationSection({ event }: { event: EventDetail }) {
   const { coords } = event.venue;
 
   return (
-    <section aria-labelledby="location-title" className="border-t border-rose-100 pt-5 pb-9">
+    <section aria-labelledby="location-title" className="border-t border-rose-100 pt-5 pb-6 sm:pb-9">
       <div className="flex items-center justify-between gap-3">
         <SectionTitle id="location-title">Location</SectionTitle>
         <a
@@ -188,7 +189,7 @@ export function LocationSection({ event }: { event: EventDetail }) {
           Get Directions
         </a>
       </div>
-      <p className="mt-3 text-sm font-medium text-slate-900">{event.venue.name}</p>
+      <p className="mt-1 sm:mt-3 text-sm font-medium text-slate-900">{event.venue.name}</p>
       <p className="mt-0.5 text-[13px] sm:text-[11px] text-slate-500">{event.venue.address}</p>
 
       {coords && (
@@ -197,7 +198,7 @@ export function LocationSection({ event }: { event: EventDetail }) {
           src={`https://www.google.com/maps?q=${coords[0]},${coords[1]}&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="mt-4 h-[230px] sm:h-[288px] w-full rounded-xl border-0 bg-[#E8EBFB]"
+          className="mt-3 sm:mt-4 h-[180px] sm:h-[288px] w-full rounded-xl border-0 bg-[#E8EBFB]"
         />
       )}
     </section>
@@ -213,11 +214,11 @@ const organizerHref = (organizer: EventDetail["organizer"]) =>
 export function OrganizerSection({ event }: { event: EventDetail }) {
   const { organizer } = event;
   return (
-    <section aria-labelledby="organizer-title" className="border-t border-rose-100 pt-8 pb-[31px]">
+    <section aria-labelledby="organizer-title" className="border-t border-rose-100 pt-5 pb-4 sm:pt-8 sm:pb-[31px]">
       <SectionTitle id="organizer-title">Organizer</SectionTitle>
-      <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-        <div className="flex flex-1 items-start gap-4">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-accent text-lg font-semibold text-white">
+      <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
+        <div className="flex flex-1 items-start gap-3 sm:gap-4">
+          <span className="grid size-12 sm:size-14 shrink-0 place-items-center rounded-full bg-brand-accent text-lg font-semibold text-white">
             {organizer.initial}
           </span>
           <div className="min-w-0">
@@ -232,7 +233,7 @@ export function OrganizerSection({ event }: { event: EventDetail }) {
         </div>
         <Link
           href={organizerHref(organizer)}
-          className="self-start sm:self-center ml-[72px] sm:ml-0 inline-flex min-h-11 items-center text-sm sm:text-xs font-medium text-brand-accent hover:text-brand-deep whitespace-nowrap"
+          className="self-start sm:self-center ml-[60px] sm:ml-0 inline-flex min-h-11 items-center text-sm sm:text-xs font-medium text-brand-accent hover:text-brand-deep whitespace-nowrap"
         >
           View organizer profile →
         </Link>
@@ -248,9 +249,9 @@ export function TicketInfoSection({ event }: { event: EventDetail }) {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section aria-labelledby="ticket-info-title" className="border-t border-rose-100 pt-8">
+    <section aria-labelledby="ticket-info-title" className="border-t border-rose-100 pt-5 sm:pt-8">
       <SectionTitle id="ticket-info-title">Ticket Information</SectionTitle>
-      <div className="mt-4 divide-y divide-slate-100">
+      <div className="mt-1 sm:mt-4 divide-y divide-slate-100">
         {event.policies.map((p, i) => {
           const isOpen = open === i;
           const panelId = `policy-${i}`;
@@ -262,7 +263,7 @@ export function TicketInfoSection({ event }: { event: EventDetail }) {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpen(isOpen ? null : i)}
-                  className="flex min-h-[64px] w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 cursor-pointer"
+                  className="flex min-h-[52px] sm:min-h-[64px] w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 cursor-pointer"
                 >
                   {p.title}
                   <ChevronDown

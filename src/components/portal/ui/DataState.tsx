@@ -37,7 +37,7 @@ export function DataState({
       </div>
     );
   }
-  if (empty) return <p className="px-6 py-14 text-center text-sm text-[#6C6C6C]">{emptyLabel}</p>;
+  if (empty) return <p className="px-6 py-6 text-center text-sm text-[#6C6C6C] sm:py-14">{emptyLabel}</p>;
   return <>{children}</>;
 }
 

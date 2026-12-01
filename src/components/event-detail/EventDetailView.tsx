@@ -59,14 +59,21 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
           <TicketInfoSection event={event} />
           {reviewsFor && <EventReviews eventId={reviewsFor} />}
           {related.length > 0 && (
-            <section aria-labelledby="related-title" className="mt-12 sm:mt-16">
+            <section aria-labelledby="related-title" className="mt-8 sm:mt-16">
               <h2 id="related-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">
                 You May Also Like
               </h2>
               <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
-                {related.slice(0, 3).map((e) => (
-                  <EventCard key={e.id} event={e} />
-                ))}
+                {/* Two per row on phones: a third card would sit alone on a half-empty row. */}
+                {related.slice(0, 3).map((e, i) =>
+                  i === 2 ? (
+                    <div key={e.id} className="hidden md:block">
+                      <EventCard event={e} />
+                    </div>
+                  ) : (
+                    <EventCard key={e.id} event={e} />
+                  ),
+                )}
               </div>
             </section>
           )}
