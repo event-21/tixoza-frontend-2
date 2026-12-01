@@ -1,13 +1,15 @@
 "use client";
 
-// Figma 20: "Account Settings" → change password, or email a reset link.
+// Settings tab: "Security & Login" like the attendee account page → password (change it, or email a reset link) and
+// the devices signed in to the account.
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Lock, Mail } from "lucide-react";
+import { Mail, RectangleEllipsis, RotateCcwKey } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { errorText, passwordFormSchema, useChangePassword, useRequestPasswordReset } from "@/lib/organizer-flow/profile";
 import { apiFieldErrors } from "@/lib/api/client";
 import { ValidationError, validate } from "@/lib/validation";
-import { useCurrentUser } from "@/lib/session";
+import { ME_QUERY_KEY, useCurrentUser } from "@/lib/session";
 import { Button } from "../ui/kit";
 import { Field } from "../ui/form";
 import { ConfirmDialog } from "../ui/modal";
@@ -17,18 +19,57 @@ import { DeviceSessions } from "./DeviceSessions";
 type Key = "current" | "next" | "confirm";
 const EMPTY: Record<Key, string> = { current: "", next: "", confirm: "" };
 
+const fullDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+
+/** Same "Security & Login" block as the attendee account page: password status, then signed-in devices. */
 export function SettingsTab() {
+  const user = useCurrentUser().data;
+  const [changing, setChanging] = useState(false);
+  const changedAt = user?.password_changed_at;
+
   return (
-    <Panel className="p-6">
-      <PanelTitle title="Account Settings" subtitle="Manage your account preferences and security" />
-      <ChangePassword />
+    <Panel className="p-4 sm:p-6" aria-labelledby="security-title">
+      <PanelTitle
+        id="security-title"
+        title={
+          <span className="flex items-center gap-2">
+            <RotateCcwKey className="size-5 text-brand-accent" aria-hidden="true" />
+            Security &amp; Login
+          </span>
+        }
+        subtitle="Manage your authentication credentials and monitor active sessions across web browsers and mobile apps."
+      />
+
+      <div className="mt-[18px] rounded-xl bg-blush px-4 py-4">
+        <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-brand-accent">
+            <RectangleEllipsis className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold leading-5 text-ink">Password</p>
+            <p className="mt-0.5 text-[13px] leading-5 text-body">{changedAt ? `Last updated ${fullDate(changedAt)}` : "Never changed"} (••••••••••••)</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setChanging((v) => !v)}
+            aria-expanded={changing}
+            aria-controls="change-password"
+            className="h-9 w-full cursor-pointer rounded-full bg-white px-4 text-[13px] font-semibold text-brand-accent shadow-2xs transition hover:bg-rose-50 sm:w-auto"
+          >
+            {changing ? "Cancel" : "Change Password"}
+          </button>
+        </div>
+        {changing && <ChangePassword onDone={() => setChanging(false)} />}
+      </div>
+
       <DeviceSessions />
     </Panel>
   );
 }
 
-function ChangePassword() {
+function ChangePassword({ onDone }: { onDone: () => void }) {
   const change = useChangePassword();
+  const queryClient = useQueryClient();
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [resetOpen, setResetOpen] = useState(false);
@@ -50,6 +91,9 @@ function ChangePassword() {
         onSuccess: () => {
           setValues(EMPTY);
           toast.success("Password changed");
+          // Refreshes "Last updated" in the row above.
+          queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+          onDone();
         },
         onError: (err) => {
           // 400 bodies name the API's fields; map them onto this form's.
@@ -65,17 +109,9 @@ function ChangePassword() {
   };
 
   return (
-    <div className="mt-[13px] rounded-xl border border-line p-6">
-      <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-brand-accent">
-          <Lock className="size-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-base font-bold leading-[22px] text-ink">Security · Change Password</h3>
-          <p className="text-[13px] leading-5 text-body">Use at least 8 characters with a number and a symbol.</p>
-        </div>
-      </div>
-      <form onSubmit={submit} noValidate className="mt-[18px] max-w-[520px] space-y-5 [&_label]:mb-px [&_label]:leading-4">
+    <div id="change-password" className="mt-4 rounded-xl bg-white p-4 sm:p-5">
+      <p className="text-[13px] leading-5 text-body">Use at least 8 characters with a number and a symbol.</p>
+      <form onSubmit={submit} noValidate className="mt-4 max-w-[520px] space-y-5 [&_label]:mb-px [&_label]:leading-4">
         <Field label="Current Password" htmlFor="pw-current" error={errors.current}>
           <PasswordInput id="pw-current" value={values.current} onChange={(e) => set("current", e.target.value)} invalid={!!errors.current} autoComplete="current-password" maxLength={128} />
         </Field>

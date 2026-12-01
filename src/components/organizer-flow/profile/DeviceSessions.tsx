@@ -3,7 +3,7 @@
 // "Active Device Sessions" on the organizer Settings tab: same accounts/sessions/ API as the attendee account page.
 import React from "react";
 import { toast } from "sonner";
-import { Laptop, MonitorSmartphone, Smartphone } from "lucide-react";
+import { Laptop, Smartphone } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { sessionToDevice } from "@/lib/api/attendeeAdapters";
 import { useRevokeOtherSessions, useRevokeSession, useSessions } from "@/lib/attendeeQueries";
@@ -26,27 +26,24 @@ export function DeviceSessions() {
     });
 
   return (
-    <div className="mt-5 rounded-xl border border-line p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-brand-accent">
-            <MonitorSmartphone className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-base font-bold leading-[22px] text-ink">Active Device Sessions</h3>
-            <p className="text-[13px] leading-5 text-body">Browsers and apps signed in to your account. Sign out any you don&apos;t recognise.</p>
-          </div>
-        </div>
+    <div className="mt-6">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-[11px] font-medium uppercase leading-[14px] tracking-[0.08em] text-body">Active Device Sessions</h3>
         {sessions.some((s) => !s.current) && (
-          <Button variant="outline" size="sm" onClick={signOutOthers} loading={revokeOthers.isPending} className="w-full sm:w-auto">
-            Log Out All Other Sessions
-          </Button>
+          <button
+            type="button"
+            onClick={signOutOthers}
+            disabled={revokeOthers.isPending}
+            className="cursor-pointer text-xs font-semibold text-brand-accent hover:underline disabled:cursor-default disabled:opacity-60"
+          >
+            {revokeOthers.isPending ? "Signing out…" : "Log Out All Other Sessions"}
+          </button>
         )}
       </div>
 
-      {query.isPending && <SkeletonRows rows={2} label="Loading signed-in devices" className="mt-[18px] rounded-xl bg-blush" />}
+      {query.isPending && <SkeletonRows rows={2} label="Loading signed-in devices" className="mt-3.5 rounded-xl bg-blush" />}
       {query.isError && (
-        <p role="alert" className="mt-[18px] rounded-xl bg-blush px-4 py-4 text-[13px] text-body">
+        <p role="alert" className="mt-3.5 rounded-xl bg-blush px-4 py-4 text-[13px] text-body">
           Couldn&apos;t load your devices.{" "}
           <button type="button" onClick={() => query.refetch()} className="cursor-pointer font-semibold text-brand-accent hover:underline">
             Try again
@@ -54,13 +51,13 @@ export function DeviceSessions() {
         </p>
       )}
       {query.isSuccess && sessions.length === 0 && (
-        <p className="mt-[18px] rounded-xl bg-blush px-4 py-4 text-[13px] text-body">
+        <p className="mt-3.5 rounded-xl bg-blush px-4 py-4 text-[13px] text-body">
           No devices listed yet. Sign-ins from before device tracking started appear here after you next log in.
         </p>
       )}
 
       {sessions.length > 0 && (
-        <ul className="mt-[18px] space-y-3">
+        <ul className="mt-3.5 space-y-3">
           {sessions.map((s) => {
             const revoking = revokeOne.isPending && revokeOne.variables === s.id;
             return (
