@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Eye, EyeOff, Loader2, MailCheck, Store, User } from "lucide-react";
 import { toast } from "sonner";
-import { getMe, login, register, requestPasswordReset, resendVerification, type SignupRole } from "@/lib/api/auth";
+import { getMe, login, register, requestPasswordReset, resendVerification, startGoogleSignIn, type SignupRole } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { homeFor, isOrganizer, ORGANIZER_DASHBOARD, ORGANIZER_ONBOARD, ORGANIZER_PROFILE, rememberOrganizerSignup, takeOrganizerSignup } from "@/lib/organizer";
 import { onboardOrganizer } from "@/lib/api/organizers";
@@ -128,10 +128,27 @@ export function LoginModal({
   const [needsVerification, setNeedsVerification] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [resent, setResent] = useState(false);
+  /** The browser is on its way to Google. */
+  const [googleLeaving, setGoogleLeaving] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    // Back from Google's page restores this one from the back/forward cache: make the button usable again.
+    const onShow = (e: PageTransitionEvent) => e.persisted && setGoogleLeaving(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
+
+  const continueWithGoogle = () => {
+    setGoogleLeaving(true);
+    const here = window.location.pathname + window.location.search;
+    startGoogleSignIn({
+      // Come back to this page, unless it's an auth page that only made sense once.
+      returnTo: /^\/(auth|verify-email|reset-password)(\/|$)/.test(window.location.pathname) ? "/" : here,
+      organizer: mode === "signup" && signupRole === "organizer",
+      organizationName: mode === "signup" && signupRole === "organizer" ? organizationName.trim() : undefined,
+    });
+  };
 
   useEffect(() => {
     setMode(initialMode);
@@ -710,12 +727,12 @@ export function LoginModal({
                 </div>
 
                 {/* Google Button: w-[620px] h-10 bg-pink-100 rounded-3xl border border-red-500 */}
-                {/* Disabled until the backend says how tokens reach the site after its Google callback. */}
+                {/* Full-page trip to Google; /auth/google/callback finishes the sign-in and brings the person back here. */}
                 <button
                   type="button"
-                  disabled
-                  title="Google sign-in is coming soon"
-                  className="w-full h-10 rounded-3xl bg-pink-100 border border-red-500 flex items-center justify-center gap-2.5 opacity-60 cursor-not-allowed shadow-2xs"
+                  onClick={continueWithGoogle}
+                  disabled={googleLeaving}
+                  className="w-full h-10 rounded-3xl bg-pink-100 border border-red-500 flex items-center justify-center gap-2.5 shadow-2xs transition-colors hover:bg-pink-200 cursor-pointer disabled:cursor-wait disabled:opacity-70"
                 >
                   {/* Google G Icon */}
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -737,7 +754,7 @@ export function LoginModal({
                     />
                   </svg>
                   <span className="text-sm font-bold text-black font-['Roboto'] leading-4">
-                    Google <span className="font-normal text-neutral-500">(coming soon)</span>
+                    {googleLeaving ? "Opening Google…" : "Google"}
                   </span>
                 </button>
 

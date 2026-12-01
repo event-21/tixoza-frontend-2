@@ -1,6 +1,6 @@
 // Account endpoints (SimpleJWT). Checked against https://tixoza.com/api/ — see docs/API_PAGE_PLAN.md §A2.
 import { getTokens, setTokens, type AuthTokens } from "@/lib/auth/tokens";
-import { apiFetch } from "./client";
+import { apiFetch, apiUrl } from "./client";
 
 export interface Profile {
   id: string;
@@ -30,6 +30,53 @@ export interface Profile {
 export async function login(email: string, password: string, remember: boolean) {
   const tokens = await apiFetch<AuthTokens>("accounts/token/", { method: "POST", body: { email, password } });
   setTokens({ access: tokens.access, refresh: tokens.refresh }, remember);
+}
+
+// Google sign-in: the browser goes to accounts/google/ (a full-page navigation, so the backend's state cookie sticks),
+// comes back to /auth/google/callback?code=… (or ?error=…), and the one-time code is swapped for the usual JWT pair.
+
+const GOOGLE_INTENT_KEY = "tixoza-google-intent";
+
+/** What the person was doing before leaving for Google: where to come back to, and an Organizer sign-up choice. */
+export interface GoogleIntent {
+  returnTo: string;
+  organizer?: boolean;
+  organizationName?: string;
+}
+
+/** Leaves the site for Google. Never use fetch here: the redirect chain and the state cookie need a real navigation. */
+export function startGoogleSignIn(intent: GoogleIntent) {
+  try {
+    sessionStorage.setItem(GOOGLE_INTENT_KEY, JSON.stringify(intent));
+  } catch {
+    // Storage blocked: the callback falls back to the home page.
+  }
+  window.location.assign(apiUrl("accounts/google/"));
+}
+
+/** Reads and forgets the intent saved by startGoogleSignIn. Only same-site paths are returned. */
+export function takeGoogleIntent(): GoogleIntent | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(GOOGLE_INTENT_KEY) ?? "null") as GoogleIntent | null;
+    sessionStorage.removeItem(GOOGLE_INTENT_KEY);
+    if (!saved || typeof saved.returnTo !== "string") return null;
+    const safe = saved.returnTo.startsWith("/") && !saved.returnTo.startsWith("//") && !saved.returnTo.startsWith("/\\");
+    return { ...saved, returnTo: safe ? saved.returnTo : "/" };
+  } catch {
+    return null;
+  }
+}
+
+/** Swaps the one-time code (valid 60 s, single use) for tokens. 400 `invalid_code` when it's used or expired. */
+export async function exchangeGoogleCode(code: string) {
+  const { access, refresh, created } = await apiFetch<AuthTokens & { created: boolean }>("accounts/google/exchange/", {
+    method: "POST",
+    body: { code },
+    cache: "no-store",
+  });
+  // No "Remember me" on this path: keep the session like a remembered login.
+  setTokens({ access, refresh }, true);
+  return { created };
 }
 
 export type SignupRole = "attendee" | "organizer";
