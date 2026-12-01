@@ -82,11 +82,17 @@ export function EventDetailView({ eventId = "" }: { eventId?: string }) {
   return <EventDetail event={event.data} />;
 }
 
-function BackLink() {
+/** `compact`: a square arrow on phones (label from sm up), so it shares the header row with the actions. */
+function BackLink({ compact }: { compact?: boolean }) {
   return (
-    <LinkButton href={organizerDashboardTab("events")} variant="outline" className="h-10 px-[19px]">
+    <LinkButton
+      href={organizerDashboardTab("events")}
+      variant="outline"
+      aria-label={compact ? "Back to Events" : undefined}
+      className={compact ? "h-10 w-10 px-0 sm:w-auto sm:px-[19px]" : "h-10 px-[19px]"}
+    >
       <ArrowLeft className="size-4" aria-hidden="true" />
-      Back to Events
+      <span className={compact ? "hidden sm:inline" : undefined}>Back to Events</span>
     </LinkButton>
   );
 }
@@ -111,15 +117,15 @@ function EventDetail({ event }: { event: OrgEventDetail }) {
   return (
     <PageContainer>
       {/* Header actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <BackLink />
-        {/* Phones: Back on its own line, then the actions filling the width so their edges line up with the card. */}
-        <div className="grid w-full grid-cols-[1fr_1fr_auto] items-center gap-3 sm:flex sm:w-auto">
-          <LinkButton href={organizerEventEdit(event.id)} className="h-10 px-[18px]">
+      {/* Phones: one row — back arrow, Edit and Share sharing the width, then ⋮. */}
+      <div className="grid grid-cols-[auto_1fr_1fr_auto] items-center gap-2 sm:flex sm:justify-between sm:gap-3">
+        <BackLink compact />
+        <div className="contents sm:flex sm:items-center sm:gap-3">
+          <LinkButton href={organizerEventEdit(event.id)} className="h-10 px-3 sm:px-[18px]">
             <Pencil className="size-4" aria-hidden="true" />
             Edit Event
           </LinkButton>
-          <Button variant="outline" className="h-10 px-[19px]" onClick={() => setDialog("share")}>
+          <Button variant="outline" className="h-10 px-3 sm:px-[19px]" onClick={() => setDialog("share")}>
             <Share2 className="size-4" aria-hidden="true" />
             Share
           </Button>
