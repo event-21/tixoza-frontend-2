@@ -89,9 +89,10 @@ function BackLink({ compact }: { compact?: boolean }) {
       href={organizerDashboardTab("events")}
       variant="outline"
       aria-label={compact ? "Back to Events" : undefined}
-      className={compact ? "h-10 w-10 px-0 sm:w-auto sm:px-[19px]" : "h-10 px-[19px]"}
+      // max-sm: so it beats the button's own px-4 (a plain px-0 loses to it and squashes the arrow).
+      className={compact ? "h-10 w-10 max-sm:px-0 sm:w-auto sm:px-[19px]" : "h-10 px-[19px]"}
     >
-      <ArrowLeft className="size-4" aria-hidden="true" />
+      <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
       <span className={compact ? "hidden sm:inline" : undefined}>Back to Events</span>
     </LinkButton>
   );
