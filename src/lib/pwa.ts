@@ -82,3 +82,59 @@ export function registerServiceWorker() {
   if (document.readyState === "complete") register();
   else window.addEventListener("load", register, { once: true });
 }
+
+/**
+ * Which phone browser this is, for install instructions. In-app browsers (Instagram, Facebook, Android WebViews and
+ * the like) can't install apps at all, so they get a link out to a real browser instead.
+ */
+export type MobileBrowser =
+  | "ios-safari"
+  | "ios-chrome"
+  | "ios-edge"
+  | "ios-firefox"
+  | "ios-other"
+  | "ios-inapp"
+  | "android-chrome"
+  | "android-samsung"
+  | "android-firefox"
+  | "android-edge"
+  | "android-opera"
+  | "android-other"
+  | "android-inapp";
+
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|LinkedInApp|Snapchat|Twitter|musical_ly|TikTok|GSA\/|; wv\)/i;
+
+/** null on a computer (or before the page runs in a browser). */
+export function mobileBrowser(): MobileBrowser | null {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent;
+  if (isIos()) {
+    if (IN_APP.test(ua)) return "ios-inapp";
+    if (/CriOS/i.test(ua)) return "ios-chrome";
+    if (/EdgiOS/i.test(ua)) return "ios-edge";
+    if (/FxiOS/i.test(ua)) return "ios-firefox";
+    if (/Safari/i.test(ua) && !/OPiOS|OPT\/|YaBrowser|DuckDuckGo/i.test(ua)) return "ios-safari";
+    return "ios-other";
+  }
+  if (/Android/i.test(ua)) {
+    if (IN_APP.test(ua)) return "android-inapp";
+    if (/SamsungBrowser/i.test(ua)) return "android-samsung";
+    if (/Firefox/i.test(ua)) return "android-firefox";
+    if (/EdgA/i.test(ua)) return "android-edge";
+    if (/OPR\/|Opera/i.test(ua)) return "android-opera";
+    if (/Chrome/i.test(ua)) return "android-chrome";
+    return "android-other";
+  }
+  return null;
+}
+
+/** Opens this same page in Chrome on Android (falls back to the default browser if Chrome isn't there). */
+export function openInChromeHref() {
+  const { host, pathname, search, protocol, href } = window.location;
+  return `intent://${host}${pathname}${search}#Intent;scheme=${protocol.replace(":", "")};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(href)};end`;
+}
+
+/** Opens this same page in Safari from another iOS app or browser (iOS 17+). */
+export function openInSafariHref() {
+  return `x-safari-${window.location.href}`;
+}

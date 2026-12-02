@@ -8,6 +8,7 @@ import { ScrollToTop } from "@/components/layouts/ScrollToTop";
 import { MockModeBadge } from "@/components/providers/MockModeBadge";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { AppInstallPrompt } from "@/components/pwa/AppInstallPrompt";
 
 /**
  * True inside a layout that already draws its navbar and footer. The root 404/401 pages bring their own chrome for
@@ -30,6 +31,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <MobileBottomNav />
           <MockModeBadge />
           <Toaster />
+          <AppInstallPrompt />
         </div>
       </ChromeContext.Provider>
     </QueryProvider>
