@@ -37,6 +37,7 @@ const showTime = (time: string) => {
 
 export function DateTimePicker({
   id,
+  "aria-label": ariaLabel,
   mode,
   date = "",
   time = "",
@@ -53,6 +54,8 @@ export function DateTimePicker({
   onClear,
 }: {
   id?: string;
+  /** For a field with no visible <label> (e.g. a filter bar). */
+  "aria-label"?: string;
   /**
    * Inside a modal or any box that clips its content: the panel is rendered on <body> at a fixed position under the
    * field (flipping above when there's no room below) instead of inside the field's own box.
@@ -142,6 +145,7 @@ export function DateTimePicker({
       <button
         id={id}
         type="button"
+        aria-label={ariaLabel}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}

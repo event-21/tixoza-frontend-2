@@ -3,9 +3,10 @@
 // Event Detail → Orders (design 10): this event's orders with search, status and date filters, per-order View /
 // Cancel / Refund, and the event-wide Cancel Event and Bulk Refund actions.
 import React, { useMemo, useState } from "react";
-import { CalendarDays, Eye, Receipt, RotateCcw, Search, X } from "lucide-react";
+import { Eye, Receipt, RotateCcw, Search, X } from "lucide-react";
 import { Button, Card, cx, EmptyState, StatusBadge } from "@/components/organizer-flow/ui/kit";
-import { controlClass, Input, Select } from "@/components/organizer-flow/ui/form";
+import { controlClass, Select } from "@/components/organizer-flow/ui/form";
+import { DateTimePicker } from "@/components/organizer-flow/wizard/DateTimePicker";
 import { DataTable, Pagination, usePage, type Column } from "@/components/organizer-flow/ui/table";
 import { formatCount, formatDate, formatINR } from "@/components/organizer-flow/ui/format";
 import { BulkRefundModal } from "@/components/organizer-flow/modals/BulkRefundModal";
@@ -52,6 +53,8 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
   const paid = orders.rows.filter(isPaid);
   const paidTotal = paid.reduce((s, o) => s + (toAmount(o.total_amount) ?? 0), 0);
   const cancelled = event.status === "cancelled";
+  /** No orders can exist after today, so later days are greyed out. */
+  const todayIST = istDay(new Date().toISOString());
 
   const filter = (fn: (v: string) => void) => (v: string) => {
     fn(v);
@@ -104,23 +107,19 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
           />
         </label>
         <Select aria-label="Status" options={STATUSES} placeholder="All Statuses" value={status} onChange={(e) => filter(setStatus)(e.target.value)} className="w-[calc(50%-6px)] sm:w-[170px]" />
-        {/* iOS draws an empty date input blank and full-width, so it gets an explicit width, an icon and an "All dates" label. */}
-        <span className="relative block w-[calc(50%-6px)] sm:w-[170px]">
-          <Input
-            type="date"
+        {/* The brand calendar (same as the event wizard), not the phone's own date picker. */}
+        <div className="w-[calc(50%-6px)] sm:w-[170px]">
+          <DateTimePicker
+            mode="date"
+            floating
             aria-label="Order date"
-            value={date}
-            onChange={(e) => filter(setDate)(e.target.value)}
-            className={cx(
-              "min-w-0 appearance-none pl-10 text-left [&::-webkit-date-and-time-value]:text-left",
-              // Chrome's own calendar icon: invisible but stretched over the field, so a tap anywhere opens the picker.
-              "cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0",
-              !date && "text-transparent [&::-webkit-datetime-edit]:text-transparent",
-            )}
+            placeholder="All dates"
+            date={date}
+            maxDate={todayIST}
+            onChange={({ date: d }) => filter(setDate)(d)}
+            onClear={() => filter(setDate)("")}
           />
-          <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-hint" aria-hidden="true" />
-          {!date && <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-sm text-hint">All dates</span>}
-        </span>
+        </div>
         <div className="grid w-full grid-cols-2 gap-3 sm:ml-auto sm:flex sm:w-auto">
           <Button variant="danger" onClick={() => setDialog({ kind: "cancelEvent" })} disabled={cancelled} title={cancelled ? "This event is already cancelled." : undefined} className="h-11 px-3 sm:h-10 sm:px-5">
             <X className="size-4" aria-hidden="true" />
