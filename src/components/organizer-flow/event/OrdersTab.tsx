@@ -3,7 +3,7 @@
 // Event Detail → Orders (design 10): this event's orders with search, status and date filters, per-order View /
 // Cancel / Refund, and the event-wide Cancel Event and Bulk Refund actions.
 import React, { useMemo, useState } from "react";
-import { Eye, Receipt, RotateCcw, Search, X } from "lucide-react";
+import { CalendarDays, Eye, Receipt, RotateCcw, Search, X } from "lucide-react";
 import { Button, Card, cx, EmptyState, StatusBadge } from "@/components/organizer-flow/ui/kit";
 import { controlClass, Input, Select } from "@/components/organizer-flow/ui/form";
 import { DataTable, Pagination, usePage, type Column } from "@/components/organizer-flow/ui/table";
@@ -27,7 +27,8 @@ const STATUSES = [
   { value: "expired", label: "Expired" },
 ];
 
-const ACTION = "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
+/** Phones: the three share the card width evenly; from md they sit inline in the table row. */
+const ACTION = "inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg px-3 md:h-8 md:w-auto text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer";
 
 type Dialog = { kind: "view" | "refund" | "cancel"; order: OrganizerOrder } | { kind: "bulk" | "cancelEvent" } | null;
 
@@ -68,17 +69,17 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
       key: "actions",
       header: "Actions",
       cell: (o) => (
-        <span className="flex items-center gap-2">
+        <span className="grid w-full grid-cols-3 gap-2 md:flex md:w-auto md:items-center">
           <button type="button" onClick={() => setDialog({ kind: "view", order: o })} className={cx(ACTION, "bg-blush text-brand-accent hover:bg-blush-strong")}>
             <Eye className="size-3.5" aria-hidden="true" />
             View
           </button>
-          <span title={isCancellable(o) ? undefined : "Only unpaid or free orders can be cancelled. Refund paid orders instead."}>
+          <span className="flex" title={isCancellable(o) ? undefined : "Only unpaid or free orders can be cancelled. Refund paid orders instead."}>
             <button type="button" onClick={() => setDialog({ kind: "cancel", order: o })} disabled={!isCancellable(o)} className={cx(ACTION, "bg-[#FEF2F2] text-[#DC2626] hover:bg-[#FEE2E2]")}>
               Cancel
             </button>
           </span>
-          <span title={isPaid(o) ? undefined : "Only paid orders can be refunded."}>
+          <span className="flex" title={isPaid(o) ? undefined : "Only paid orders can be refunded."}>
             <button type="button" onClick={() => setDialog({ kind: "refund", order: o })} disabled={!isPaid(o)} className={cx(ACTION, "bg-[#FFFBEB] text-[#D97706] hover:bg-[#FEF3C7]")}>
               Refund
             </button>
@@ -103,9 +104,25 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
           />
         </label>
         <Select aria-label="Status" options={STATUSES} placeholder="All Statuses" value={status} onChange={(e) => filter(setStatus)(e.target.value)} className="w-[calc(50%-6px)] sm:w-[170px]" />
-        <Input type="date" aria-label="Order date" value={date} onChange={(e) => filter(setDate)(e.target.value)} className="w-[calc(50%-6px)] sm:w-[170px]" />
-        <div className="flex w-full flex-wrap gap-3 sm:ml-auto sm:w-auto">
-          <Button variant="danger" onClick={() => setDialog({ kind: "cancelEvent" })} disabled={cancelled} title={cancelled ? "This event is already cancelled." : undefined} className="h-10 px-5">
+        {/* iOS draws an empty date input blank and full-width, so it gets an explicit width, an icon and an "All dates" label. */}
+        <span className="relative block w-[calc(50%-6px)] sm:w-[170px]">
+          <Input
+            type="date"
+            aria-label="Order date"
+            value={date}
+            onChange={(e) => filter(setDate)(e.target.value)}
+            className={cx(
+              "min-w-0 appearance-none pl-10 text-left [&::-webkit-date-and-time-value]:text-left",
+              // Chrome's own calendar icon: invisible but stretched over the field, so a tap anywhere opens the picker.
+              "cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0",
+              !date && "text-transparent [&::-webkit-datetime-edit]:text-transparent",
+            )}
+          />
+          <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-hint" aria-hidden="true" />
+          {!date && <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-sm text-hint">All dates</span>}
+        </span>
+        <div className="grid w-full grid-cols-2 gap-3 sm:ml-auto sm:flex sm:w-auto">
+          <Button variant="danger" onClick={() => setDialog({ kind: "cancelEvent" })} disabled={cancelled} title={cancelled ? "This event is already cancelled." : undefined} className="h-11 px-3 sm:h-10 sm:px-5">
             <X className="size-4" aria-hidden="true" />
             Cancel Event
           </Button>
@@ -114,7 +131,7 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
             onClick={() => setDialog({ kind: "bulk" })}
             disabled={!paid.length}
             title={!paid.length ? (orders.isPending ? "Loading orders…" : "There are no paid orders to refund.") : undefined}
-            className="h-10 px-5"
+            className="h-11 px-3 sm:h-10 sm:px-5"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Bulk Refund
