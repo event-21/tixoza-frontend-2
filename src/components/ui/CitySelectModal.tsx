@@ -144,14 +144,14 @@ function CityRow({ city, count, selected, onPick }: { city: City; count: number 
   );
 }
 
-function SectionTitle({ title, chip, chipTone, hint }: { title: string; chip: string; chipTone: "pink" | "grey"; hint: string }) {
+function SectionTitle({ title, chip, chipTone, hint }: { title: string; chip: string; chipTone: "pink" | "grey"; hint?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
       <div className="flex items-center gap-2.5">
         <h3 className="text-[12px] font-semibold uppercase leading-4 tracking-[0.06em] text-[#27272A]">{title}</h3>
         <span className={`rounded px-1.5 py-px text-[10px] font-medium leading-[14px] ${chipTone === "pink" ? "bg-[#FFE4E6] text-[#C73F50]" : "bg-[#F4F4F5] text-[#3F3F46]"}`}>{chip}</span>
       </div>
-      <span className="hidden self-start text-[10.5px] text-[#A1A1AA] sm:block">{hint}</span>
+      {hint && <span className="hidden self-start text-[10.5px] text-[#A1A1AA] sm:block">{hint}</span>}
     </div>
   );
 }
@@ -299,7 +299,6 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
                 </button>
               )}
             </div>
-            <span className="hidden text-[11.5px] text-[#A1A1AA] sm:block">Instant switch · No reload required</span>
           </div>
 
           {q ? (
@@ -320,7 +319,7 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
             <>
               {/* Popular metros */}
               <div className="mt-[18px]">
-                <SectionTitle title="Popular Metros & Event Hubs" chip="Top 10" chipTone="pink" hint="Selected cities unlock local lineups" />
+                <SectionTitle title="Popular Metros & Event Hubs" chip="Top 10" chipTone="pink" />
                 <div className="mt-[10px] grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 sm:grid-cols-5 lg:grid-cols-10">
                   {POPULAR.map((c) => (
                     <MetroCard key={c.name} city={c} count={countOf(c)} selected={isSelected(c)} onPick={() => pick(c.name)} />
@@ -330,7 +329,7 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
 
               {/* Other cities */}
               <div className="mt-[28px]">
-                <SectionTitle title="Other Cities & Regions" chip={`${otherCount} Locations`} chipTone="grey" hint="Click any city to switch view" />
+                <SectionTitle title="Other Cities & Regions" chip={`${otherCount} Locations`} chipTone="grey" />
                 <div className="mt-[12px] grid gap-[26px] md:grid-cols-3">
                   {GROUPS.map((g) => (
                     <section key={g.title} aria-label={g.title} className="rounded-2xl border border-[#F1F1F2] bg-[#FBFBFB] px-3.5 pb-[12px] pt-[14px]">
