@@ -63,7 +63,7 @@ export function WhyExperienceLive() {
                 </div>
 
                 {/* Description */}
-                <div className="text-neutral-500 text-[10px] sm:text-xs font-normal font-['Roboto',sans-serif] leading-tight mt-1 max-w-[130px] sm:max-w-none">
+                <div className="text-neutral-500 text-xs font-normal font-['Roboto',sans-serif] leading-tight mt-1 max-w-[130px] sm:max-w-none">
                   {benefit.description}
                 </div>
               </div>

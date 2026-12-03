@@ -1,7 +1,7 @@
 "use client";
 
 // Building blocks of the organizer flow (Figma "Organizer side pages"). Pages compose these instead of repeating markup.
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -204,6 +204,21 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
   const listRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const slider = useSlidingIndicator(listRef, active);
+  // Which edges have more tabs past them: those edges fade out, so a cut-off tab reads as "scroll for more".
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () => setMore({ left: nav.scrollLeft > 4, right: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4 });
+    update();
+    nav.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      nav.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  const fade = `linear-gradient(90deg, ${more.left ? "transparent 0, #000 40px" : "#000 0"}, ${more.right ? "#000 calc(100% - 40px), transparent 100%" : "#000 100%"})`;
 
   // Phones scroll the row sideways: keep the open tab in view (only the row scrolls, never the page).
   useEffect(() => {
@@ -217,7 +232,12 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
   return (
     // Below sm the row runs to the screen edges (cancelling the page padding) so tabs scroll in from the edge instead
     // of being cut off inside the padding; the padding keeps the first and last tab lined up with the content.
-    <nav ref={navRef} aria-label={label} className="-mx-4 flex overflow-x-auto pl-4 scrollbar-none sm:mx-0 sm:block sm:max-w-full sm:pl-0">
+    <nav
+      ref={navRef}
+      aria-label={label}
+      style={{ maskImage: fade, WebkitMaskImage: fade }}
+      className="-mx-4 flex overflow-x-auto pl-4 scrollbar-none sm:mx-0 sm:block sm:max-w-full sm:pl-0"
+    >
       <div ref={listRef} className="relative inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
         {/* The gradient pill glides to the active tab; before it's measured, the active tab paints its own. */}
         <TabIndicator state={slider} className="rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" />
@@ -229,7 +249,7 @@ export function PillTabs<T extends string>({ tabs, label, param = "tab" }: { tab
             scroll={false}
             aria-current={active === t.id ? "page" : undefined}
             className={cx(
-              "relative z-10 flex h-9 shrink-0 items-center rounded-full px-[21px] text-sm font-medium transition-colors duration-200",
+              "relative z-10 flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium sm:px-[21px] transition-colors duration-200",
               active === t.id
                 ? cx("font-semibold text-white", !slider.ready && "bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]")
                 : "text-[#52525B] hover:text-ink",

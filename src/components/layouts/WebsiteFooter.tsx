@@ -47,7 +47,7 @@ function FooterLink({ item, active, compact }: { item: FooterLinkItem; active: b
       href={item.href}
       aria-current={active ? "page" : undefined}
       // Compact (phones/tablets): a 44px-tall row so each link is an easy tap target.
-      className={`${compact ? "inline-flex min-h-11 w-fit items-center text-xs sm:text-sm" : "text-sm transition-colors"} font-normal font-['Roboto'] ${
+      className={`${compact ? "flex min-h-11 w-full items-center text-sm" : "text-sm transition-colors"} font-normal font-['Roboto'] ${
         active ? `w-fit text-brand-accent underline underline-offset-2${compact ? "" : " hover:text-brand-deep"}` : "text-neutral-500 hover:text-brand-accent"
       }`}
     >

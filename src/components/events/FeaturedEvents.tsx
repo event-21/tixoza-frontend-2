@@ -80,7 +80,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                 <span
-                  className={`absolute left-[10px] top-[10px] rounded-[4px] px-2 py-0.5 text-[10px] font-bold uppercase leading-4 tracking-wide text-white ${BADGE_TONES[event.badge.tone]}`}
+                  className={`absolute left-[10px] top-[10px] rounded-[4px] px-2 py-0.5 text-xs font-bold uppercase leading-4 tracking-wide text-white ${BADGE_TONES[event.badge.tone]}`}
                 >
                   {event.badge.label}
                 </span>

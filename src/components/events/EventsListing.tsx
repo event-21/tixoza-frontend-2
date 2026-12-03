@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -207,14 +208,16 @@ export function EventsListing({
     <div className="flex items-center justify-between">
       <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900">
         Filters
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-rose-100 px-1.5 text-[11px] font-semibold text-brand-accent">
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-rose-100 px-1.5 text-xs font-semibold text-brand-accent">
+          <span className="sr-only">(</span>
           {count}
+          <span className="sr-only"> active)</span>
         </span>
       </h2>
       <button
         type="button"
         onClick={onClear}
-        className="text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
+        className="-my-2 inline-flex min-h-11 items-center px-1 text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
       >
         Clear all
       </button>
@@ -267,8 +270,10 @@ export function EventsListing({
               >
                 <SlidersHorizontal className="size-4 text-brand-accent" />
                 Filters
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-rose-100 px-1.5 text-[11px] font-semibold text-brand-accent">
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-rose-100 px-1.5 text-xs font-semibold text-brand-accent">
+                  <span className="sr-only">(</span>
                   {activeCount}
+                  <span className="sr-only"> active)</span>
                 </span>
               </button>
               <div className="flex flex-1 sm:flex-none items-center gap-2">
@@ -327,8 +332,8 @@ export function EventsListing({
                     type="button"
                     onClick={chip.onRemove}
                     aria-label={`Remove ${chip.label} filter`}
-                    // 28px on phones so the × is easy to hit; 20px inside the shorter desktop chip.
-                    className="grid size-7 sm:size-5 place-items-center rounded-full hover:bg-rose-100 cursor-pointer"
+                    // 28px on phones (44px hit area) so the × is easy to hit; 20px inside the shorter desktop chip.
+                    className="relative grid size-7 sm:size-5 place-items-center rounded-full hover:bg-rose-100 cursor-pointer before:absolute before:-inset-2 before:content-[''] sm:before:-inset-1"
                   >
                     <X className="size-3.5 sm:size-3" />
                   </button>
@@ -385,7 +390,22 @@ export function EventsListing({
             <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">
               <SearchX className="size-6" />
             </span>
-            {chips.length > 0 ? (
+            {/* On a category page whose only filters are the page's own category (and the chosen city), nothing was
+                narrowed by the visitor: say the category is empty here rather than asking them to change filters. */}
+            {category?.length && chips.every((c) => c.key === "category" || c.key === "location") && chips.some((c) => c.key === "category") ? (
+              <>
+                <h3 className="mt-4 text-base font-semibold text-slate-900">
+                  No events in {categoryMeta(applied.category).label}{applied.location !== "all" ? ` for ${applied.location}` : ""} yet
+                </h3>
+                <p className="mt-1 max-w-xs text-sm text-slate-500">New events are added every week. Meanwhile, see what else is on.</p>
+                <Link
+                  href="/events"
+                  className="mt-5 inline-flex h-10 items-center rounded-full border border-brand-accent px-5 text-sm font-semibold text-brand-accent hover:bg-rose-50"
+                >
+                  Browse all events
+                </Link>
+              </>
+            ) : chips.length > 0 ? (
               <>
                 <h3 className="mt-4 text-base font-semibold text-slate-900">
                   {search ? `No upcoming events match “${search}”` : "No events match these filters"}

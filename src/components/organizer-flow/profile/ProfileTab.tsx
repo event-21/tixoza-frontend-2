@@ -132,7 +132,7 @@ function PersonalInfo({ me }: { me: Profile }) {
           <Field label="Email ID" htmlFor="pi-email" hint="Email cannot be changed as it's used for login" className="md:col-span-2">
             <div className={controlClass(false, "flex h-11 items-center gap-2.5 !bg-[#F4F4F5] px-3.5")}>
               <Lock className="size-4 shrink-0 text-hint" aria-hidden="true" />
-              <input id="pi-email" value={me.email} readOnly aria-readonly="true" className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none" />
+              <input id="pi-email" value={me.email} readOnly aria-readonly="true" className="h-full min-w-0 flex-1 bg-transparent text-base sm:text-sm text-ink outline-none" />
             </div>
           </Field>
         </div>

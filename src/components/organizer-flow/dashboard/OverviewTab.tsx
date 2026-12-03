@@ -244,7 +244,7 @@ function UpcomingEvents() {
         title="Upcoming Events"
         subtitle="Your next scheduled events"
         action={
-          <Link href={organizerDashboardTab("events")} className="mr-2.5 mt-2.5 text-sm font-semibold text-brand-accent hover:underline">
+          <Link href={organizerDashboardTab("events")} className="relative mr-2.5 mt-2.5 text-sm before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] font-semibold text-brand-accent hover:underline">
             View all events
           </Link>
         }

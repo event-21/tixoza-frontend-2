@@ -285,7 +285,7 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
       {/* Interactive Carousel Pagination Dots */}
       {hasPeeks && <nav
         aria-label="Carousel Pagination"
-        className="flex items-center justify-center gap-0 mt-2 md:mt-1"
+        className="flex items-center justify-center gap-0 mt-1 md:mt-0"
       >
         {slides.map((slide, index) => {
           const isActive = index === currentIndex;
@@ -296,7 +296,7 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
               type="button"
               aria-label={`Go to slide ${index + 1}: ${slide.title}`}
               aria-current={isActive ? "true" : "false"}
-              className={`${isActive ? "w-10 md:w-9" : "w-5 md:w-4"} h-6 md:h-5 flex items-center justify-center cursor-pointer transition-[width] duration-300 group/dot focus:outline-none`}
+              className={`${isActive ? "w-12" : "w-8"} h-11 flex items-center justify-center cursor-pointer transition-[width] duration-300 group/dot focus:outline-none`}
             >
               {isActive ? (
                 // The fill is the autoplay timer: paused while hovered, and its end moves to the next slide.

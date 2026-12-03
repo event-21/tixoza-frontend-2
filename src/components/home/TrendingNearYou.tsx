@@ -22,7 +22,7 @@ export function TrendingNearYou({ events }: { events: EventCardData[] }) {
 
           <Link
             href="/events"
-            className="text-brand-accent text-xs font-normal font-['Roboto'] underline leading-3 hover:text-brand-deep transition-colors"
+            className="-my-3 inline-flex min-h-11 items-center px-1 text-brand-accent text-xs font-normal font-['Roboto'] underline leading-3 hover:text-brand-deep transition-colors"
           >
             View All Events
           </Link>
@@ -51,19 +51,21 @@ export function TrendingNearYou({ events }: { events: EventCardData[] }) {
                   <h3 className="text-slate-900 text-xs sm:text-sm font-semibold font-['Roboto'] leading-5 truncate xl:max-w-[210px] group-hover:text-brand-accent transition-colors">
                     {event.title}
                   </h3>
-                  <p className="text-neutral-500 text-[11px] sm:text-xs font-normal font-['Roboto'] leading-5 truncate">
+                  <p className="text-neutral-500 text-xs font-normal font-['Roboto'] leading-5 truncate">
                     {event.venue}
                   </p>
                 </div>
 
                 <div>
-                  {/* The time never splits across lines ("08:00" / "PM"); the date wraps before it instead. */}
-                  <span className="text-brand-accent text-[11px] sm:text-xs font-medium font-['Roboto'] leading-5">
+                  {/* Phones: date and time on their own lines, so the time never trails a dangling "•". */}
+                  <span className="text-brand-accent text-xs font-medium font-['Roboto'] leading-5">
                     {(() => {
                       const [date, time] = formatLongDate(event.startsAt).split(" • ");
                       return (
                         <>
-                          {date} • <span className="whitespace-nowrap">{time}</span>
+                          <span className="block sm:inline">{date}</span>
+                          <span className="hidden sm:inline"> • </span>
+                          <span className="block sm:inline whitespace-nowrap">{time}</span>
                         </>
                       );
                     })()}

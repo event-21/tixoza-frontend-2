@@ -129,12 +129,13 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
 
   return (
     <>
+      <h1 className="sr-only">Checkout: attendee details</h1>
       <CheckoutSteps current={1} />
 
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[29px] pb-32 lg:pb-[51px]">
         <div
           ref={formRef}
-          className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-y-[31px] xl:grid-cols-[minmax(0,705px)_495px] xl:gap-x-10"
+          className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-y-[31px] xl:grid-cols-[minmax(0,705px)_495px] xl:gap-x-10"
         >
           <div className="min-w-0 lg:col-start-1">
             {/* Signed-in account */}
@@ -239,7 +240,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link href="/refund-policy" className="text-brand-accent underline">
+                <Link href="/terms#cancellations" className="text-brand-accent underline">
                   Refund Policy
                 </Link>
                 . I certify that my details are accurate.

@@ -14,7 +14,7 @@ export function CategoryPage({ icon: Icon, title, intro, category }: { icon: Luc
         >
           <span className="absolute -right-10 -top-10 size-48 rounded-full bg-white/10" aria-hidden="true" />
           <span className="absolute right-24 -bottom-16 size-36 rounded-full bg-white/5" aria-hidden="true" />
-          <Link href="/events" className="relative inline-flex items-center gap-1.5 text-[13px] font-medium text-white/80 hover:text-white">
+          <Link href="/events" className="relative -my-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-white/80 hover:text-white">
             <ArrowLeft className="size-4" aria-hidden="true" />
             All Events
           </Link>

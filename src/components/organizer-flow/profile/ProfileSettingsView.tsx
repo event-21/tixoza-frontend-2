@@ -24,7 +24,7 @@ export function ProfileSettingsView() {
 
   return (
     <PageContainer>
-      <GradientTitle>My Dashboard</GradientTitle>
+      <GradientTitle>Profile &amp; Settings</GradientTitle>
       <p className="mt-0.5 text-sm leading-5 text-body sm:text-[15px] sm:leading-[22px]">{firstName ? `Welcome back, ${firstName}` : "Welcome back"}</p>
       <div className="mt-4 sm:mt-[26px]">
         <PillTabs tabs={TABS} label="Profile sections" />

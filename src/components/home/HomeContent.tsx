@@ -60,6 +60,8 @@ export function HomeContent({ allCities }: { allCities: HomeEvents }) {
 
   return (
     <div className="w-full bg-white">
+      {/* The page's one H1, for search engines and screen readers; the carousel titles are slide captions. */}
+      <h1 className="sr-only">{city ? `Live events in ${city}` : "Discover and book live events"} on TixOza</h1>
       {/* Hero Section */}
       <HeroSection events={data?.hero} />
 

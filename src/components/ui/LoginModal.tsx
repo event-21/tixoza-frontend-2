@@ -404,7 +404,7 @@ export function LoginModal({
           {/* Modal Header */}
           <div className="text-center space-y-1 mb-4 sm:mb-5">
             <h2 id="auth-title" className="text-2xl font-bold text-black tracking-tight font-['Roboto'] leading-6">
-              {isSignup ? "Create an Account" : isForgot ? "Reset Password" : "Welcome Back !"}
+              {isSignup ? "Create an Account" : isForgot ? "Reset Password" : "Welcome Back!"}
             </h2>
             <p className="text-xs text-neutral-500 font-normal font-['Roboto'] leading-3">
               {isSignup
@@ -447,7 +447,7 @@ export function LoginModal({
                         value={organizationName}
                         onChange={(e) => setOrganizationName(e.target.value)}
                         placeholder="Your company, club or brand"
-                        className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                        className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                       />
                     </div>
                     <FieldError id="auth-org" errors={fieldErrors} />
@@ -470,7 +470,7 @@ export function LoginModal({
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                        className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                       />
                     </div>
                     <FieldError id="auth-name" errors={fieldErrors} />
@@ -490,7 +490,7 @@ export function LoginModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter your email"
-                        className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                        className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                       />
                     </div>
                     <FieldError id="auth-email" errors={fieldErrors} />
@@ -512,7 +512,7 @@ export function LoginModal({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="Enter your phone number"
-                      className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                      className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                     />
                   </div>
                   <FieldError id="auth-phone" errors={fieldErrors} />
@@ -535,7 +535,7 @@ export function LoginModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Create a password"
-                        className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                        className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                       />
                       <button
                         type="button"
@@ -567,7 +567,7 @@ export function LoginModal({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Confirm your password"
-                        className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                        className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                       />
                       <button
                         type="button"
@@ -604,7 +604,7 @@ export function LoginModal({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                      className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                     />
                   </div>
                   <FieldError id="auth-email" errors={fieldErrors} />
@@ -627,7 +627,7 @@ export function LoginModal({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••"
-                          className="w-full bg-transparent text-xs text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-3"
+                          className="h-full w-full bg-transparent text-base sm:text-sm text-neutral-800 placeholder-neutral-500 outline-none font-['Roboto'] leading-normal"
                         />
                         <button
                           type="button"
@@ -773,7 +773,7 @@ export function LoginModal({
                     </span>
                   ) : (
                     <span className="text-black">
-                      Don’t have account?{" "}
+                      Don’t have an account?{" "}
                       <button
                         type="button"
                         onClick={() => switchMode("signup")}

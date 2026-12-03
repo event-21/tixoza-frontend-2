@@ -213,6 +213,7 @@ export function PaymentView({ code }: { code: string }) {
 
   return (
     <>
+      <h1 className="sr-only">Checkout: payment</h1>
       <CheckoutSteps current={2} bookingId={view.code} />
 
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[29px] pb-32 lg:pb-[51px]">
@@ -223,7 +224,7 @@ export function PaymentView({ code }: { code: string }) {
           </p>
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,708px)_491px] xl:gap-[41px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,708px)_491px] xl:gap-[41px]">
           <div className="min-w-0">
             {mode === "select" && <PaymentMethods value={method} onChange={setMethod} />}
             {mode === "processing" && <ProcessingPanel methodLabel={PAYMENT_METHOD_LABELS[method]} step={step} />}

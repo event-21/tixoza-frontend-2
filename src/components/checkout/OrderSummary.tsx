@@ -98,7 +98,7 @@ export function OrderSummary({ event, lines, ticketCount, price, onPay, paying }
       {/* Breakdown */}
       <dl className="mt-3 space-y-[10px] text-xs">
         <div className="flex justify-between">
-          <dt className="text-slate-500">Subtotal ({ticketCount} tickets)</dt>
+          <dt className="text-slate-500">Subtotal ({ticketCount} {ticketCount === 1 ? "ticket" : "tickets"})</dt>
           <dd className="text-slate-500">{formatPrice(price.subtotal)}</dd>
         </div>
         <div className="flex justify-between">

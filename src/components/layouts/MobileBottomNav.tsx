@@ -132,7 +132,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
 
                 {/* Label */}
                 <span
-                  className={`text-[10.5px] tracking-tight mt-1 transition-colors duration-200 ${
+                  className={`text-[11.5px] tracking-tight whitespace-nowrap mt-1 transition-colors duration-200 ${
                     active
                       ? "text-[#C73F50] font-black"
                       : "text-slate-500 font-medium group-hover:text-slate-800"

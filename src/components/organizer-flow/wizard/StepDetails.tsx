@@ -42,13 +42,13 @@ export function StepDetails({
         />
       </Field>
       <Field label="Tags" required info="Words people search for, like the artist or the occasion" htmlFor="wz-tags" error={errors.tags}>
-        <TagInput id="wz-tags" value={form.tags} onChange={(tags) => update({ tags })} invalid={!!errors.tags} placeholder="e.g. garba, navratri (press Enter after each)" />
+        <TagInput id="wz-tags" value={form.tags} onChange={(tags) => update({ tags })} invalid={!!errors.tags} placeholder="e.g. garba, navratri (add one at a time)" />
       </Field>
       <Field label="Highlights" info="Key attractions shown on the event page" htmlFor="wz-highlights" error={errors.highlights}>
-        <TagInput id="wz-highlights" value={form.highlights} onChange={(highlights) => update({ highlights })} maxLength={200} placeholder="e.g. Live dhol and DJ (press Enter after each)" />
+        <TagInput id="wz-highlights" value={form.highlights} onChange={(highlights) => update({ highlights })} maxLength={200} placeholder="e.g. Live dhol and DJ (add one at a time)" />
       </Field>
       <Field label="Facilities" info="What's available at the venue, like parking or food stalls" htmlFor="wz-facilities" error={errors.facilities}>
-        <TagInput id="wz-facilities" value={form.facilities} onChange={(facilities) => update({ facilities })} maxLength={200} placeholder="e.g. Free parking (press Enter after each)" />
+        <TagInput id="wz-facilities" value={form.facilities} onChange={(facilities) => update({ facilities })} maxLength={200} placeholder="e.g. Free parking (add one at a time)" />
       </Field>
       <div className="hidden md:block" aria-hidden="true" />
 

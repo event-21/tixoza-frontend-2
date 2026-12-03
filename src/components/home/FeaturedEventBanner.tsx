@@ -174,7 +174,7 @@ export function FeaturedEventBanner({ event, interested = null }: { event: Event
                     </div>
                     <div className="text-left text-xs leading-tight">
                       <div className="font-bold">{benefit.title}</div>
-                      <div className="text-[10px]">{benefit.subtitle}</div>
+                      <div className="text-xs">{benefit.subtitle}</div>
                     </div>
                   </div>
                 ))}

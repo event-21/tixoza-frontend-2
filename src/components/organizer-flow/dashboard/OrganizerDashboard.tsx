@@ -7,6 +7,8 @@ import { BarChart3, CalendarDays, IndianRupee, Plus, ShieldCheck, Users } from "
 import { ORGANIZER_NEW_EVENT, organizerProfileTab } from "@/lib/organizer";
 import { dashboardStats, useMyEvents, useOrganizerKpis, useOrganizerProfile } from "@/lib/organizer-flow/dashboard";
 import { useKyc } from "./useKyc";
+import { firstNameOf } from "@/lib/organizer-flow/profile";
+import { useCurrentUser } from "@/lib/session";
 import { buttonClass, GradientTitle, LinkButton, PageContainer, PillTabs, Skeleton, StatCard, useActiveTab } from "../ui/kit";
 import { formatCount, formatINR } from "../ui/format";
 import { OverviewTab } from "./OverviewTab";
@@ -47,6 +49,7 @@ function KycBanner() {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- props kept for the route's existing call signature
 export function OrganizerDashboard(_props: { eventId?: string }) {
   const profile = useOrganizerProfile();
+  const me = useCurrentUser().data;
   const kpis = useOrganizerKpis();
   const events = useMyEvents();
   const tab = useActiveTab(TAB_IDS);
@@ -60,7 +63,7 @@ export function OrganizerDashboard(_props: { eventId?: string }) {
         <div className="min-w-0">
           <GradientTitle>Organizer Dashboard</GradientTitle>
           <p className="mt-0.5 truncate text-sm leading-5 text-body sm:mt-[3px] sm:text-[15px] sm:leading-6">
-            {profile.isPending ? <Skeleton className="mt-1 h-4 w-48" /> : `Welcome back, ${profile.data?.organization_name || "Organizer"}!`}
+            {profile.isPending ? <Skeleton className="mt-1 h-4 w-48" /> : `Welcome back, ${profile.data?.organization_name || firstNameOf(me) || "there"}!`}
           </p>
         </div>
         <LinkButton href={ORGANIZER_NEW_EVENT} size="sm" aria-label="Create Event" className="mt-0.5 sm:mt-[7px] sm:h-10 sm:px-5 sm:text-sm">

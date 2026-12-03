@@ -100,7 +100,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
         {/* Main Bar: Brand Logo on Left + Location & Search Icon on Right */}
         <div className="flex items-center justify-between w-full h-9">
           {/* Logo */}
-          <Link href="/" className="flex items-center hover:opacity-90 transition-opacity">
+          <Link href="/" className="relative flex items-center hover:opacity-90 transition-opacity before:absolute before:-inset-y-2 before:inset-x-0 before:content-['']">
             <Image
               src="/logo.svg"
               alt="TixOza"
@@ -112,6 +112,12 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
             />
           </Link>
 
+          {/* Tablets (md–lg) have room for the search field itself, so it sits inline instead of behind an icon. */}
+          <HeaderSearch
+            className="hidden md:flex flex-1 max-w-[420px] mx-6 h-9 bg-white rounded-full border border-[#c73f50]/40 items-center px-3.5 shadow-2xs focus-within:border-[#c73f50] focus-within:ring-1 focus-within:ring-[#c73f50]/30 transition-all"
+            inputClassName="text-sm text-neutral-900 placeholder-neutral-500"
+          />
+
           {/* Location & Search Controls */}
           <div className="flex items-center gap-2">
             {/* Location Pill */}
@@ -119,7 +125,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               type="button"
               onClick={() => setIsCityModalOpen(true)}
               aria-label="Select City"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#c73f50]/40 text-xs font-semibold text-slate-900 shadow-2xs active:scale-95 transition-all cursor-pointer"
+              className="relative before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#c73f50]/40 text-xs font-semibold text-slate-900 shadow-2xs active:scale-95 transition-all cursor-pointer"
             >
               <MapPin className="w-3.5 h-3.5 text-[#c73f50] stroke-[2.2]" />
               <span className="max-w-[85px] truncate">{selectedCity ?? ALL_CITIES}</span>
@@ -131,7 +137,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               type="button"
               onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
               aria-label="Toggle Search"
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs ${
+              className={`md:hidden relative before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs ${
                 isMobileSearchOpen
                   ? "bg-[#c73f50] text-white"
                   : "bg-white/95 border border-[#c73f50]/40 text-slate-800 hover:bg-white"
@@ -149,7 +155,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   aria-label="User account menu"
                   aria-haspopup="menu"
                   aria-expanded={isUserMenuOpen}
-                  className="size-8 rounded-full bg-[#490101] ring-2 ring-white flex items-center justify-center text-white shadow-2xs active:scale-95 transition-transform cursor-pointer"
+                  className="relative before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] size-8 rounded-full bg-[#490101] ring-2 ring-white flex items-center justify-center text-white shadow-2xs active:scale-95 transition-transform cursor-pointer"
                 >
                   {user.initials ? <span className="text-[11px] font-semibold leading-none">{user.initials}</span> : <User className="size-4" />}
                 </button>
@@ -161,11 +167,11 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
 
         {/* Expandable Full-Width Mobile Search Bar */}
         {isMobileSearchOpen && (
-          <div className="w-full mt-2.5 pt-2 border-t border-rose-200/60 animate-slideDown">
+          <div className="md:hidden w-full mt-2.5 pt-2 border-t border-rose-200/60 animate-slideDown">
             <HeaderSearch
               autoFocus
               className="w-full h-9 bg-white rounded-full border border-[#c73f50] flex items-center px-3.5 shadow-2xs focus-within:ring-1 focus-within:ring-[#c73f50]/30 transition-all"
-              inputClassName="text-xs text-neutral-900 placeholder-neutral-500"
+              inputClassName="text-base text-neutral-900 placeholder-neutral-500"
             />
           </div>
         )}

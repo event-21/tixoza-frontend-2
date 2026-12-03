@@ -29,7 +29,7 @@ export function EventsYouLove({ events, city, onShowAllCities }: { events: Event
 
         <Link
           href="/events"
-          className="text-brand-accent text-xs font-normal font-['Roboto'] underline leading-3 hover:text-brand-deep transition-colors"
+          className="-my-3 inline-flex min-h-11 items-center px-1 text-brand-accent text-xs font-normal font-['Roboto'] underline leading-3 hover:text-brand-deep transition-colors"
         >
           View All Events
         </Link>

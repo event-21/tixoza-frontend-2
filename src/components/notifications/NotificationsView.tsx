@@ -193,7 +193,7 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[23px] pb-12 xl:pb-[50px]">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs leading-4 text-[#6C6C6C]">
+      <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-2 text-xs leading-4 text-[#6C6C6C]">
         <Link href="/" className="hover:text-brand-accent">
           Home
         </Link>

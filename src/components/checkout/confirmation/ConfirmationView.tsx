@@ -126,7 +126,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
         </p>
       </div>
 
-      <div className="mt-6 sm:mt-[29px] grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,705px)_493px] xl:gap-[41px]">
+      <div className="mt-6 sm:mt-[29px] grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,705px)_493px] xl:gap-[41px]">
         {/* Right column first on mobile: the pass is what people need at the gate */}
         <aside aria-label="Entry pass" className="lg:order-2 lg:sticky lg:top-[76px] rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
           <div className="flex h-[38px] items-center justify-between gap-2 rounded-md bg-[#FDE8EE] px-2.5">

@@ -138,7 +138,7 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
           </div>
             </div>
           </div>
-          <p className="mt-2 truncate text-[11px] text-slate-500 sm:hidden">
+          <p className="mt-2 truncate text-xs text-slate-500 sm:hidden">
             Booking ID: <span className="font-semibold text-slate-800">{booking.bookingId}</span>
           </p>
         </div>
@@ -183,7 +183,7 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
               {showRefund && (
                 <p
                   role="status"
-                  className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-[11px] leading-4 text-slate-600 shadow-lg"
+                  className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-xs leading-4 text-slate-600 shadow-lg"
                 >
                   {formatPrice(booking.refund)} refunded to your original payment method. It usually reflects within 5–7 working days.
                 </p>

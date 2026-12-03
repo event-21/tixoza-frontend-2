@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   CalendarPlus,
   ChartColumn,
   CircleCheck,
@@ -59,12 +60,18 @@ export async function OrganizerLanding() {
       {/* Hero */}
       <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-8 pt-6 sm:pb-[88px] sm:pt-[72px]">
         <div className={`${CONTAINER} flex flex-col items-center text-center`}>
-          {organizers ? (
+          {/* A small count reads as weak proof, so below a meaningful number the badge states the offer instead. */}
+          {organizers && organizers >= 50 ? (
             <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
               <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
-              Trusted by {organizers}+ {organizers === 1 ? "Organizer" : "Organizers"}
+              Trusted by {organizers}+ Organizers
             </span>
-          ) : null}
+          ) : (
+            <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
+              <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
+              Zero setup fees · Free events stay free
+            </span>
+          )}
           <h1 className="mt-3.5 text-[33px] font-bold leading-[40px] tracking-[-0.02em] text-[#171513] sm:mt-[22px] sm:text-[56px] sm:leading-[66px] lg:text-[64px] lg:leading-[78px]">
             <span className="text-brand-accent">Host Events</span> That People Love
           </h1>
@@ -185,10 +192,11 @@ export async function OrganizerLanding() {
         <div className="mt-8 flex flex-col gap-7 rounded-[24px] bg-white p-7 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:mt-[50px] lg:min-h-[262px] lg:flex-row lg:items-center lg:gap-0 lg:px-[56px] lg:py-0">
           <div className="lg:w-[160px] lg:self-stretch lg:border-r lg:border-[#EEE6E8] lg:py-[46px]">
             {/* The lowest band of the live fee tiers; the full table is on the pricing page. */}
+            <div className="text-sm font-medium text-[#6C6C6C]">Starting at</div>
             <div className="text-[80px] font-bold leading-[88px] tracking-[-0.03em] text-brand-accent">{lowestFee !== null ? `${lowestFee}%` : "—"}</div>
-            <div className="mt-1 text-[24px] font-bold leading-8 text-[#171513]">+ ₹0.00</div>
-            <Link href="/organizer/pricing" className="text-xs text-[#6C6C6C] hover:text-brand-accent" title="Fee depends on the ticket price. See the pricing page.">
-              per ticket sold*
+            <div className="mt-1 text-sm leading-5 text-[#2B2B2B]">per ticket sold, no fixed fee</div>
+            <Link href="/organizer/pricing" className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-accent hover:text-brand-deep">
+              See full pricing <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
 

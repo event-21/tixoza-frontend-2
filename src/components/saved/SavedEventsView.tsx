@@ -81,17 +81,17 @@ function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => voi
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${event.title} from saved events`}
-          className="absolute z-[2] right-1.5 top-1.5 grid size-8 cursor-pointer place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95 sm:right-3.5 sm:top-3 sm:size-9"
+          className="absolute z-[2] right-1.5 top-1.5 grid size-8 before:absolute before:-inset-1.5 before:content-[''] cursor-pointer place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95 sm:right-3.5 sm:top-3 sm:size-9"
         >
           <Heart className="size-4 fill-brand-accent text-brand-accent sm:size-[18px]" aria-hidden="true" />
         </button>
-        <span className="absolute bottom-3 left-3 hidden h-5 items-center rounded-[3px] bg-slate-800/80 px-2 text-[10px] text-white sm:flex">
+        <span className="absolute bottom-3 left-3 hidden h-5 items-center rounded-[3px] bg-slate-800/80 px-2 text-xs text-white sm:flex">
           {event.label}
         </span>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5 sm:px-4 sm:pt-[17px] sm:pb-4">
-        <p className="flex items-center gap-1.5 text-[11px] font-medium leading-4 text-brand-accent sm:text-xs">
+        <p className="flex items-center gap-1.5 text-xs font-medium leading-4 text-brand-accent">
           <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
           {cardDay(event.startsAt)} • {formatTime(event.startsAt)}
         </p>
@@ -106,7 +106,7 @@ function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => voi
         </p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-2 sm:pt-[26px]">
           <div className="flex items-baseline gap-1.5 sm:block">
-            <p className="text-[10px] leading-3 text-slate-600">{event.priceLabel}</p>
+            <p className="text-xs leading-4 text-slate-600">{event.priceLabel}</p>
             <p className="text-sm font-bold leading-5 text-brand-accent sm:mt-1 sm:text-base">{formatPrice(event.price)}</p>
           </div>
           {/* Phones: the whole card opens the event, so the button only shows from sm up. */}
@@ -163,7 +163,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-5 pb-12 xl:pb-[52px]">
       {/* Breadcrumb + personalisation pill */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs leading-4 text-slate-600">
+        <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-1.5 text-xs leading-4 text-slate-600">
           <Link href="/" className="hover:text-brand-accent">
             Home
           </Link>
@@ -219,7 +219,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
                   role="tab"
                   aria-selected={on}
                   onClick={() => setFilter(f.id)}
-                  className={`relative z-10 h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-colors duration-200 ${
+                  className={`relative z-10 h-9 sm:h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-colors duration-200 ${
                     on
                       ? `text-white ${slider.ready ? "" : "bg-brand-accent"}`
                       : "text-slate-600 hover:text-brand-accent max-sm:bg-white max-sm:ring-1 max-sm:ring-slate-200"
@@ -233,13 +233,14 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              {/* Phones: an icon button at the end of the chip row; the full "Sort: ..." label from sm up. */}
+              {/* Phones: icon plus a short "Sort" label at the end of the chip row; the full "Sort: ..." label from sm up. */}
               <button
                 type="button"
                 aria-label={`Sort: ${SORTS.find((s) => s.id === sort)?.label}`}
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-xs text-brand-accent shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:flex sm:h-9 sm:w-fit sm:items-center sm:gap-1.5 sm:whitespace-nowrap sm:px-3.5 sm:text-slate-600 sm:ring-0"
+                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-xs font-medium text-brand-accent shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:px-3.5 sm:font-normal sm:text-slate-600 sm:ring-0"
               >
                 <ListFilter className="size-4" aria-hidden="true" />
+                <span className="sm:hidden">Sort</span>
                 <span className="hidden sm:inline">Sort:</span>
                 <span className="hidden font-medium text-slate-900 sm:inline">{SORTS.find((s) => s.id === sort)?.label}</span>
                 <ChevronDown className="hidden size-3.5 text-slate-900 sm:block" aria-hidden="true" />

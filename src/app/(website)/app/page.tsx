@@ -61,7 +61,7 @@ export default function AppPage() {
       <PageHero
         eyebrow="TixOza Apps"
         accent="Get the app"
-        title="no app store needed"
+        title="– no app store needed"
         intro="Install TixOza on your phone or computer straight from this website. It's the same TixOza, connected to your account, opening from your home screen like any other app."
       />
 

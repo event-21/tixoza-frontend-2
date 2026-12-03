@@ -322,13 +322,14 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
       {/* Title row */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <nav aria-label="Breadcrumb" className="text-[10px] text-slate-900 print:hidden">
-            <Link href="/tickets" className="hover:text-brand-accent">
+          <nav aria-label="Breadcrumb" className="text-xs text-slate-900 print:hidden">
+            <Link href="/tickets" className="-my-3 inline-flex min-h-11 items-center hover:text-brand-accent">
               My Tickets
             </Link>
             <span className="mx-1 text-slate-400">/</span>
+            {/* The booking ID is what the attendee sees on their ticket list and emails; the per-ticket number means nothing to them. */}
             <span className="text-brand-accent" aria-current="page">
-              {pass.ticketId}
+              {booking.bookingId}
             </span>
           </nav>
           <h1 className="mt-0.5 text-[28px] sm:text-4xl font-bold leading-10 tracking-[-0.02em] text-slate-900">
@@ -341,7 +342,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             aria-label="Preview pass state"
             className="-mx-4 flex items-center gap-1 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:w-fit sm:rounded-full sm:bg-[#FDE8EE] sm:p-1.5 print:hidden"
           >
-            <span className="shrink-0 px-2 text-[10px] text-slate-600">Preview State:</span>
+            <span className="shrink-0 px-2 text-xs text-slate-600">Preview State:</span>
             {PREVIEW.map((p) => (
               <button
                 key={p.state}
@@ -349,7 +350,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 role="tab"
                 aria-selected={state === p.state}
                 onClick={() => setState(p.state)}
-                className={`h-6 shrink-0 rounded-full px-3 text-[10px] transition-colors cursor-pointer ${
+                className={`h-6 shrink-0 rounded-full px-3 text-xs transition-colors cursor-pointer ${
                   state === p.state ? "bg-brand-accent font-medium text-white" : "text-slate-600 hover:text-brand-accent"
                 }`}
               >
@@ -376,7 +377,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 {cfg.badge.label}
               </span>
             </div>
-            <span className="mt-[27px] flex w-fit h-4 items-center rounded-full bg-black/25 px-2.5 text-[10px] uppercase tracking-[0.08em] text-white/90">
+            <span className="mt-[27px] flex w-fit h-5 items-center rounded-full bg-black/25 px-2.5 text-xs uppercase tracking-[0.08em] text-white/90">
               {EYEBROW[event.category] ?? "Live Event"}
             </span>
             <h2 className="mt-1.5 max-w-[400px] text-[28px] sm:text-[34px] font-bold leading-9 sm:leading-[45px] tracking-[-0.01em]">
@@ -436,7 +437,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   <p className={`mt-[11px] text-base font-bold uppercase leading-5 text-slate-900 ${overlay.titleCls}`}>
                     {overlay.title}
                   </p>
-                  <p className="mt-1 max-w-[140px] text-[10px] leading-[14px] text-brand-accent">{overlay.accent(pass)}</p>
+                  <p className="mt-1 max-w-[140px] text-xs leading-[14px] text-brand-accent">{overlay.accent(pass)}</p>
                   <p className={`mt-0.5 text-xs leading-[18px] text-slate-600 ${overlay.detailCls}`}>{overlay.detail(pass)}</p>
                 </div>
               )}
@@ -449,7 +450,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             {cfg.warning ? (
               <p
                 role="alert"
-                className={`mt-2.5 flex items-center justify-center gap-1.5 text-[10px] ${
+                className={`mt-2.5 flex items-center justify-center gap-1.5 text-xs ${
                   cfg.warning.tone === "brand" ? "text-brand-accent" : "text-slate-600"
                 }`}
               >
@@ -457,7 +458,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 {cfg.warning.text}
               </p>
             ) : (
-              <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] text-slate-500">
+              <p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-slate-500">
                 <SunMedium className="size-3.5" aria-hidden="true" />
                 Turn up screen brightness for speedier gate scan
               </p>
@@ -467,11 +468,11 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             <div className="mt-[22px] rounded-xl bg-[#FDE8EE] px-4 sm:px-6 py-5 sm:pt-5 sm:pb-6">
               <div className="flex items-start justify-between gap-4 border-b border-rose-200 pb-2.5">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.08em] text-slate-600">Attendee Name</p>
+                  <p className="text-xs uppercase tracking-[0.08em] text-slate-600">Attendee Name</p>
                   <p className="text-base font-semibold text-slate-900">{pass.attendeeName}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-[0.08em] text-slate-600">Ticket ID</p>
+                  <p className="text-xs uppercase tracking-[0.08em] text-slate-600">Ticket ID</p>
                   <p className="text-base font-semibold tracking-wide text-brand-accent">{pass.ticketId}</p>
                 </div>
               </div>
@@ -482,7 +483,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                     <CalendarDays className="size-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-[0.08em] text-slate-600">Date &amp; Timing</dt>
+                    <dt className="text-xs uppercase tracking-[0.08em] text-slate-600">Date &amp; Timing</dt>
                     <dd className="mt-0.5 text-base font-semibold text-slate-900">
                       {longDay(booking.startsAt)} • {formatTime(booking.startsAt)} IST
                     </dd>
@@ -494,14 +495,14 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                     <MapPin className="size-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-[0.08em] text-slate-600">Venue &amp; Entry Point</dt>
+                    <dt className="text-xs uppercase tracking-[0.08em] text-slate-600">Venue &amp; Entry Point</dt>
                     <dd className="mt-0.5 text-base font-semibold text-slate-900">{venueTitle}</dd>
                     <dd className="mt-0.5 text-xs text-brand-accent">{event.city} • {gateEntry}</dd>
                   </div>
                 </div>
               </dl>
 
-              <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-rose-200 pt-3 text-[10px]">
+              <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-rose-200 pt-3 text-xs">
                 <span className="text-slate-600">
                   Order ID: <span className="text-slate-900">{booking.bookingId}</span>
                 </span>
@@ -534,7 +535,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               <h2 id="admission-title" className="text-base font-semibold text-slate-900">
                 Admission Status
               </h2>
-              <span className={`inline-flex h-[22px] items-center rounded-full px-3 text-[10px] font-semibold ${cfg.pill.cls}`}>
+              <span className={`inline-flex h-[22px] items-center rounded-full px-3 text-xs font-semibold ${cfg.pill.cls}`}>
                 {cfg.pill.label}
               </span>
             </div>
@@ -631,7 +632,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               <h2 id="venue-title" className="text-base font-semibold text-slate-900">
                 Venue &amp; Entry Protocol
               </h2>
-              <span className="text-[10px] font-medium text-brand-accent">{event.city}</span>
+              <span className="text-xs font-medium text-brand-accent">{event.city}</span>
             </div>
             <div className="mt-2.5 flex h-[143px] flex-col items-center justify-center rounded-xl bg-[#FDE8EE] px-4 text-center">
               <span className="grid size-10 place-items-center rounded-full bg-brand-accent text-white">
@@ -667,13 +668,13 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 href={directionsUrl(event)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs font-semibold text-brand-accent hover:text-brand-deep"
+                className="-my-3 flex min-h-11 items-center gap-1.5 text-xs font-semibold text-brand-accent hover:text-brand-deep"
               >
                 Open in Google Maps
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>
               {event.venue.coords && (
-                <span className="text-[10px] text-slate-600">
+                <span className="text-xs text-slate-600">
                   Coordinates: {event.venue.coords[0].toFixed(4)}° N, {event.venue.coords[1].toFixed(4)}° E
                 </span>
               )}
@@ -692,7 +693,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             </div>
             <a
               href="tel:+917940008800"
-              className="inline-flex h-6 shrink-0 items-center rounded-full bg-white px-4 text-[10px] font-semibold text-slate-900 shadow-2xs hover:text-brand-accent"
+              className="inline-flex h-10 shrink-0 items-center rounded-full bg-white px-4 text-xs font-semibold text-slate-900 shadow-2xs hover:text-brand-accent"
             >
               Helpdesk
             </a>

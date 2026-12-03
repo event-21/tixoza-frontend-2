@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Archive,
   ArrowRight,
-  BadgeCheck,
   BellRing,
   Bell,
   CalendarDays,
@@ -126,7 +125,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-4 sm:pt-[21px] pb-12 xl:pb-[49px]">
       {/* Header */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs leading-4 text-slate-600">
+      <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-1.5 text-xs leading-4 text-slate-600">
         <Link href="/" className="hover:text-brand-accent">
           Home
         </Link>
@@ -150,10 +149,12 @@ export function AccountView({ user, summary }: AccountViewProps) {
             Manage your personal details, tickets, and signed-in devices.
           </p>
         </div>
-        <span className="flex h-[30px] w-fit shrink-0 items-center gap-2 rounded-full bg-[#FFF0F4] px-4 text-xs font-semibold text-brand-accent">
-          {user.is_email_verified && <BadgeCheck className="size-4" aria-hidden="true" />}
-          {user.is_email_verified ? "Email Verified" : "Email not verified"}
-        </span>
+        {/* Verified addresses already carry a "Verified" chip in Personal Details; only the unverified case needs a banner here. */}
+        {!user.is_email_verified && (
+          <span className="flex h-[30px] w-fit shrink-0 items-center gap-2 rounded-full bg-[#FFF0F4] px-4 text-xs font-semibold text-brand-accent">
+            Email not verified
+          </span>
+        )}
       </div>
 
       <div className="mt-4 sm:mt-[29px] grid items-start gap-4 sm:gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[287px_minmax(0,1fr)] xl:gap-[34px]">
@@ -173,7 +174,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             </div>
             <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold leading-6 text-slate-900 lg:mt-[11px] lg:text-lg">{profile.name}</p>
-            <span className="mt-1 flex h-[18px] w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[10px] font-medium text-brand-deep lg:mx-auto lg:mt-1.5">
+            <span className="mt-1 flex h-5 w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[11px] font-medium text-brand-deep lg:mx-auto lg:mt-1.5">
               {MEMBER_LABEL}
             </span>
             </div>
@@ -220,7 +221,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                       <s.icon className={`size-4 shrink-0 ${on ? "text-brand-accent" : "text-slate-700"}`} aria-hidden="true" />
                       <span className="flex-1">{s.label}</span>
                       {s.id === "records" ? (
-                        <span className="grid size-[18px] place-items-center rounded-full bg-[#FFE4EA] text-[9px] font-semibold text-brand-accent">
+                        <span className="grid size-[18px] place-items-center rounded-full bg-[#FFE4EA] text-[11px] font-semibold text-brand-accent">
                           {summary.activeTickets}
                         </span>
                       ) : (
@@ -265,7 +266,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               <button
                 type="button"
                 onClick={() => setDialog("edit")}
-                className="shrink-0 text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
+                className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer"
               >
                 Edit Details
               </button>
@@ -301,7 +302,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3 xl:gap-4">
               <RecordCard
                 icon={Ticket}
-                pill={<span className="rounded-full bg-brand-accent px-2 py-0.5 text-[10px] leading-3 font-medium text-white">{summary.activeTickets} Active</span>}
+                pill={<span className="rounded-full bg-brand-accent px-2 py-0.5 text-[11px] leading-4 font-medium text-white">{summary.activeTickets} Active</span>}
                 title="My Tickets"
                 text="View your upcoming passes and download QR tickets."
                 href="/tickets"
@@ -309,7 +310,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               />
               <RecordCard
                 icon={Heart}
-                pill={<span className="rounded-full bg-white px-2 py-0.5 text-[10px] leading-3 text-slate-700">{summary.savedEvents} Saved</span>}
+                pill={<span className="rounded-full bg-white px-2 py-0.5 text-[11px] leading-4 text-slate-700">{summary.savedEvents} Saved</span>}
                 title="Saved Events"
                 text="The events you bookmarked to come back to later."
                 href="/saved"
@@ -320,13 +321,13 @@ export function AccountView({ user, summary }: AccountViewProps) {
             {summary.nextPass && (
               <div className="mt-3.5 sm:mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-slate-100 px-3.5 py-3.5 sm:px-4 sm:py-4 sm:h-[82px] sm:flex-nowrap sm:py-0">
                 <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-[#C84153] text-white">
-                  <span className="text-[9px] font-semibold uppercase leading-3">{monthShort(summary.nextPass.startsAt)}</span>
+                  <span className="text-[11px] font-semibold uppercase leading-3">{monthShort(summary.nextPass.startsAt)}</span>
                   <span className="text-lg font-bold leading-5">{dayNum(summary.nextPass.startsAt)}</span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-base font-semibold leading-5 text-slate-900">
                     {summary.nextPass.title}
-                    <span className="rounded-full bg-[#FFE1E7] px-2 py-0.5 text-[9px] leading-3 font-medium text-brand-accent">{summary.nextPass.tierName}</span>
+                    <span className="rounded-full bg-[#FFE1E7] px-2 py-0.5 text-[11px] leading-4 font-medium text-brand-accent">{summary.nextPass.tierName}</span>
                   </p>
                   <p className="mt-1 text-xs leading-4 text-slate-600">
                     {summary.nextPass.venueLine} • {summary.nextPass.qty} {summary.nextPass.qty === 1 ? "Ticket" : "Tickets"}
@@ -334,7 +335,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 </div>
                 <Link
                   href={summary.nextPass.passHref}
-                  className="flex h-[30px] w-full items-center justify-center gap-1.5 rounded-full bg-[#FFF2F2] px-4 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 sm:w-auto"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#FFF2F2] sm:h-[30px] px-4 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 sm:w-auto"
                 >
                   <QrCode className="size-3.5" aria-hidden="true" />
                   View Barcode
@@ -361,7 +362,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                     <div className="min-w-0 flex-1">
                       <p id={`alert-${a.id}`} className="flex flex-wrap items-center gap-2 text-base font-medium leading-5 text-slate-900">
                         {a.title}
-                        {a.tag && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] leading-3 font-semibold text-emerald-700">{a.tag}</span>}
+                        {a.tag && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] leading-4 font-semibold text-emerald-700">{a.tag}</span>}
                       </p>
                       <p className="mt-[5px] text-xs leading-4 text-slate-600">{a.description}</p>
                     </div>
@@ -397,7 +398,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               <button
                 type="button"
                 onClick={() => setDialog("password")}
-                className="h-[30px] w-full rounded-full bg-white px-4 text-xs font-semibold text-brand-accent shadow-2xs transition hover:bg-rose-50 cursor-pointer sm:w-auto"
+                className="h-11 w-full rounded-full bg-white px-4 text-xs font-semibold text-brand-accent shadow-2xs sm:h-[30px] transition hover:bg-rose-50 cursor-pointer sm:w-auto"
               >
                 Change Password
               </button>
@@ -416,7 +417,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                       onError: (e) => flash(e instanceof ApiError ? e.message : "Couldn't sign out other devices. Try again."),
                     })
                   }
-                  className="text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer disabled:cursor-default disabled:opacity-60"
+                  className="-my-2 inline-flex min-h-11 items-center text-right text-xs font-semibold text-brand-accent hover:text-brand-deep cursor-pointer disabled:cursor-default disabled:opacity-60"
                 >
                   {revokeOthers.isPending ? "Signing out…" : "Log Out All Other Sessions"}
                 </button>
@@ -450,14 +451,14 @@ export function AccountView({ user, summary }: AccountViewProps) {
                   <div className="min-w-0 basis-[calc(100%-52px)] sm:flex-1 sm:basis-auto">
                     <p className="flex flex-wrap items-center gap-2 text-base font-semibold leading-5 text-slate-900">
                       {s.name}
-                      {s.current && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] leading-3 font-semibold text-emerald-700">This Device</span>}
+                      {s.current && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] leading-4 font-semibold text-emerald-700">This Device</span>}
                     </p>
                     <p className="mt-0.5 text-xs leading-4 text-slate-600">
                       {s.location} • {s.activity}
                     </p>
                   </div>
                   {s.current ? (
-                    <span className="ml-[52px] flex shrink-0 items-center gap-1.5 text-[10px] font-semibold text-emerald-700 sm:ml-0">
+                    <span className="ml-[52px] flex shrink-0 items-center gap-1.5 text-xs font-semibold text-emerald-700 sm:ml-0">
                       <span className="size-2 rounded-full bg-emerald-600" aria-hidden="true" />
                       Active Now
                     </span>
@@ -471,7 +472,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                           onError: (e) => flash(e instanceof ApiError ? e.message : `Couldn't sign out ${s.name}. Try again.`),
                         })
                       }
-                      className="ml-[52px] h-[26px] shrink-0 rounded-full bg-white px-3 text-[10px] text-slate-700 sm:ml-0 shadow-2xs transition hover:text-brand-accent cursor-pointer disabled:cursor-default disabled:opacity-60"
+                      className="ml-[52px] h-9 shrink-0 rounded-full bg-white px-3 text-xs text-slate-700 sm:ml-0 sm:h-[26px] shadow-2xs transition hover:text-brand-accent cursor-pointer disabled:cursor-default disabled:opacity-60"
                     >
                       {revokeOne.isPending && revokeOne.variables === s.id ? "Signing out…" : "Revoke Session"}
                     </button>
@@ -517,7 +518,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
 }
 
 function VerifiedPill() {
-  return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] leading-3 font-semibold text-emerald-700">Verified</span>;
+  return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] leading-4 font-semibold text-emerald-700">Verified</span>;
 }
 
 function IdentityCard({ label, value, corner, meta }: { label: string; value: string; corner?: React.ReactNode; meta?: string }) {
@@ -560,7 +561,7 @@ function RecordCard({
       </div>
       <p className="mt-2.5 text-sm font-semibold leading-5 text-slate-900 sm:mt-[13px] sm:text-base">{title}</p>
       <p className="mt-[7px] hidden max-w-[215px] flex-1 text-xs leading-[18px] text-slate-600 sm:block">{text}</p>
-      <Link href={href} className="mt-2 flex w-fit items-center gap-1 text-xs font-semibold leading-4 text-brand-accent hover:text-brand-deep sm:mt-[21px]">
+      <Link href={href} className="mt-0.5 -mb-2 flex min-h-11 w-fit items-center gap-1 text-xs font-semibold leading-4 text-brand-accent hover:text-brand-deep sm:mt-3">
         {cta}
         <ArrowRight className="size-3.5" aria-hidden="true" />
       </Link>

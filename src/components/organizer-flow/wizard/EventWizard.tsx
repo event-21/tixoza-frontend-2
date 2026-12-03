@@ -93,7 +93,7 @@ export function EventWizard({ eventId }: { eventId?: string }) {
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <PageContainer>
-      <Link href={ORGANIZER_DASHBOARD} className="ml-2.5 mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-accent hover:underline">
+      <Link href={ORGANIZER_DASHBOARD} className="relative ml-2.5 mt-3 inline-flex items-center gap-2 text-sm before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] font-semibold text-brand-accent hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to Dashboard
       </Link>

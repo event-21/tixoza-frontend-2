@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Info, Search, Upload, X } from "lucide-react";
+import { Info, Plus, Search, Upload, X } from "lucide-react";
 import { cx } from "./kit";
 import { Dropdown } from "@/components/ui/Dropdown";
 
 /** Hairline input look shared by every control; `invalid` switches to the red error border. */
 export const controlClass = (invalid?: boolean, className?: string) =>
   cx(
-    "w-full rounded-[10px] border bg-white text-sm text-ink outline-none transition-colors placeholder:text-hint disabled:bg-[#F4F4F5] disabled:text-body",
+    "w-full rounded-[10px] border bg-white text-base sm:text-sm text-ink outline-none transition-colors placeholder:text-hint disabled:bg-[#F4F4F5] disabled:text-body",
     invalid ? "border-[#DC2626] focus:border-[#DC2626]" : "border-line-neutral focus:border-brand-accent",
     className,
   );
@@ -128,7 +128,7 @@ export const PrefixInput = React.forwardRef<HTMLInputElement, React.InputHTMLAtt
   return (
     <div className={controlClass(invalid, cx("flex h-11 items-center gap-2 px-3.5 focus-within:border-brand-accent", className))}>
       <span className="text-sm font-medium text-body">{prefix}</span>
-      <input ref={ref} aria-invalid={invalid || undefined} {...props} className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-hint" />
+      <input ref={ref} aria-invalid={invalid || undefined} {...props} className="h-full min-w-0 flex-1 bg-transparent text-base sm:text-sm text-ink outline-none placeholder:text-hint" />
     </div>
   );
 });
@@ -137,7 +137,7 @@ export function SearchInput({ className, ...props }: React.InputHTMLAttributes<H
   return (
     <div className={cx("flex h-10 items-center gap-2 rounded-full border border-line-neutral bg-white px-4 focus-within:border-brand-accent", className)}>
       <Search className="size-4 shrink-0 text-hint" aria-hidden="true" />
-      <input type="search" {...props} className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-hint" />
+      <input type="search" {...props} className="h-full min-w-0 flex-1 bg-transparent text-base sm:text-sm text-ink outline-none placeholder:text-hint" />
     </div>
   );
 }
@@ -238,7 +238,18 @@ export function TagInput({
       <input
         id={id}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => {
+          // Phone keyboards often don't send a "," key event, so a typed comma is caught here instead.
+          const next = e.target.value;
+          if (next.includes(",")) {
+            const parts = next.split(",");
+            const rest = parts.pop() ?? "";
+            const fresh = parts.map((p) => p.trim().slice(0, maxLength)).filter((p, i, all) => p && all.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i);
+            const merged = [...value, ...fresh.filter((p) => !value.some((v) => v.toLowerCase() === p.toLowerCase()))].slice(0, max);
+            if (merged.length !== value.length) onChange(merged);
+            setDraft(rest);
+          } else setDraft(next);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === ",") {
             e.preventDefault();
@@ -248,8 +259,21 @@ export function TagInput({
         onBlur={add}
         aria-invalid={invalid || undefined}
         placeholder={value.length >= max ? "" : placeholder}
-        className="h-[28px] min-w-[160px] flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-hint"
+        enterKeyHint="done"
+        className="h-[28px] min-w-[160px] flex-1 bg-transparent text-base text-ink outline-none placeholder:text-hint sm:text-sm"
       />
+      {/* Phone keyboards show "Done"/"Go" rather than Enter, so a visible button adds the typed tag too. */}
+      {draft.trim() && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={add}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-brand-accent px-3 text-xs font-semibold text-white cursor-pointer"
+        >
+          <Plus className="size-3.5" aria-hidden="true" />
+          Add
+        </button>
+      )}
     </div>
   );
 }
@@ -365,7 +389,7 @@ export function RadioCard({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-sm font-semibold text-ink">
           {title}
-          {badge && <span className="rounded-full bg-brand-accent px-2 py-0.5 text-[10.5px] font-medium text-white">{badge}</span>}
+          {badge && <span className="rounded-full bg-brand-accent px-2 py-0.5 text-[11px] font-medium text-white">{badge}</span>}
         </span>
         <span className="mt-0.5 block text-xs text-body">{text}</span>
       </span>
