@@ -49,8 +49,8 @@ export function StepTickets({
 
             {open && (
               <div id={id("body")} className="mt-4 space-y-[18px]">
-                <div className="grid grid-cols-1 gap-x-[17px] gap-y-[18px] sm:grid-cols-3">
-                  <Field label="Ticket Name" required htmlFor={id("name")} error={err("name")}>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:grid-cols-3 sm:gap-x-[17px] sm:gap-y-[18px]">
+                  <Field label="Ticket Name" required htmlFor={id("name")} error={err("name")} className="col-span-2 sm:col-span-1">
                     <Input id={id("name")} value={t.name} maxLength={120} invalid={!!err("name")} onChange={(e) => setTier(t.key, { name: e.target.value })} placeholder="e.g. Early Bird" />
                   </Field>
                   <Field label="Price (₹)" required htmlFor={id("price")} error={err("price")}>
@@ -82,7 +82,7 @@ export function StepTickets({
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-[17px] gap-y-[18px] sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-[17px] gap-y-3.5 sm:grid-cols-2 sm:gap-y-[18px]">
                   <Field
                     label="Sales Start Date & Time"
                     htmlFor={id("ss")}

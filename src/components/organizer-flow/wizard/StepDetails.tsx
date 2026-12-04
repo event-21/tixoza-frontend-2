@@ -27,7 +27,7 @@ export function StepDetails({
 }) {
   const words = wordCount(form.description);
   return (
-    <div className="grid grid-cols-1 gap-x-[21px] gap-y-[18px] md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-[21px] gap-y-3.5 sm:gap-y-[18px] md:grid-cols-2">
       <Field label="Event Title" required htmlFor="wz-title" error={errors.title}>
         <Input id="wz-title" value={form.title} maxLength={200} invalid={!!errors.title} onChange={(e) => update({ title: e.target.value })} placeholder="e.g. Garba Night 2026" />
       </Field>
@@ -73,12 +73,13 @@ export function StepDetails({
         <div className="mb-2 flex items-center gap-1 text-[13px] font-semibold text-ink" id="wz-visibility">
           Event Visibility <span className="text-brand-accent">*</span>
         </div>
-        <div role="radiogroup" aria-labelledby="wz-visibility" className="grid grid-cols-1 gap-[17px] md:grid-cols-2">
+        <div role="radiogroup" aria-labelledby="wz-visibility" className="grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:gap-[17px] md:grid-cols-2">
           <RadioCard
             name="wz-visibility"
             checked={form.visibility === "public"}
             onSelect={() => update({ visibility: "public" })}
             icon={Globe}
+            compact
             title="Public"
             text="Anyone can discover, view and buy tickets for this event."
           />
@@ -87,6 +88,7 @@ export function StepDetails({
             checked={form.visibility === "private"}
             onSelect={() => update({ visibility: "private" })}
             icon={Lock}
+            compact
             title="Private"
             badge="Invite only"
             text="Only invited guests (by email) can view and buy tickets."

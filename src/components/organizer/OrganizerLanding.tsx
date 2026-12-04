@@ -15,7 +15,7 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { getPlatformFeeTiers, getPlatformStats } from "@/lib/api/platform";
+import { getPlatformStats } from "@/lib/api/platform";
 import { StartHostingButton } from "./StartHostingButton";
 
 const CONTAINER = "mx-auto w-full max-w-[1232px] px-4 sm:px-8 xl:px-4";
@@ -45,15 +45,17 @@ const PRICING_POINTS = [
   "Your own organizer profile page",
 ];
 
-/** Both calls are decoration for this page: it still renders without them. */
+/** Decoration for this page: it still renders without it. */
 async function loadFacts() {
-  const [stats, tiers] = await Promise.all([getPlatformStats().catch(() => null), getPlatformFeeTiers().catch(() => null)]);
-  const lowest = tiers?.length ? Math.min(...tiers.map((t) => Number(t.percentage))) : null;
-  return { organizers: stats?.total_organizers ?? null, lowestFee: lowest !== null && Number.isFinite(lowest) ? lowest : null };
+  const stats = await getPlatformStats().catch(() => null);
+  return { organizers: stats?.total_organizers ?? null };
 }
 
+/** The headline fee on this page, set by the business (not read from the fee tiers). */
+const HEADLINE_FEE = "0%";
+
 export async function OrganizerLanding() {
-  const { organizers, lowestFee } = await loadFacts();
+  const { organizers } = await loadFacts();
 
   return (
     <div className="w-full bg-[#FEFCFB] font-['Roboto',sans-serif]">
@@ -191,9 +193,9 @@ export async function OrganizerLanding() {
 
         <div className="mt-8 flex flex-col gap-7 rounded-[24px] bg-white p-7 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:mt-[50px] lg:min-h-[262px] lg:flex-row lg:items-center lg:gap-0 lg:px-[56px] lg:py-0">
           <div className="lg:w-[160px] lg:self-stretch lg:border-r lg:border-[#EEE6E8] lg:py-[46px]">
-            {/* The lowest band of the live fee tiers; the full table is on the pricing page. */}
+            {/* Fixed headline figure; the full fee table is on the pricing page. */}
             <div className="text-sm font-medium text-[#6C6C6C]">Starting at</div>
-            <div className="text-[80px] font-bold leading-[88px] tracking-[-0.03em] text-brand-accent">{lowestFee !== null ? `${lowestFee}%` : "—"}</div>
+            <div className="text-[80px] font-bold leading-[88px] tracking-[-0.03em] text-brand-accent">{HEADLINE_FEE}</div>
             <div className="mt-1 text-sm leading-5 text-[#2B2B2B]">per ticket sold, no fixed fee</div>
             <Link href="/organizer/pricing" className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-accent hover:text-brand-deep">
               See full pricing <ArrowRight className="size-3.5" aria-hidden="true" />

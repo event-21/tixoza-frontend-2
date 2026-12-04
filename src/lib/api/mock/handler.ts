@@ -334,6 +334,20 @@ export async function handleMock(rawUrl: string, method: string, body: unknown, 
     const related = events.filter((ev) => ev.slug !== e.slug && (ev.category === e.category || ev.venue.city === e.venue.city)).slice(0, 6);
     return ok({ results: related.map((ev) => toCard(ev, savedSlugs)) });
   }
+  if (path === "public/v1/events/meta/") {
+    const upcoming = events.filter((e) => Date.parse(e.end_at) > Date.now());
+    const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort();
+    const cities = uniq(events.map((e) => e.venue.city));
+    return ok({
+      price_min: 0,
+      price_max: 0, // the filter falls back to its default slider cap
+      cities,
+      city_counts: uniq(upcoming.map((e) => e.venue.city)).map((city) => ({ city, count: upcoming.filter((e) => e.venue.city === city).length })),
+      venues: uniq(events.map((e) => e.venue.venue)),
+      categories: uniq(events.map((e) => e.category)),
+      tags: uniq(events.flatMap((e) => e.tags)),
+    });
+  }
   if ((m = path.match(/^public\/v1\/events\/([^/]+)\/$/))) {
     const e = events.find((ev) => ev.slug === m![1]);
     return e ? ok({ ...e, is_saved: savedSlugs.has(e.slug) }) : fail(404, { detail: "Event not found or not published." });

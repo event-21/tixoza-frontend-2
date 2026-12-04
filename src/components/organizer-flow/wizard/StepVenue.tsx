@@ -16,8 +16,8 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
   const now = istNow();
 
   return (
-    <div className="grid grid-cols-1 gap-x-[21px] gap-y-[18px] sm:grid-cols-2 md:grid-cols-4">
-      <Field label="Capacity" required info="The most people the venue can take. All your ticket quantities together can't go above it." htmlFor="wz-capacity" error={errors.capacity} className="sm:col-span-2">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:gap-x-[21px] sm:gap-y-[18px] md:grid-cols-4">
+      <Field label="Capacity" required info="The most people the venue can take. All your ticket quantities together can't go above it." htmlFor="wz-capacity" error={errors.capacity} className="md:col-span-2">
         <Input
           id="wz-capacity"
           type="number"
@@ -30,23 +30,24 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
           placeholder="e.g. 500"
         />
       </Field>
-      <Field label="Country" info="Where the event takes place. Events are listed in India for now." htmlFor="wz-country" className="sm:col-span-2">
+      <Field label="Country" info="Where the event takes place. Events are listed in India for now." htmlFor="wz-country" className="md:col-span-2">
         <Select id="wz-country" value={form.country} onChange={(e) => update({ country: e.target.value })} options={COUNTRIES.map((c) => ({ value: c, label: c }))} />
       </Field>
 
-      <div className="sm:col-span-2 md:col-span-4">
+      <div className="col-span-2 md:col-span-4">
         <div className="mb-2 flex items-center gap-1">
           <span id="wz-refund" className="text-[13px] font-semibold text-ink">
             Refund Policy <span className="text-brand-accent">*</span>
           </span>
           <InfoTip text="Refundable: attendees can cancel their booking and get their money back. Non-refundable: tickets can't be cancelled for a refund." />
         </div>
-        <div role="radiogroup" aria-labelledby="wz-refund" className="grid grid-cols-1 gap-[17px] md:grid-cols-2">
+        <div role="radiogroup" aria-labelledby="wz-refund" className="grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:gap-[17px] md:grid-cols-2">
           <RadioCard
             name="wz-refund"
             checked={!form.refundable}
             onSelect={() => update({ refundable: false })}
             icon={Ban}
+            compact
             title="Non-refundable"
             text="Tickets can't be cancelled for a refund."
           />
@@ -55,13 +56,14 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
             checked={form.refundable}
             onSelect={() => update({ refundable: true })}
             icon={RotateCcw}
+            compact
             title="Refundable"
             text="Attendees can cancel and get their money back."
           />
         </div>
       </div>
 
-      <Field label="Start Date & Time" required htmlFor="wz-start" error={errors.startDate ?? errors.startTime} className="sm:col-span-2">
+      <Field label="Start Date & Time" required htmlFor="wz-start" error={errors.startDate ?? errors.startTime} className="col-span-2">
         <DateTimePicker
           id="wz-start"
           mode="datetime"
@@ -76,7 +78,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
           }
         />
       </Field>
-      <Field label="End Date & Time" required htmlFor="wz-end" error={errors.endDate ?? errors.endTime} className="sm:col-span-2">
+      <Field label="End Date & Time" required htmlFor="wz-end" error={errors.endDate ?? errors.endTime} className="col-span-2">
         <DateTimePicker
           id="wz-end"
           mode="datetime"
@@ -92,10 +94,10 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
         />
       </Field>
 
-      <Field label="Venue Name" required htmlFor="wz-venue" error={errors.venue} className="sm:col-span-2">
+      <Field label="Venue Name" required htmlFor="wz-venue" error={errors.venue} className="col-span-2">
         <Input id="wz-venue" value={form.venue} maxLength={200} invalid={!!errors.venue} onChange={(e) => update({ venue: e.target.value })} placeholder="e.g. Sardar Patel Stadium" />
       </Field>
-      <Field label="City" required htmlFor="wz-city" error={errors.city} className="sm:col-span-2">
+      <Field label="City" required htmlFor="wz-city" error={errors.city} className="col-span-2">
         <Select
           id="wz-city"
           value={otherCity ? OTHER : form.city}
@@ -113,7 +115,7 @@ export function StepVenue({ form, update, errors, cities }: StepProps & { cities
         )}
       </Field>
 
-      <Field label="Venue Address" required htmlFor="wz-address" error={errors.address} className="sm:col-span-2 md:col-span-4">
+      <Field label="Venue Address" required htmlFor="wz-address" error={errors.address} className="col-span-2 md:col-span-4">
         <Textarea
           id="wz-address"
           rows={3}

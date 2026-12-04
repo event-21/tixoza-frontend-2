@@ -26,6 +26,7 @@ import {
   priceLabel,
   splitAtToday,
   toListParams,
+  type DatePreset,
   type EventFacets,
   type EventFilters,
   type SortKey,
@@ -50,14 +51,17 @@ function useEventPages(section: string, params: EventListParams | null) {
 export function EventsListing({
   search = "",
   category,
+  date,
 }: {
   search?: string;
+  /** Starting date preset, e.g. from the home page's "Tonight" / "Weekend" pills (?date=today). */
+  date?: DatePreset;
   /** Category pages (/movies, /sports, …): names to start filtered on, first one preferred. Matched to the API's own spelling once events/meta loads. */
   category?: string[];
 }) {
   const router = useRouter();
   const [selectedCity, setSelectedCity] = useSelectedCity();
-  const initialFilters = category?.length ? { ...DEFAULT_FILTERS, category: category[0] } : DEFAULT_FILTERS;
+  const initialFilters: EventFilters = { ...DEFAULT_FILTERS, ...(category?.length ? { category: category[0] } : {}), ...(date ? { date } : {}) };
   const [filters, setFilters] = useState<EventFilters>(initialFilters);
   const [draft, setDraft] = useState<EventFilters>(initialFilters);
   const [sort, setSort] = useState<SortKey>("recommended");

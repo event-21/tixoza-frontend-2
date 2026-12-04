@@ -372,7 +372,10 @@ export function RadioCard({
   badge,
   text,
   name,
+  compact = false,
 }: {
+  /** Phones: stack icon, title and text so two cards fit side by side. Desktop is unchanged. */
+  compact?: boolean;
   checked: boolean;
   onSelect: () => void;
   icon: React.ElementType;
@@ -382,18 +385,24 @@ export function RadioCard({
   name: string;
 }) {
   return (
-    <label className={cx("flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-[15px] transition-colors", checked ? "border-brand-accent bg-blush" : "border-line-neutral bg-white hover:bg-page")}>
-      <span className="grid size-[38px] shrink-0 place-items-center rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]">
+    <label
+      className={cx(
+        "flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-[15px] transition-colors",
+        compact && "max-sm:relative max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:p-3",
+        checked ? "border-brand-accent bg-blush" : "border-line-neutral bg-white hover:bg-page",
+      )}
+    >
+      <span className={cx("grid size-[38px] shrink-0 place-items-center rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]", compact && "max-sm:size-8")}>
         <Icon className={cx("size-[18px]", checked ? "text-brand-accent" : "text-body")} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <span className={cx("flex items-center gap-2 text-sm font-semibold text-ink", compact && "max-sm:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1")}>
           {title}
           {badge && <span className="rounded-full bg-brand-accent px-2 py-0.5 text-[11px] font-medium text-white">{badge}</span>}
         </span>
         <span className="mt-0.5 block text-xs text-body">{text}</span>
       </span>
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="size-[18px] shrink-0 cursor-pointer accent-brand-accent" />
+      <input type="radio" name={name} checked={checked} onChange={onSelect} className={cx("size-[18px] shrink-0 cursor-pointer accent-brand-accent", compact && "max-sm:absolute max-sm:right-3 max-sm:top-3")} />
     </label>
   );
 }
