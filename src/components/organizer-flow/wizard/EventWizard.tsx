@@ -168,7 +168,7 @@ function Wizard({
   const initialJson = useMemo(() => JSON.stringify(initial), [initial]);
   const originalTiers = useMemo(() => new Map(original.tiers.map((t) => [t.serverId!, t])), [original]);
   const attachments = useMemo(() => (event?.attachments ?? []).filter((a) => !files.removedAttachments.includes(a.id)), [event, files.removedAttachments]);
-  const categories = useMemo(() => categoryOptions(meta.data?.categories, original.category), [meta.data, original.category]);
+  const categories = useMemo(() => categoryOptions(), []);
   const cities = useMemo(() => {
     const byKey = new Map<string, string>();
     for (const c of [original.city, ...(meta.data?.cities ?? []), ...STANDARD_CITIES].map((c) => c?.trim()).filter(Boolean)) if (!byKey.has(c.toLowerCase())) byKey.set(c.toLowerCase(), c);

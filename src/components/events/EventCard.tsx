@@ -110,13 +110,13 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
           </div>
         </div>
 
-        <div className="self-stretch pt-2 sm:pt-2.5 border-t border-slate-100 inline-flex justify-between items-center w-full">
-          <div className="flex flex-col justify-start items-start">
+        <div className="self-stretch pt-2 sm:pt-2.5 border-t border-slate-100 inline-flex justify-between items-center gap-2 w-full">
+          <div className="flex min-w-0 flex-col justify-start items-start">
             {/* "From ₹499" only for paid events; free ones say "Entry · Free", and no ticket yet says "Tickets · Coming soon". */}
             <span className="text-neutral-500 text-xs font-medium uppercase leading-tight">
               {event.price === null ? "Tickets" : event.price === 0 ? "Entry" : "From"}
             </span>
-            <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5 whitespace-nowrap">
+            <span className="text-brand-accent text-xs sm:text-sm font-extrabold leading-tight sm:leading-5">
               {formatFromPrice(event.price)}
             </span>
           </div>
@@ -124,7 +124,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
           {!event.ended && (
             <Link
               href={`/events/${event.id}`}
-              className="relative z-[2] h-8 px-3 sm:h-auto sm:px-3.5 sm:py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-xs font-semibold leading-tight sm:leading-4 transition-all"
+              className="relative z-[2] shrink-0 whitespace-nowrap h-8 px-3 sm:h-auto sm:px-3.5 sm:py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-xs font-semibold leading-tight sm:leading-4 transition-all"
             >
               <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
               <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />

@@ -4,13 +4,16 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   AudioLines,
+  Ban,
   BadgeCheck,
+  Check,
   CalendarDays,
   ChevronDown,
   Clock,
   MapPin,
   Mic,
   Navigation,
+  RotateCcw,
   ShieldCheck,
   Snowflake,
   Ticket,
@@ -137,6 +140,52 @@ export function AboutSection({ event }: { event: EventDetail }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Facilities, as chips right under About                               */
+/* ------------------------------------------------------------------ */
+export function FacilitiesSection({ event }: { event: EventDetail }) {
+  if (!event.facilities?.length) return null;
+  return (
+    <section aria-labelledby="facilities-title" className="mt-6 sm:mt-8">
+      <SectionTitle id="facilities-title">Facilities</SectionTitle>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {event.facilities.map((f) => (
+          <li key={f} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#FDE8EE] px-3 text-[13px] font-medium text-slate-800">
+            <Check className="size-3.5 text-brand-accent" aria-hidden="true" />
+            {f}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Refund flag: always visible, never folded into the accordion        */
+/* ------------------------------------------------------------------ */
+function RefundFlag({ refund }: { refund: NonNullable<EventDetail["refund"]> }) {
+  const Icon = refund.refundable ? RotateCcw : Ban;
+  return (
+    <div
+      className={`mt-3 flex items-start gap-3 rounded-xl border px-3.5 py-3 ${
+        refund.refundable ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"
+      }`}
+    >
+      <Icon className={`mt-0.5 size-4 shrink-0 ${refund.refundable ? "text-emerald-600" : "text-brand-accent"}`} aria-hidden="true" />
+      <div className="min-w-0">
+        <span
+          className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${
+            refund.refundable ? "bg-emerald-600 text-white" : "bg-brand-accent text-white"
+          }`}
+        >
+          {refund.refundable ? "Refundable" : "Non-refundable"}
+        </span>
+        <p className="mt-1.5 text-xs leading-5 text-slate-600">{refund.terms}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Date & Time                                                          */
 /* ------------------------------------------------------------------ */
 export function DateTimeSection({ event }: { event: EventDetail }) {
@@ -145,9 +194,9 @@ export function DateTimeSection({ event }: { event: EventDetail }) {
     ? formatFullDay(event.startsAt)
     : `${formatFullDay(event.startsAt)} — ${formatFullDay(event.endsAt)}`;
   return (
-    <section aria-labelledby="date-title" className="mt-7 sm:mt-[69px] pb-5 sm:pb-[51px]">
+    <section aria-labelledby="date-title" className="mt-6 sm:mt-8 pb-5 sm:pb-6">
       <SectionTitle id="date-title">Date &amp; Time</SectionTitle>
-      <div className="mt-3 sm:mt-6 flex items-center gap-3 sm:gap-4 rounded-xl px-0 sm:px-3 pb-3 shadow-[0_1px_0_#f1f5f9]">
+      <div className="mt-3 sm:mt-4 flex items-center gap-3 sm:gap-4 rounded-xl px-0 sm:px-3">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div className="grid size-[50px] shrink-0 place-content-center rounded-lg bg-rose-100 text-center text-brand-accent">
             <span className="text-[10px] font-semibold leading-3">{badge.month}</span>
@@ -176,7 +225,7 @@ export function LocationSection({ event }: { event: EventDetail }) {
   const { coords } = event.venue;
 
   return (
-    <section aria-labelledby="location-title" className="border-t border-rose-100 pt-5 pb-6 sm:pb-9">
+    <section aria-labelledby="location-title" className="border-t border-rose-100 pt-5 pb-5 sm:pt-6 sm:pb-6">
       <div className="flex items-center justify-between gap-3">
         <SectionTitle id="location-title">Location</SectionTitle>
         <a
@@ -214,7 +263,7 @@ const organizerHref = (organizer: EventDetail["organizer"]) =>
 export function OrganizerSection({ event }: { event: EventDetail }) {
   const { organizer } = event;
   return (
-    <section aria-labelledby="organizer-title" className="border-t border-rose-100 pt-5 pb-4 sm:pt-8 sm:pb-[31px]">
+    <section aria-labelledby="organizer-title" className="border-t border-rose-100 pt-5 pb-4 sm:pt-6 sm:pb-5">
       <SectionTitle id="organizer-title">Organizer</SectionTitle>
       <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
         <div className="flex flex-1 items-start gap-3 sm:gap-4">
@@ -246,12 +295,13 @@ export function OrganizerSection({ event }: { event: EventDetail }) {
 /* Ticket information accordion                                        */
 /* ------------------------------------------------------------------ */
 export function TicketInfoSection({ event }: { event: EventDetail }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section aria-labelledby="ticket-info-title" className="border-t border-rose-100 pt-5 sm:pt-8">
+    <section aria-labelledby="ticket-info-title" className="border-t border-rose-100 pt-5 sm:pt-6">
       <SectionTitle id="ticket-info-title">Ticket Information</SectionTitle>
-      <div className="mt-1 sm:mt-4 divide-y divide-slate-100">
+      {event.refund && <RefundFlag refund={event.refund} />}
+      <div className="mt-1 sm:mt-2 divide-y divide-slate-100">
         {event.policies.map((p, i) => {
           const isOpen = open === i;
           const panelId = `policy-${i}`;
@@ -263,7 +313,7 @@ export function TicketInfoSection({ event }: { event: EventDetail }) {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpen(isOpen ? null : i)}
-                  className="flex min-h-[52px] sm:min-h-[64px] w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 cursor-pointer"
+                  className="flex min-h-[52px] w-full items-center justify-between gap-4 text-left text-sm font-semibold text-slate-900 cursor-pointer"
                 >
                   {p.title}
                   <ChevronDown

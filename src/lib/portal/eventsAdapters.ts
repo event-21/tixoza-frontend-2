@@ -371,10 +371,5 @@ export function toTicketCheck(raw: unknown, fallback: string): TicketCheck {
 
 /* Categories */
 
-/** What the API has seen so far plus the standard list. `current` comes first, as stored, so an edit doesn't rename it. */
-export const categoryOptions = (live: string[] | undefined, current = "") => {
-  const names = [...(current ? [current] : []), ...[...(live ?? []), ...EVENT_CATEGORIES].map((name) => titleCase(name.trim())).filter(Boolean)];
-  const byKey = new Map<string, string>();
-  for (const name of names) if (!byKey.has(name.toLowerCase())) byKey.set(name.toLowerCase(), name);
-  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
-};
+/** The fixed category list, in order. Anything else (an older event's category, a new type) goes under "Others" in the form. */
+export const categoryOptions = (): string[] => [...EVENT_CATEGORIES];

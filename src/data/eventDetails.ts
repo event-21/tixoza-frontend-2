@@ -61,6 +61,10 @@ export interface EventDetail {
   sellingFast: boolean;
   salesCloseAt: string;
   policies: { title: string; body: string }[];
+  /** API events only: refund flag and its terms, shown openly instead of inside the policy accordion */
+  refund?: { refundable: boolean; terms: string };
+  /** API events only: venue facilities, shown as chips near the top */
+  facilities?: string[];
   /** API events only: convenience fee per paid ticket (no GST). Mock events use the legacy fee + tax. */
   convenienceFee?: number;
   /** API events only: the event has already ended */

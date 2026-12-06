@@ -110,7 +110,37 @@ export const orgUpdateSchema = z
 /* Events and tickets                                                   */
 /* ------------------------------------------------------------------ */
 
-export const EVENT_CATEGORIES = ["music", "sports", "navratri", "comedy", "food", "workshop"] as const;
+/** The categories organizers pick from, in this order; "Others" (added by the form) covers anything new. */
+export const EVENT_CATEGORIES = [
+  "Music",
+  "Date",
+  "Party",
+  "Comedy",
+  "Workshop",
+  "Business",
+  "Art & Performance",
+  "Classes",
+  "Sports",
+  "Food & Drink",
+  "Club Night",
+  "Technology",
+  // Added from the categories on BookMyShow, Eventbrite, Fatsoma, Luma and FastTicket.
+  "Festivals",
+  "Theatre",
+  "Kids & Family",
+  "Health & Wellness",
+  "Fitness",
+  "Spirituality",
+  "Exhibitions",
+  "Film & Screenings",
+  "Conferences",
+  "Community & Meetups",
+  "Adventure & Outdoors",
+  "Gaming",
+  "Fashion & Lifestyle",
+  "Charity & Causes",
+  "Student Events",
+] as const;
 
 const policySchema = z.object({ title: text("Policy title", 120), body: text("Policy text", 1000) });
 

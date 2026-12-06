@@ -202,7 +202,7 @@ export function eventInput(form: WizardForm): EventInput {
   return {
     title: form.title,
     description: form.description,
-    category: form.category || undefined,
+    category: form.category.trim() || undefined,
     tags: form.tags,
     highlights: form.highlights,
     facilities: form.facilities,
@@ -257,7 +257,7 @@ function detailsErrors(form: WizardForm, ctx: CheckContext): Errors {
   const schema: Errors = validate(eventCreateSchema, eventInput(form)).errors;
   if (isBlank(form.title)) e.title = "Event title is required.";
   else if (schema.title) e.title = schema.title;
-  if (!form.category) e.category = "Select a category.";
+  if (!form.category.trim()) e.category = "Select a category, or type one under Others.";
   if (!form.tags.length) e.tags = "Tags are required.";
   if (isBlank(form.description)) e.description = "Description is required.";
   else if (wordCount(form.description) > MAX_DESCRIPTION_WORDS) e.description = `Keep the description to ${MAX_DESCRIPTION_WORDS} words or fewer.`;

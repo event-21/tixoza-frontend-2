@@ -14,6 +14,7 @@ import {
   AboutSection,
   DateTimeSection,
   EventHeader,
+  FacilitiesSection,
   LocationSection,
   OrganizerSection,
   TicketInfoSection,
@@ -53,6 +54,7 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
         <article className="min-w-0">
           <EventHeader event={event} />
           <AboutSection event={event} />
+          <FacilitiesSection event={event} />
           <DateTimeSection event={event} />
           <LocationSection event={event} />
           <OrganizerSection event={event} />

@@ -161,10 +161,10 @@ export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail 
     salesCloseAt,
     policies: [
       ...e.policies,
-      { title: "Refund Policy", body: refundPolicy(e) },
       ...(fee > 0 ? [{ title: "Convenience Fee", body: `A convenience fee of ${formatPrice(fee)} applies to each paid ticket. No GST is charged.` }] : []),
-      ...(facilities.length ? [{ title: "Facilities", body: facilities.join(" • ") }] : []),
     ],
+    refund: { refundable: !!e.is_refundable, terms: refundPolicy(e) },
+    facilities,
     convenienceFee: fee,
     isPast,
   };

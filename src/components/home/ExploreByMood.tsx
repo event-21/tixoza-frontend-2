@@ -1,33 +1,56 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getEventsMeta } from "@/lib/api/platform";
 import { categoryMeta } from "@/data/events";
+import { EVENT_CATEGORIES } from "@/lib/validation";
 
 interface MoodItem {
   id: string;
   title: string;
   subtitle: string;
   href: string;
-  /** An illustration from /public/home, or an emoji for categories without one. */
-  icon: { src: string } | { emoji: string };
+  /** Colourful 3D-style icon shown in the pill's circle. */
+  emoji: string;
 }
 
 /** Time-based moods always lead the row; the categories follow. */
 const TIME_MOODS: MoodItem[] = [
-  { id: "tonight", title: "Tonight", subtitle: "Let’s Go Live!", href: "/events?date=today", icon: { src: "/home/tonight.svg" } },
-  { id: "weekend", title: "Weekend", subtitle: "Plan Ahead", href: "/events?date=weekend", icon: { src: "/home/weekend.svg" } },
+  { id: "tonight", title: "Tonight", subtitle: "Let’s Go Live!", href: "/events?date=today", emoji: "🌃" },
+  { id: "weekend", title: "Weekend", subtitle: "Plan Ahead", href: "/events?date=weekend", emoji: "🗓️" },
 ];
 
-/** Hand-drawn icons and taglines for the categories that have them; matched on the start of the category name. */
-const CATEGORY_ART: { match: RegExp; icon: string; subtitle: string }[] = [
-  { match: /^(music|concert)/i, icon: "/home/music.svg", subtitle: "Handpicked" },
-  { match: /^sport/i, icon: "/home/sports.svg", subtitle: "Group Fun" },
-  { match: /^(comedy|stand-?up)/i, icon: "/home/comedy.svg", subtitle: "Around You" },
-  { match: /^food/i, icon: "/home/foodnight.svg", subtitle: "Family & Friends" },
+/** Icon and tagline per category, matched on the start of the name. */
+const CATEGORY_ART: { match: RegExp; emoji: string; subtitle: string }[] = [
+  { match: /^(music|concert)/i, emoji: "🎵", subtitle: "Handpicked" },
+  { match: /^dat(e|ing)/i, emoji: "💑", subtitle: "Plan a Date" },
+  { match: /^part(y|ies)/i, emoji: "🪩", subtitle: "Let’s Celebrate" },
+  { match: /^(comedy|stand-?up)/i, emoji: "🤣", subtitle: "Around You" },
+  { match: /^workshop/i, emoji: "🎨", subtitle: "Learn by Doing" },
+  { match: /^business/i, emoji: "💼", subtitle: "Meet & Network" },
+  { match: /^art/i, emoji: "🎭", subtitle: "Shows & Exhibits" },
+  { match: /^class/i, emoji: "📚", subtitle: "Learn & Grow" },
+  { match: /^sport/i, emoji: "⚽", subtitle: "Group Fun" },
+  { match: /^food/i, emoji: "🍕", subtitle: "Family & Friends" },
+  { match: /^club/i, emoji: "🕺", subtitle: "Dance All Night" },
+  { match: /^tech/i, emoji: "💻", subtitle: "Tech & Talks" },
+  { match: /^fest/i, emoji: "🎪", subtitle: "Big Celebrations" },
+  { match: /^theat/i, emoji: "🎟️", subtitle: "Plays & Drama" },
+  { match: /^(kid|family)/i, emoji: "🧸", subtitle: "Fun for All Ages" },
+  { match: /^(health|well)/i, emoji: "🧘", subtitle: "Mind & Body" },
+  { match: /^fit/i, emoji: "🏋️", subtitle: "Move & Sweat" },
+  { match: /^spirit/i, emoji: "🕉️", subtitle: "Find Your Peace" },
+  { match: /^exhib/i, emoji: "🖼️", subtitle: "See & Explore" },
+  { match: /^(film|movie|screen)/i, emoji: "🎬", subtitle: "Big Screen Nights" },
+  { match: /^conf/i, emoji: "🎤", subtitle: "Ideas & Speakers" },
+  { match: /^(community|meetup)/i, emoji: "🤝", subtitle: "Meet New People" },
+  { match: /^(advent|outdoor)/i, emoji: "🏕️", subtitle: "Into the Wild" },
+  { match: /^gam/i, emoji: "🎮", subtitle: "Play & Compete" },
+  { match: /^fash/i, emoji: "👗", subtitle: "Style & Trends" },
+  { match: /^(charit|cause)/i, emoji: "💖", subtitle: "Give Back" },
+  { match: /^student/i, emoji: "🎓", subtitle: "Campus Vibes" },
 ];
 
 function categoryMood(name: string): MoodItem {
@@ -38,15 +61,69 @@ function categoryMood(name: string): MoodItem {
     title: name.charAt(0).toUpperCase() + name.slice(1),
     subtitle: art?.subtitle ?? "Explore Events",
     href: `/events?category=${encodeURIComponent(name)}`,
-    icon: art ? { src: art.icon } : { emoji: categoryMeta(name.toLowerCase()).emoji },
+    emoji: art?.emoji ?? categoryMeta(name.toLowerCase()).emoji,
   };
 }
 
+/**
+ * Every category from the organizer form, in its order, then any other category real events already use
+ * (typed under "Others") that the list doesn't cover, so those events stay one tap away.
+ * "Food" is covered by "Food & Drink": a listed name that starts with it counts.
+ */
+function rowCategories(live: string[]) {
+  const fixed: string[] = [...EVENT_CATEGORIES];
+  const covered = (name: string) => fixed.some((c) => c.toLowerCase().startsWith(name.toLowerCase()));
+  const extras = [...new Set(live.map((c) => c.trim()).filter(Boolean))].filter((c) => !covered(c));
+  return [...fixed, ...extras];
+}
+
+/** Design width of a pill; the row stretches or shrinks it a little so the last visible pill is cut in half. */
+const PILL = 180;
+const PILL_MIN = 150;
+const PILL_MAX = 240;
+
+/**
+ * Width that shows `k` whole pills plus half of the next one in `room` px (gap included), so the row always
+ * hints there is more to scroll. Picks the k whose width lands closest to the design width.
+ */
+function peekWidth(room: number, gap: number, count: number) {
+  if (count * PILL + (count - 1) * gap <= room) return PILL; // everything fits: nothing to hint at
+  let best = PILL;
+  let bestDiff = Infinity;
+  for (let k = 1; k < count; k++) {
+    const w = (room - k * gap) / (k + 0.5);
+    if (w < PILL_MIN || w > PILL_MAX) continue;
+    if (Math.abs(w - PILL) < bestDiff) [best, bestDiff] = [w, Math.abs(w - PILL)];
+  }
+  return Math.floor(best);
+}
+
 export function ExploreByMood() {
-  // Same query as the events page filters, so both always offer the same categories.
+  // events/meta adds any category real events use beyond the standard list.
   const meta = useQuery({ queryKey: ["events-meta"], queryFn: getEventsMeta, staleTime: 5 * 60_000, retry: false });
-  const categories = [...new Set((meta.data?.categories ?? []).map((c) => c.trim()).filter(Boolean))];
-  const moods = [...TIME_MOODS, ...categories.map(categoryMood)];
+  const moods = [...TIME_MOODS, ...rowCategories(meta.data?.categories ?? []).map(categoryMood)];
+
+  const rowRef = useRef<HTMLUListElement>(null);
+  const [pillWidth, setPillWidth] = useState(PILL);
+
+  const measure = useCallback(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const cs = getComputedStyle(row);
+    const gap = parseFloat(cs.columnGap) || 0;
+    // Room from where the first pill starts to the row's visible right edge.
+    const room = row.clientWidth - (parseFloat(cs.paddingLeft) || 0);
+    setPillWidth(peekWidth(room, gap, row.children.length));
+  }, []);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [measure, moods.length]);
 
   return (
     <section
@@ -60,44 +137,44 @@ export function ExploreByMood() {
         </h2>
       </div>
 
-      {/* Mood pills, 180 × 52 each: Tonight and Weekend, then every event category. Phones and tablets scroll sideways; desktops wrap, since mice can't swipe. */}
-      <ul className="-mx-4 flex items-center gap-3 overflow-x-auto px-4 py-0.5 pb-2 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0 sm:pb-0.5 lg:flex-wrap lg:overflow-visible">
+      {/* Mood pills on one line: Tonight and Weekend, then every event category. On phones the row runs to the
+          screen edge; pill width is tuned so the last visible pill is half cut, showing the row scrolls. */}
+      <ul
+        ref={rowRef}
+        className="-mx-4 flex items-center gap-3 overflow-x-auto scroll-smooth px-4 py-0.5 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
+      >
         {moods.map((mood, i) => {
           // The first pill keeps the brand gradient, as in the design.
           const featured = i === 0;
           return (
-            <li key={mood.id} className="shrink-0">
+            <li key={mood.id} className="shrink-0" style={{ width: pillWidth }}>
               <Link
                 href={mood.href}
-                className={`w-[180px] h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] ${
+                className={`group w-full h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] ${
                   featured
                     ? "bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] shadow-sm hover:brightness-110"
-                    : "bg-white border border-[#C73F50] hover:bg-rose-50 shadow-2xs"
+                    : "bg-white border border-[#C73F50] shadow-2xs hover:border-transparent hover:bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] hover:shadow-sm"
                 }`}
               >
                 {/* Left Side Circle: 44px x 44px */}
                 <span
                   className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 ${
                     featured
-                      ? "bg-[linear-gradient(135deg,rgba(193,61,78,0.1)_19.37%,rgba(199,63,80,0.1)_83.75%)]"
-                      : "bg-[#FFEEE5] border border-[#C73F50]"
+                      ? "bg-[#FFEEE5] border-2 border-white/70 shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
+                      : "bg-[#FFEEE5] border border-[#C73F50] transition-all duration-300 group-hover:border-2 group-hover:border-white/70 group-hover:shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
                   }`}
                 >
-                  {"src" in mood.icon ? (
-                    <Image src={mood.icon.src} alt="" width={24} height={24} className="w-6 h-6 object-contain" priority={featured} />
-                  ) : (
-                    <span className="text-xl leading-none" aria-hidden="true">
-                      {mood.icon.emoji}
-                    </span>
-                  )}
+                  <span className="text-[22px] leading-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]" aria-hidden="true">
+                    {mood.emoji}
+                  </span>
                 </span>
 
                 {/* Text Column */}
                 <span className="flex flex-col justify-center min-w-0 pr-2">
-                  <span className={`text-sm font-semibold font-['Roboto'] leading-4 truncate ${featured ? "text-white" : "text-black"}`}>
+                  <span className={`text-sm font-semibold font-['Roboto'] leading-4 truncate ${featured ? "text-white" : "text-black group-hover:text-white"}`}>
                     {mood.title}
                   </span>
-                  <span className={`text-xs font-normal font-['Roboto'] leading-3 mt-1 truncate ${featured ? "text-white/80" : "text-black/70"}`}>
+                  <span className={`text-xs font-normal font-['Roboto'] leading-3 mt-1 truncate ${featured ? "text-white/80" : "text-black/70 group-hover:text-white/80"}`}>
                     {mood.subtitle}
                   </span>
                 </span>

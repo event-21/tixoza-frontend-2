@@ -9,6 +9,10 @@ import { Field, Input, RadioCard, Select, TagInput, Textarea, UploadDropzone } f
 import { Modal } from "../ui/modal";
 import type { StepProps } from "./parts";
 
+const OTHER = "__other";
+/** The list's own spelling of `value` ("music" → "Music"), or undefined when it isn't one of them. */
+const listed = (list: string[], value: string) => list.find((c) => c.toLowerCase() === value.trim().toLowerCase());
+
 export function StepDetails({
   form,
   update,
@@ -26,6 +30,8 @@ export function StepDetails({
   editing: boolean;
 }) {
   const words = wordCount(form.description);
+  // A category outside the list (an older event's, or a new type typed earlier) opens under "Others", like City.
+  const [otherCategory, setOtherCategory] = useState(() => !!form.category && !listed(categories, form.category));
   return (
     <div className="grid grid-cols-1 gap-x-[21px] gap-y-3.5 sm:gap-y-[18px] md:grid-cols-2">
       <Field label="Event Title" required htmlFor="wz-title" error={errors.title}>
@@ -34,12 +40,28 @@ export function StepDetails({
       <Field label="Category" required htmlFor="wz-category" error={errors.category}>
         <Select
           id="wz-category"
-          value={form.category}
-          invalid={!!errors.category}
-          onChange={(e) => update({ category: e.target.value })}
+          value={otherCategory ? OTHER : (listed(categories, form.category) ?? form.category)}
+          invalid={!!errors.category && !otherCategory}
+          onChange={(e) => {
+            const other = e.target.value === OTHER;
+            setOtherCategory(other);
+            update({ category: other ? "" : e.target.value });
+          }}
           placeholder="Select category"
-          options={categories.map((c) => ({ value: c, label: c }))}
+          options={[...categories.map((c) => ({ value: c, label: c })), { value: OTHER, label: "Others" }]}
         />
+        {otherCategory && (
+          <Input
+            aria-label="Category name"
+            className="mt-2"
+            value={form.category}
+            maxLength={50}
+            invalid={!!errors.category}
+            onChange={(e) => update({ category: e.target.value })}
+            placeholder="Type the category, e.g. Theatre"
+            autoFocus
+          />
+        )}
       </Field>
       <Field label="Tags" required info="Words people search for, like the artist or the occasion" htmlFor="wz-tags" error={errors.tags}>
         <TagInput id="wz-tags" value={form.tags} onChange={(tags) => update({ tags })} invalid={!!errors.tags} placeholder="e.g. garba, navratri (add one at a time)" />
