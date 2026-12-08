@@ -1,0 +1,24 @@
+# Rebuilt inside the image
+node_modules
+.next
+out
+tsconfig.tsbuildinfo
+
+# Secrets and local settings: pass values as build args instead
+.env
+.env.*
+!.env.example
+
+# Not needed to build or run
+.git
+.gitignore
+.claude
+docs
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+coverage
+playwright-report
+test-results
+*.log

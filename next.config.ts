@@ -48,6 +48,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Docker: `next build` also writes a self-contained server to .next/standalone, so the image ships no node_modules.
+  output: "standalone",
   allowedDevOrigins: lanHosts,
   experimental: {
     // Enables unauthorized() / forbidden() and the app/unauthorized.tsx 401 page.
