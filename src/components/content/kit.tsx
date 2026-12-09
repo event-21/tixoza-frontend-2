@@ -41,12 +41,26 @@ export function PageHero({
           <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
           {eyebrow}
         </span>
-        <h1 className="mt-4 max-w-[860px] text-[28px] font-bold leading-9 sm:mt-5 tracking-[-0.02em] text-[#171513] sm:text-[46px] sm:leading-[56px]">
-          {accent && <span className="text-brand-accent">{accent} </span>}
+        {/* The crimson part gets its own line, so the heading always reads as two balanced lines. */}
+        <h1 className="mt-4 max-w-[860px] text-balance text-[30px] font-extrabold leading-[38px] tracking-[-0.025em] text-[#171513] sm:mt-5 sm:text-[48px] sm:leading-[58px]">
+          {accent && (
+            <span className="block bg-[linear-gradient(97deg,#8C1D3A_0%,#C73F50_100%)] bg-clip-text pb-0.5 text-transparent">{accent}</span>
+          )}
           {title}
         </h1>
-        <p className={`mt-3 max-w-[680px] text-[15px] leading-6 text-[#6C6C6C] sm:mt-4 sm:text-[17px] sm:leading-[28px]`}>{intro}</p>
-        {actions && <div className={`mt-5 flex flex-wrap gap-3 sm:mt-7 ${centered ? "justify-center" : ""}`}>{actions}</div>}
+        <p
+          className={`mt-4 max-w-[600px] text-pretty text-[15px] leading-[25px] text-[#5C4F53] sm:mt-5 sm:text-[17px] sm:leading-[28px] ${centered ? "px-1" : ""}`}
+        >
+          {intro}
+        </p>
+        {/* Phones: the buttons share the row equally; from sm they size to their labels. */}
+        {actions && (
+          <div
+            className={`mt-6 flex w-full max-w-[420px] gap-3 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-wrap [&>*]:flex-1 [&>*]:px-4 sm:[&>*]:flex-none sm:[&>*]:px-7 ${centered ? "justify-center" : ""}`}
+          >
+            {actions}
+          </div>
+        )}
       </div>
     </section>
   );
