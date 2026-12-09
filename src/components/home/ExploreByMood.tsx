@@ -213,28 +213,19 @@ export function ExploreByMood() {
         onBlur={() => resumeSoon(0)}
         className="-mx-4 flex items-center gap-3 overflow-x-auto px-4 py-0.5 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
       >
-        {[0, 1, 2].flatMap((copy) => moods.map((mood, i) => {
-          // The first pill keeps the brand gradient, as in the design.
-          const featured = i === 0;
+        {[0, 1, 2].flatMap((copy) => moods.map((mood) => {
           const clone = copy !== 1;
           return (
             <li key={`${copy}-${mood.id}`} className="shrink-0" style={{ width: pillWidth }} aria-hidden={clone || undefined}>
+              {/* Every pill starts plain; hover (or keyboard focus) gives it the brand gradient. */}
               <Link
                 href={mood.href}
                 tabIndex={clone ? -1 : undefined}
-                className={`group w-full h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] ${
-                  featured
-                    ? "bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] shadow-sm hover:brightness-110"
-                    : "bg-white border border-[#C73F50] shadow-2xs hover:border-transparent hover:bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] hover:shadow-sm"
-                }`}
+                className="group w-full h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] bg-white border border-[#C73F50] shadow-2xs hover:border-transparent hover:bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] hover:shadow-sm focus-visible:border-transparent focus-visible:bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] focus-visible:outline-none"
               >
                 {/* Left Side Circle: 44px x 44px */}
                 <span
-                  className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 ${
-                    featured
-                      ? "bg-[#FFEEE5] border-2 border-white/70 shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
-                      : "bg-[#FFEEE5] border border-[#C73F50] transition-all duration-300 group-hover:border-2 group-hover:border-white/70 group-hover:shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
-                  }`}
+                  className="w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 bg-[#FFEEE5] border border-[#C73F50] transition-all duration-300 group-hover:border-2 group-hover:border-white/70 group-hover:shadow-[0_0_0_3px_rgba(255,255,255,0.15)] group-focus-visible:border-2 group-focus-visible:border-white/70"
                 >
                   <span className="text-[22px] leading-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]" aria-hidden="true">
                     {mood.emoji}
@@ -243,10 +234,10 @@ export function ExploreByMood() {
 
                 {/* Text Column */}
                 <span className="flex flex-col justify-center min-w-0 pr-2">
-                  <span className={`text-sm font-semibold font-['Roboto'] leading-4 truncate ${featured ? "text-white" : "text-black group-hover:text-white"}`}>
+                  <span className="text-sm font-semibold font-['Roboto'] leading-4 truncate text-black group-hover:text-white group-focus-visible:text-white">
                     {mood.title}
                   </span>
-                  <span className={`text-xs font-normal font-['Roboto'] leading-3 mt-1 truncate ${featured ? "text-white/80" : "text-black/70 group-hover:text-white/80"}`}>
+                  <span className="text-xs font-normal font-['Roboto'] leading-3 mt-1 truncate text-black/70 group-hover:text-white/80 group-focus-visible:text-white/80">
                     {mood.subtitle}
                   </span>
                 </span>

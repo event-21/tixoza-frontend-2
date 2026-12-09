@@ -235,7 +235,7 @@ function Banner({ event, interested }: { event: EventCardData; interested: numbe
           <div className="relative flex items-center justify-between gap-3 px-3 py-3 sm:px-5">
             <Status status={status} />
             <Link href={href} className={`${BOOK_BUTTON} h-11 pl-4 pr-2 text-[15px]`}>
-              <span className="relative">Book · {price}</span>
+              <span className="relative">{event.price === null ? "View event" : `Book · ${price}`}</span>
               <BookArrow />
             </Link>
           </div>

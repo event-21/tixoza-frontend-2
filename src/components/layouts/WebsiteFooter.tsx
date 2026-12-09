@@ -125,6 +125,7 @@ const SOCIAL_SIZES = {
   lg: { circle: "size-12", icon: "size-6", small: "size-5" },
   md: { circle: "size-11", icon: "size-5", small: "size-4" },
   sm: { circle: "size-10", icon: "size-[18px]", small: "size-4" },
+  xs: { circle: "size-9", icon: "size-4", small: "size-3.5" },
 };
 
 function SocialLinks({ className, size }: { className: string; size: keyof typeof SOCIAL_SIZES }) {
@@ -158,12 +159,20 @@ function FooterLogo({ className = "h-[33px]" }: { className?: string }) {
 export function WebsiteFooter() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname() ?? "";
+  const anyCurrent = FOOTER_COLUMNS.some((col) => col.links.some((item) => isCurrent(pathname, item.href)));
+  // Phone link groups: folded, except on a page the footer links to (re-checked on every page change).
+  const [linksOpen, setLinksOpen] = React.useState(anyCurrent);
+  const [openFor, setOpenFor] = React.useState(pathname);
+  if (openFor !== pathname) {
+    setOpenFor(pathname);
+    setLinksOpen(anyCurrent);
+  }
 
   return (
     <footer className="w-full mt-auto font-['Roboto',sans-serif] print:hidden">
       {/* 100% Full-Width Pink Background Band */}
       <div className="w-full bg-brand-pink">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] py-10 xl:py-12">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] py-6 md:py-10 xl:py-12">
           
           {/* DESKTOP (>= 1024px / lg) - Exact Figma Horizontal 3-Section Layout */}
           <div className="hidden lg:flex items-start justify-between">
@@ -217,14 +226,28 @@ export function WebsiteFooter() {
             </div>
           </div>
 
-          {/* PHONE (< 768px): logo + socials in one row, link groups fold away so the footer stays short */}
+          {/* PHONE (< 768px): logo and socials in one row with a toggle between them; the link groups fold away
+              behind it so the footer stays short. It starts open on a page the footer links to. */}
           <div className="md:hidden">
             <div className="flex items-center justify-between gap-3">
-              <FooterLogo className="h-7" />
-              <SocialLinks className="flex items-center gap-2" size="sm" />
+              <FooterLogo className="h-6" />
+              <div className="flex items-center gap-1">
+                <SocialLinks className="flex items-center gap-1.5" size="xs" />
+                {/* Same plain chevron as the link groups below, at the row's right end. */}
+                <button
+                  type="button"
+                  onClick={() => setLinksOpen((v) => !v)}
+                  aria-expanded={linksOpen}
+                  aria-controls="footer-links"
+                  aria-label={linksOpen ? "Hide footer links" : "Show footer links"}
+                  className="-mr-3 grid size-10 shrink-0 cursor-pointer place-items-center text-brand-accent"
+                >
+                  <ChevronDown className={`size-4 transition-transform ${linksOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            <div className="mt-5 border-t border-brand-accent/15">
+            <div id="footer-links" hidden={!linksOpen} className="mt-5 border-t border-brand-accent/15">
               {FOOTER_COLUMNS.map((col) => {
                 const hasCurrent = col.links.some((item) => isCurrent(pathname, item.href));
                 return (
