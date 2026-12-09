@@ -84,11 +84,14 @@ export default async function AboutPage() {
             </div>
           </div>
           <div className="rounded-[24px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] p-7 sm:p-9">
-            <span className="grid size-12 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]">
-              <Users className="size-[22px] text-brand-accent" aria-hidden="true" />
-            </span>
-            <h3 className="mt-5 text-[22px] font-semibold leading-8 text-[#2A1218]">Our mission</h3>
-            <p className="mt-2.5 text-[16px] leading-[27px] text-[#55484C]">
+            {/* Title beside its icon */}
+            <div className="flex items-center gap-4">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]">
+                <Users className="size-[22px] text-brand-accent" aria-hidden="true" />
+              </span>
+              <h3 className="text-[22px] font-semibold leading-8 text-[#2A1218]">Our mission</h3>
+            </div>
+            <p className="mt-4 text-[16px] leading-[27px] text-[#55484C]">
               To bring people together through live experiences, by making every event easy to discover, simple to book and smooth to attend.
             </p>
           </div>
