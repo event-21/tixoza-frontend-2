@@ -35,40 +35,36 @@ export function WhyExperienceLive() {
       aria-label="Why Experience Live with TixOZA"
       className="w-full my-6 sm:my-10 md:my-14 xl:mt-[46px] px-4 sm:px-6 xl:px-0 font-['Roboto',sans-serif]"
     >
-      {/* Centered Desktop Content Container (max 1240px, non-stretching on wide screens) */}
-      <div className="w-full max-w-[1240px] mx-auto flex flex-col items-center gap-3.5 sm:gap-5">
-        {/* Section Heading */}
-        <h2 className="w-full text-center text-black text-base sm:text-lg font-semibold font-['Roboto',sans-serif] leading-tight">
+      {/* Centered Desktop Content Container (max 1240px, non-stretching on wide screens); the heading sits inside the card */}
+      <div className="w-full max-w-[1240px] mx-auto bg-white rounded-2xl border border-slate-200 shadow-[0px_1px_3px_-1px_rgba(15,23,42,0.03),0px_4px_4px_0px_rgba(15,23,42,0.02)] p-4 sm:p-6 md:pt-7 md:pb-8 md:px-12">
+        <h2 className="mb-4 w-full text-center text-black text-base sm:mb-6 sm:text-lg font-semibold font-['Roboto',sans-serif] leading-tight md:mb-7">
           Why Experience Live with TixOZA
         </h2>
 
-        {/* Benefits Card Container */}
-        <div className="w-full bg-white rounded-2xl border border-slate-200 shadow-[0px_1px_3px_-1px_rgba(15,23,42,0.03),0px_4px_4px_0px_rgba(15,23,42,0.02)] p-4 sm:p-6 md:py-8 md:px-12">
-          {/* Responsive 3-Column Grid on all screen sizes */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-8 items-start">
-            {BENEFITS.map((benefit, index) => (
-              <div
-                key={index}
-                className="flex flex-col items-center text-center w-full"
-              >
-                {/* Icon Circle */}
-                <div className="size-11 sm:size-14 md:size-16 bg-[#FFD9DC] rounded-full flex justify-center items-center shrink-0">
-                  <span className="hidden sm:block">{benefit.icon}</span>
-                  <span className="block sm:hidden">{benefit.mobileIcon}</span>
-                </div>
-
-                {/* Title */}
-                <div className="text-slate-900 text-xs sm:text-sm md:text-base font-semibold font-['Roboto',sans-serif] leading-tight mt-2 sm:mt-3">
-                  {benefit.title}
-                </div>
-
-                {/* Description */}
-                <div className="text-neutral-500 text-xs font-normal font-['Roboto',sans-serif] leading-tight mt-1 max-w-[130px] sm:max-w-none">
-                  {benefit.description}
-                </div>
+        {/* Responsive 3-Column Grid on all screen sizes */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-8 items-start">
+          {BENEFITS.map((benefit, index) => (
+            <div
+              key={index}
+              className="flex flex-col items-center text-center w-full"
+            >
+              {/* Icon Circle */}
+              <div className="size-11 sm:size-14 md:size-16 bg-[#FFD9DC] rounded-full flex justify-center items-center shrink-0">
+                <span className="hidden sm:block">{benefit.icon}</span>
+                <span className="block sm:hidden">{benefit.mobileIcon}</span>
               </div>
-            ))}
-          </div>
+
+              {/* Title */}
+              <div className="text-slate-900 text-xs sm:text-sm md:text-base font-semibold font-['Roboto',sans-serif] leading-tight mt-2 sm:mt-3">
+                {benefit.title}
+              </div>
+
+              {/* Description */}
+              <div className="text-neutral-500 text-xs font-normal font-['Roboto',sans-serif] leading-tight mt-1 max-w-[130px] sm:max-w-none">
+                {benefit.description}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
