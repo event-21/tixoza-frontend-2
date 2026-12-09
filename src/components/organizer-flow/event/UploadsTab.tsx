@@ -7,6 +7,7 @@ import { ImagePlus, Loader2, Plus, Upload, X } from "lucide-react";
 import { Button, Card, CardHeader, cx } from "@/components/organizer-flow/ui/kit";
 import { ConfirmDialog } from "@/components/organizer-flow/ui/modal";
 import { UploadDropzone } from "@/components/organizer-flow/ui/form";
+import { GALLERY_ASPECTS, ImageCropDialog, THUMBNAIL_ASPECTS } from "@/components/organizer-flow/ui/ImageCropDialog";
 import { useAddPhotos, useRemovePhoto, useReplaceThumbnail, type EventDetailData } from "@/lib/organizer-flow/event";
 import { imageFileSchema, validate } from "@/lib/validation";
 
@@ -36,10 +37,19 @@ function Thumbnail({ event }: { event: EventDetailData }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const upload = useReplaceThumbnail(event.id);
+  // A picked photo goes through the 16:9 cropper before it is uploaded.
+  const [cropping, setCropping] = useState<File | null>(null);
 
   const pick = (files: File[]) => {
     const file = files[0];
     if (!file || upload.isPending) return;
+    const problem = fileProblem([file]);
+    setError(problem);
+    if (!problem) setCropping(file);
+  };
+
+  const send = (file: File) => {
+    setCropping(null);
     const problem = fileProblem([file]);
     setError(problem);
     if (problem) return;
@@ -96,6 +106,7 @@ function Thumbnail({ event }: { event: EventDetailData }) {
           {error}
         </p>
       )}
+      {cropping && <ImageCropDialog file={cropping} aspects={THUMBNAIL_ASPECTS} title="Crop thumbnail (16:9)" onCancel={() => setCropping(null)} onDone={send} />}
     </section>
   );
 }
@@ -108,9 +119,21 @@ function Gallery({ event }: { event: EventDetailData }) {
   const photos = event.attachments;
   const room = MAX_PHOTOS - photos.length;
 
+  // One photo at a time goes through the cropper first; several at once upload as they are.
+  const [cropping, setCropping] = useState<File | null>(null);
+
   const pick = (files: File[]) => {
     if (!files.length || add.isPending) return;
     if (files.length > room) return setError(room ? `You can add ${room} more ${room === 1 ? "photo" : "photos"} (max ${MAX_PHOTOS}).` : `The gallery is full (max ${MAX_PHOTOS}).`);
+    const problem = fileProblem(files);
+    setError(problem);
+    if (problem) return;
+    if (files.length === 1) return setCropping(files[0]!);
+    send(files);
+  };
+
+  const send = (files: File[]) => {
+    setCropping(null);
     const problem = fileProblem(files);
     setError(problem);
     if (problem) return;
@@ -180,6 +203,7 @@ function Gallery({ event }: { event: EventDetailData }) {
           {error}
         </p>
       )}
+      {cropping && <ImageCropDialog file={cropping} aspects={GALLERY_ASPECTS} onCancel={() => setCropping(null)} onDone={(f) => send([f])} />}
       {removing && <RemovePhoto eventId={event.id} photo={removing} onClose={() => setRemoving(null)} />}
     </section>
   );

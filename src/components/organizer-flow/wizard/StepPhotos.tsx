@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useCallback, useRef, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Crop, Plus, X } from "lucide-react";
 import type { AttachmentRow } from "@/lib/portal/eventsAdapters";
 import { galleryProblem, MAX_GALLERY, thumbnailProblem } from "@/lib/organizer-flow/wizard";
 import { UploadDropzone } from "../ui/form";
+import { GALLERY_ASPECTS, ImageCropDialog, THUMBNAIL_ASPECTS } from "../ui/ImageCropDialog";
 import { SectionHeading } from "./parts";
 
 /** An <img> for a picked file. The blob URL lives as long as the element (React 19 ref cleanup). */
@@ -35,14 +36,32 @@ function RemoveButton({ label, onClick }: { label: string; onClick: () => void }
   );
 }
 
-function NewPhoto({ file, onRemove }: { file: File; onRemove: () => void }) {
+function CropButton({ label, onClick, className = "right-10" }: { label: string; onClick: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`absolute top-2.5 grid size-6 place-items-center rounded-full bg-white text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.18)] transition-transform hover:scale-105 cursor-pointer ${className}`}
+    >
+      <Crop className="size-3.5" strokeWidth={2.2} />
+    </button>
+  );
+}
+
+function NewPhoto({ file, onRemove, onCrop }: { file: File; onRemove: () => void; onCrop: () => void }) {
   return (
     <li className="relative aspect-[200/130] overflow-hidden rounded-xl bg-[#F4F4F5]">
       <FileImage file={file} alt={file.name} className="size-full object-cover" />
+      <CropButton label={`Crop ${file.name}`} onClick={onCrop} />
       <RemoveButton label={`Remove ${file.name}`} onClick={onRemove} />
     </li>
   );
 }
+
+/** What the crop dialog is working on: the thumbnail, or the gallery photo at `index`. */
+type Cropping = { kind: "thumbnail"; file: File } | { kind: "gallery"; index: number; file: File };
 
 export function StepPhotos({
   thumbnail,
@@ -67,6 +86,10 @@ export function StepPhotos({
   const [thumbProblem, setThumbProblem] = useState("");
   const [galleryProblems, setGalleryProblems] = useState<string[]>([]);
   const picker = useRef<HTMLInputElement>(null);
+  const [cropping, setCropping] = useState<Cropping | null>(null);
+  // Crops start again from the photo as picked, not from an earlier crop, so re-cropping never loses detail.
+  const originals = useRef(new WeakMap<File, File>());
+  const originalOf = (file: File) => originals.current.get(file) ?? file;
   const count = attachments.length + gallery.length;
   const left = MAX_GALLERY - count;
   // Fill the rest of the current row of five with "Add Photo" tiles, like the design.
@@ -77,7 +100,21 @@ export function StepPhotos({
     if (!file) return;
     const problem = thumbnailProblem(file);
     setThumbProblem(problem);
-    if (!problem) onThumbnail(file);
+    // A new thumbnail opens the cropper right away, so it always fits the 16:9 frame.
+    if (!problem) setCropping({ kind: "thumbnail", file });
+  };
+
+  const applyCrop = (cropped: File) => {
+    if (!cropping) return;
+    originals.current.set(cropped, originalOf(cropping.file));
+    if (cropping.kind === "thumbnail") {
+      const problem = thumbnailProblem(cropped);
+      setThumbProblem(problem);
+      if (!problem) onThumbnail(cropped);
+    } else {
+      onGallery(gallery.map((f, i) => (i === cropping.index ? cropped : f)));
+    }
+    setCropping(null);
   };
 
   const addPhotos = (files: File[]) => {
@@ -119,6 +156,7 @@ export function StepPhotos({
         {(thumbnail || existingImage) && (
           <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#F4F4F5]">
             {thumbnail ? <FileImage file={thumbnail} alt="Event thumbnail" className="size-full object-cover" /> : <img src={existingImage!} alt="Event thumbnail" className="size-full object-cover" />}
+            {thumbnail && <CropButton label="Crop thumbnail" onClick={() => setCropping({ kind: "thumbnail", file: originalOf(thumbnail) })} />}
             {thumbnail && <RemoveButton label={existingImage ? "Undo thumbnail change" : "Remove thumbnail"} onClick={() => onThumbnail(null)} />}
           </div>
         )}
@@ -133,7 +171,12 @@ export function StepPhotos({
           </li>
         ))}
         {gallery.map((file, i) => (
-          <NewPhoto key={`${file.name}-${file.size}-${file.lastModified}-${i}`} file={file} onRemove={() => onGallery(gallery.filter((_, n) => n !== i))} />
+          <NewPhoto
+            key={`${file.name}-${file.size}-${file.lastModified}-${i}`}
+            file={file}
+            onCrop={() => setCropping({ kind: "gallery", index: i, file: originalOf(file) })}
+            onRemove={() => onGallery(gallery.filter((_, n) => n !== i))}
+          />
         ))}
         {Array.from({ length: addTiles }, (_, i) => (
           <li key={`add-${i}`}>
@@ -160,6 +203,16 @@ export function StepPhotos({
           e.target.value = "";
         }}
       />
+      {cropping && (
+        <ImageCropDialog
+          key={cropping.kind === "gallery" ? `g${cropping.index}` : "thumb"}
+          file={cropping.file}
+          aspects={cropping.kind === "thumbnail" ? THUMBNAIL_ASPECTS : GALLERY_ASPECTS}
+          title={cropping.kind === "thumbnail" ? "Crop thumbnail (16:9)" : "Crop photo"}
+          onCancel={() => setCropping(null)}
+          onDone={applyCrop}
+        />
+      )}
       {galleryError.length > 0 && (
         <ul role="alert" className="mt-2 space-y-0.5 text-xs font-medium text-[#DC2626]">
           {galleryError.map((m) => (

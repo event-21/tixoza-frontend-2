@@ -76,6 +76,17 @@ export function toFeaturedEvent(e: ApiEventCard): FeaturedEvent {
   };
 }
 
+/**
+ * Featured-events response → cards. Ended events are dropped; with nothing featured the API falls back to its top
+ * sellers, so those get a "Top Selling" badge instead of "Featured".
+ */
+export function toFeaturedList(r: { source: "featured" | "top_selling"; results: ApiEventCard[] }): FeaturedEvent[] {
+  return r.results
+    .filter((e) => !hasEnded(e.end_at))
+    .map(toFeaturedEvent)
+    .map((e) => (r.source === "top_selling" ? { ...e, badge: { label: "Top Selling", tone: "amber" as const } } : e));
+}
+
 const HIGHLIGHT_ICONS: EventHighlight["icon"][] = ["ticket", "users", "mic", "trophy", "music", "calendar", "dining", "snowflake"];
 
 function refundPolicy(e: ApiEventDetail) {

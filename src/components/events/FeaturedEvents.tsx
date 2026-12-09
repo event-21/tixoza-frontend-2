@@ -44,7 +44,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
   if (!events.length) return null;
 
   return (
-    <section aria-labelledby="featured-title" className="mt-10 sm:mt-[51px]">
+    <section aria-labelledby="featured-title">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <h2 id="featured-title" className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900 whitespace-nowrap">
