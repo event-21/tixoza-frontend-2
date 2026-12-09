@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
-import { categoryMeta } from "@/data/events";
 import { Bone } from "@/components/ui/skeletons";
 import { InlineCalendar } from "./InlineCalendar";
 import {
+  categoryOptions,
   DATE_LABELS,
   type DatePreset,
   type EventFacets,
@@ -22,8 +22,8 @@ interface FilterPanelProps {
 
 const PRICE_STEP = 250;
 
-/** Every category row starts with an emoji, so "All" gets one too. */
-const ALL_EMOJI = "🎉";
+/** Category chips shown before "more": enough for two or three rows. */
+const CATEGORIES_SHOWN = 8;
 
 /** Placeholder option rows for a facet list that is still loading. */
 function FacetRows({ count, className }: { count: number; className: string }) {
@@ -61,9 +61,19 @@ function Radio({ checked }: { checked: boolean }) {
 
 export function FilterPanel({ value, onChange, facets, loading = false }: FilterPanelProps) {
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [allCategories, setAllCategories] = useState(false);
   const set = <K extends keyof EventFilters>(key: K, v: EventFilters[K]) => onChange({ ...value, [key]: v });
 
-  const categories = ["all", ...facets.categories];
+  // Categories that have events come first; the chosen one always stays visible when the list is folded.
+  const live = new Set(facets.categories.map((c) => c.toLowerCase()));
+  const options = categoryOptions(facets.categories);
+  const ordered = [...options.filter((o) => live.has(o.value.toLowerCase())), ...options.filter((o) => !live.has(o.value.toLowerCase()))];
+  const isChosen = (v: string) => value.category.toLowerCase() === v.toLowerCase();
+  const folded = ordered.slice(0, CATEGORIES_SHOWN);
+  const chosen = ordered.find((o) => isChosen(o.value));
+  if (chosen && !folded.includes(chosen)) folded.push(chosen);
+  const hidden = ordered.length - folded.length;
+  const categories = [{ value: "all", label: "All" }, ...(allCategories ? ordered : folded)];
   const locations = ["all", ...facets.cities];
   const cap = facets.priceCap;
   const shownPrice = Math.min(value.maxPrice ?? cap, cap);
@@ -76,14 +86,16 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
       <fieldset className="pb-4 lg:pb-[13px]">
         <legend className="sr-only">Category</legend>
         <SectionLabel aside={<span className="text-[10px] text-slate-400">Select</span>}>Category</SectionLabel>
-        <div className="flex flex-col lg:gap-0">
+        <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => {
-            const checked = value.category === cat;
+            const checked = isChosen(cat.value);
             return (
               <label
-                key={cat}
-                className={`flex h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 text-xs transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
-                  checked ? "bg-rose-50 text-brand-accent font-medium" : "text-slate-700 hover:bg-slate-50"
+                key={cat.value}
+                className={`flex h-8 cursor-pointer items-center rounded-full border px-3 text-xs transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
+                  checked
+                    ? "border-brand-accent bg-rose-50 font-medium text-brand-accent"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
                 }`}
               >
                 <input
@@ -91,17 +103,23 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
                   name="category"
                   className="sr-only"
                   checked={checked}
-                  onChange={() => set("category", cat)}
+                  onChange={() => set("category", cat.value)}
                 />
-                <Radio checked={checked} />
-                <span className="flex-1 truncate">
-                  <span aria-hidden="true" className="mr-1">{cat === "all" ? ALL_EMOJI : categoryMeta(cat).emoji}</span>
-                  {cat === "all" ? "All Categories" : categoryMeta(cat).label}
-                </span>
+                {cat.label}
               </label>
             );
           })}
-          {loading && <FacetRows count={5} className="h-8 px-1.5" />}
+          {(hidden > 0 || allCategories) && (
+            <button
+              type="button"
+              onClick={() => setAllCategories((v) => !v)}
+              aria-expanded={allCategories}
+              className="flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-brand-accent hover:bg-rose-50"
+            >
+              {allCategories ? "Show less" : `+${hidden} more`}
+              <ChevronDown className={`size-3.5 transition-transform ${allCategories ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </fieldset>
 

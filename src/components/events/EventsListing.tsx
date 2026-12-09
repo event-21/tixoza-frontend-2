@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { categoryMeta } from "@/data/events";
 import { listEvents, listEventsPage, toEventCard } from "@/lib/api/events";
 import { getEventsMeta } from "@/lib/api/platform";
 import type { EventListParams } from "@/lib/api/types";
@@ -17,6 +16,7 @@ import { Bone } from "@/components/ui/skeletons";
 import { EventCard } from "./EventCard";
 import { FilterPanel } from "./FilterPanel";
 import {
+  categoryLabel,
   DATE_LABELS,
   DEFAULT_FILTERS,
   DEFAULT_PRICE_CAP,
@@ -187,7 +187,7 @@ export function EventsListing({
       ? [{ key: "location", label: applied.location, onRemove: () => commit({ ...applied, location: "all" }) }]
       : []),
     ...(applied.category !== "all"
-      ? [{ key: "category", label: categoryMeta(applied.category).label.split(" ")[0], onRemove: () => commit({ ...applied, category: "all" }) }]
+      ? [{ key: "category", label: categoryLabel(applied.category, facets.categories), onRemove: () => commit({ ...applied, category: "all" }) }]
       : []),
     ...(applied.date
       ? [{
@@ -399,7 +399,7 @@ export function EventsListing({
             {category?.length && chips.every((c) => c.key === "category" || c.key === "location") && chips.some((c) => c.key === "category") ? (
               <>
                 <h3 className="mt-4 text-base font-semibold text-slate-900">
-                  No events in {categoryMeta(applied.category).label}{applied.location !== "all" ? ` for ${applied.location}` : ""} yet
+                  No events in {categoryLabel(applied.category, facets.categories)}{applied.location !== "all" ? ` for ${applied.location}` : ""} yet
                 </h3>
                 <p className="mt-1 max-w-xs text-sm text-slate-500">New events are added every week. Meanwhile, see what else is on.</p>
                 <Link

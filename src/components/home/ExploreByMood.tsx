@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getEventsMeta } from "@/lib/api/platform";
@@ -77,6 +77,9 @@ function rowCategories(live: string[]) {
   return [...fixed, ...extras];
 }
 
+/** Auto-scroll speed, px per second. */
+const AUTO_SPEED = 30;
+
 /** Design width of a pill; the row stretches or shrinks it a little so the last visible pill is cut in half. */
 const PILL = 180;
 const PILL_MIN = 150;
@@ -105,6 +108,65 @@ export function ExploreByMood() {
 
   const rowRef = useRef<HTMLUListElement>(null);
   const [pillWidth, setPillWidth] = useState(PILL);
+  const count = useRef(moods.length);
+  // Updated before the layout effects below read it.
+  useLayoutEffect(() => {
+    count.current = moods.length;
+  }, [moods.length]);
+
+  /** Width of one copy of the list: from the first pill of copy 1 to the first pill of copy 2. */
+  const setWidth = useCallback(() => {
+    const row = rowRef.current;
+    const n = count.current;
+    if (!row || row.children.length < 2 * n) return 0;
+    return (row.children[n] as HTMLElement).offsetLeft - (row.children[0] as HTMLElement).offsetLeft;
+  }, []);
+
+  // Endless row: the list is drawn three times and the view starts on the middle copy. Once it drifts half a copy
+  // towards either end it jumps back by exactly one copy, which looks identical, so it never runs out.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const w = setWidth();
+    if (row && w) row.scrollTo({ left: w, behavior: "instant" });
+  }, [pillWidth, moods.length, setWidth]);
+
+  // Auto-scroll: the row drifts left on its own and stops while a visitor points at it, touches it or tabs into it
+  // (and for a little while after a touch). Off for anyone who asked for reduced motion.
+  const paused = useRef(false);
+  const resumeAt = useRef(0);
+  const pause = useCallback(() => {
+    paused.current = true;
+  }, []);
+  const resumeSoon = useCallback((ms: number) => {
+    paused.current = false;
+    resumeAt.current = performance.now() + ms;
+  }, []);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let pos = row.scrollLeft;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      // A drag, a wheel or the loop jump moved the row: carry on from there.
+      if (Math.abs(row.scrollLeft - pos) > 2) pos = row.scrollLeft;
+      if (!paused.current && now >= resumeAt.current) {
+        pos += (AUTO_SPEED * dt) / 1000;
+        row.scrollLeft = pos;
+      }
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const onScroll = useCallback(() => {
+    const row = rowRef.current;
+    const w = setWidth();
+    if (!row || !w) return;
+    if (row.scrollLeft < w * 0.5) row.scrollTo({ left: row.scrollLeft + w, behavior: "instant" });
+    else if (row.scrollLeft > w * 1.5) row.scrollTo({ left: row.scrollLeft - w, behavior: "instant" });
+  }, [setWidth]);
 
   const measure = useCallback(() => {
     const row = rowRef.current;
@@ -113,7 +175,7 @@ export function ExploreByMood() {
     const gap = parseFloat(cs.columnGap) || 0;
     // Room from where the first pill starts to the row's visible right edge.
     const room = row.clientWidth - (parseFloat(cs.paddingLeft) || 0);
-    setPillWidth(peekWidth(room, gap, row.children.length));
+    setPillWidth(peekWidth(room, gap, count.current));
   }, []);
 
   useEffect(() => {
@@ -138,18 +200,28 @@ export function ExploreByMood() {
       </div>
 
       {/* Mood pills on one line: Tonight and Weekend, then every event category. On phones the row runs to the
-          screen edge; pill width is tuned so the last visible pill is half cut, showing the row scrolls. */}
+          screen edge; pill width is tuned so the last visible pill is half cut, showing the row scrolls. The list
+          repeats (copies 1 and 3 are hidden from screen readers and the keyboard) so the row scrolls endlessly. */}
       <ul
         ref={rowRef}
-        className="-mx-4 flex items-center gap-3 overflow-x-auto scroll-smooth px-4 py-0.5 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
+        onScroll={onScroll}
+        onPointerEnter={(e) => e.pointerType === "mouse" && pause()}
+        onPointerLeave={(e) => e.pointerType === "mouse" && resumeSoon(0)}
+        onTouchStart={pause}
+        onTouchEnd={() => resumeSoon(2500)}
+        onFocus={pause}
+        onBlur={() => resumeSoon(0)}
+        className="-mx-4 flex items-center gap-3 overflow-x-auto px-4 py-0.5 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
       >
-        {moods.map((mood, i) => {
+        {[0, 1, 2].flatMap((copy) => moods.map((mood, i) => {
           // The first pill keeps the brand gradient, as in the design.
           const featured = i === 0;
+          const clone = copy !== 1;
           return (
-            <li key={mood.id} className="shrink-0" style={{ width: pillWidth }}>
+            <li key={`${copy}-${mood.id}`} className="shrink-0" style={{ width: pillWidth }} aria-hidden={clone || undefined}>
               <Link
                 href={mood.href}
+                tabIndex={clone ? -1 : undefined}
                 className={`group w-full h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] ${
                   featured
                     ? "bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] shadow-sm hover:brightness-110"
@@ -181,7 +253,7 @@ export function ExploreByMood() {
               </Link>
             </li>
           );
-        })}
+        }))}
       </ul>
     </section>
   );

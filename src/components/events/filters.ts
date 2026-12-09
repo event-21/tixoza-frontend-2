@@ -1,4 +1,5 @@
 import type { EventListParams } from "@/lib/api/types";
+import { EVENT_CATEGORIES } from "@/lib/validation";
 
 export type DatePreset = "today" | "tomorrow" | "weekend" | "month" | "custom";
 export type SortKey = "recommended" | "date" | "price-asc" | "price-desc";
@@ -14,6 +15,37 @@ export interface EventFacets {
 }
 
 export const EMPTY_FACETS: EventFacets = { categories: [], cities: [], priceCap: DEFAULT_PRICE_CAP };
+
+export interface CategoryOption {
+  /** Sent to the API (it matches the exact name, ignoring case) */
+  value: string;
+  /** Shown to the visitor */
+  label: string;
+}
+
+/**
+ * Category choices: every category from the organizer form, in its order, then any other category real events use
+ * (typed under "Others"). The API matches names exactly, so a listed category that an events/meta name starts
+ * ("Food" for "Food & Drink") filters by that name, or older events would never show up.
+ */
+export function categoryOptions(live: string[]): CategoryOption[] {
+  const names = [...new Set(live.map((c) => c.trim()).filter(Boolean))];
+  const used = new Set<string>();
+  const fixed = EVENT_CATEGORIES.map((label) => {
+    const match =
+      names.find((n) => n.toLowerCase() === label.toLowerCase()) ??
+      names.find((n) => !used.has(n) && label.toLowerCase().startsWith(n.toLowerCase()));
+    if (match) used.add(match);
+    return { value: match ?? label, label };
+  });
+  const extras = names.filter((n) => !used.has(n)).map((n) => ({ value: n, label: n }));
+  return [...fixed, ...extras];
+}
+
+/** Display name for a category value ("Food" → "Food & Drink"); unknown values show as they are. */
+export function categoryLabel(value: string, live: string[]) {
+  return categoryOptions(live).find((o) => o.value.toLowerCase() === value.toLowerCase())?.label ?? value;
+}
 
 export interface EventFilters {
   category: string;
