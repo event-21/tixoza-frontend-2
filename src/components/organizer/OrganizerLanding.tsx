@@ -3,19 +3,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarPlus,
-  ChartColumn,
   CircleCheck,
-  Clock,
   Megaphone,
   Palette,
-  QrCode,
   Sparkle,
-  Target,
-  Users,
   Wallet,
-  Zap,
 } from "lucide-react";
 import { getPlatformStats } from "@/lib/api/platform";
+import { FeatureCards } from "./FeatureCards";
 import { StartHostingButton } from "./StartHostingButton";
 
 const CONTAINER = "mx-auto w-full max-w-[1232px] px-4 sm:px-8 xl:px-4";
@@ -23,12 +18,6 @@ const SECTION_TITLE = "text-[28px] font-bold leading-9 tracking-[-0.01em] text-[
 const SECTION_SUB = "mt-2.5 text-[15px] leading-6 text-[#6C6C6C]";
 const PRIMARY_BUTTON =
   "inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-brand-accent px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition-colors hover:bg-[#b23546]";
-
-const SMALL_FEATURES = [
-  { icon: QrCode, title: "QR Code Scanning", text: "Seamless check-in experience with QR code scanning on any phone at the gate." },
-  { icon: Users, title: "Audience Building", text: "Grow your fan base with a public organizer page and shareable event links." },
-  { icon: Target, title: "Sales Optimization", text: "Sales trends and check-in stats to help you maximize ticket sales and event success." },
-];
 
 const STEPS = [
   { icon: CalendarPlus, title: "Create Your Event", text: "Add event details, upload images, set ticket prices and descriptions." },
@@ -100,58 +89,7 @@ export async function OrganizerLanding() {
           <p className={SECTION_SUB}>Professional tools that make hosting events easy, profitable, and fun.</p>
         </div>
 
-        <div className="mt-8 grid gap-3 sm:mt-[46px] sm:gap-5 lg:grid-cols-[758fr_420fr]">
-          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] p-5 sm:p-7 lg:px-[43px] lg:py-[38px]">
-            {/* Title next to its icon on every screen size. */}
-            <div className="flex items-center gap-4 lg:gap-5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)] lg:size-14">
-                <ChartColumn className="size-6 text-brand-accent" aria-hidden="true" />
-              </span>
-              <h3 className="text-[20px] font-semibold leading-7 text-[#2A1218] sm:text-[26px] sm:leading-8 lg:text-[28px]">Real-time Analytics</h3>
-            </div>
-            <p className="mt-3.5 max-w-[590px] text-[15px] leading-[25px] text-[#55484C] sm:text-[17px] sm:leading-[28px]">
-              Track ticket sales, revenue, and attendee insights with powerful dashboard analytics.
-            </p>
-          </div>
-          <div className="flex flex-col rounded-[20px] bg-[linear-gradient(180deg,#C2404F_0%,#8C173A_100%)] p-5 text-white sm:p-7 lg:px-[43px] lg:py-[38px]">
-            <div className="flex items-center gap-4 lg:gap-5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white lg:size-14">
-                <Zap className="size-6 text-brand-accent" aria-hidden="true" />
-              </span>
-              <h3 className="text-[20px] font-semibold leading-7 sm:text-[26px] sm:leading-8 lg:text-[28px]">Fast Payouts</h3>
-            </div>
-            <p className="mt-3.5 text-[15px] leading-[25px] text-white/90">
-              Withdraw your earnings to your bank once your event ends. No complex procedures.
-            </p>
-          </div>
-        </div>
-
-        {/* Every card has the same shape: icon and title on one line, the text full width under them, so icons,
-            titles and text line up. Three columns from lg. */}
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-5 lg:mt-[22px] lg:grid-cols-3 lg:gap-[22px]">
-          {SMALL_FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-[20px] border border-[#F4ECEE] bg-white p-[19px] sm:p-[27px] lg:p-[33px]">
-              <div className="flex items-center gap-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#FFE7EA] lg:size-14">
-                  <Icon className="size-6 text-brand-accent" aria-hidden="true" />
-                </span>
-                <h3 className="text-[20px] font-semibold leading-7 text-[#171513] sm:text-[22px]">{title}</h3>
-              </div>
-              <p className="mt-3.5 text-[15px] leading-[25px] text-[#6C6C6C] lg:mt-4">{text}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Below lg: icon and title on one line, text under both (like the cards above). lg: icon on the left of both. */}
-        <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3.5 rounded-[20px] bg-[#431824] p-5 text-white sm:mt-5 sm:p-7 lg:mt-[22px] lg:gap-x-5 lg:gap-y-1.5 lg:p-6 lg:min-h-[134px] lg:px-[43px]">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#5A2533] lg:row-span-2 lg:size-[63px]">
-            <Clock className="size-6 text-[#E9A3AE] lg:size-7" aria-hidden="true" />
-          </span>
-          <h3 className="text-[20px] font-semibold leading-7 sm:text-[26px] sm:leading-8 lg:self-end">Quick Setup</h3>
-          <p className="col-span-2 text-[15px] leading-[25px] text-white/85 lg:col-span-1 lg:col-start-2 lg:self-start lg:leading-6">
-            Create and publish your event in under 5 minutes with our intuitive builder.
-          </p>
-        </div>
+        <FeatureCards />
       </section>
 
       {/* How it works */}
