@@ -127,7 +127,8 @@ export interface FeaturedEvent {
   kicker: string;
   title: string;
   startsAt: string;
-  price: number;
+  /** null = no ticket on sale yet */
+  price: number | null;
   image: string;
 }
 

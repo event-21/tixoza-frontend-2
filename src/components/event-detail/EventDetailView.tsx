@@ -98,19 +98,22 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
               {tier ? `${tier.name} × ${quantity}` : "Tickets"}
             </p>
             <p className="text-lg font-bold leading-6 text-brand-accent">
-              {tier ? formatPrice(total) : "Coming soon"}
+              {tier ? formatPrice(total) : event.isPast ? "Event ended" : "Coming soon"}
               {tier && (
                 <span className="ml-1 text-[11px] font-normal text-slate-400">incl. fees</span>
               )}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className="h-12 shrink-0 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer"
-          >
-            {event.isPast ? "View Tickets" : "Buy Tickets"}
-          </button>
+          {/* No ticket type: the sheet would have nothing to pick */}
+          {tier && (
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="h-12 shrink-0 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer"
+            >
+              {event.isPast ? "View Tickets" : "Buy Tickets"}
+            </button>
+          )}
         </div>
       </div>
 

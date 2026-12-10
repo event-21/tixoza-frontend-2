@@ -71,7 +71,7 @@ export function toFeaturedEvent(e: ApiEventCard): FeaturedEvent {
     kicker: `${categoryMeta(e.category).label} • ${e.venue.venue || e.venue.city}`,
     title: e.title,
     startsAt: e.start_at,
-    price: e.price ?? 0,
+    price: e.price,
     image: e.image ?? PLACEHOLDER_IMAGE,
   };
 }
@@ -138,7 +138,7 @@ export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail 
     category: e.category,
     image: e.image ?? e.attachments?.[0]?.file ?? PLACEHOLDER_IMAGE,
     heroTags: {
-      live: isPast ? "Event Ended" : "Bookings Open",
+      live: isPast ? "Event Ended" : tiers.length ? "Bookings Open" : "Coming Soon",
       feature: meta.label,
       partner: "Official Ticketing Partner",
     },

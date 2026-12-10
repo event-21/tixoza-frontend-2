@@ -82,7 +82,7 @@ export function EventHeader({ event }: { event: EventDetail }) {
         <div className="absolute inset-x-3 sm:inset-x-[18px] bottom-3 sm:bottom-[18px] flex items-end justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-sm">
-              <span className={`size-1.5 rounded-full ${event.isPast ? "bg-slate-400" : "bg-emerald-400"}`} aria-hidden="true" />
+              <span className={`size-1.5 rounded-full ${event.isPast ? "bg-slate-400" : event.tiers.length ? "bg-emerald-400" : "bg-amber-400"}`} aria-hidden="true" />
               {event.heroTags.live}
             </span>
             <span className="hidden sm:inline-flex h-7 items-center rounded-full bg-black/55 px-3 text-[11px] font-medium text-white backdrop-blur-sm">

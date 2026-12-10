@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { formatLongDate, formatPrice, type FeaturedEvent } from "@/data/events";
+import { formatFromPrice, formatLongDate, type FeaturedEvent } from "@/data/events";
 
 const BADGE_TONES: Record<FeaturedEvent["badge"]["tone"], string> = {
   amber: "bg-amber-500",
@@ -94,15 +94,15 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
                 <div className="min-w-0">
                   <p className="text-xs text-slate-600 truncate">{formatLongDate(event.startsAt)}</p>
                   <p className="mt-0.5 flex items-baseline gap-1.5">
-                    <span className="text-[15px] font-bold text-brand-accent">{formatPrice(event.price)}</span>
-                    <span className="text-[11px] text-slate-400">onwards</span>
+                    <span className="text-[15px] font-bold text-brand-accent">{formatFromPrice(event.price)}</span>
+                    {!!event.price && <span className="text-[11px] text-slate-400">onwards</span>}
                   </p>
                 </div>
                 <Link
                   href={`/events/${event.id}`}
                   className="relative z-[2] inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-rose-50 px-3 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 active:scale-95"
                 >
-                  Book Now
+                  {event.price === null ? "View event" : "Book Now"}
                   <ArrowRight className="size-3" />
                 </Link>
               </div>

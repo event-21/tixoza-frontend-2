@@ -126,7 +126,12 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
               href={`/events/${event.id}`}
               className="relative z-[2] shrink-0 whitespace-nowrap h-8 px-3 sm:h-auto sm:px-3.5 sm:py-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 rounded-md sm:rounded-lg flex justify-start items-center gap-0.5 sm:gap-1 text-brand-accent text-xs font-semibold leading-tight sm:leading-4 transition-all"
             >
-              <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
+              {/* No ticket type yet: nothing to book, the page only shows details */}
+              {event.price === null ? (
+                <span>View<span className="hidden min-[400px]:inline"> event</span></span>
+              ) : (
+                <span>Book<span className="hidden min-[400px]:inline"> Now</span></span>
+              )}
               <ArrowRight className="size-2.5 sm:size-3 text-brand-accent" />
             </Link>
           )}
