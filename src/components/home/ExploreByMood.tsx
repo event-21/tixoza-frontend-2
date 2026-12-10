@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getEventsMeta } from "@/lib/api/platform";
@@ -80,25 +80,45 @@ function rowCategories(live: string[]) {
 /** Auto-scroll speed, px per second. */
 const AUTO_SPEED = 30;
 
-/** Design width of a pill; the row stretches or shrinks it a little so the last visible pill is cut in half. */
 const PILL = 180;
-const PILL_MIN = 150;
-const PILL_MAX = 240;
+
+/** Smallest distance the shrinking is spread over, px: on phones the neighbours would shrink too hard otherwise. */
+const MIN_RADIUS = 280;
 
 /**
- * Width that shows `k` whole pills plus half of the next one in `room` px (gap included), so the row always
- * hints there is more to scroll. Picks the k whose width lands closest to the design width.
+ * Picker look on a flat, straight row: the middle pill is full size, the others shrink and fade towards both ends.
+ * Nothing is tilted. Only looks change; scroll positions stay those of the plain row.
  */
-function peekWidth(room: number, gap: number, count: number) {
-  if (count * PILL + (count - 1) * gap <= room) return PILL; // everything fits: nothing to hint at
-  let best = PILL;
-  let bestDiff = Infinity;
-  for (let k = 1; k < count; k++) {
-    const w = (room - k * gap) / (k + 0.5);
-    if (w < PILL_MIN || w > PILL_MAX) continue;
-    if (Math.abs(w - PILL) < bestDiff) [best, bestDiff] = [w, Math.abs(w - PILL)];
+function paintRow(row: HTMLElement) {
+  const items = row.children as HTMLCollectionOf<HTMLElement>;
+  if (items.length < 2) return;
+  const first = items[0].offsetLeft + items[0].offsetWidth / 2;
+  const pitch = items[1].offsetLeft - items[0].offsetLeft;
+  const half = row.clientWidth / 2;
+  const middle = row.scrollLeft + half;
+  const radius = Math.max(half, MIN_RADIUS);
+  for (let i = 0; i < items.length; i++) {
+    const { style } = items[i];
+    const offset = first + i * pitch - middle;
+    const angle = offset / radius;
+    if (Math.abs(angle) >= Math.PI / 2) {
+      // Past the ends of the row
+      if (style.opacity !== "0") {
+        style.opacity = "0";
+        style.transform = "none";
+        style.pointerEvents = "none";
+        style.zIndex = "0";
+      }
+      continue;
+    }
+    const facing = Math.cos(angle);
+    // Pills close up by as much as they shrink (this is the integral of the scale), so the gaps stay in proportion.
+    const shift = (radius * (angle + Math.sin(angle))) / 2 - offset;
+    style.transform = `translateX(${shift.toFixed(2)}px) scale(${((1 + facing) / 2).toFixed(4)})`;
+    style.opacity = facing.toFixed(3);
+    style.pointerEvents = "";
+    style.zIndex = String(Math.round(facing * 100));
   }
-  return Math.floor(best);
 }
 
 export function ExploreByMood() {
@@ -107,7 +127,6 @@ export function ExploreByMood() {
   const moods = [...TIME_MOODS, ...rowCategories(meta.data?.categories ?? []).map(categoryMood)];
 
   const rowRef = useRef<HTMLUListElement>(null);
-  const [pillWidth, setPillWidth] = useState(PILL);
   const count = useRef(moods.length);
   // Updated before the layout effects below read it.
   useLayoutEffect(() => {
@@ -127,8 +146,12 @@ export function ExploreByMood() {
   useLayoutEffect(() => {
     const row = rowRef.current;
     const w = setWidth();
-    if (row && w) row.scrollTo({ left: w, behavior: "instant" });
-  }, [pillWidth, moods.length, setWidth]);
+    if (!row || !w) return;
+    // "Tonight" starts in the middle.
+    const start = row.children[count.current] as HTMLElement;
+    row.scrollTo({ left: start.offsetLeft + start.offsetWidth / 2 - row.clientWidth / 2, behavior: "instant" });
+    paintRow(row);
+  }, [moods.length, setWidth]);
 
   // Auto-scroll: the row drifts left on its own and stops while a visitor points at it, touches it or tabs into it
   // (and for a little while after a touch). Off for anyone who asked for reduced motion.
@@ -154,6 +177,7 @@ export function ExploreByMood() {
       if (!paused.current && now >= resumeAt.current) {
         pos += (AUTO_SPEED * dt) / 1000;
         row.scrollLeft = pos;
+        paintRow(row);
       }
       frame = requestAnimationFrame(step);
     });
@@ -166,26 +190,25 @@ export function ExploreByMood() {
     if (!row || !w) return;
     if (row.scrollLeft < w * 0.5) row.scrollTo({ left: row.scrollLeft + w, behavior: "instant" });
     else if (row.scrollLeft > w * 1.5) row.scrollTo({ left: row.scrollLeft - w, behavior: "instant" });
+    paintRow(row);
   }, [setWidth]);
 
-  const measure = useCallback(() => {
+  // Tabbing to a pill brings it to the middle; a mouse click doesn't move the row.
+  const onFocus = useCallback((e: React.FocusEvent<HTMLElement>) => {
+    pause();
     const row = rowRef.current;
-    if (!row) return;
-    const cs = getComputedStyle(row);
-    const gap = parseFloat(cs.columnGap) || 0;
-    // Room from where the first pill starts to the row's visible right edge.
-    const room = row.clientWidth - (parseFloat(cs.paddingLeft) || 0);
-    setPillWidth(peekWidth(room, gap, count.current));
-  }, []);
+    const item = e.target.closest("li");
+    if (!row || !item || !e.target.matches(":focus-visible")) return;
+    row.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - row.clientWidth / 2, behavior: "instant" });
+  }, [pause]);
 
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;
-    measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => paintRow(row));
     ro.observe(row);
     return () => ro.disconnect();
-  }, [measure, moods.length]);
+  }, []);
 
   return (
     <section
@@ -193,14 +216,14 @@ export function ExploreByMood() {
       className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] font-['Roboto',sans-serif] mt-6 mb-6 xl:mt-[21px] xl:mb-[31px]"
     >
       {/* Section Title */}
-      <div className="flex items-center justify-between mb-4 xl:mb-7">
+      <div className="flex items-center justify-between mb-1.5 xl:mb-4">
         <h2 id="explore-by-mood" className="text-black text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
           Explore by Mood
         </h2>
       </div>
 
       {/* Mood pills on one line: Tonight and Weekend, then every event category. On phones the row runs to the
-          screen edge; pill width is tuned so the last visible pill is half cut, showing the row scrolls. The list
+          screen edge. Pills shrink and fade away from the middle (paintRow). The list
           repeats (copies 1 and 3 are hidden from screen readers and the keyboard) so the row scrolls endlessly. */}
       <ul
         ref={rowRef}
@@ -209,14 +232,14 @@ export function ExploreByMood() {
         onPointerLeave={(e) => e.pointerType === "mouse" && resumeSoon(0)}
         onTouchStart={pause}
         onTouchEnd={() => resumeSoon(2500)}
-        onFocus={pause}
+        onFocus={onFocus}
         onBlur={() => resumeSoon(0)}
-        className="-mx-4 flex items-center gap-3 overflow-x-auto px-4 py-0.5 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
+        className="relative isolate -mx-4 flex items-center gap-3 overflow-x-auto overflow-y-hidden px-4 py-3 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
       >
         {[0, 1, 2].flatMap((copy) => moods.map((mood) => {
           const clone = copy !== 1;
           return (
-            <li key={`${copy}-${mood.id}`} className="shrink-0" style={{ width: pillWidth }} aria-hidden={clone || undefined}>
+            <li key={`${copy}-${mood.id}`} className="shrink-0" style={{ width: PILL }} aria-hidden={clone || undefined}>
               {/* Every pill starts plain; hover (or keyboard focus) gives it the brand gradient. */}
               <Link
                 href={mood.href}
