@@ -108,6 +108,7 @@ function paintRow(row: HTMLElement) {
         style.transform = "none";
         style.pointerEvents = "none";
         style.zIndex = "0";
+        style.filter = "";
       }
       continue;
     }
@@ -116,6 +117,9 @@ function paintRow(row: HTMLElement) {
     const shift = (radius * (angle + Math.sin(angle))) / 2 - offset;
     style.transform = `translateX(${shift.toFixed(2)}px) scale(${((1 + facing) / 2).toFixed(4)})`;
     style.opacity = facing.toFixed(3);
+    // Sharp in the middle, more and more blurred towards the ends.
+    const blur = Math.max(0, (1 - facing - 0.12) * 6);
+    style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
     style.pointerEvents = "";
     style.zIndex = String(Math.round(facing * 100));
   }
@@ -223,7 +227,8 @@ export function ExploreByMood() {
       </div>
 
       {/* Mood pills on one line: Tonight and Weekend, then every event category. On phones the row runs to the
-          screen edge. Pills shrink and fade away from the middle (paintRow). The list
+          screen edge. Pills shrink, blur and fade away from the middle (paintRow),
+          and the row's own ends fade out, so nothing stops at a hard edge. The list
           repeats (copies 1 and 3 are hidden from screen readers and the keyboard) so the row scrolls endlessly. */}
       <ul
         ref={rowRef}
@@ -234,7 +239,7 @@ export function ExploreByMood() {
         onTouchEnd={() => resumeSoon(2500)}
         onFocus={onFocus}
         onBlur={() => resumeSoon(0)}
-        className="relative isolate -mx-4 flex items-center gap-3 overflow-x-auto overflow-y-hidden px-4 py-3 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
+        className="relative isolate -mx-4 flex [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] items-center gap-3 overflow-x-auto overflow-y-hidden px-4 py-3 scrollbar-none sm:mx-0 sm:gap-4 sm:px-0"
       >
         {[0, 1, 2].flatMap((copy) => moods.map((mood) => {
           const clone = copy !== 1;
