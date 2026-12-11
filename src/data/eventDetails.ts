@@ -33,6 +33,8 @@ export interface EventDetail {
   /** One of `EventCategory`, or free text from the API */
   category: string;
   image: string;
+  /** Every photo of the event, main one first (API events). Shown as a gallery when there is more than one. */
+  gallery?: { src: string; caption: string }[];
   heroTags: { live: string; feature: string; partner: string };
   /** ISO start/end with IST offset */
   startsAt: string;

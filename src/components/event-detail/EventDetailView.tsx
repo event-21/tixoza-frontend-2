@@ -7,6 +7,7 @@ import { formatPrice, type EventCardData } from "@/data/events";
 import { type EventDetail } from "@/data/eventDetails";
 import { trackEventVisit } from "@/lib/api/platform";
 import { priceOrder } from "@/lib/pricing";
+import { EventGallery } from "./EventGallery";
 import { EventReviews } from "./EventReviews";
 import { TicketPanel } from "./TicketPanel";
 import { useStickyBottom } from "@/lib/useStickyBottom";
@@ -54,6 +55,7 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
         <article className="min-w-0">
           <EventHeader event={event} />
           <AboutSection event={event} />
+          <EventGallery event={event} />
           <FacilitiesSection event={event} />
           <DateTimeSection event={event} />
           <LocationSection event={event} />

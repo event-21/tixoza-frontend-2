@@ -132,11 +132,20 @@ export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail 
   const meta = categoryMeta(e.category);
   const { latitude, longitude } = e.venue;
 
+  const image = e.image ?? e.attachments?.[0]?.file ?? PLACEHOLDER_IMAGE;
+  // Attachments can be documents too: only pictures go in the gallery.
+  const photos = [...(e.attachments ?? [])]
+    .filter((a) => /\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(a.file))
+    .sort((a, b) => a.order - b.order)
+    .map((a) => ({ src: a.file, caption: a.caption }));
+  const gallery = [{ src: image, caption: "" }, ...photos.filter((p) => p.src !== image)];
+
   return {
     id: e.slug,
     title: e.title,
     category: e.category,
-    image: e.image ?? e.attachments?.[0]?.file ?? PLACEHOLDER_IMAGE,
+    image,
+    gallery,
     heroTags: {
       live: isPast ? "Event Ended" : tiers.length ? "Bookings Open" : "Coming Soon",
       feature: meta.label,
