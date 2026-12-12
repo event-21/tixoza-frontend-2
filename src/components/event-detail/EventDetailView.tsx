@@ -61,7 +61,7 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
           <LocationSection event={event} />
           <OrganizerSection event={event} />
           <TicketInfoSection event={event} />
-          {reviewsFor && <EventReviews eventId={reviewsFor} />}
+          {reviewsFor && <EventReviews eventId={reviewsFor} eventSlug={event.id} ended={!!event.isPast} />}
           {related.length > 0 && (
             <section aria-labelledby="related-title" className="mt-8 sm:mt-16">
               <h2 id="related-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">

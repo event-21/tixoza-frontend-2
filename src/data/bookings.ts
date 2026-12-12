@@ -41,6 +41,8 @@ export interface Booking {
   tab: BookingTab;
   refund?: number;
   event: EventDetail;
+  /** API orders: the order's uuid (reviews are tied to it) */
+  orderId?: string;
   /** API orders: the gate pass page for this order */
   passHref?: string;
   /** API orders: QR content (first ticket UUID) */

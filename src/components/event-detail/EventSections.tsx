@@ -300,7 +300,18 @@ export function TicketInfoSection({ event }: { event: EventDetail }) {
   return (
     <section aria-labelledby="ticket-info-title" className="border-t border-rose-100 pt-5 sm:pt-6">
       <SectionTitle id="ticket-info-title">Ticket Information</SectionTitle>
-      {event.refund && <RefundFlag refund={event.refund} />}
+      {event.isPast ? (
+        // The cancellation window has closed for everyone, so the refund rules no longer apply.
+        <div className="mt-3 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
+          <CalendarDays className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden="true" />
+          <div className="min-w-0">
+            <span className="inline-flex h-6 items-center rounded-full bg-slate-600 px-2.5 text-xs font-semibold text-white">Event ended</span>
+            <p className="mt-1.5 text-xs leading-5 text-slate-600">This event is over, so tickets can no longer be booked or cancelled.</p>
+          </div>
+        </div>
+      ) : (
+        event.refund && <RefundFlag refund={event.refund} />
+      )}
       <div className="mt-1 sm:mt-2 divide-y divide-slate-100">
         {event.policies.map((p, i) => {
           const isOpen = open === i;

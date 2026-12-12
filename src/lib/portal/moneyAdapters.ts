@@ -429,6 +429,10 @@ export const organizerBalance = (b: unknown) => {
     earned,
     withdrawn: pickNumber(b, "total_withdrawn", "total_debits", "total_debit", "summary.total_debits") ?? (balance === 0 && !earned ? 0 : null),
     refunds: pickNumber(b, "total_refunds", "total_refunded", "summary.total_refunds"),
+    /** Earnings still in the settlement hold: part of the balance, not yet withdrawable. */
+    pending: pickNumber(b, "pending_settlement", "pending_balance"),
+    /** When the held earnings are released, ISO. */
+    nextPayoutAt: pickText(b, "next_payout_at") || null,
   };
 };
 

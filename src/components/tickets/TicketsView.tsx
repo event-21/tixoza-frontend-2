@@ -12,6 +12,7 @@ import {
   Loader2,
   MapPin,
   QrCode,
+  Star,
   Ticket,
 } from "lucide-react";
 import { formatPrice } from "@/data/events";
@@ -21,6 +22,7 @@ import { ticketIdFor } from "@/data/passes";
 import { downloadTicketPdf } from "@/lib/ticketPdf";
 import { RefundIcon } from "@/components/ui/RefundIcon";
 import { TabFade } from "@/components/ui/SlidingTabs";
+import { useMyReviews } from "@/lib/attendeeQueries";
 
 const TABS: { id: BookingTab; label: string }[] = [
   { id: "upcoming", label: "Upcoming" },
@@ -65,7 +67,7 @@ function StatusPill({ tab }: { tab: BookingTab }) {
   );
 }
 
-function BookingCard({ booking, userName }: { booking: Booking; userName: string }) {
+function BookingCard({ booking, userName, reviewed }: { booking: Booking; userName: string; reviewed?: boolean }) {
   const [downloading, setDownloading] = useState(false);
   const [showRefund, setShowRefund] = useState(false);
   const cancelled = booking.tab === "cancelled";
@@ -80,6 +82,8 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
   };
 
   const passHref = booking.passHref ?? `/tickets/${ticketIdFor(booking.bookingId, 0)}`;
+  // Past API orders can be reviewed; the form lives on the gate pass page (#review opens it).
+  const canReview = booking.tab === "past" && !!booking.passHref;
 
   return (
     <article className="relative flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-white hover:border-rose-300 hover:shadow-[0_8px_24px_-12px_rgba(199,63,80,0.35)]">
@@ -145,7 +149,7 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
 
         {/* Action band */}
         <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-2.5 sm:py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
-          <div className="relative z-[2] grid grid-cols-3 gap-2 sm:flex">
+          <div className={`relative z-[2] grid gap-2 sm:flex ${canReview ? "grid-cols-2" : "grid-cols-3"}`}>
             <Link
               href={passHref}
               className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
@@ -166,6 +170,12 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
               <ExternalLink className="size-3.5 text-brand-accent" aria-hidden="true" />
               View Event
             </Link>
+            {canReview && (
+              <Link href={`${passHref}#review`} className={whitePill}>
+                <Star className={`size-3.5 text-brand-accent ${reviewed ? "fill-brand-accent" : ""}`} aria-hidden="true" />
+                {reviewed ? "Edit Review" : "Write Review"}
+              </Link>
+            )}
           </div>
 
           {/* Only a cancelled booking with a real refund gets a note; the event's own policy lives on the event page. */}
@@ -198,6 +208,9 @@ function BookingCard({ booking, userName }: { booking: Booking; userName: string
 
 export function TicketsView({ bookings, userName }: { bookings: Booking[]; userName: string }) {
   const [tab, setTab] = useState<BookingTab>("upcoming");
+  // Which past orders already have a review, so their card says "Edit Review".
+  const myReviews = useMyReviews(bookings.some((b) => b.tab === "past" && b.orderId));
+  const reviewedOrders = new Set(myReviews.data?.map((r) => String(r.order)));
   const counts = Object.fromEntries(TABS.map((t) => [t.id, bookings.filter((b) => b.tab === t.id).length])) as Record<BookingTab, number>;
   const list = bookings
     .filter((b) => b.tab === tab)
@@ -253,7 +266,9 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
       <TabFade tabKey={tab}>
       <div id="bookings-panel" role="tabpanel" className="mt-4 sm:mt-[30px] flex flex-col gap-3 sm:gap-[25px]">
         {list.length ? (
-          list.map((b) => <BookingCard key={b.bookingId} booking={b} userName={userName} />)
+          list.map((b) => (
+            <BookingCard key={b.bookingId} booking={b} userName={userName} reviewed={!!b.orderId && reviewedOrders.has(b.orderId)} />
+          ))
         ) : (
           <div className="flex flex-col items-center rounded-xl border border-dashed border-rose-200 px-6 py-14 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">

@@ -57,6 +57,7 @@ export function orderToBooking(o: ApiOrderListItem, tab: BookingTab): Booking {
   const venueLine = joinUnique(o.venue_name, o.city);
   return {
     bookingId: o.order_code,
+    orderId: o.id,
     eventId: o.event_slug,
     title: o.event_title,
     image: o.event_image ?? PLACEHOLDER_IMAGE,

@@ -1,25 +1,29 @@
 "use client";
 
-// Screens 04 and 05: balance, payout method, payout history, and the empty state before any request.
+// Screens 04 and 05: balance (with any earnings still being settled), payout method and payout history.
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Landmark, Pencil, Plus, Wallet } from "lucide-react";
+import { Clock, Landmark, Pencil, Plus, Wallet } from "lucide-react";
 import { organizerProfileTab } from "@/lib/organizer";
 import type { Withdrawal } from "@/lib/api/organizers";
 import { minPayoutOf, payoutMethodOf, payoutRequestId, sortWithdrawals, useWithdrawals, withdrawalMethodLabel, WITHDRAWAL_FILTERS } from "@/lib/organizer-flow/dashboard";
-import { Button, Card, CardHeader, EmptyState, ErrorState, Skeleton, StatusBadge } from "../ui/kit";
+import { Button, Card, CardHeader, ErrorState, Skeleton, StatusBadge } from "../ui/kit";
 import { DataTable, Pagination, usePage, type Column } from "../ui/table";
 import { Select } from "../ui/form";
-import { formatDate, formatINR } from "../ui/format";
+import { formatDate, formatDateTime, formatINR } from "../ui/format";
 import { CreatePayoutModal } from "../modals/CreatePayoutModal";
 import { useKyc } from "./useKyc";
 
 const PAGE_SIZE = 8;
 
 /** Why "Create Payout" is disabled, or null when it isn't. */
-function blockedReason(kycComplete: boolean, available: number | null) {
+function blockedReason(kycComplete: boolean, available: number | null, pending: number | null, releaseAt: string | null) {
   if (!kycComplete) return "Complete KYC and payout details to enable withdrawals.";
   if (available === null) return "Your balance couldn't be loaded.";
+  if (available <= 0 && pending && pending > 0)
+    return releaseAt
+      ? `Your earnings are being settled. You can withdraw them from ${formatDateTime(releaseAt)}.`
+      : "Your earnings are being settled. You can withdraw them once settlement is done.";
   if (available <= 0) return "You don't have a balance to withdraw yet.";
   return null;
 }
@@ -76,7 +80,17 @@ function HistoryCard({ rows, loading, error, onRetry }: { rows: Withdrawal[]; lo
           error={error}
           onRetry={onRetry}
           minWidth={820}
-          empty={<p className="px-6 py-14 text-center text-sm text-body">No payouts with this status.</p>}
+          empty={
+            <div className="px-6 py-14 text-center">
+              <Wallet className="mx-auto size-8 text-brand-accent/60" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-ink">{rows.length ? "No payouts with this status" : "No payouts yet"}</p>
+              {!rows.length && (
+                <p className="mx-auto mt-1 max-w-[400px] text-[13px] text-body">
+                  Once your event earnings are settled, request a withdrawal with Create Payout above.
+                </p>
+              )}
+            </div>
+          }
         />
       </div>
       <Pagination from={view.from} to={view.to} total={view.total} noun={view.total === 1 ? "payout" : "payouts"} page={view.current} pages={view.pages} onPage={setPage} />
@@ -93,7 +107,9 @@ export function PayoutsTab() {
   const [creating, setCreating] = useState(false);
   const method = payoutMethodOf(kyc.profile.data);
   const available = kyc.balance.isSuccess ? (kyc.figures.withdrawable ?? kyc.figures.balance) : null;
-  const blocked = kyc.loading || kyc.balance.isPending ? LOADING : blockedReason(kyc.state.complete, available);
+  const pending = kyc.balance.isSuccess ? kyc.figures.pending : null;
+  const releaseAt = kyc.figures.nextPayoutAt;
+  const blocked = kyc.loading || kyc.balance.isPending ? LOADING : blockedReason(kyc.state.complete, available, pending, releaseAt);
   const rows = useMemo(() => sortWithdrawals(withdrawals.data), [withdrawals.data]);
 
   const openCreate = () => !blocked && setCreating(true);
@@ -134,23 +150,6 @@ export function PayoutsTab() {
         <ErrorState error={withdrawals.error} onRetry={() => void withdrawals.refetch()} />
       </Card>
     );
-  } else if (!rows.length) {
-    body = (
-      <Card>
-        <EmptyState
-          icon={Wallet}
-          title="No Payouts Yet"
-          text={<span className="block max-w-[400px]">You haven&apos;t requested any payouts yet. Once you have a balance from your events, you can request a withdrawal here.</span>}
-          className="py-[66px]"
-          action={
-            <>
-              {createButton(false)}
-              {blocked && blocked !== LOADING && <p className="mt-2 text-xs font-medium text-[#D97706]">{blocked}</p>}
-            </>
-          }
-        />
-      </Card>
-    );
   } else {
     body = (
       <>
@@ -165,9 +164,19 @@ export function PayoutsTab() {
             ) : (
               <p className="mt-2 text-[36px] font-bold leading-[44px]">{kyc.balance.isError ? "—" : formatINR(kyc.figures.withdrawable ?? kyc.figures.balance)}</p>
             )}
+            {/* Earnings in the settlement hold count towards the balance but can't be withdrawn yet: say how much and when. */}
+            {!!pending && pending > 0 && (
+              <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-5 text-white/90">
+                <Clock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  <span className="font-semibold text-white">{formatINR(pending)}</span> being settled
+                  {releaseAt ? <> · available from {formatDateTime(releaseAt)}</> : null}
+                </span>
+              </p>
+            )}
             <div className="mt-[18px] flex flex-wrap items-center gap-3">
               {createButton(true)}
-              {blocked && blocked !== LOADING && <span className="text-xs text-white/80">{blocked}</span>}
+              {blocked && blocked !== LOADING && <span className="max-w-[420px] text-xs leading-4 text-white/80">{blocked}</span>}
             </div>
           </section>
 

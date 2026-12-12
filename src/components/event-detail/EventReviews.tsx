@@ -2,11 +2,13 @@
 
 import React, { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Star } from "lucide-react";
+import Link from "next/link";
+import { PencilLine, Star } from "lucide-react";
 import { DataState } from "@/components/portal/ui/DataState";
 import { toReviewKpis } from "@/lib/api/attendeeAdapters";
 import { getReviewKpis, listPublicReviews } from "@/lib/api/reviews";
 import { Bone, SkeletonRegion, SkeletonText } from "@/components/ui/skeletons";
+import { useMyReviews, useOrders } from "@/lib/attendeeQueries";
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -20,7 +22,19 @@ function Stars({ rating }: { rating: number }) {
 
 const reviewDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 
-export function EventReviews({ eventId }: { eventId: string }) {
+/**
+ * The signed-in visitor's order for this event that can be reviewed (event over, not cancelled or refunded), and
+ * whether they already reviewed it. Reviews are written on the order's gate pass page.
+ */
+function useReviewableOrder(eventSlug: string | undefined, ended: boolean) {
+  const past = useOrders("past");
+  const order = ended && eventSlug ? past.data?.results.find((o) => o.event_slug === eventSlug && !/cancel|refund/i.test(o.status)) : undefined;
+  const mine = useMyReviews(!!order);
+  return order ? { code: order.order_code, reviewed: !!mine.data?.some((r) => String(r.order) === order.id) } : null;
+}
+
+export function EventReviews({ eventId, eventSlug, ended = false }: { eventId: string; eventSlug?: string; ended?: boolean }) {
+  const reviewable = useReviewableOrder(eventSlug, ended);
   const kpisQuery = useQuery({ queryKey: ["reviews", "kpis", eventId], queryFn: () => getReviewKpis(eventId), retry: false });
   const query = useInfiniteQuery({
     queryKey: ["reviews", "event", eventId],
@@ -38,9 +52,20 @@ export function EventReviews({ eventId }: { eventId: string }) {
 
   return (
     <section aria-labelledby="reviews-title" className="border-t border-rose-100 pt-5 pb-5 sm:pt-8 sm:pb-[31px]">
-      <h2 id="reviews-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">
-        Reviews
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="reviews-title" className="text-lg sm:text-xl font-bold leading-7 tracking-[-0.01em] text-slate-900">
+          Reviews
+        </h2>
+        {reviewable && (
+          <Link
+            href={`/tickets/${encodeURIComponent(reviewable.code)}#review`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
+          >
+            <PencilLine className="size-3.5" aria-hidden="true" />
+            {reviewable.reviewed ? "Edit Your Review" : "Write a Review"}
+          </Link>
+        )}
+      </div>
 
       {kpis && kpis.total > 0 && (
         <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-8">
@@ -70,7 +95,13 @@ export function EventReviews({ eventId }: { eventId: string }) {
       <DataState
         query={query}
         empty={reviews.length === 0}
-        emptyLabel="No reviews yet. Attendees can review an event after it ends."
+        emptyLabel={
+          reviewable
+            ? "No reviews yet. You went to this event: be the first to review it."
+            : ended
+              ? "No reviews yet."
+              : "No reviews yet. Attendees can review an event after it ends."
+        }
         skeleton={
           <SkeletonRegion label="Loading reviews" className="mt-4 flex flex-col gap-3">
             {Array.from({ length: 3 }, (_, i) => (

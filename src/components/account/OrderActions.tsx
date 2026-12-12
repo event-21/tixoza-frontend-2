@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Ban, Loader2, MessageSquarePlus, RotateCcw, Star, Ticket } from "lucide-react";
 import { toast } from "sonner";
@@ -311,9 +311,22 @@ function ReviewCard({ order }: { order: ApiOrderDetail }) {
   const mine = useMyReviews(true);
   const [open, setOpen] = useState(false);
   const review = mine.data?.find((r) => String(r.order) === order.id);
+  const loaded = mine.isSuccess;
+
+  // Links from My Tickets and the event page end in #review: bring this card into view and open the form.
+  useEffect(() => {
+    if (!loaded || window.location.hash !== "#review") return;
+    const frame = requestAnimationFrame(() => {
+      // Drop the hash so a refresh or Back doesn't open the form again.
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      document.getElementById("review")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setOpen(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loaded]);
 
   return (
-    <section aria-labelledby="review-title" className={CARD}>
+    <section id="review" aria-labelledby="review-title" className={`${CARD} scroll-mt-24`}>
       <h2 id="review-title" className="text-base font-semibold text-slate-900">
         {review ? "Your Review" : "How was the event?"}
       </h2>

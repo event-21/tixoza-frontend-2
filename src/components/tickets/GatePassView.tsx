@@ -378,7 +378,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               </span>
             </div>
             <span className="mt-[27px] flex w-fit h-5 items-center rounded-full bg-black/25 px-2.5 text-xs uppercase tracking-[0.08em] text-white/90">
-              {EYEBROW[event.category] ?? "Live Event"}
+              {Date.parse(event.endsAt) < Date.now() ? "Event Ended" : (EYEBROW[event.category] ?? "Live Event")}
             </span>
             <h2 className="mt-1.5 max-w-[400px] text-[28px] sm:text-[34px] font-bold leading-9 sm:leading-[45px] tracking-[-0.01em]">
               {event.title}
