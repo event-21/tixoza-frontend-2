@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { directionsUrl } from "@/lib/eventLinks";
 import { AddToCalendarMenu } from "./AddToCalendarMenu";
+import { highlightIcon } from "./highlightIcon";
 import {
   calendarBadge,
   formatDay,
@@ -101,7 +102,7 @@ export function EventHeader({ event }: { event: EventDetail }) {
 /* ------------------------------------------------------------------ */
 /* About + highlight tiles                                             */
 /* ------------------------------------------------------------------ */
-const HIGHLIGHT_ICONS: Record<EventHighlight["icon"], React.ElementType> = {
+const HIGHLIGHT_ICONS: Record<NonNullable<EventHighlight["icon"]>, React.ElementType> = {
   calendar: CalendarDays,
   snowflake: Snowflake,
   music: AudioLines,
@@ -124,7 +125,7 @@ export function AboutSection({ event }: { event: EventDetail }) {
       {event.highlights.length > 0 && (
         <ul className="mt-[18px] grid grid-cols-2 md:grid-cols-4 gap-2">
         {event.highlights.map((h) => {
-          const Icon = HIGHLIGHT_ICONS[h.icon];
+          const Icon = h.icon ? HIGHLIGHT_ICONS[h.icon] : highlightIcon(h.title);
           return (
             <li key={h.title} className="rounded-lg bg-[#FDE8EE] px-3 py-3">
               <Icon className="size-4 text-brand-accent" aria-hidden="true" />

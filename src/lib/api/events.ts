@@ -1,6 +1,6 @@
 // Public events API + adapters to the card/detail shapes the UI already renders.
 import { categoryMeta, formatPrice, type EventCardData, type FeaturedEvent } from "@/data/events";
-import { formatTime, type EventDetail, type EventHighlight, type TicketTier } from "@/data/eventDetails";
+import { formatTime, type EventDetail, type TicketTier } from "@/data/eventDetails";
 import { ApiError, apiFetch, seg } from "./client";
 import type { ApiEventCard, ApiEventDetail, CursorPage, EventListParams } from "./types";
 
@@ -87,8 +87,6 @@ export function toFeaturedList(r: { source: "featured" | "top_selling"; results:
     .map((e) => (r.source === "top_selling" ? { ...e, badge: { label: "Top Selling", tone: "amber" as const } } : e));
 }
 
-const HIGHLIGHT_ICONS: EventHighlight["icon"][] = ["ticket", "users", "mic", "trophy", "music", "calendar", "dining", "snowflake"];
-
 function refundPolicy(e: ApiEventDetail) {
   if (!e.is_refundable) return "Tickets for this event are non-refundable.";
   return (
@@ -171,11 +169,7 @@ export function toEventDetail(e: ApiEventDetail, now = Date.now()): EventDetail 
       slug: e.organizer?.slug,
     },
     about: e.description.split(/\n+/).map((p) => p.trim()).filter(Boolean),
-    highlights: realItems(e.highlights).map((title, i) => ({
-      icon: HIGHLIGHT_ICONS[i % HIGHLIGHT_ICONS.length],
-      title,
-      subtitle: "",
-    })),
+    highlights: realItems(e.highlights).map((title) => ({ title, subtitle: "" })),
     tiers,
     sellingFast,
     salesCloseAt,

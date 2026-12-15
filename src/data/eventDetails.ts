@@ -21,7 +21,8 @@ export interface TicketTier {
 }
 
 export interface EventHighlight {
-  icon: "calendar" | "snowflake" | "music" | "dining" | "ticket" | "users" | "mic" | "trophy";
+  /** Left out for API events: the icon is then picked from the title. */
+  icon?: "calendar" | "snowflake" | "music" | "dining" | "ticket" | "users" | "mic" | "trophy";
   title: string;
   subtitle: string;
 }
