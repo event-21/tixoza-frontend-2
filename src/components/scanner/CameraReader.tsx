@@ -2,23 +2,20 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff } from "lucide-react";
+import { loadQrDecoder, type DecodeFrame } from "./qrDecoder";
 
-interface Detector {
-  detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
-}
-interface DetectorClass {
-  new (options: { formats: string[] }): Detector;
-  getSupportedFormats(): Promise<string[]>;
-}
-
-const detectorClass = () => (window as unknown as { BarcodeDetector?: DetectorClass }).BarcodeDetector;
 const FRAME_MS = 250;
 
-/** QR reader on the browser's BarcodeDetector. Where that's missing the card says so and manual entry remains. */
+/** In-app browsers (Instagram, some mail apps) and plain http pages get no camera at all. */
+const hasCamera = () => typeof navigator.mediaDevices?.getUserMedia === "function";
+
+/** Camera QR reader. Without a camera or a way to read codes the card says so and manual entry remains. */
 export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (value: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const latest = useRef({ paused, onCode });
-  const [supported, setSupported] = useState<boolean | null>(() => (detectorClass() && typeof navigator.mediaDevices?.getUserMedia === "function" ? null : false));
+  const [camera] = useState(hasCamera);
+  /** undefined while loading, null when this browser can't read QR codes. */
+  const [decoder, setDecoder] = useState<{ decode: DecodeFrame } | null>();
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,33 +23,33 @@ export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (val
     latest.current = { paused, onCode };
   });
 
+  // Loaded with the page, not on "Start camera", so it's there if the venue network drops later.
   useEffect(() => {
-    if (supported !== null) return;
-    detectorClass()!
-      .getSupportedFormats()
-      .then((formats) => setSupported(formats.includes("qr_code")))
-      .catch(() => setSupported(false));
-  }, [supported]);
+    let gone = false;
+    void loadQrDecoder().then((decode) => !gone && setDecoder(decode && { decode }));
+    return () => {
+      gone = true;
+    };
+  }, []);
 
   useEffect(() => {
-    const Detector = detectorClass();
-    if (!running || !Detector) return;
+    if (!running || !decoder) return;
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
 
-    const tick = async (detector: Detector) => {
+    const tick = async () => {
       const el = video.current;
       if (stopped || !el) return;
       if (!latest.current.paused && el.readyState >= 2) {
         try {
-          const value = (await detector.detect(el))[0]?.rawValue;
+          const value = await decoder.decode(el);
           if (value && !stopped) latest.current.onCode(value);
         } catch {
           // A frame that can't be read isn't an error; the next one usually can.
         }
       }
-      timer = setTimeout(() => void tick(detector), FRAME_MS);
+      timer = setTimeout(() => void tick(), FRAME_MS);
     };
 
     navigator.mediaDevices
@@ -64,7 +61,7 @@ export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (val
           video.current.srcObject = media;
           await video.current.play();
         }
-        void tick(new Detector({ formats: ["qr_code"] }));
+        void tick();
       })
       .catch((err: unknown) => {
         if (stopped) return;
@@ -77,16 +74,17 @@ export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (val
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [running]);
+  }, [running, decoder]);
 
-  if (supported === false) {
+  if (!camera || decoder === null) {
     return (
       <p className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-[13px] text-zinc-600">
-        <CameraOff className="size-4 shrink-0" /> This browser can&apos;t read QR codes. Type the ticket ID below.
+        <CameraOff className="size-4 shrink-0" />
+        {camera ? "This browser can't read QR codes. Type the ticket ID below." : "No camera access here. Open this page in Chrome, Safari, Edge or Firefox, or type the ticket ID below."}
       </p>
     );
   }
-  if (supported === null) return null;
+  if (!decoder) return null;
 
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">

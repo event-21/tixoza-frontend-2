@@ -3,19 +3,33 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, CloudOff, Download, Loader2, LogOut, RefreshCcw, ScanLine, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CloudOff, Download, Loader2, LogOut, RefreshCcw, XCircle } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { getOfflineDataset, getScannerProfile, getScannerToken, scannerLogin, scanRefusal, scanTicket, setScannerToken, syncOfflineScans, type OfflineScan, type ScanRefusalCode } from "@/lib/api/scanner";
 import { pickText, scalarTiles, shortId } from "@/lib/portal/moneyAdapters";
 import { scannerLoginSchema, uuidSchema, validate } from "@/lib/validation";
 import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 import { CameraReader } from "./CameraReader";
+import { ScannerBrand } from "./ScannerBrand";
 import { clearDataset, enqueue, readDataset, readQueue, removeFromQueue, saveDataset, type OfflineDataset } from "./offlineStore";
 
 const BUTTON = "flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold disabled:opacity-50 cursor-pointer";
 const UUID_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 /** Long enough for staff to read the result before the next frame scans. */
 const RESULT_MS = 2500;
+
+const STAT_LABELS: Record<string, string> = {
+  "scanned by me": "Scanned by me",
+  "event total checkins": "Total check-ins",
+  "total tickets sold": "Tickets sold",
+  "checkin percentage": "Checked in",
+};
+
+/** The API's stat keys ("kpi_scanned_by_me") in words for gate staff. */
+const statTile = ({ label, value }: { label: string; value: string }) => {
+  const name = label.replace(/^kpis?\s+/i, "");
+  return { label: STAT_LABELS[name.toLowerCase()] ?? name.charAt(0).toUpperCase() + name.slice(1), value: /percent/i.test(name) ? `${value}%` : value };
+};
 
 type Tone = "valid" | "already" | "wrong_event" | "voided" | "queued" | "error";
 
@@ -88,10 +102,8 @@ function Login({ notice, onDone }: { notice: string; onDone: () => void }) {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10 font-['Roboto',sans-serif]">
-      <span className="grid size-14 place-items-center rounded-2xl bg-[#FFF1F2]">
-        <ScanLine className="size-7 text-brand-accent" />
-      </span>
-      <h1 className="mt-5 text-2xl font-bold text-zinc-900">Gate Scanner</h1>
+      <ScannerBrand large />
+      <h1 className="mt-6 text-2xl font-bold text-zinc-900">Gate Scanner</h1>
       <p className="mt-1 text-sm text-zinc-600">Enter the access code your organizer gave you.</p>
       {notice && (
         <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
@@ -256,12 +268,15 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
 
   const name = pickText(profile.data, "name", "scanner.name", "scanner_name");
   const event = pickText(profile.data, "event_title", "event.title", "event_name", "scanner.event_title");
-  const tiles = scalarTiles(profile.data).slice(0, 4);
+  const tiles = scalarTiles(profile.data).slice(0, 4).map(statTile);
   const profileLoading = online && profile.isPending;
   const Icon = result ? TONE[result.tone].icon : null;
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-md space-y-3 bg-zinc-50 px-4 pb-8 pt-4 font-['Roboto',sans-serif]">
+      <div className="-mx-4 -mt-4 border-b border-rose-100 bg-[#FFE9EE] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <ScannerBrand />
+      </div>
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           {profileLoading ? (
