@@ -251,8 +251,7 @@ export const adminUserUpdateSchema = z.object({
 export const reviewCreateSchema = z.object({
   order: uuidSchema,
   rating: z.number().int().min(1, "Pick a rating").max(5),
-  title: text("Title", 120),
-  body: text("Review", 2000, 10),
+  body: z.string().trim().max(2000, "Review is too long (max 2000)").optional(),
 });
 export const reviewUpdateSchema = reviewCreateSchema.omit({ order: true }).partial();
 

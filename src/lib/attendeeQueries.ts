@@ -124,7 +124,7 @@ export function useMyReviews(enabled: boolean) {
 export function useSaveReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, order, ...fields }: { id?: Review["id"]; order: string; rating: number; title: string; body: string }) =>
+    mutationFn: ({ id, order, ...fields }: { id?: Review["id"]; order: string; rating: number; body?: string }) =>
       id === undefined ? createReview({ order, ...fields }) : updateReview(id, fields),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: MY_REVIEWS_KEY });

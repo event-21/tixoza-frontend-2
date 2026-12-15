@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Ban, Loader2, MessageSquarePlus, RotateCcw, Star, Ticket } from "lucide-react";
 import { toast } from "sonner";
-import { Field, Modal, ModalButton, TextArea, TextInput } from "@/components/portal/ui/Modal";
+import { Field, Modal, ModalButton, TextArea } from "@/components/portal/ui/Modal";
 import type { ApiOrderDetail } from "@/lib/api/attendee";
 import { AWAITING_PAYMENT, canReview, orderStatus, refundTypeLabel } from "@/lib/api/attendeeAdapters";
 import { ApiError, apiFieldErrors } from "@/lib/api/client";
@@ -212,18 +212,25 @@ function RefundCard({ code }: { code: string }) {
   );
 }
 
-type ReviewField = "rating" | "title" | "body";
+type ReviewField = "rating" | "body";
 
+/** Two steps: the rating (required), then a few words about the event (optional). */
 function ReviewModal({ orderId, existing, onClose }: { orderId: string; existing?: Review; onClose: () => void }) {
   const save = useSaveReview();
+  const [step, setStep] = useState<1 | 2>(1);
   const [rating, setRating] = useState(existing?.rating ?? 0);
-  const [title, setTitle] = useState(existing?.title ?? "");
   const [body, setBody] = useState(existing?.body ?? "");
   const [errors, setErrors] = useState<Partial<Record<ReviewField, string>>>({});
 
+  const next = () => {
+    if (!rating) return setErrors({ rating: "Pick a rating" });
+    setStep(2);
+  };
+
   const submit = () => {
     if (save.isPending) return;
-    const check = validate(reviewCreateSchema, { order: orderId, rating, title, body });
+    // A new review leaves an empty text out; an edit sends it, so the old text can be cleared.
+    const check = validate(reviewCreateSchema, { order: orderId, rating, body: body.trim() || (existing?.body ? "" : undefined) });
     if (!check.ok) return setErrors(check.errors);
     save.mutate(
       { id: existing?.id, ...check.data },
@@ -234,8 +241,10 @@ function ReviewModal({ orderId, existing, onClose }: { orderId: string; existing
         },
         onError: (err) => {
           const fields = apiFieldErrors(err);
-          if (fields.rating || fields.title || fields.body) setErrors(fields);
-          else toast.error(err instanceof Error ? err.message : "Your review couldn't be saved");
+          if (fields.rating || fields.body) {
+            setErrors(fields);
+            if (fields.rating) setStep(1);
+          } else toast.error(err instanceof Error ? err.message : "Your review couldn't be saved");
         },
       },
     );
@@ -244,65 +253,69 @@ function ReviewModal({ orderId, existing, onClose }: { orderId: string; existing
   return (
     <Modal
       title={existing ? "Edit your review" : "Review this event"}
+      subtitle={`Step ${step} of 2`}
       icon={MessageSquarePlus}
       width={480}
       onClose={onClose}
       footer={
         <>
-          <ModalButton onClick={onClose}>Close</ModalButton>
-          <ModalButton variant="primary" onClick={submit} disabled={save.isPending}>
+          {step === 1 ? (
+            <ModalButton onClick={onClose}>Close</ModalButton>
+          ) : (
+            <ModalButton onClick={() => setStep(1)} disabled={save.isPending}>
+              Back
+            </ModalButton>
+          )}
+          {/* One button for both steps: the second click of a double-click on Next must not submit. */}
+          <ModalButton variant="primary" onClick={(e) => (step === 1 ? next() : e.detail < 2 && submit())} disabled={save.isPending}>
             {save.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {existing ? "Save Changes" : "Submit Review"}
+            {step === 1 ? "Next" : existing ? "Save Changes" : "Submit Review"}
           </ModalButton>
         </>
       }
     >
-      <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium text-zinc-800">Rating *</legend>
-        <div className="flex gap-1">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-label={`${n} ${n === 1 ? "star" : "stars"}`}
-              aria-pressed={rating === n}
-              onClick={() => {
-                setRating(n);
-                setErrors((prev) => ({ ...prev, rating: undefined }));
-              }}
-              className="grid size-9 place-items-center rounded-md hover:bg-rose-50 cursor-pointer"
-            >
-              <Star className={`size-6 ${n <= rating ? "fill-brand-accent text-brand-accent" : "text-zinc-300"}`} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        {errors.rating && <p className="mt-1 text-[11px] text-red-600">{errors.rating}</p>}
-      </fieldset>
-      <Field label="Title" required>
-        <TextInput
-          value={title}
-          maxLength={120}
-          aria-invalid={Boolean(errors.title) || undefined}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            setErrors((prev) => ({ ...prev, title: undefined }));
-          }}
-        />
-        {errors.title && <span className="mt-1 block text-[11px] text-red-600">{errors.title}</span>}
-      </Field>
-      <Field label="Your review" required>
-        <TextArea
-          value={body}
-          rows={4}
-          maxLength={2000}
-          aria-invalid={Boolean(errors.body) || undefined}
-          onChange={(e) => {
-            setBody(e.target.value);
-            setErrors((prev) => ({ ...prev, body: undefined }));
-          }}
-        />
-        {errors.body && <span className="mt-1 block text-[11px] text-red-600">{errors.body}</span>}
-      </Field>
+      {step === 1 ? (
+        <fieldset>
+          <legend className="mb-1.5 text-[13px] font-medium text-zinc-800">Rating *</legend>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={`${n} ${n === 1 ? "star" : "stars"}`}
+                aria-pressed={rating === n}
+                onClick={() => {
+                  setRating(n);
+                  setErrors((prev) => ({ ...prev, rating: undefined }));
+                }}
+                className="grid size-9 place-items-center rounded-md hover:bg-rose-50 cursor-pointer"
+              >
+                <Star className={`size-6 ${n <= rating ? "fill-brand-accent text-brand-accent" : "text-zinc-300"}`} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {errors.rating && (
+            <p role="alert" className="mt-1 text-[11px] text-red-600">
+              {errors.rating}
+            </p>
+          )}
+        </fieldset>
+      ) : (
+        <Field label="Write about your experience (optional)">
+          <TextArea
+            autoFocus
+            value={body}
+            rows={4}
+            maxLength={2000}
+            aria-invalid={Boolean(errors.body) || undefined}
+            onChange={(e) => {
+              setBody(e.target.value);
+              setErrors((prev) => ({ ...prev, body: undefined }));
+            }}
+          />
+          {errors.body && <span className="mt-1 block text-[11px] text-red-600">{errors.body}</span>}
+        </Field>
+      )}
     </Modal>
   );
 }
@@ -334,9 +347,9 @@ function ReviewCard({ order }: { order: ApiOrderDetail }) {
         <>
           <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-slate-800">
             <Star className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
-            {review.rating} / 5 • <span className="min-w-0 truncate">{review.title}</span>
+            {review.rating} / 5{review.title && <span className="min-w-0 truncate">• {review.title}</span>}
           </p>
-          <p className="mt-1 line-clamp-3 whitespace-pre-line break-words text-[13px] leading-5 text-slate-600">{review.body}</p>
+          {review.body && <p className="mt-1 line-clamp-3 whitespace-pre-line break-words text-[13px] leading-5 text-slate-600">{review.body}</p>}
         </>
       ) : (
         <p className="mt-1.5 text-[13px] leading-5 text-slate-600">Your review helps other attendees and the organizer.</p>
