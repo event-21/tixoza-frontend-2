@@ -1,0 +1,18 @@
+# Local compose: docker compose -f docker-compose.dev.yml up --build   → http://localhost:3000
+#
+# Build args come from .env next to this file (or your shell); the defaults point at the real TixOza API,
+# so anything you do locally (log in, book) acts on production data.
+# SERVE_OVER_HTTP=1 drops the HTTPS-only headers so the production build works over plain http (see next.config.ts).
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://tixoza.com/api/}
+        NEXT_PUBLIC_API_MOCK: ${NEXT_PUBLIC_API_MOCK:-0}
+        SERVE_OVER_HTTP: ${SERVE_OVER_HTTP:-1}
+    image: tixoza-web
+    container_name: tixoza-web
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped

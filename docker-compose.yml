@@ -1,15 +1,32 @@
-# docker compose up --build    → http://localhost:3000
+# Production compose (Server/Frontend/docker-compose.yml on the VM). See the Backend repo's deploy/README.md.
 #
-# Build args come from .env next to this file (or your shell); the defaults point at the real TixOza API.
+#   docker compose up -d --build
+#
+# The frontend joins the shared `edge` network as `tixoza-frontend` (port 3000) and publishes no port:
+# only the edge nginx is reachable from outside. For local runs use docker-compose.dev.yml.
+name: tixoza-frontend
+
 services:
-  web:
+  frontend:
     build:
       context: .
       args:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://tixoza.com/api/}
         NEXT_PUBLIC_API_MOCK: ${NEXT_PUBLIC_API_MOCK:-0}
-    image: tixoza-web
-    container_name: tixoza-web
-    ports:
-      - "${PORT:-3000}:3000"
+    image: tixoza-frontend
+    container_name: tixoza_frontend
     restart: unless-stopped
+    networks:
+      edge:
+        aliases:
+          - tixoza-frontend
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
+    name: edge
