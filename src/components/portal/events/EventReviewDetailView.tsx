@@ -17,13 +17,13 @@ import { count, formatDate, formatDateTime, formatTime, PENDING_STATUS, rupees, 
 import { toastError, useAdminEvent, useAdminEventPatch, useRejectEvent, useRequestEventChanges } from "@/lib/portal/eventsQueries";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
-const GREY = "text-[#6C6C6C]";
-const NAVY = "text-[#131B2E]";
-const CARD = "rounded-xl bg-white shadow-[0_1px_4px_rgba(19,27,46,0.05)]";
-const HEAD = "text-base font-semibold leading-6 text-black";
+const GREY = "text-body";
+const NAVY = "text-ink";
+const CARD = "rounded-xl bg-surface shadow-[0_1px_4px_rgba(19,27,46,0.05)]";
+const HEAD = "text-base font-semibold leading-6 text-foreground";
 const SUB = `text-[13px] leading-5 ${GREY}`;
-const TABLE_HEAD = "flex h-10 items-center rounded-lg bg-[#FFF1F2] px-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C6C6C]";
-const PINK_BTN = "flex items-center justify-center gap-1.5 rounded-md bg-[#FFF1F2] text-[11px] font-semibold hover:bg-[#FFE4E6] cursor-pointer";
+const TABLE_HEAD = "flex h-10 items-center rounded-lg bg-blush px-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-body";
+const PINK_BTN = "flex items-center justify-center gap-1.5 rounded-md bg-blush text-[11px] font-semibold hover:bg-hex-ffe4e6 cursor-pointer";
 const TIER_COLS = "grid-cols-[minmax(0,307fr)_minmax(0,100fr)_minmax(0,160fr)_minmax(0,130fr)_minmax(0,220fr)_minmax(0,198fr)]";
 
 function SectionHead({ title, subtitle, children }: { title: string; subtitle: string; children?: React.ReactNode }) {
@@ -100,10 +100,10 @@ function Detail({ event }: { event: EventDetailData }) {
   ];
 
   return (
-    <div className="bg-[#FAFAFE] px-4 pb-[49px] pt-8 font-['Roboto',sans-serif] sm:px-6 lg:pt-[88px]">
+    <div className="bg-hex-fafafe px-4 pb-[49px] pt-8 font-['Roboto',sans-serif] sm:px-6 lg:pt-[88px]">
       {/* Breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium leading-4">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[#5B4B4F]">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-hex-5b4b4f">
           Platform
           <ChevronRight className="size-3" />
           <Link href={ADMIN_EVENTS} className="hover:text-brand-accent">
@@ -114,9 +114,9 @@ function Detail({ event }: { event: EventDetailData }) {
             Event Review &amp; Approval
           </Link>
           <ChevronRight className="size-3" />
-          <span className="font-semibold text-[#6B0F2A]">Event Details</span>
+          <span className="font-semibold text-hex-6b0f2a">Event Details</span>
         </nav>
-        <Link href={ADMIN_EVENT_REVIEW} className="flex items-center gap-1 font-semibold text-[#6B0F2A] hover:underline">
+        <Link href={ADMIN_EVENT_REVIEW} className="flex items-center gap-1 font-semibold text-hex-6b0f2a hover:underline">
           <ArrowLeft className="size-3.5" /> Back to Review Queue
         </Link>
       </div>
@@ -125,13 +125,13 @@ function Detail({ event }: { event: EventDetailData }) {
       <section className={`${CARD} mt-[25px] p-6`}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className={`text-2xl font-bold leading-[30px] tracking-tight ${NAVY}`}>{event.name}</h1>
-          <span className={`rounded bg-[#E4E8FF] px-2 text-[11px] font-medium leading-6 ${GREY}`}>{event.code}</span>
+          <span className={`rounded bg-hex-e4e8ff px-2 text-[11px] font-medium leading-6 ${GREY}`}>{event.code}</span>
           <span className={`flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold ${status.pill}`}>
             <span className={`size-1.5 rounded-full ${status.dot}`} />
             {status.label}
           </span>
         </div>
-        <dl className="mt-[21px] grid grid-cols-1 gap-4 rounded-lg bg-[#F6F7FF] px-4 py-3.5 sm:grid-cols-2 lg:grid-cols-4 lg:items-center">
+        <dl className="mt-[21px] grid grid-cols-1 gap-4 rounded-lg bg-hex-f6f7ff px-4 py-3.5 sm:grid-cols-2 lg:grid-cols-4 lg:items-center">
           {summary.map((s) => (
             <div key={s.label}>
               <dt className={`text-[11px] leading-4 ${GREY}`}>{s.label}</dt>
@@ -148,7 +148,7 @@ function Detail({ event }: { event: EventDetailData }) {
           {event.image && (
             <div className="relative">
               <img src={event.image} alt={`${event.name} poster`} className="h-[220px] w-full rounded-lg object-cover sm:h-[430px]" />
-              <span className={`absolute left-3 top-3 rounded-full bg-white px-3 text-[11px] font-semibold leading-[22px] ${NAVY}`}>Official Production Poster</span>
+              <span className={`absolute left-3 top-3 rounded-full bg-surface px-3 text-[11px] font-semibold leading-[22px] ${NAVY}`}>Official Production Poster</span>
             </div>
           )}
           <div className="mt-[24px] flex flex-wrap items-center justify-between gap-2">
@@ -157,7 +157,7 @@ function Detail({ event }: { event: EventDetailData }) {
               <Globe className="size-3" /> {titleCase(event.privacy)} Listing
             </span>
           </div>
-          <h2 className="mt-[17px] text-2xl font-bold leading-[30px] tracking-tight text-black">{event.name}</h2>
+          <h2 className="mt-[17px] text-2xl font-bold leading-[30px] tracking-tight text-foreground">{event.name}</h2>
           <p className={`mt-3 max-w-[710px] whitespace-pre-wrap text-[13px] leading-[23px] ${GREY}`}>{event.description || "No description provided."}</p>
           {place && (
             <p className={`mt-[18px] flex items-center gap-1.5 text-[13px] font-medium ${NAVY}`}>
@@ -183,7 +183,7 @@ function Detail({ event }: { event: EventDetailData }) {
               </li>
             ))}
           </ul>
-          <div className="mt-[17px] rounded-lg bg-[#FFF1F2] p-3.5">
+          <div className="mt-[17px] rounded-lg bg-blush p-3.5">
             <div className={`text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY}`}>Organizer Entity</div>
             <div className={`mt-2 text-xs font-semibold ${NAVY}`}>{event.organizer}</div>
           </div>
@@ -238,20 +238,20 @@ function Detail({ event }: { event: EventDetailData }) {
                   {event.tickets.map((t) => (
                     <li key={t.id} className={`grid h-[60px] ${TIER_COLS} items-center px-4`}>
                       <div>
-                        <div className="text-xs font-semibold leading-4 text-black">{t.name}</div>
+                        <div className="text-xs font-semibold leading-4 text-foreground">{t.name}</div>
                         <div className={`text-[10px] leading-[14px] ${GREY}`}>{t.description}</div>
                       </div>
                       <span className="text-sm font-semibold text-brand-accent">{rupees(t.price)}</span>
                       <span className={`text-xs ${NAVY}`}>{count(t.quantity)}</span>
                       <span className={`text-xs ${NAVY}`}>{count(t.maxPerOrder)}</span>
                       <span className={`text-xs ${NAVY}`}>{formatDateTime(t.salesEnd, event.timezone)}</span>
-                      <span className="whitespace-nowrap text-right text-sm font-semibold text-black">{t.price === null || t.quantity === null ? "—" : rupees(t.price * t.quantity)}</span>
+                      <span className="whitespace-nowrap text-right text-sm font-semibold text-foreground">{t.price === null || t.quantity === null ? "—" : rupees(t.price * t.quantity)}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
-            <div className="mt-3 rounded-lg bg-[#FFF1F2] px-4 py-3">
+            <div className="mt-3 rounded-lg bg-blush px-4 py-3">
               <div className={`text-[10px] leading-4 ${GREY}`}>Total Inventory Potential</div>
               <div className="text-base font-semibold leading-5 text-brand-accent">{rupees(potential)}</div>
             </div>
@@ -268,7 +268,7 @@ function Detail({ event }: { event: EventDetailData }) {
         <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3" aria-label="Policies">
           {event.policies.map((p) => (
             <article key={p.title} className={`${CARD} p-5`}>
-              <h3 className="text-sm font-semibold leading-5 text-black">{p.title}</h3>
+              <h3 className="text-sm font-semibold leading-5 text-foreground">{p.title}</h3>
               <p className={`mt-3 text-xs leading-[21px] ${GREY}`}>{p.body}</p>
             </article>
           ))}
@@ -299,22 +299,22 @@ function Detail({ event }: { event: EventDetailData }) {
 
       {/* Decision */}
       <section className={`${CARD} mt-[26px] p-6`} aria-label="Decision">
-        <div className="flex gap-2.5 rounded-lg bg-[#FFF1F2] px-4 py-3">
+        <div className="flex gap-2.5 rounded-lg bg-blush px-4 py-3">
           <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-brand-accent" />
           <div>
-            <h2 className="text-base font-semibold leading-5 text-black">Decision</h2>
+            <h2 className="text-base font-semibold leading-5 text-foreground">Decision</h2>
             <p className={`text-xs leading-5 ${GREY}`}>{pending ? "Approving publishes the event and opens booking." : `This event isn't awaiting review. Its status is ${status.label}.`}</p>
           </div>
         </div>
         {pending && (
           <div className="mt-5 flex flex-wrap justify-end gap-x-6 gap-y-3">
-            <button type="button" onClick={() => setModal("reject")} className="flex h-9 items-center gap-1.5 rounded-md bg-[#FFDADC] px-4 text-[11px] font-semibold text-brand-accent hover:bg-[#FFC9CE] cursor-pointer">
+            <button type="button" onClick={() => setModal("reject")} className="flex h-9 items-center gap-1.5 rounded-md bg-hex-ffdadc px-4 text-[11px] font-semibold text-brand-accent hover:bg-hex-ffc9ce cursor-pointer">
               <X className="size-3.5" /> Reject Submission
             </button>
             <button type="button" onClick={requestChanges} disabled={changes.isPending} className={`${PINK_BTN} h-9 px-4 disabled:opacity-50 ${NAVY}`}>
               <SquarePlus className="size-3.5" /> Request Changes from Organizer
             </button>
-            <button type="button" onClick={() => setModal("approve")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#b23546] cursor-pointer sm:w-[286px]">
+            <button type="button" onClick={() => setModal("approve")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-hex-b23546 cursor-pointer sm:w-[286px]">
               <CircleCheckBig className="size-3.5" /> Approve Event &amp; Publish to Marketplace
             </button>
           </div>

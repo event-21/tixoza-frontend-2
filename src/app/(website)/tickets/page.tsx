@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TicketsPage() {
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <RequireAuth>
         <TicketsScreen />
       </RequireAuth>

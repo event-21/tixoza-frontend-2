@@ -15,7 +15,7 @@ export function EventsYouLove({ events, city, onShowAllCities }: { events: Event
       {/* Header: w-[1240px] h-4 relative */}
       <div className="flex items-center justify-between mb-4 xl:mb-[22px]">
         <div className="flex items-center gap-2">
-          <h2 className="text-black text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
+          <h2 className="text-foreground text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
             Event You’ll Love
           </h2>
           <Image

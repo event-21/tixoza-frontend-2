@@ -8,8 +8,8 @@ import { Dropdown } from "@/components/ui/Dropdown";
 export type ModalTone = "rose" | "red" | "green" | "amber";
 
 const TONE: Record<ModalTone, string> = {
-  rose: "bg-[#FFF1F2] text-brand-accent",
-  red: "bg-[#FFE4E6] text-[#BE123C]",
+  rose: "bg-blush text-brand-accent",
+  red: "bg-hex-ffe4e6 text-primary-dark",
   green: "bg-emerald-50 text-emerald-700",
   amber: "bg-amber-50 text-amber-700",
 };
@@ -71,7 +71,7 @@ export function Modal({ title, subtitle, icon: Icon, tone = "rose", width, onClo
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="w-full overflow-hidden rounded-lg bg-white shadow-[0_20px_40px_rgba(0,0,0,0.15)] outline-none"
+        className="w-full overflow-hidden rounded-lg bg-surface shadow-[0_20px_40px_rgba(0,0,0,0.15)] outline-none"
         style={{ maxWidth: width }}
       >
         <header className="flex items-start gap-3 border-b border-zinc-100 px-6 py-5">
@@ -82,7 +82,7 @@ export function Modal({ title, subtitle, icon: Icon, tone = "rose", width, onClo
             <h2 id={titleId} className="text-lg font-semibold leading-6 text-zinc-900">
               {title}
             </h2>
-            {subtitle && <p className="mt-0.5 text-[13px] leading-[18px] text-[#6C6C6C]">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-[13px] leading-[18px] text-body">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-500 hover:text-zinc-900 cursor-pointer">
             <X className="size-5" />
@@ -97,10 +97,10 @@ export function Modal({ title, subtitle, icon: Icon, tone = "rose", width, onClo
 }
 
 const BUTTON = {
-  outline: "border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50",
-  primary: "bg-brand-accent text-white hover:bg-[#b23546]",
-  danger: "bg-[#BA1A1A] text-white hover:bg-[#A11414]",
-  success: "bg-emerald-700 text-white hover:bg-emerald-800",
+  outline: "border border-zinc-200 bg-surface text-zinc-800 hover:bg-zinc-50",
+  primary: "bg-brand-accent text-white hover:bg-hex-b23546",
+  danger: "bg-hex-ba1a1a text-white hover:bg-hex-a11414",
+  success: "bg-emerald-700 text-white hover:bg-emerald-800 dark:hover:bg-[#005f46]",
 };
 
 export function ModalButton({ variant = "outline", className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON }) {
@@ -113,7 +113,7 @@ export function ModalButton({ variant = "outline", className = "", ...props }: R
   );
 }
 
-const CONTROL = "w-full rounded-md border border-zinc-200 bg-white text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-brand-accent disabled:bg-zinc-100 disabled:text-zinc-500";
+const CONTROL = "w-full rounded-md border border-zinc-200 bg-surface text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-brand-accent disabled:bg-zinc-100 disabled:text-zinc-500";
 
 export function Field({ label, required, hint, className = "", children }: { label: string; required?: boolean; hint?: string; className?: string; children: React.ReactNode }) {
   return (
@@ -123,7 +123,7 @@ export function Field({ label, required, hint, className = "", children }: { lab
         {required && " *"}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-[#6C6C6C]">{hint}</span>}
+      {hint && <span className="mt-1 block text-[11px] text-body">{hint}</span>}
     </label>
   );
 }
@@ -169,7 +169,7 @@ export function SelectInput({
 export function StatTile({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-lg bg-zinc-100 px-3 py-2.5">
-      <div className="text-[11px] text-[#6C6C6C]">{label}</div>
+      <div className="text-[11px] text-body">{label}</div>
       <div className="text-sm font-bold text-zinc-900">{value}</div>
     </div>
   );

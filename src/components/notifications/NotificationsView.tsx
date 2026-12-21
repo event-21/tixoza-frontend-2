@@ -54,13 +54,13 @@ function ago(iso: string) {
 
 function iconStyle(n: AppNotification) {
   if (n.kind === "booking" && n.unread) return "bg-brand-accent text-white";
-  if (n.kind === "advisory") return "bg-[#FFD9DC] text-[#3B0613]";
-  if (n.kind === "refund") return "bg-[#FFF1F2] text-black";
-  return "bg-[#FFF1F2] text-[#6C6C6C]";
+  if (n.kind === "advisory") return "bg-hex-ffd9dc text-hex-3b0613";
+  if (n.kind === "refund") return "bg-blush text-foreground";
+  return "bg-blush text-body";
 }
 
 const Dot = () => (
-  <span className="text-[#6C6C6C]" aria-hidden="true">
+  <span className="text-body" aria-hidden="true">
     •
   </span>
 );
@@ -71,28 +71,28 @@ function NotificationRow({ n, today, onRead }: { n: AppNotification; today: bool
   const linkCls = "flex items-center gap-0.5 font-medium text-brand-accent transition hover:text-brand-deep";
 
   return (
-    <li className="border-b-2 border-[#FFF8F8] pb-1.5" onClick={() => onRead(n.id)}>
-      <div className={`flex gap-3 px-4 pt-[21px] pb-[25px] sm:gap-4 sm:px-6 ${n.unread ? "bg-[#FFF7F8]" : "bg-white"}`}>
+    <li className="border-b-2 border-hex-fff8f8 pb-1.5" onClick={() => onRead(n.id)}>
+      <div className={`flex gap-3 px-4 pt-[21px] pb-[25px] sm:gap-4 sm:px-6 ${n.unread ? "bg-hex-fff7f8" : "bg-surface"}`}>
         <span className={`relative mt-[5px] grid size-10 shrink-0 place-items-center rounded-full ${iconStyle(n)}`}>
           <Icon className="size-[18px]" aria-hidden="true" />
-          {n.unread && <span className="absolute -top-0.5 right-[-2px] size-2.5 rounded-full bg-[#AE0000]" aria-label="Unread" />}
+          {n.unread && <span className="absolute -top-0.5 right-[-2px] size-2.5 rounded-full bg-hex-ae0000" aria-label="Unread" />}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium leading-6 text-black">
+          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium leading-6 text-foreground">
             {n.title}
             {n.badge && (
-              <span className="flex h-[19px] items-center rounded-full bg-[#FFA6B1] px-2 text-[10px] font-medium leading-3 text-[#7A3842]">
+              <span className="flex h-[19px] items-center rounded-full bg-hex-ffa6b1 px-2 text-[10px] font-medium leading-3 text-hex-7a3842">
                 {n.badge}
               </span>
             )}
           </h3>
-          <p className={`mt-[5px] text-sm leading-5 ${n.unread ? "text-black" : "text-[#6C6C6C]"}`}>{n.body}</p>
-          <p className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[10px] leading-3 text-[#6C6C6C]">
-            <span className={today ? "font-semibold text-black" : ""}>{today ? "Today" : shortDate(n.createdAt)}</span>
+          <p className={`mt-[5px] text-sm leading-5 ${n.unread ? "text-foreground" : "text-body"}`}>{n.body}</p>
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[10px] leading-3 text-body">
+            <span className={today ? "font-semibold text-foreground" : ""}>{today ? "Today" : shortDate(n.createdAt)}</span>
             <Dot />
             <span>{today ? ago(n.createdAt) : formatTime(n.createdAt)}</span>
             <Dot />
-            <span className={n.contextStrong ? "font-medium text-black" : ""}>{n.context}</span>
+            <span className={n.contextStrong ? "font-medium text-foreground" : ""}>{n.context}</span>
             {link && (
               <>
                 <Dot />
@@ -113,12 +113,12 @@ function Group({ label, items, today, onRead }: { label: string; items: AppNotif
   if (!items.length) return null;
   return (
     <section aria-label={label}>
-      <div className="flex h-10 items-center justify-between bg-[#FFF1F2] px-4 sm:px-6">
-        <h2 className="flex items-center gap-2 text-xs font-semibold uppercase leading-4 tracking-[0.06em] text-[#6C6C6C]">
+      <div className="flex h-10 items-center justify-between bg-blush px-4 sm:px-6">
+        <h2 className="flex items-center gap-2 text-xs font-semibold uppercase leading-4 tracking-[0.06em] text-body">
           {label}
-          {today && <span className="size-1.5 rounded-full bg-[#AE0000]" aria-hidden="true" />}
+          {today && <span className="size-1.5 rounded-full bg-hex-ae0000" aria-hidden="true" />}
         </h2>
-        <span className="text-[10px] leading-3 text-[#6C6C6C]">
+        <span className="text-[10px] leading-3 text-body">
           {items.length} {items.length === 1 ? "Update" : "Updates"}
         </span>
       </div>
@@ -175,14 +175,14 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
         onClick={() => setFilter(id)}
         className={`relative z-10 flex h-[34px] cursor-pointer items-center gap-2 rounded-full px-3 text-base leading-5 transition-colors duration-200 ${
           active
-            ? `font-semibold text-[#AE0000] ${slider.ready ? "" : "bg-white shadow-[0_1px_3px_rgba(199,63,80,0.08)]"}`
-            : "font-medium text-[#6C6C6C] hover:text-brand-accent"
+            ? `font-semibold text-hex-ae0000 ${slider.ready ? "" : "bg-surface shadow-[0_1px_3px_rgba(199,63,80,0.08)]"}`
+            : "font-medium text-body hover:text-brand-accent"
         }`}
       >
         {label}
         <span
           className={`grid h-[17px] min-w-[17px] place-items-center rounded-full px-1 text-[10px] font-medium leading-3 ${
-            id === "unread" ? "bg-brand-accent text-white" : "bg-[#FFD9DD] text-[#7F7A7A]"
+            id === "unread" ? "bg-brand-accent text-white" : "bg-hex-ffd9dd text-hex-7f7a7a"
           }`}
         >
           {count}
@@ -193,7 +193,7 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[23px] pb-12 xl:pb-[50px]">
-      <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-2 text-xs leading-4 text-[#6C6C6C]">
+      <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-2 text-xs leading-4 text-body">
         <Link href="/" className="hover:text-brand-accent">
           Home
         </Link>
@@ -210,15 +210,15 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
       {/* Heading + filter */}
       <div className="mt-8 flex flex-col gap-5 sm:mt-[41px] lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[30px] font-bold leading-10 tracking-[-0.02em] text-black sm:text-4xl">Notifications</h1>
-          <p className="mt-1.5 max-w-[610px] text-sm leading-[23px] text-[#6C6C6C]">
+          <h1 className="text-[30px] font-bold leading-10 tracking-[-0.02em] text-foreground sm:text-4xl">Notifications</h1>
+          <p className="mt-1.5 max-w-[610px] text-sm leading-[23px] text-body">
             Updates about your ticket bookings, events, and payments.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3.5 lg:mb-px">
-          <div ref={tabList} role="tablist" aria-label="Filter notifications" className="relative flex h-[42px] items-center rounded-full bg-[#FFF1F2] p-1">
-            <TabIndicator state={slider} className="rounded-full bg-white shadow-[0_1px_3px_rgba(199,63,80,0.08)]" />
+          <div ref={tabList} role="tablist" aria-label="Filter notifications" className="relative flex h-[42px] items-center rounded-full bg-blush p-1">
+            <TabIndicator state={slider} className="rounded-full bg-surface shadow-[0_1px_3px_rgba(199,63,80,0.08)]" />
             {tab("all", "All", items.length)}
             {tab("unread", "Unread", unreadCount)}
           </div>
@@ -226,7 +226,7 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
             type="button"
             onClick={markAllRead}
             disabled={!unreadCount}
-            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-medium leading-4 text-brand-accent shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition hover:text-brand-deep disabled:cursor-default disabled:opacity-60"
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-medium leading-4 text-brand-accent shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition hover:text-brand-deep disabled:cursor-default disabled:opacity-60"
           >
             <CheckCheck className="size-4" aria-hidden="true" />
             Mark all as read
@@ -235,17 +235,17 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
       </div>
 
       {/* Feed */}
-      <div className="mt-8 overflow-hidden rounded-sm border-t border-[#FFF8F8] bg-white shadow-[0_1px_4px_rgba(15,23,42,0.05)] lg:mt-12">
+      <div className="mt-8 overflow-hidden rounded-sm border-t border-hex-fff8f8 bg-surface shadow-[0_1px_4px_rgba(15,23,42,0.05)] lg:mt-12">
         <TabFade tabKey={filter}>
         <Group label="Today" items={todayItems} today onRead={markRead} />
         <Group label="Earlier" items={earlierItems} today={false} onRead={markRead} />
         {!shown.length && (
           <div className="flex flex-col items-center px-6 py-14 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-[#FFF1F2] text-brand-accent">
+            <span className="grid size-12 place-items-center rounded-full bg-blush text-brand-accent">
               <CheckCheck className="size-6" aria-hidden="true" />
             </span>
-            <p className="mt-4 text-base font-semibold text-black">{items.length ? "You're all caught up" : "No notifications yet"}</p>
-            <p className="mt-1 max-w-sm text-sm text-[#6C6C6C]">
+            <p className="mt-4 text-base font-semibold text-foreground">{items.length ? "You're all caught up" : "No notifications yet"}</p>
+            <p className="mt-1 max-w-sm text-sm text-body">
               {items.length ? "No unread notifications right now." : "Your bookings and payments are always up to date in My Tickets and Orders / Payments."}
             </p>
           </div>

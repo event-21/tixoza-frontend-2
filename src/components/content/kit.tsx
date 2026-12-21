@@ -5,15 +5,15 @@ import Link from "next/link";
 import { Sparkle, type LucideIcon } from "lucide-react";
 
 export const CONTAINER = "w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px]";
-export const SECTION_TITLE = "text-[26px] font-bold leading-8 tracking-[-0.01em] text-[#171513] sm:text-[34px] sm:leading-[44px]";
-export const SECTION_SUB = "mt-2.5 text-[15px] leading-6 text-[#6C6C6C]";
+export const SECTION_TITLE = "text-[26px] font-bold leading-8 tracking-[-0.01em] text-hex-171513 sm:text-[34px] sm:leading-[44px]";
+export const SECTION_SUB = "mt-2.5 text-[15px] leading-6 text-body";
 export const PRIMARY_BUTTON =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition hover:opacity-95";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition hover:opacity-95";
 export const OUTLINE_BUTTON =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-brand-accent bg-white px-7 text-[15px] font-semibold text-brand-accent transition hover:bg-[#FFF5F7]";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-brand-accent bg-surface px-7 text-[15px] font-semibold text-brand-accent transition hover:bg-hex-fff5f7";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
-  return <div className="w-full bg-[#FEFCFB] font-['Roboto',sans-serif]">{children}</div>;
+  return <div className="w-full bg-hex-fefcfb font-['Roboto',sans-serif]">{children}</div>;
 }
 
 /** Blush gradient band with an eyebrow pill, the page title and an intro line. */
@@ -35,21 +35,21 @@ export function PageHero({
 }) {
   const centered = align === "center";
   return (
-    <section className="bg-[linear-gradient(180deg,#FEF2F2_0%,#FFF6F6_55%,#FEFCFB_100%)] pb-8 pt-7 sm:pb-[60px] sm:pt-[64px]">
+    <section className="bg-[linear-gradient(180deg,var(--color-hex-fef2f2)_0%,var(--color-hex-fff6f6)_55%,var(--color-hex-fefcfb)_100%)] pb-8 pt-7 sm:pb-[60px] sm:pt-[64px]">
       <div className={`${CONTAINER} flex flex-col ${centered ? "items-center text-center" : "items-start"}`}>
-        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-[#FBE3EA] bg-white px-4 text-[13px] font-medium text-[#8C1D3A] shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
+        <span className="inline-flex h-8 items-center gap-2 rounded-full border border-hex-fbe3ea bg-surface px-4 text-[13px] font-medium text-hex-8c1d3a shadow-[0_2px_8px_-4px_rgba(199,63,80,0.25)]">
           <Sparkle className="size-3.5 fill-brand-accent text-brand-accent" aria-hidden="true" />
           {eyebrow}
         </span>
         {/* The crimson part gets its own line, so the heading always reads as two balanced lines. */}
-        <h1 className="mt-4 max-w-[860px] text-balance text-[30px] font-extrabold leading-[38px] tracking-[-0.025em] text-[#171513] sm:mt-5 sm:text-[48px] sm:leading-[58px]">
+        <h1 className="mt-4 max-w-[860px] text-balance text-[30px] font-extrabold leading-[38px] tracking-[-0.025em] text-hex-171513 sm:mt-5 sm:text-[48px] sm:leading-[58px]">
           {accent && (
-            <span className="block bg-[linear-gradient(97deg,#8C1D3A_0%,#C73F50_100%)] bg-clip-text pb-0.5 text-transparent">{accent}</span>
+            <span className="block bg-[linear-gradient(97deg,#8C1D3A_0%,var(--color-brand-accent)_100%)] bg-clip-text pb-0.5 text-transparent dark:bg-none dark:text-white">{accent}</span>
           )}
           {title}
         </h1>
         <p
-          className={`mt-4 max-w-[600px] text-pretty text-[15px] leading-[25px] text-[#5C4F53] sm:mt-5 sm:text-[17px] sm:leading-[28px] ${centered ? "px-1" : ""}`}
+          className={`mt-4 max-w-[600px] text-pretty text-[15px] leading-[25px] text-hex-5c4f53 sm:mt-5 sm:text-[17px] sm:leading-[28px] ${centered ? "px-1" : ""}`}
         >
           {intro}
         </p>
@@ -78,13 +78,13 @@ export function SectionHeading({ title, sub, align = "center" }: { title: string
 export function IconCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
     // Phones: icon beside the text in a shorter card; sm+: icon above, as designed.
-    <div className="flex gap-3.5 rounded-[20px] border border-[#F4ECEE] bg-white p-4 sm:block sm:p-7">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFE7EA] sm:size-12">
+    <div className="flex gap-3.5 rounded-[20px] border border-hex-f4ecee bg-surface p-4 sm:block sm:p-7">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-hex-ffe7ea sm:size-12">
         <Icon className="size-5 text-brand-accent sm:size-[22px]" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-      <h3 className="text-[17px] font-semibold leading-6 text-[#171513] sm:mt-5 sm:text-[19px] sm:leading-7">{title}</h3>
-      <p className="mt-1 text-sm leading-[22px] text-[#6C6C6C] sm:mt-2.5 sm:text-[14.5px] sm:leading-6">{text}</p>
+      <h3 className="text-[17px] font-semibold leading-6 text-hex-171513 sm:mt-5 sm:text-[19px] sm:leading-7">{title}</h3>
+      <p className="mt-1 text-sm leading-[22px] text-body sm:mt-2.5 sm:text-[14.5px] sm:leading-6">{text}</p>
       </div>
     </div>
   );
@@ -100,11 +100,11 @@ export function CtaBand({ title, text, primary, secondary }: { title: string; te
           <p className="mt-2 text-[15px] leading-6 text-white/85">{text}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href={primary.href} className="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-brand-deep transition hover:bg-[#FFF0F3]">
+          <Link href={primary.href} className="inline-flex h-12 items-center justify-center rounded-full bg-surface px-7 text-[15px] font-semibold text-brand-deep transition hover:bg-hex-fff0f3">
             {primary.label}
           </Link>
           {secondary && (
-            <Link href={secondary.href} className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-7 text-[15px] font-semibold text-white transition hover:bg-white/10">
+            <Link href={secondary.href} className="inline-flex h-12 items-center justify-center rounded-full border border-surface/60 px-7 text-[15px] font-semibold text-white transition hover:bg-white/10">
               {secondary.label}
             </Link>
           )}

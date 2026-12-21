@@ -16,7 +16,7 @@ export default async function OrganizersPage() {
   const [organizers, stats] = await Promise.all([listPublicOrganizers(), getPlatformStats().catch(() => null)]);
 
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-12 pb-12 xl:pb-[60px]">
         <h1 className="text-2xl sm:text-[34px] font-bold leading-8 sm:leading-10 tracking-[-0.02em] text-brand-deep">Organizers</h1>
         {stats && (
@@ -31,7 +31,7 @@ export default async function OrganizersPage() {
               const place = [o.city, o.country].filter(Boolean).join(", ");
               return (
                 <li key={o.id}>
-                  <Link href={`/organizers/${encodeURIComponent(o.slug)}`} className="flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-brand-accent">
+                  <Link href={`/organizers/${encodeURIComponent(o.slug)}`} className="flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-surface p-4 transition-colors hover:border-brand-accent">
                     {/* The API has no organizer logo. */}
                     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-accent text-base font-semibold text-white" aria-hidden="true">
                       {o.organization_name.charAt(0).toUpperCase()}

@@ -32,7 +32,7 @@ function TrendingSkeleton() {
         </div>
         <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-5">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="space-y-2.5 rounded-[10px] border border-[#F4ECEE] p-2">
+            <div key={i} className="space-y-2.5 rounded-[10px] border border-hex-f4ecee p-2">
               <Bone className="h-32 w-full rounded-[6px] sm:h-36" />
               <Bone className="h-4 w-3/4" />
               <Bone className="h-3 w-1/2" />
@@ -59,7 +59,7 @@ export function HomeContent({ allCities }: { allCities: HomeEvents }) {
   const loading = !!city && forCity.isPending;
 
   return (
-    <div className="w-full bg-white">
+    <div className="w-full bg-surface">
       {/* The page's one H1, for search engines and screen readers; the carousel titles are slide captions. */}
       <h1 className="sr-only">{city ? `Live events in ${city}` : "Discover and book live events"} on TixOza</h1>
       {/* Hero Section */}

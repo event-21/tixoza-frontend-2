@@ -20,7 +20,7 @@ export function OrganizerGate({ children }: { children: React.ReactNode }) {
   if (status === "signed-out") {
     // StatusScreen's ticket notches are white, so it sits on white rather than the portal's grey.
     return (
-      <div className="bg-white">
+      <div className="bg-surface">
         <StatusScreen code={401} />
       </div>
     );
@@ -28,7 +28,7 @@ export function OrganizerGate({ children }: { children: React.ReactNode }) {
   if (!isOrganizer(me.data)) {
     return (
       <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
-        <span className="grid size-14 place-items-center rounded-full bg-[#FFF1F2]">
+        <span className="grid size-14 place-items-center rounded-full bg-blush">
           <ShieldAlert className="size-7 text-brand-accent" />
         </span>
         <h1 className="mt-5 text-xl font-semibold text-zinc-900">This area is for organizers</h1>
@@ -39,7 +39,7 @@ export function OrganizerGate({ children }: { children: React.ReactNode }) {
         </p>
         <Link
           href={ORGANIZER_DASHBOARD}
-          className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-accent px-6 text-sm font-semibold text-white hover:bg-[#b23546]"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-accent px-6 text-sm font-semibold text-white hover:bg-hex-b23546"
         >
           Become an organizer
         </Link>
@@ -56,7 +56,7 @@ export function AdminOnly({ children }: { children: React.ReactNode }) {
   if (isAdmin(me.data)) return <>{children}</>;
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-[#FFF1F2]">
+      <span className="grid size-14 place-items-center rounded-full bg-blush">
         <ShieldAlert className="size-7 text-brand-accent" />
       </span>
       <h1 className="mt-5 text-xl font-semibold text-zinc-900">Admins only</h1>

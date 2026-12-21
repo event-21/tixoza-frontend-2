@@ -24,7 +24,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     <QueryProvider>
       <ChromeContext.Provider value>
         <ScrollToTop />
-        <div className="flex flex-col min-h-screen bg-white">
+        <div className="flex flex-col min-h-screen bg-surface">
           <WebsiteNavbar />
           <main className="flex-1">{children}</main>
           <WebsiteFooter />

@@ -80,7 +80,7 @@ function Thumbnail({ event }: { event: EventDetailData }) {
             />
           )}
           {upload.isPending && (
-            <span className="absolute inset-0 grid place-items-center bg-white/70">
+            <span className="absolute inset-0 grid place-items-center bg-surface/70">
               <Loader2 className="size-6 animate-spin text-brand-accent" aria-label="Uploading" />
             </span>
           )}
@@ -102,7 +102,7 @@ function Thumbnail({ event }: { event: EventDetailData }) {
         />
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-xs font-medium text-[#DC2626]">
+        <p role="alert" className="mt-2 text-xs font-medium text-destructive">
           {error}
         </p>
       )}
@@ -150,14 +150,14 @@ function Gallery({ event }: { event: EventDetailData }) {
       </h3>
       <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {photos.map((p, i) => (
-          <li key={p.id} className="relative aspect-[3/2] overflow-hidden rounded-xl bg-[#F4F4F5]">
+          <li key={p.id} className="relative aspect-[3/2] overflow-hidden rounded-xl bg-hex-f4f4f5">
             {/* eslint-disable-next-line @next/next/no-img-element -- API images come from any host */}
             {p.file ? <img src={p.file} alt={p.caption || `Gallery photo ${i + 1}`} className="size-full object-cover" /> : <span className="grid size-full place-items-center text-xs text-body">Unavailable</span>}
             <button
               type="button"
               onClick={() => setRemoving({ id: p.id, index: i })}
               aria-label={`Remove photo ${i + 1}`}
-              className="absolute right-2 top-2 grid size-6 cursor-pointer place-items-center rounded-full bg-white text-[#DC2626] shadow-[0_1px_4px_rgba(0,0,0,0.2)] transition-transform hover:scale-110"
+              className="absolute right-2 top-2 grid size-6 cursor-pointer place-items-center rounded-full bg-surface text-destructive shadow-[0_1px_4px_rgba(0,0,0,0.2)] transition-transform hover:scale-110"
             >
               <X className="size-3.5" />
             </button>
@@ -170,7 +170,7 @@ function Gallery({ event }: { event: EventDetailData }) {
               onClick={() => input.current?.click()}
               disabled={add.isPending}
               className={cx(
-                "flex aspect-[3/2] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-accent bg-white text-[13px] font-semibold text-brand-accent transition-colors hover:bg-page",
+                "flex aspect-[3/2] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-accent bg-surface text-[13px] font-semibold text-brand-accent transition-colors hover:bg-page",
                 add.isPending && "cursor-wait opacity-70",
               )}
             >
@@ -199,7 +199,7 @@ function Gallery({ event }: { event: EventDetailData }) {
         }}
       />
       {error && (
-        <p role="alert" className="mt-2 text-xs font-medium text-[#DC2626]">
+        <p role="alert" className="mt-2 text-xs font-medium text-destructive">
           {error}
         </p>
       )}

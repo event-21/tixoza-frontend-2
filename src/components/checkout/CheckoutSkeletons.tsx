@@ -6,7 +6,7 @@ const CONTAINER = "w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6
 
 function SummaryCard() {
   return (
-    <div className="h-fit space-y-4 rounded-2xl border border-[#F4ECEE] bg-white p-5">
+    <div className="h-fit space-y-4 rounded-2xl border border-hex-f4ecee bg-surface p-5">
       <div className="flex gap-3">
         <Bone className="size-16 shrink-0 rounded-lg" />
         <div className="flex-1 space-y-2">
@@ -35,7 +35,7 @@ export function CheckoutSkeleton({ label = "Loading checkout", blocks = 3 }: { l
       <Bone className="h-3 w-40" />
       <Bone className="mt-5 h-8 w-56" />
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_400px]">
-        <div className="space-y-4 rounded-2xl border border-[#F4ECEE] bg-white p-5 sm:p-6">
+        <div className="space-y-4 rounded-2xl border border-hex-f4ecee bg-surface p-5 sm:p-6">
           <Bone className="h-5 w-44" />
           {Array.from({ length: blocks }, (_, i) => (
             <div key={i} className="space-y-2">
@@ -54,7 +54,7 @@ export function CheckoutSkeleton({ label = "Loading checkout", blocks = 3 }: { l
 export function ConfirmationSkeleton() {
   return (
     <SkeletonRegion label="Loading your booking" className={`${CONTAINER} flex justify-center`}>
-      <div className="w-full max-w-[640px] rounded-[24px] border border-[#F4ECEE] bg-white p-6 sm:p-10">
+      <div className="w-full max-w-[640px] rounded-[24px] border border-hex-f4ecee bg-surface p-6 sm:p-10">
         <div className="flex flex-col items-center gap-3">
           <Bone className="size-16 rounded-full" />
           <Bone className="h-7 w-64 max-w-full" />

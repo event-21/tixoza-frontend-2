@@ -82,8 +82,8 @@ export function PayoutCard({ org }: { org: OrganizerProfile }) {
     <Panel className="flex flex-col p-4 sm:p-6">
       <PanelTitle title="Payout Settings" subtitle="Where we send your event earnings" action={status && <StatusBadge label={status[0]} tone={status[1]} />} />
       <form onSubmit={save} noValidate className="flex flex-1 flex-col">
-        <div ref={methodList} role="tablist" aria-label="Payout method" className="relative mt-[22px] grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F4F5] p-1">
-          <TabIndicator state={methodSlider} className="rounded-lg bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]" />
+        <div ref={methodList} role="tablist" aria-label="Payout method" className="relative mt-[22px] grid grid-cols-2 gap-1 rounded-[10px] bg-hex-f4f4f5 p-1">
+          <TabIndicator state={methodSlider} className="rounded-lg bg-surface shadow-[0_1px_4px_rgba(0,0,0,0.08)]" />
           <MethodTab active={method === "bank"} sliding={methodSlider.ready} onClick={() => setMethod("bank")} icon={Landmark} label="Bank Account" />
           <MethodTab active={method === "upi"} sliding={methodSlider.ready} onClick={() => setMethod("upi")} icon={Phone} label="UPI (VPA)" />
         </div>
@@ -143,7 +143,7 @@ function MethodTab({ active, sliding, onClick, icon: Icon, label }: { active: bo
       onClick={onClick}
       className={cx(
         "relative z-10 flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors duration-200",
-        active ? cx("text-brand-accent", !sliding && "bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]") : "text-[#52525B] hover:text-ink",
+        active ? cx("text-brand-accent", !sliding && "bg-surface shadow-[0_1px_4px_rgba(0,0,0,0.08)]") : "text-hex-52525b hover:text-ink",
       )}
     >
       <Icon className="size-4" aria-hidden="true" />
@@ -172,7 +172,7 @@ function UpiPanel() {
       <label htmlFor="payout-vpa" className="mt-5 mb-1.5 block text-xs font-semibold text-ink">
         UPI ID (VPA)
       </label>
-      <div className="flex h-9 items-center gap-2 rounded-lg border border-line-neutral bg-[#F4F4F5] pl-3 pr-1">
+      <div className="flex h-9 items-center gap-2 rounded-lg border border-line-neutral bg-hex-f4f4f5 pl-3 pr-1">
         <Wallet className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
         <input
           id="payout-vpa"
@@ -201,7 +201,7 @@ function UpiPanel() {
           {verify.isPending ? "Verifying…" : "Verify"}
         </button>
       </div>
-      <p id="payout-vpa-status" role={failed ? "alert" : undefined} className={cx("mt-2 flex items-center gap-1 text-[11px]", failed ? "text-[#DC2626]" : result ? "text-[#059669]" : "text-body")}>
+      <p id="payout-vpa-status" role={failed ? "alert" : undefined} className={cx("mt-2 flex items-center gap-1 text-[11px]", failed ? "text-destructive" : result ? "text-hex-059669" : "text-body")}>
         {result ? <Check className="size-3 shrink-0" aria-hidden="true" /> : <Info className="size-3 shrink-0" aria-hidden="true" />}
         {failed
           ? errorText(verify.error)
@@ -209,7 +209,7 @@ function UpiPanel() {
             ? `Verified: ${[result.recipient_name, result.bank_name].filter(Boolean).join(" · ")}`
             : "Supported handles: @okhdfcbank, @okaxis, @oksbi, @paytm, @ybl, etc."}
       </p>
-      <p className="mt-4 rounded-lg bg-[#F4F4F5] px-3.5 py-2.5 text-xs leading-5 text-body">UPI payouts are coming soon. Use a bank account to receive your earnings for now.</p>
+      <p className="mt-4 rounded-lg bg-hex-f4f4f5 px-3.5 py-2.5 text-xs leading-5 text-body">UPI payouts are coming soon. Use a bank account to receive your earnings for now.</p>
     </div>
   );
 }

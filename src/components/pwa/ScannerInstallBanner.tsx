@@ -40,7 +40,7 @@ export function ScannerInstallBanner() {
 
   return (
     <div role="region" aria-label="Install TixOza Scanner" className="mx-auto w-full max-w-md px-4 pt-3 font-['Roboto',sans-serif]">
-      <div className="flex items-center gap-3 rounded-2xl border border-[#F1E4E7] bg-white p-3 shadow-sm">
+      <div className="flex items-center gap-3 rounded-2xl border border-hex-f1e4e7 bg-surface p-3 shadow-sm">
         <Image src="/icons/scanner-192.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-zinc-900">Install TixOza Scanner</p>

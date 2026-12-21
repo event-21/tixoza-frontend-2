@@ -78,7 +78,7 @@ export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (val
 
   if (!camera || decoder === null) {
     return (
-      <p className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-[13px] text-zinc-600">
+      <p className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-surface px-4 py-3 text-[13px] text-zinc-600">
         <CameraOff className="size-4 shrink-0" />
         {camera ? "This browser can't read QR codes. Type the ticket ID below." : "No camera access here. Open this page in Chrome, Safari, Edge or Firefox, or type the ticket ID below."}
       </p>
@@ -87,11 +87,11 @@ export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (val
   if (!decoder) return null;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-zinc-200 bg-surface">
       {running ? (
         <div className="relative aspect-square max-h-[60vh] w-full bg-black">
           <video ref={video} muted playsInline className="size-full object-cover" aria-label="Camera preview" />
-          <span className="pointer-events-none absolute inset-[15%] rounded-2xl border-2 border-white/80" aria-hidden />
+          <span className="pointer-events-none absolute inset-[15%] rounded-2xl border-2 border-surface/80" aria-hidden />
         </div>
       ) : (
         <button
@@ -111,7 +111,7 @@ export function CameraReader({ paused, onCode }: { paused: boolean; onCode: (val
         </button>
       )}
       {error && (
-        <p role="alert" className="border-t border-zinc-100 px-4 py-3 text-[13px] text-[#BA1A1A]">
+        <p role="alert" className="border-t border-zinc-100 px-4 py-3 text-[13px] text-hex-ba1a1a">
           {error}
         </p>
       )}

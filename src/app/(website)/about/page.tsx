@@ -57,11 +57,11 @@ export default async function AboutPage() {
 
       {figures && (
         <section className={`${CONTAINER} -mt-2 sm:-mt-4`} aria-label="TixOza in numbers">
-          <dl className="grid grid-cols-2 gap-4 rounded-[24px] bg-white p-6 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:p-8 lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-4 rounded-[24px] bg-surface p-6 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:p-8 lg:grid-cols-4">
             {figures.map((f) => (
-              <div key={f.label} className="text-center lg:border-r lg:border-[#EEE6E8] lg:last:border-r-0">
+              <div key={f.label} className="text-center lg:border-r lg:border-hex-eee6e8 lg:last:border-r-0">
                 <dd className="text-[30px] font-bold leading-10 tracking-[-0.02em] text-brand-accent sm:text-[38px] sm:leading-[48px]">{f.value}</dd>
-                <dt className="mt-1 text-[13px] text-[#6C6C6C] sm:text-sm">{f.label}</dt>
+                <dt className="mt-1 text-[13px] text-body sm:text-sm">{f.label}</dt>
               </div>
             ))}
           </dl>
@@ -72,7 +72,7 @@ export default async function AboutPage() {
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
           <div>
             <SectionHeading title="Our story" align="left" />
-            <div className="mt-4 space-y-4 text-[15px] leading-[26px] text-[#55484C]">
+            <div className="mt-4 space-y-4 text-[15px] leading-[26px] text-hex-55484c">
               <p>
                 Great events often go unnoticed, and booking them can mean long queues, unclear prices and paper tickets that get lost. We started TixOza to change
                 that: one place to find live experiences in your city, with honest prices and a ticket that lives on your phone.
@@ -83,15 +83,15 @@ export default async function AboutPage() {
               </p>
             </div>
           </div>
-          <div className="rounded-[24px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] p-7 sm:p-9">
+          <div className="rounded-[24px] bg-[linear-gradient(100deg,var(--color-hex-ffe3e7)_0%,var(--color-hex-fff0f0)_100%)] p-7 sm:p-9">
             {/* Title beside its icon */}
             <div className="flex items-center gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]">
                 <Users className="size-[22px] text-brand-accent" aria-hidden="true" />
               </span>
-              <h3 className="text-[22px] font-semibold leading-8 text-[#2A1218]">Our mission</h3>
+              <h3 className="text-[22px] font-semibold leading-8 text-hex-2a1218">Our mission</h3>
             </div>
-            <p className="mt-4 text-[16px] leading-[27px] text-[#55484C]">
+            <p className="mt-4 text-[16px] leading-[27px] text-hex-55484c">
               To bring people together through live experiences, by making every event easy to discover, simple to book and smooth to attend.
             </p>
           </div>
@@ -111,14 +111,14 @@ export default async function AboutPage() {
         <SectionHeading title="How TixOza works" sub="From finding an event to walking through the gate." />
         <ol className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
           {JOURNEY.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="flex gap-3.5 rounded-[20px] border border-[#F4ECEE] bg-white p-4 sm:gap-4 sm:p-6">
+            <li key={title} className="flex gap-3.5 rounded-[20px] border border-hex-f4ecee bg-surface p-4 sm:gap-4 sm:p-6">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-accent text-white sm:size-12">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div>
                 <span className="text-[11px] font-bold tracking-[0.16em] text-brand-accent">STEP {String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-1 text-[18px] font-semibold leading-6 text-[#171513]">{title}</h3>
-                <p className="mt-1.5 text-[14px] leading-6 text-[#6C6C6C]">{text}</p>
+                <h3 className="mt-1 text-[18px] font-semibold leading-6 text-hex-171513">{title}</h3>
+                <p className="mt-1.5 text-[14px] leading-6 text-body">{text}</p>
               </div>
             </li>
           ))}

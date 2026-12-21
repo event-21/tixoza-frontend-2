@@ -33,14 +33,14 @@ export function Stepper({ step, onSelect }: { step: number; onSelect: (index: nu
                 aria-label={`Step ${i + 1}: ${name}${state === "done" ? " (completed)" : state === "active" ? " (current step)" : ""}`}
                 className={cx(
                   "grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold transition-colors cursor-pointer",
-                  state === "done" && "bg-[#059669] text-white",
-                  state === "active" && "bg-[linear-gradient(135deg,#C73F50_0%,#421824_100%)] text-white ring-4 ring-[#FBE3EA]",
-                  state === "upcoming" && "border-[1.5px] border-[#E4E4E7] bg-white text-hint",
+                  state === "done" && "bg-hex-059669 text-white",
+                  state === "active" && "bg-[linear-gradient(135deg,var(--color-brand-accent)_0%,#421824_100%)] text-white ring-4 ring-hex-fbe3ea",
+                  state === "upcoming" && "border-[1.5px] border-line-neutral bg-surface text-hint",
                 )}
               >
                 {state === "done" ? <Check className="size-4" strokeWidth={2.6} aria-hidden="true" /> : i + 1}
               </button>
-              {i < STEPS.length - 1 && <span className={cx("mx-1.5 h-0.5 flex-1 rounded-full", i < step ? "bg-[#059669]" : "bg-[#E4E4E7]")} aria-hidden="true" />}
+              {i < STEPS.length - 1 && <span className={cx("mx-1.5 h-0.5 flex-1 rounded-full", i < step ? "bg-hex-059669" : "bg-line-neutral")} aria-hidden="true" />}
             </li>
           );
         })}
@@ -56,26 +56,26 @@ export function Stepper({ step, onSelect }: { step: number; onSelect: (index: nu
               aria-current={state === "active" ? "step" : undefined}
               className={cx(
                 "relative flex h-[68px] w-full items-center gap-3 overflow-hidden rounded-xl border px-4 text-left shadow-[0_4px_14px_rgba(66,24,36,0.05)] transition-colors cursor-pointer",
-                state === "active" ? "border-brand-accent bg-[#FFF7F9]" : "border-line bg-white hover:bg-[#FFFCFC]",
+                state === "active" ? "border-brand-accent bg-hex-fff7f9" : "border-line bg-surface hover:bg-hex-fffcfc",
               )}
             >
               <span
                 className={cx(
                   "grid size-9 shrink-0 place-items-center rounded-full text-[15px] font-semibold",
-                  state === "done" && "bg-[#059669] text-white",
-                  state === "active" && "bg-[linear-gradient(135deg,#C73F50_0%,#421824_100%)] text-white",
-                  state === "upcoming" && "border-[1.5px] border-[#E4E4E7] bg-white text-hint",
+                  state === "done" && "bg-hex-059669 text-white",
+                  state === "active" && "bg-[linear-gradient(135deg,var(--color-brand-accent)_0%,#421824_100%)] text-white",
+                  state === "upcoming" && "border-[1.5px] border-line-neutral bg-surface text-hint",
                 )}
               >
                 {state === "done" ? <Check className="size-[18px]" strokeWidth={2.6} aria-hidden="true" /> : i + 1}
               </span>
               <span className="min-w-0">
-                <span className={cx("block text-[11px] font-semibold uppercase leading-4 tracking-[0.06em]", state === "done" ? "text-[#059669]" : state === "active" ? "text-brand-accent" : "text-hint")}>
+                <span className={cx("block text-[11px] font-semibold uppercase leading-4 tracking-[0.06em]", state === "done" ? "text-hex-059669" : state === "active" ? "text-brand-accent" : "text-hint")}>
                   Step {i + 1}
                 </span>
-                <span className={cx("block truncate text-[15px] font-semibold leading-5", state === "upcoming" ? "text-[#71717A]" : "text-ink")}>{name}</span>
+                <span className={cx("block truncate text-[15px] font-semibold leading-5", state === "upcoming" ? "text-hex-71717a" : "text-ink")}>{name}</span>
               </span>
-              {state !== "upcoming" && <span className={cx("absolute inset-x-0 bottom-0 h-[3px]", state === "done" ? "bg-[#059669]" : "bg-brand-accent")} aria-hidden="true" />}
+              {state !== "upcoming" && <span className={cx("absolute inset-x-0 bottom-0 h-[3px]", state === "done" ? "bg-hex-059669" : "bg-brand-accent")} aria-hidden="true" />}
               <span className="sr-only">{state === "done" ? "(completed)" : state === "active" ? "(current step)" : ""}</span>
             </button>
           </li>
@@ -110,7 +110,7 @@ export function BottomBar({
   return (
     <div
       ref={keepAboveKeyboard}
-      className="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-[33px] sm:py-5"
+      className="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-2xl border-t border-line bg-surface px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-[33px] sm:py-5"
     >
       <Button variant="neutral" onClick={onPrevious} disabled={step === 0 || busy} className="px-[18px] text-ink">
         <ArrowLeft className="size-4" aria-hidden="true" />
@@ -150,7 +150,7 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
       <span
         className={cx(
           "grid size-[18px] place-items-center rounded-[4px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent/40",
-          checked ? "border-transparent bg-[linear-gradient(135deg,#C73F50_0%,#421824_100%)] text-white" : "border-[#D4D4D8] bg-white text-transparent",
+          checked ? "border-transparent bg-[linear-gradient(135deg,var(--color-brand-accent)_0%,#421824_100%)] text-white" : "border-hex-d4d4d8 bg-surface text-transparent",
         )}
         aria-hidden="true"
       >

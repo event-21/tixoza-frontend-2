@@ -39,7 +39,7 @@ export function SuspendUserModal({ user, onClose }: { user: Person; onClose: () 
         </>
       }
     >
-      <p className="text-[13px] text-[#6C6C6C]">The account is set to inactive until an admin reactivates it.</p>
+      <p className="text-[13px] text-body">The account is set to inactive until an admin reactivates it.</p>
     </Modal>
   );
 }
@@ -76,7 +76,7 @@ export function ReactivateModal({ user, onClose }: { user: Person; onClose: () =
     >
       <dl className="space-y-2 rounded-lg bg-zinc-100 px-3.5 py-3 text-[13px]">
         <div className="flex justify-between gap-4">
-          <dt className="text-[#6C6C6C]">Status after</dt>
+          <dt className="text-body">Status after</dt>
           <dd className="text-right font-semibold text-zinc-900">Active</dd>
         </div>
       </dl>
@@ -110,7 +110,7 @@ export function PasswordResetModal({ user, onClose }: { user: Person; onClose: (
         </>
       }
     >
-      <p className="text-[13px] text-[#6C6C6C]">The user gets an email with a link to choose a new password. Their current password keeps working until they do.</p>
+      <p className="text-[13px] text-body">The user gets an email with a link to choose a new password. Their current password keeps working until they do.</p>
     </Modal>
   );
 }
@@ -150,7 +150,7 @@ export function VerifyOrganizerModal({ organizer, onClose }: { organizer: Person
         </>
       }
     >
-      <p className="text-[13px] text-[#6C6C6C]">
+      <p className="text-[13px] text-body">
         {docs.length
           ? `The organizer is marked verified and ${docs.length === 1 ? "1 document is" : `${docs.length} documents are`} marked reviewed. Reviewed documents can't be deleted.`
           : "This organizer has no documents on file. They will be marked verified anyway."}
@@ -191,7 +191,7 @@ export function PublishOrganizerModal({ organizer, onClose }: { organizer: Perso
         </>
       }
     >
-      <p className="text-[13px] text-[#6C6C6C]">{publish ? "Their public organizer page becomes visible on the website." : "Their public organizer page is hidden from the website."}</p>
+      <p className="text-[13px] text-body">{publish ? "Their public organizer page becomes visible on the website." : "Their public organizer page is hidden from the website."}</p>
     </Modal>
   );
 }

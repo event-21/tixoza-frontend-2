@@ -5,10 +5,10 @@ import { ChartColumn, Clock, QrCode, Target, Users, Zap } from "lucide-react";
 
 // These cards share a light pink base; the red layer fades in on the active one.
 const CARD =
-  "group relative isolate overflow-hidden rounded-[20px] bg-[linear-gradient(100deg,#FFE3E7_0%,#FFF0F0_100%)] before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(180deg,#C2404F_0%,#8C173A_100%)] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] data-[active=true]:before:opacity-100";
-const ICON = "grid size-12 shrink-0 place-items-center rounded-xl bg-white shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]";
-const TITLE = "text-[20px] font-semibold leading-7 text-[#2A1218] transition-colors duration-300 group-data-[active=true]:text-white";
-const TEXT = "text-[15px] leading-[25px] text-[#55484C] transition-colors duration-300 group-data-[active=true]:text-white/90";
+  "group relative isolate overflow-hidden rounded-[20px] bg-[linear-gradient(100deg,var(--color-hex-ffe3e7)_0%,var(--color-hex-fff0f0)_100%)] before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(180deg,var(--color-hex-c2404f)_0%,#8C173A_100%)] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] data-[active=true]:before:opacity-100";
+const ICON = "grid size-12 shrink-0 place-items-center rounded-xl bg-surface shadow-[0_2px_6px_-3px_rgba(199,63,80,0.3)]";
+const TITLE = "text-[20px] font-semibold leading-7 text-hex-2a1218 transition-colors duration-300 group-data-[active=true]:text-white";
+const TEXT = "text-[15px] leading-[25px] text-hex-55484c transition-colors duration-300 group-data-[active=true]:text-white/90";
 
 const SMALL_FEATURES = [
   { icon: QrCode, title: "QR Code Scanning", text: "Seamless check-in experience with QR code scanning on any phone at the gate." },
@@ -75,7 +75,7 @@ export function FeatureCards() {
           Keeps its own dark color and never takes part in the active state. */}
       <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3.5 rounded-[20px] bg-[#431824] p-5 text-white sm:mt-5 sm:p-7 lg:mt-[22px] lg:gap-x-5 lg:gap-y-1.5 lg:p-6 lg:min-h-[134px] lg:px-[43px]">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#5A2533] lg:row-span-2 lg:size-[63px]">
-          <Clock className="size-6 text-[#E9A3AE] lg:size-7" aria-hidden="true" />
+          <Clock className="size-6 text-hex-e9a3ae lg:size-7" aria-hidden="true" />
         </span>
         <h3 className="text-[20px] font-semibold leading-7 sm:text-[26px] sm:leading-8 lg:self-end">Quick Setup</h3>
         <p className="col-span-2 text-[15px] leading-[25px] text-white/85 lg:col-span-1 lg:col-start-2 lg:self-start lg:leading-6">

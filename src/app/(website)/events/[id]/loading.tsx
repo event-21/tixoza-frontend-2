@@ -26,10 +26,10 @@ export default function Loading() {
           <Bone className="mt-8 h-6 w-32" />
           <SkeletonText lines={4} className="mt-3" />
         </div>
-        <div className="space-y-4 rounded-2xl border border-[#F4ECEE] bg-white p-5">
+        <div className="space-y-4 rounded-2xl border border-hex-f4ecee bg-surface p-5">
           <Bone className="h-5 w-32" />
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#F4ECEE] p-3.5">
+            <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-hex-f4ecee p-3.5">
               <div className="space-y-2">
                 <Bone className="h-4 w-28" />
                 <Bone className="h-3 w-16" />

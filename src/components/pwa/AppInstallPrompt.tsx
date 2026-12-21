@@ -29,7 +29,7 @@ const snoozed = () => {
 type Step = React.ReactNode;
 const b = (t: string) => <b className="font-semibold text-zinc-900">{t}</b>;
 const icon = (I: typeof Share, label: string) => (
-  <span className="mx-0.5 inline-grid size-6 place-items-center rounded-md bg-white align-middle text-brand-accent ring-1 ring-rose-200" aria-label={label} role="img">
+  <span className="mx-0.5 inline-grid size-6 place-items-center rounded-md bg-surface align-middle text-brand-accent ring-1 ring-rose-200" aria-label={label} role="img">
     <I className="size-3.5" aria-hidden="true" />
   </span>
 );
@@ -136,7 +136,7 @@ export function AppInstallPrompt() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="app-install-title"
-        className="relative w-full max-w-md rounded-t-[28px] bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-20px_50px_-20px_rgba(66,24,36,0.45)] animate-sheet-up"
+        className="relative w-full max-w-md rounded-t-[28px] bg-surface px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-20px_50px_-20px_rgba(66,24,36,0.45)] animate-sheet-up"
       >
         <span className="mx-auto block h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
         <button type="button" onClick={close} aria-label="Not now" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 cursor-pointer">
@@ -156,21 +156,21 @@ export function AppInstallPrompt() {
             <button
               type="button"
               onClick={() => void runInstall()}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(199,63,80,0.7)] cursor-pointer"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(199,63,80,0.7)] cursor-pointer"
             >
               <Download className="size-4" aria-hidden="true" /> Install App
             </button>
             {declined && <p className="mt-2 text-center text-xs text-zinc-500">No problem. You can install it any time from the Get the App page.</p>}
           </div>
         ) : inApp ? (
-          <div className="mt-5 rounded-2xl bg-[#FFF1F2] p-4 text-[13px] leading-5 text-zinc-600">
+          <div className="mt-5 rounded-2xl bg-blush p-4 text-[13px] leading-5 text-zinc-600">
             This app&apos;s built-in browser can&apos;t install apps. Open TixOza in {isAndroid ? "Chrome" : "Safari"} to add it to your home screen.
             <span className="mt-1 block text-xs text-zinc-500">
               Link didn&apos;t open? Tap {icon(isAndroid ? EllipsisVertical : MoreHorizontal, "Menu")} and choose {b("Open in browser")}.
             </span>
           </div>
         ) : (
-          <ol className="mt-5 space-y-2.5 rounded-2xl bg-[#FFF1F2] p-4">
+          <ol className="mt-5 space-y-2.5 rounded-2xl bg-blush p-4">
             {steps.map((step, i) => (
               <li key={i} className="flex items-start gap-3 text-[13.5px] leading-6 text-zinc-600">
                 <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-accent text-[11px] font-bold text-white">{i + 1}</span>
@@ -184,7 +184,7 @@ export function AppInstallPrompt() {
           <a
             href={handoff.href}
             className={`mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold ${
-              inApp ? "bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-white" : "border border-brand-accent bg-white text-brand-accent"
+              inApp ? "bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] text-white" : "border border-brand-accent bg-surface text-brand-accent"
             }`}
           >
             <ExternalLink className="size-4" aria-hidden="true" /> {handoff.label}

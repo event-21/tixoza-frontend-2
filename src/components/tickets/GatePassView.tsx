@@ -97,7 +97,7 @@ interface StateConfig {
   clearance: { icon: React.ElementType; iconCls: string; title: string; sub: (p: GatePass) => string };
 }
 
-const ACTIVE_HERO = "bg-[linear-gradient(118deg,#5a1a2b_0%,#9b2c3f_55%,#c73f50_100%)]";
+const ACTIVE_HERO = "bg-[linear-gradient(118deg,#5a1a2b_0%,var(--color-hex-9b2c3f)_55%,var(--color-brand-accent)_100%)]";
 const gates = (p: GatePass) => (p.event.venue.gates ? ` ${p.event.venue.gates}` : "");
 
 /**
@@ -112,7 +112,7 @@ const scanInfo = (p: GatePass) => {
 
 const STATES: Record<PassState, StateConfig> = {
   valid: {
-    badge: { label: "VALID", icon: CheckCircle2, cls: "bg-white text-emerald-700 [&_svg]:text-emerald-600" },
+    badge: { label: "VALID", icon: CheckCircle2, cls: "bg-surface text-emerald-700 [&_svg]:text-emerald-600" },
     hero: ACTIVE_HERO,
     pill: { label: "Active Pass", cls: "bg-emerald-100 text-emerald-700" },
     text: (p) =>
@@ -125,7 +125,7 @@ const STATES: Record<PassState, StateConfig> = {
     },
   },
   scanned: {
-    badge: { label: "ALREADY SCANNED", icon: CheckCheck, cls: "bg-white tracking-[0.06em] text-emerald-700 [&_svg]:text-emerald-600" },
+    badge: { label: "ALREADY SCANNED", icon: CheckCheck, cls: "bg-surface tracking-[0.06em] text-emerald-700 [&_svg]:text-emerald-600" },
     hero: ACTIVE_HERO,
     live: true,
     overlay: {
@@ -151,7 +151,7 @@ const STATES: Record<PassState, StateConfig> = {
     },
   },
   cancelled: {
-    badge: { label: "Cancelled", icon: CircleX, cls: "bg-white text-brand-accent [&_svg]:text-brand-accent" },
+    badge: { label: "Cancelled", icon: CircleX, cls: "bg-surface text-brand-accent [&_svg]:text-brand-accent" },
     hero: ACTIVE_HERO,
     live: true,
     overlay: {
@@ -177,7 +177,7 @@ const STATES: Record<PassState, StateConfig> = {
     },
   },
   refunded: {
-    badge: { label: "Refunded", icon: RefundIcon, cls: "bg-white text-brand-accent [&_svg]:text-brand-accent" },
+    badge: { label: "Refunded", icon: RefundIcon, cls: "bg-surface text-brand-accent [&_svg]:text-brand-accent" },
     hero: ACTIVE_HERO,
     live: true,
     overlay: {
@@ -207,7 +207,7 @@ const STATES: Record<PassState, StateConfig> = {
     },
   },
   expired: {
-    badge: { label: "EXPIRED", icon: Clock, cls: "bg-white text-brand-accent [&_svg]:text-brand-accent" },
+    badge: { label: "EXPIRED", icon: Clock, cls: "bg-surface text-brand-accent [&_svg]:text-brand-accent" },
     hero: ACTIVE_HERO,
     live: true,
     overlay: {
@@ -224,12 +224,12 @@ const STATES: Record<PassState, StateConfig> = {
     voidIcon: ArchiveRestore,
     pdfVoid: "EXPIRED - NOT VALID",
     utilities: "archive",
-    pill: { label: "Pass Expired", cls: "bg-[#FFDAD6] text-brand-deep" },
+    pill: { label: "Pass Expired", cls: "bg-hex-ffdad6 text-brand-deep" },
     text: (p) =>
       `This digital ticket expired following the conclusion of ${p.event.title}. Optical turnstile access tokens are automatically archived after the gate admission window closes.`,
     clearance: {
       icon: ClockFading,
-      iconCls: "bg-[#FFDAD6] text-brand-accent",
+      iconCls: "bg-hex-ffdad6 text-brand-accent",
       title: "Admission Closed",
       sub: (p) =>
         `Validity period ended on ${dayMonthYear(expiresAt(p))} at ${formatTime(expiresAt(p))} IST • Event archived in My Tickets history.`,
@@ -340,7 +340,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
           <div
             role="tablist"
             aria-label="Preview pass state"
-            className="-mx-4 flex items-center gap-1 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:w-fit sm:rounded-full sm:bg-[#FDE8EE] sm:p-1.5 print:hidden"
+            className="-mx-4 flex items-center gap-1 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:w-fit sm:rounded-full sm:bg-hex-fde8ee sm:p-1.5 print:hidden"
           >
             <span className="shrink-0 px-2 text-xs text-slate-600">Preview State:</span>
             {PREVIEW.map((p) => (
@@ -363,7 +363,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
 
       <div className="mt-6 sm:mt-[29px] grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[608px_579px] xl:gap-[53px]">
         {/* Pass */}
-        <section aria-label="Gate pass" className="rounded-2xl border border-slate-200 bg-white">
+        <section aria-label="Gate pass" className="rounded-2xl border border-slate-200 bg-surface">
           <div className={`rounded-2xl ${cfg.hero} p-5 sm:p-6 sm:pb-[26px] text-white`}>
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2.5 text-base font-semibold">
@@ -385,7 +385,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             </h2>
             <p className="mt-[5px] flex flex-wrap items-center gap-x-2 leading-5 text-white/80">
               <span className="text-base leading-5 font-semibold text-white">{pass.tierName}</span>
-              <span className="size-1 rounded-full bg-white/60" aria-hidden="true" />
+              <span className="size-1 rounded-full bg-surface/60" aria-hidden="true" />
               <span className="text-xs">{pass.passNote}</span>
             </p>
           </div>
@@ -396,7 +396,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             {/* QR */}
             <div className="relative mx-auto mt-[26px] size-[255px]">
               <div
-                className={`absolute rounded-lg bg-white ${
+                className={`absolute rounded-lg bg-surface ${
                   overlay
                     ? "inset-4 border border-slate-100 shadow-[0_4px_16px_rgba(15,23,42,0.06)]"
                     : "-inset-2 shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
@@ -424,7 +424,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 />
                 {/* Brand mark in the centre; level H error correction keeps the code scannable */}
                 {!overlay && (
-                  <span className="absolute grid size-10 place-items-center rounded-lg border-4 border-white bg-brand-accent text-white">
+                  <span className="absolute grid size-10 place-items-center rounded-lg border-4 border-surface bg-brand-accent text-white">
                     <Plus className="size-5 stroke-[3]" aria-hidden="true" />
                   </span>
                 )}
@@ -465,7 +465,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             )}
 
             {/* Details */}
-            <div className="mt-[22px] rounded-xl bg-[#FDE8EE] px-4 sm:px-6 py-5 sm:pt-5 sm:pb-6">
+            <div className="mt-[22px] rounded-xl bg-hex-fde8ee px-4 sm:px-6 py-5 sm:pt-5 sm:pb-6">
               <div className="flex items-start justify-between gap-4 border-b border-rose-200 pb-2.5">
                 <div>
                   <p className="text-xs uppercase tracking-[0.08em] text-slate-600">Attendee Name</p>
@@ -479,7 +479,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
 
               <dl className="mt-[22px] space-y-[13px]">
                 <div className="flex gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-brand-accent">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface text-brand-accent">
                     <CalendarDays className="size-4" aria-hidden="true" />
                   </span>
                   <div>
@@ -491,7 +491,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-brand-accent">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface text-brand-accent">
                     <MapPin className="size-4" aria-hidden="true" />
                   </span>
                   <div>
@@ -530,7 +530,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
 
         {/* Side column */}
         <div className="flex flex-col gap-6 sm:gap-[31px] print:hidden">
-          <section aria-labelledby="admission-title" className="rounded-2xl border border-slate-200 bg-white p-5 sm:px-6 sm:py-[22px]">
+          <section aria-labelledby="admission-title" className="rounded-2xl border border-slate-200 bg-surface p-5 sm:px-6 sm:py-[22px]">
             <div className="flex items-center justify-between gap-3">
               <h2 id="admission-title" className="text-base font-semibold text-slate-900">
                 Admission Status
@@ -540,7 +540,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               </span>
             </div>
             <p className="mt-2.5 text-xs leading-[15px] text-slate-700">{cfg.text(pass)}</p>
-            <div className="mt-5 flex items-center gap-3 rounded-xl bg-[#FDE8EE] px-3 py-3 sm:py-0 sm:h-[58px]">
+            <div className="mt-5 flex items-center gap-3 rounded-xl bg-hex-fde8ee px-3 py-3 sm:py-0 sm:h-[58px]">
               <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${cfg.clearance.iconCls}`}>
                 <cfg.clearance.icon className="size-4" aria-hidden="true" />
               </span>
@@ -551,7 +551,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             </div>
           </section>
 
-          <section aria-labelledby="utilities-title" className="rounded-2xl border border-slate-200 bg-white p-5 sm:px-6 sm:py-[22px]">
+          <section aria-labelledby="utilities-title" className="rounded-2xl border border-slate-200 bg-surface p-5 sm:px-6 sm:py-[22px]">
             <h2 id="utilities-title" className="text-base font-semibold text-slate-900">
               Pass Utilities
             </h2>
@@ -564,16 +564,16 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 <button
                   type="button"
                   onClick={() => flash(`${event.title} saved to your Memories in My Tickets.`)}
-                  className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}
+                  className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}
                 >
                   <Images className="size-4" aria-hidden="true" />
                   Add to Memory
                 </button>
-                <Link href="/tickets" className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                <Link href="/tickets" className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}>
                   <History className="size-4" aria-hidden="true" />
                   Booking History
                 </Link>
-                <a href="tel:+917940008800" className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                <a href="tel:+917940008800" className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}>
                   <CircleHelp className="size-4" aria-hidden="true" />
                   Helpdesk
                 </a>
@@ -588,15 +588,15 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                   <ReceiptText className="size-4" aria-hidden="true" />
                   Receipt / Credit Note
                 </button>
-                <button type="button" onClick={saveOffline} disabled={saving} className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                <button type="button" onClick={saveOffline} disabled={saving} className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}>
                   {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
                   Save Offline
                 </button>
-                <Link href="/tickets" className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                <Link href="/tickets" className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}>
                   <History className="size-4" aria-hidden="true" />
                   Booking History
                 </Link>
-                <a href="tel:+917940008800" className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+                <a href="tel:+917940008800" className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}>
                   <CircleHelp className="size-4" aria-hidden="true" />
                   Helpdesk
                 </a>
@@ -608,13 +608,13 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 onClick={saveOffline}
                 disabled={saving}
                 className={`${utility} text-white hover:opacity-95 ${
-                  cfg.locked ? "bg-brand-accent" : "bg-[linear-gradient(97deg,#5a1a2b_0%,#C73F50_100%)]"
+                  cfg.locked ? "bg-brand-accent" : "bg-[linear-gradient(97deg,#5a1a2b_0%,var(--color-brand-accent)_100%)]"
                 }`}
               >
                 {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
                 Save Offline
               </button>
-              <button type="button" onClick={() => window.print()} className={`${utility} bg-[#FDE8EE] text-slate-900 hover:bg-rose-100`}>
+              <button type="button" onClick={() => window.print()} className={`${utility} bg-hex-fde8ee text-slate-900 hover:bg-rose-100`}>
                 <Printer className="size-4" aria-hidden="true" />
                 Print Pass
               </button>
@@ -627,14 +627,14 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             )}
           </section>
 
-          <section aria-labelledby="venue-title" className="rounded-2xl border border-slate-200 bg-white p-5 sm:px-6 sm:py-[22px]">
+          <section aria-labelledby="venue-title" className="rounded-2xl border border-slate-200 bg-surface p-5 sm:px-6 sm:py-[22px]">
             <div className="flex items-center justify-between gap-3">
               <h2 id="venue-title" className="text-base font-semibold text-slate-900">
                 Venue &amp; Entry Protocol
               </h2>
               <span className="text-xs font-medium text-brand-accent">{event.city}</span>
             </div>
-            <div className="mt-2.5 flex h-[143px] flex-col items-center justify-center rounded-xl bg-[#FDE8EE] px-4 text-center">
+            <div className="mt-2.5 flex h-[143px] flex-col items-center justify-center rounded-xl bg-hex-fde8ee px-4 text-center">
               <span className="grid size-10 place-items-center rounded-full bg-brand-accent text-white">
                 <Navigation className="size-4" aria-hidden="true" />
               </span>
@@ -681,8 +681,8 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             </div>
           </section>
 
-          <section className="flex items-center gap-3 rounded-2xl bg-[#FDE8EE] p-5 sm:p-6">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-brand-accent">
+          <section className="flex items-center gap-3 rounded-2xl bg-hex-fde8ee p-5 sm:p-6">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface text-brand-accent">
               <Headset className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
@@ -693,7 +693,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             </div>
             <a
               href="tel:+917940008800"
-              className="inline-flex h-10 shrink-0 items-center rounded-full bg-white px-4 text-xs font-semibold text-slate-900 shadow-2xs hover:text-brand-accent"
+              className="inline-flex h-10 shrink-0 items-center rounded-full bg-surface px-4 text-xs font-semibold text-slate-900 shadow-2xs hover:text-brand-accent"
             >
               Helpdesk
             </a>

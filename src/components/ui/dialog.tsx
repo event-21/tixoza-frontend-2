@@ -35,11 +35,11 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) 
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 bg-neutral-900/40 dark:bg-[#171717]/40 backdrop-blur-xs transition-opacity duration-200"
         onClick={() => onOpenChange(false)}
       />
       {/* Modal Container */}
-      <div className="z-[401] w-full max-w-lg overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 shadow-xl animate-in fade-in-0 zoom-in-95 duration-200 relative">
+      <div className="z-[401] w-full max-w-lg overflow-hidden rounded-xl border border-neutral-200 bg-surface p-6 shadow-xl animate-in fade-in-0 zoom-in-95 duration-200 relative">
         <button
           onClick={() => onOpenChange(false)}
           className="absolute right-4 top-4 rounded-md p-1.5 opacity-60 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer text-neutral-500"

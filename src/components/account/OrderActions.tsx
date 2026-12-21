@@ -13,9 +13,9 @@ import { useCancelOrder, useMyReviews, useOrder, useRefundPreview, useRefundStat
 import { reasonSchema, reviewCreateSchema, validate } from "@/lib/validation";
 import { Bone, SkeletonRegion } from "@/components/ui/skeletons";
 
-const CARD = "rounded-2xl border border-slate-200 bg-white p-5 sm:px-6 sm:py-[22px]";
+const CARD = "rounded-2xl border border-slate-200 bg-surface p-5 sm:px-6 sm:py-[22px]";
 const ACTION =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand-accent bg-white px-5 text-sm font-semibold text-brand-accent transition hover:bg-rose-50 cursor-pointer disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-white";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand-accent bg-surface px-5 text-sm font-semibold text-brand-accent transition hover:bg-rose-50 cursor-pointer disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-surface";
 
 /** Not formatPrice: that prints 0 as "Free", which is wrong for a refund of nothing. */
 const amount = (value: string | number | undefined) => `₹${(Number(value ?? 0) || 0).toLocaleString("en-IN")}`;

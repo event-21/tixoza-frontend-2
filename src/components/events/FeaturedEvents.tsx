@@ -50,7 +50,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
           <h2 id="featured-title" className="text-lg sm:text-[23px] font-bold leading-7 tracking-[-0.01em] text-slate-900 whitespace-nowrap">
             Featured Events
           </h2>
-          <span className="hidden min-[400px]:inline-flex h-[22px] items-center gap-1.5 rounded-full border border-brand-accent/25 bg-[#FDE4EA] px-2.5 text-[11px] font-medium text-brand-accent whitespace-nowrap">
+          <span className="hidden min-[400px]:inline-flex h-[22px] items-center gap-1.5 rounded-full border border-brand-accent/25 bg-hex-fde4ea px-2.5 text-[11px] font-medium text-brand-accent whitespace-nowrap">
             <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
             Curated Handpicked Experiences
           </span>
@@ -67,7 +67,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
           {events.map((event) => (
             <article
               key={event.id}
-              className="relative snap-start shrink-0 w-[85%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.06)] group"
+              className="relative snap-start shrink-0 w-[85%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.06)] group"
             >
               {/* Whole card opens the detail page; Book Now sits above this layer */}
               <Link href={`/events/${event.id}`} aria-hidden="true" tabIndex={-1} className="card-hit absolute inset-0 z-[1]" />
@@ -85,7 +85,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
                   {event.badge.label}
                 </span>
                 <div className="absolute inset-x-[10px] bottom-3">
-                  <p className="text-xs font-medium text-amber-400 truncate">{event.kicker}</p>
+                  <p className="text-xs font-medium text-amber-400 dark:text-[#ffb900] truncate">{event.kicker}</p>
                   <h3 className="mt-1 text-base font-bold leading-5 text-white truncate">{event.title}</h3>
                 </div>
               </div>
@@ -121,7 +121,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-0 hidden w-16 sm:block transition-opacity duration-300 ${
                   isPrev ? "left-0 bg-gradient-to-r" : "right-0 bg-gradient-to-l"
-                } from-white via-white/60 to-transparent ${active ? "opacity-100" : "opacity-0"}`}
+                } from-surface via-surface/60 to-transparent ${active ? "opacity-100" : "opacity-0"}`}
               />
               <button
                 type="button"
@@ -129,7 +129,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
                 disabled={!active}
                 tabIndex={active ? 0 : -1}
                 aria-label={isPrev ? "Previous featured events" : "Next featured events"}
-                className={`absolute top-[88px] z-10 hidden sm:flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-white/80 text-slate-800 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-white hover:text-brand-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${
+                className={`absolute top-[88px] z-10 hidden sm:flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-surface/70 bg-surface/80 text-slate-800 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-surface hover:text-brand-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${
                   isPrev ? "left-0 -translate-x-1/2" : "right-0 translate-x-1/2"
                 } ${active ? "opacity-100" : "pointer-events-none opacity-0 scale-75"}`}
               >

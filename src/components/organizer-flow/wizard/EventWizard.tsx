@@ -382,7 +382,7 @@ function Wizard({
           <div className="rounded-t-2xl bg-page px-4 pb-4 pt-4 sm:px-[33px] sm:pb-[33px] sm:pt-[33px]">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <div className="min-w-0">
-                <h1 className="text-xl font-extrabold leading-7 text-[#421824] sm:text-[26px] sm:leading-8">{editing ? "Edit Event" : "Create New Event"}</h1>
+                <h1 className="text-xl font-extrabold leading-7 text-brand-deep sm:text-[26px] sm:leading-8">{editing ? "Edit Event" : "Create New Event"}</h1>
                 <p className="hidden text-sm text-body sm:block">{editing ? "Update the details of your event listing." : "Fill in the details below to create a new event listing."}</p>
               </div>
               <p className="text-[13px] font-semibold text-brand-accent" aria-live="polite">
@@ -397,21 +397,21 @@ function Wizard({
 
           <div className="px-4 pb-6 pt-5 sm:px-[33px] sm:pb-[33px] sm:pt-[30px]">
             {restored && (
-              <div className="mb-6 flex items-start gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-[13px] text-[#1E3A8A]" role="status">
-                <History className="mt-0.5 size-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+              <div className="mb-6 flex items-start gap-3 rounded-xl border border-hex-bfdbfe bg-hex-eff6ff px-4 py-3 text-[13px] text-hex-1e3a8a" role="status">
+                <History className="mt-0.5 size-4 shrink-0 text-hex-2563eb" aria-hidden="true" />
                 <p className="min-w-0 flex-1 leading-5">
                   We restored your unsaved draft from {timeAgo(new Date(restored.savedAt), now)}. Photos and the guest list aren&apos;t kept in drafts, so add them again.{" "}
-                  <button type="button" onClick={discardDraft} className="font-semibold text-[#2563EB] underline underline-offset-2 cursor-pointer">
+                  <button type="button" onClick={discardDraft} className="font-semibold text-hex-2563eb underline underline-offset-2 cursor-pointer">
                     Discard draft
                   </button>
                 </p>
-                <button type="button" onClick={() => setRestored(null)} aria-label="Dismiss" className="grid size-6 shrink-0 place-items-center rounded-full text-[#2563EB] hover:bg-[#DBEAFE] cursor-pointer">
+                <button type="button" onClick={() => setRestored(null)} aria-label="Dismiss" className="grid size-6 shrink-0 place-items-center rounded-full text-hex-2563eb hover:bg-hex-dbeafe cursor-pointer">
                   <X className="size-3.5" />
                 </button>
               </div>
             )}
             {cancelled && (
-              <p className="mb-6 flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]" role="status">
+              <p className="mb-6 flex items-center gap-2 rounded-xl border border-hex-fecaca bg-hex-fef2f2 px-4 py-3 text-[13px] font-medium text-hex-b91c1c" role="status">
                 <Ban className="size-4 shrink-0" aria-hidden="true" />
                 This event is cancelled, so it can no longer be edited.
               </p>
@@ -464,7 +464,7 @@ function Wizard({
             </fieldset>
 
             {formError && (
-              <p role="alert" className={cx("mt-6 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium leading-5 text-[#DC2626]")}>
+              <p role="alert" className={cx("mt-6 rounded-lg border border-hex-fecaca bg-hex-fef2f2 px-3.5 py-2.5 text-[13px] font-medium leading-5 text-destructive")}>
                 {formError}{" "}
                 {isVerificationError(formError) && (
                   <Link href={organizerProfileTab("organizer")} className="underline underline-offset-2">

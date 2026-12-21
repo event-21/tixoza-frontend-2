@@ -212,7 +212,7 @@ export function TicketTypeModal({
           </div>
         </div>
         {formError && (
-          <p role="alert" className="rounded-lg bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#DC2626]">
+          <p role="alert" className="rounded-lg bg-hex-fef2f2 px-3.5 py-2.5 text-[13px] font-medium text-destructive">
             {formError}
           </p>
         )}

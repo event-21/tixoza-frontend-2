@@ -8,11 +8,11 @@ import { Button, cx, type ButtonVariant } from "./kit";
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 const ICON_TONE = {
-  red: "bg-[#FEF2F2] text-[#DC2626]",
+  red: "bg-hex-fef2f2 text-destructive",
   pink: "bg-blush text-brand-accent",
-  amber: "bg-[#FFFBEB] text-[#D97706]",
-  green: "bg-[#ECFDF5] text-[#059669]",
-  blue: "bg-[#EFF6FF] text-[#2563EB]",
+  amber: "bg-hex-fffbeb text-hex-d97706",
+  green: "bg-hex-ecfdf5 text-hex-059669",
+  blue: "bg-hex-eff6ff text-hex-2563eb",
 } as const;
 
 /**
@@ -115,10 +115,10 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="flex max-h-full w-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_24px_60px_rgba(0,0,0,0.18)] outline-none"
+        className="flex max-h-full w-full flex-col overflow-hidden rounded-[20px] bg-surface shadow-[0_24px_60px_rgba(0,0,0,0.18)] outline-none"
         style={{ maxWidth: width }}
       >
-        <header className="flex shrink-0 items-center gap-3.5 border-b border-[#EEEEEE] px-6 py-5">
+        <header className="flex shrink-0 items-center gap-3.5 border-b border-hex-eeeeee px-6 py-5">
           {Icon && (
             <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", ICON_TONE[tone])}>
               <Icon className="size-5" aria-hidden="true" />
@@ -134,12 +134,12 @@ export function Modal({
             {subtitle && <p className="mt-0.5 text-[13px] text-body">{subtitle}</p>}
           </div>
           {headerAside}
-          <button type="button" onClick={close} disabled={busy} aria-label="Close" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#F4F4F5] text-body transition-colors hover:text-ink disabled:opacity-50 cursor-pointer">
+          <button type="button" onClick={close} disabled={busy} aria-label="Close" className="grid size-8 shrink-0 place-items-center rounded-full bg-hex-f4f4f5 text-body transition-colors hover:text-ink disabled:opacity-50 cursor-pointer">
             <X className="size-4" />
           </button>
         </header>
         {children && <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 text-sm leading-6 text-body">{children}</div>}
-        {footer && <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#EEEEEE] bg-page px-6 py-4">{footer}</footer>}
+        {footer && <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-hex-eeeeee bg-page px-6 py-4">{footer}</footer>}
       </div>
     </div>,
     document.body,
@@ -199,7 +199,7 @@ export function ConfirmDialog({
       <div className="space-y-4">
         {children}
         {error && (
-          <p role="alert" className="rounded-lg bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#DC2626]">
+          <p role="alert" className="rounded-lg bg-hex-fef2f2 px-3.5 py-2.5 text-[13px] font-medium text-destructive">
             {error}
           </p>
         )}
@@ -215,7 +215,7 @@ export function EventMiniCard({ title, meta, image }: { title: string; meta: str
       {image ? (
         <img src={image} alt="" className="h-9 w-16 shrink-0 rounded-md object-cover" />
       ) : (
-        <span className="h-9 w-16 shrink-0 rounded-md bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" aria-hidden="true" />
+        <span className="h-9 w-16 shrink-0 rounded-md bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)]" aria-hidden="true" />
       )}
       <div className="min-w-0">
         <div className="truncate text-[15px] font-bold text-ink">{title}</div>

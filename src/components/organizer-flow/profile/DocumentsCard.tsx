@@ -69,7 +69,7 @@ export function DocumentsCard({ org }: { org: OrganizerProfile }) {
       <PanelTitle title="Document Verification" subtitle="Upload PAN Card and Aadhaar Card for verification. Minimum 2 documents required." />
       <Dropzone input={input} file={file} onFiles={pick} onClear={() => setFile(null)} invalid={!!error} disabled={upload.isPending} />
       {error && (
-        <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
+        <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
           {error}
         </p>
       )}
@@ -134,7 +134,7 @@ function Dropzone({ input, file, onFiles, onClear, invalid, disabled }: { input:
       }}
       className={cx(
         "mt-[22px] flex min-h-[144px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-6 text-center transition-colors",
-        invalid ? "border-[#DC2626] bg-[#FEF2F2]" : over ? "border-brand-accent bg-blush" : "border-brand-accent bg-page hover:bg-blush",
+        invalid ? "border-destructive bg-hex-fef2f2" : over ? "border-brand-accent bg-blush" : "border-brand-accent bg-page hover:bg-blush",
         disabled && "cursor-not-allowed opacity-50",
       )}
     >
@@ -151,7 +151,7 @@ function Dropzone({ input, file, onFiles, onClear, invalid, disabled }: { input:
               onClear();
             }}
             aria-label="Remove chosen file"
-            className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full bg-[#F4F4F5] text-body hover:text-ink"
+            className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full bg-hex-f4f4f5 text-body hover:text-ink"
           >
             <X className="size-3" />
           </button>
@@ -182,7 +182,7 @@ function DocRow({ doc, onDelete }: { doc: OrganizerDoc; onDelete: () => void }) 
   const href = safeHttpUrl(doc.file);
   const meta = [doc.doc_type && doc.doc_type !== name ? doc.doc_type : null, `Uploaded ${formatDate(doc.uploaded_at)}`].filter(Boolean).join(" · ");
   return (
-    <div className="flex items-center gap-3 rounded-[10px] border border-line bg-white p-3">
+    <div className="flex items-center gap-3 rounded-[10px] border border-line bg-surface p-3">
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-brand-accent">
         <FileText className="size-4" aria-hidden="true" />
       </span>

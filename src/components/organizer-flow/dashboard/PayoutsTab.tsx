@@ -121,7 +121,7 @@ export function PayoutsTab() {
         onClick={openCreate}
         disabled={!!blocked}
         title={blocked ?? undefined}
-        className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-5 text-sm font-semibold text-brand-accent transition-colors hover:bg-blush disabled:pointer-events-none disabled:opacity-60 cursor-pointer"
+        className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-surface px-5 text-sm font-semibold text-brand-accent transition-colors hover:bg-blush disabled:pointer-events-none disabled:opacity-60 cursor-pointer"
       >
         <Plus className="size-4" aria-hidden="true" />
         Create Payout
@@ -154,7 +154,7 @@ export function PayoutsTab() {
     body = (
       <>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,820fr)_minmax(0,400fr)]">
-          <section className="flex flex-col justify-center rounded-2xl bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] px-6 py-[30px] text-white">
+          <section className="flex flex-col justify-center rounded-2xl bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] px-6 py-[30px] text-white">
             <h2 className="flex items-center gap-2 text-sm font-medium">
               <Wallet className="size-[18px]" aria-hidden="true" />
               Available Balance

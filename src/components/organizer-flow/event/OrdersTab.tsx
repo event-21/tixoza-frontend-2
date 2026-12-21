@@ -78,12 +78,12 @@ export function OrdersTab({ event, meta, orders }: { event: EventDetailData; met
             View
           </button>
           <span className="flex" title={isCancellable(o) ? undefined : "Only unpaid or free orders can be cancelled. Refund paid orders instead."}>
-            <button type="button" onClick={() => setDialog({ kind: "cancel", order: o })} disabled={!isCancellable(o)} className={cx(ACTION, "bg-[#FEF2F2] text-[#DC2626] hover:bg-[#FEE2E2]")}>
+            <button type="button" onClick={() => setDialog({ kind: "cancel", order: o })} disabled={!isCancellable(o)} className={cx(ACTION, "bg-hex-fef2f2 text-destructive hover:bg-hex-fee2e2")}>
               Cancel
             </button>
           </span>
           <span className="flex" title={isPaid(o) ? undefined : "Only paid orders can be refunded."}>
-            <button type="button" onClick={() => setDialog({ kind: "refund", order: o })} disabled={!isPaid(o)} className={cx(ACTION, "bg-[#FFFBEB] text-[#D97706] hover:bg-[#FEF3C7]")}>
+            <button type="button" onClick={() => setDialog({ kind: "refund", order: o })} disabled={!isPaid(o)} className={cx(ACTION, "bg-hex-fffbeb text-hex-d97706 hover:bg-hex-fef3c7")}>
               Refund
             </button>
           </span>

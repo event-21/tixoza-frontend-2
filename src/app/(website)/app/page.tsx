@@ -34,17 +34,17 @@ function AppCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className="flex flex-col rounded-[24px] bg-white p-6 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:p-8">
+    <article className="flex flex-col rounded-[24px] bg-surface p-6 shadow-[0_18px_44px_-20px_rgba(66,24,36,0.22)] sm:p-8">
       <div className="flex items-center gap-4">
         <Image src={icon} alt="" width={72} height={72} className="size-16 shrink-0 rounded-2xl sm:size-[72px]" />
         <div>
-          <h2 className="text-[22px] font-bold leading-7 text-[#171513]">{name}</h2>
+          <h2 className="text-[22px] font-bold leading-7 text-hex-171513">{name}</h2>
           <p className="mt-0.5 text-sm text-brand-accent">{audience}</p>
         </div>
       </div>
       <ul className="mt-6 flex-1 space-y-3">
         {points.map((p) => (
-          <li key={p} className="flex gap-2.5 text-[15px] leading-6 text-[#55484C]">
+          <li key={p} className="flex gap-2.5 text-[15px] leading-6 text-hex-55484c">
             <CheckCircle2 className="mt-1 size-4 shrink-0 text-brand-accent" aria-hidden="true" />
             {p}
           </li>
@@ -74,7 +74,7 @@ export default function AppPage() {
             <Link href="/scan?install=1" className={OUTLINE_BUTTON}>
               <ScanLine className="size-4" aria-hidden="true" /> Get Scanner App
             </Link>
-            <p className="mt-2.5 text-xs leading-5 text-[#6C6C6C]">Opens the scanner; tap Install at the top. Staff sign in with the access code from the organizer.</p>
+            <p className="mt-2.5 text-xs leading-5 text-body">Opens the scanner; tap Install at the top. Staff sign in with the access code from the organizer.</p>
           </AppCard>
         </div>
       </section>
@@ -83,13 +83,13 @@ export default function AppPage() {
         <SectionHeading title="How to install" sub="Works on Android, iPhone, iPad and computers." />
         <ol className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex gap-4 rounded-[20px] border border-[#F4ECEE] bg-white p-6">
+            <li key={title} className="flex gap-4 rounded-[20px] border border-hex-f4ecee bg-surface p-6">
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent text-white">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="text-[18px] font-semibold leading-6 text-[#171513]">{title}</h3>
-                <p className="mt-1.5 text-[14px] leading-6 text-[#6C6C6C]">{text}</p>
+                <h3 className="text-[18px] font-semibold leading-6 text-hex-171513">{title}</h3>
+                <p className="mt-1.5 text-[14px] leading-6 text-body">{text}</p>
               </div>
             </li>
           ))}

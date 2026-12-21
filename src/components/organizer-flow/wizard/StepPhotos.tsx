@@ -29,7 +29,7 @@ function RemoveButton({ label, onClick }: { label: string; onClick: () => void }
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-white text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.18)] transition-transform hover:scale-105 cursor-pointer"
+      className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-surface text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.18)] transition-transform hover:scale-105 cursor-pointer"
     >
       <X className="size-3.5" strokeWidth={2.4} />
     </button>
@@ -43,7 +43,7 @@ function CropButton({ label, onClick, className = "right-10" }: { label: string;
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`absolute top-2.5 grid size-6 place-items-center rounded-full bg-white text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.18)] transition-transform hover:scale-105 cursor-pointer ${className}`}
+      className={`absolute top-2.5 grid size-6 place-items-center rounded-full bg-surface text-brand-accent shadow-[0_1px_4px_rgba(0,0,0,0.18)] transition-transform hover:scale-105 cursor-pointer ${className}`}
     >
       <Crop className="size-3.5" strokeWidth={2.2} />
     </button>
@@ -52,7 +52,7 @@ function CropButton({ label, onClick, className = "right-10" }: { label: string;
 
 function NewPhoto({ file, onRemove, onCrop }: { file: File; onRemove: () => void; onCrop: () => void }) {
   return (
-    <li className="relative aspect-[200/130] overflow-hidden rounded-xl bg-[#F4F4F5]">
+    <li className="relative aspect-[200/130] overflow-hidden rounded-xl bg-hex-f4f4f5">
       <FileImage file={file} alt={file.name} className="size-full object-cover" />
       <CropButton label={`Crop ${file.name}`} onClick={onCrop} />
       <RemoveButton label={`Remove ${file.name}`} onClick={onRemove} />
@@ -148,13 +148,13 @@ export function StepPhotos({
             button="Browse Files"
           />
           {thumbError && (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
               {thumbError}
             </p>
           )}
         </div>
         {(thumbnail || existingImage) && (
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#F4F4F5]">
+          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-hex-f4f4f5">
             {thumbnail ? <FileImage file={thumbnail} alt="Event thumbnail" className="size-full object-cover" /> : <img src={existingImage!} alt="Event thumbnail" className="size-full object-cover" />}
             {thumbnail && <CropButton label="Crop thumbnail" onClick={() => setCropping({ kind: "thumbnail", file: originalOf(thumbnail) })} />}
             {thumbnail && <RemoveButton label={existingImage ? "Undo thumbnail change" : "Remove thumbnail"} onClick={() => onThumbnail(null)} />}
@@ -165,7 +165,7 @@ export function StepPhotos({
       <SectionHeading title="Gallery Photos" text={`Up to ${MAX_GALLERY} photos · ${count} added`} className="mt-[30px]" />
       <ul className="mt-[22px] grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-[repeat(5,200px)]" id="wz-gallery">
         {attachments.map((a) => (
-          <li key={a.id} className="relative aspect-[200/130] overflow-hidden rounded-xl bg-[#F4F4F5]">
+          <li key={a.id} className="relative aspect-[200/130] overflow-hidden rounded-xl bg-hex-f4f4f5">
             {a.file && <img src={a.file} alt={a.caption || "Gallery photo"} className="size-full object-cover" />}
             <RemoveButton label="Remove photo" onClick={() => onRemoveAttachment(a.id)} />
           </li>
@@ -214,7 +214,7 @@ export function StepPhotos({
         />
       )}
       {galleryError.length > 0 && (
-        <ul role="alert" className="mt-2 space-y-0.5 text-xs font-medium text-[#DC2626]">
+        <ul role="alert" className="mt-2 space-y-0.5 text-xs font-medium text-destructive">
           {galleryError.map((m) => (
             <li key={m}>{m}</li>
           ))}

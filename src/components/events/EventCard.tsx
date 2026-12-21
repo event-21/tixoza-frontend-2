@@ -36,7 +36,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
   };
 
   return (
-    <div className="relative w-full bg-white rounded-xl shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group">
+    <div className="relative w-full bg-surface rounded-xl shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)] outline outline-1 outline-offset-[-1px] outline-slate-200/90 flex flex-col justify-start items-start overflow-hidden transition-all duration-300 hover:shadow-md group">
       {/* Whole card opens the detail page; heart and Book Now sit above this layer */}
       <Link
         href={`/events/${event.id}`}
@@ -62,7 +62,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
         </div>
 
         {event.ended && (
-          <span className="absolute left-2 sm:left-[10px] bottom-2 sm:bottom-[10px] rounded-[3px] bg-slate-900/85 px-1.5 sm:px-2 py-0.5 text-xs font-bold uppercase leading-3 sm:leading-4 tracking-wide text-white">
+          <span className="absolute left-2 sm:left-[10px] bottom-2 sm:bottom-[10px] rounded-[3px] bg-slate-900/85 dark:bg-[#0f172b]/85 px-1.5 sm:px-2 py-0.5 text-xs font-bold uppercase leading-3 sm:leading-4 tracking-wide text-white">
             Ended
           </span>
         )}
@@ -74,7 +74,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
           disabled={toggle.isPending}
           aria-label={liked ? "Remove from saved events" : "Save event"}
           aria-pressed={liked}
-          className="z-[2] size-8 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute before:absolute before:-inset-1.5 before:content-[''] bg-white/90 border border-black/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
+          className="z-[2] size-8 right-2 sm:right-[10px] top-2 sm:top-[10px] absolute before:absolute before:-inset-1.5 before:content-[''] bg-surface/90 border border-foreground/10 rounded-full shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] backdrop-blur-xs flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"
         >
           <Heart
             className={`size-4 transition-colors ${

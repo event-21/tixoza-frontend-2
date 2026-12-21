@@ -90,7 +90,7 @@ export function CancelBookingModal({ id, tickets, amount, attendee, pending, onC
         <TextArea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={450} placeholder="Add anything the record should show..." />
       </Field>
       {(error || blocked) && (
-        <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
+        <p role="alert" className="text-xs font-medium text-hex-ba1a1a">
           {error || blocked}
         </p>
       )}

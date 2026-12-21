@@ -40,7 +40,7 @@ export function BottomSheet({ open, onClose, label, header, footer, children, cl
         onClick={onClose}
         className="absolute inset-0 bg-black/45 animate-fade-in"
       />
-      <div className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-2xl bg-white shadow-2xl animate-sheet-up">
+      <div className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-2xl bg-surface shadow-2xl animate-sheet-up">
         <div className="flex justify-center pt-2.5">
           <span className="h-1 w-10 rounded-full bg-slate-300" />
         </div>

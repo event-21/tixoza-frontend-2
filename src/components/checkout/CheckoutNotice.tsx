@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 
 const LINK =
-  "inline-flex h-11 items-center rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-6 text-sm font-semibold text-white";
+  "inline-flex h-11 items-center rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] px-6 text-sm font-semibold text-white";
 
 /** Full-page message for an order or selection that can't go ahead. */
 export function CheckoutNotice({ title, text, href, label, children }: { title: string; text: string; href: string; label: string; children?: React.ReactNode }) {

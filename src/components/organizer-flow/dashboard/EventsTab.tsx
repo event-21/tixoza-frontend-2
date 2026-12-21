@@ -36,14 +36,14 @@ function MoreMenu({ event }: { event: DashboardEvent }) {
       <Menu.Trigger
         aria-label={`More actions for ${event.name}`}
         title="More"
-        className={cx(ICON_LINK, "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E9E9EC] data-[popup-open]:bg-[#E9E9EC] cursor-pointer")}
+        className={cx(ICON_LINK, "bg-hex-f4f4f5 text-hex-52525b hover:bg-hex-e9e9ec data-[popup-open]:bg-hex-e9e9ec cursor-pointer")}
       >
         <MoreVertical className="size-4" />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="end" sideOffset={6} collisionPadding={12} className="isolate z-[200] outline-none">
           {/* No fade/scale: a half-transparent frame let the ⋮ buttons of the rows below show through the list. */}
-          <Menu.Popup className="w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-[0_12px_30px_rgba(0,0,0,0.16)] outline-none">
+          <Menu.Popup className="w-44 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-[0_12px_30px_rgba(0,0,0,0.16)] outline-none">
             {MORE_LINKS.map((l) => (
               <Menu.LinkItem
                 key={l.tab}
@@ -65,13 +65,13 @@ function MoreMenu({ event }: { event: DashboardEvent }) {
 function EventListItem({ event: e }: { event: DashboardEvent }) {
   const place = e.city || e.venue;
   return (
-    <li className="flex items-center gap-2 rounded-xl border border-line bg-white p-2.5">
+    <li className="flex items-center gap-2 rounded-xl border border-line bg-surface p-2.5">
       <Link href={organizerEvent(e.id)} className="flex min-w-0 flex-1 items-center gap-3">
         {e.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- API images come from any host
           <img src={e.image} alt="" className="h-[54px] w-[72px] shrink-0 rounded-lg object-cover" />
         ) : (
-          <span className="h-[54px] w-[72px] shrink-0 rounded-lg bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" aria-hidden="true" />
+          <span className="h-[54px] w-[72px] shrink-0 rounded-lg bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)]" aria-hidden="true" />
         )}
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm font-semibold leading-5 text-ink">{e.name}</span>
@@ -81,11 +81,11 @@ function EventListItem({ event: e }: { event: DashboardEvent }) {
       </Link>
       <div className="flex shrink-0 flex-col items-center gap-1.5">
         {e.status === "cancelled" ? (
-          <span title="Cancelled events can't be edited" aria-disabled="true" className={cx(ICON_LINK, "bg-[#FEF2F2] text-[#DC2626] opacity-50")}>
+          <span title="Cancelled events can't be edited" aria-disabled="true" className={cx(ICON_LINK, "bg-hex-fef2f2 text-destructive opacity-50")}>
             <Pencil className="size-4" />
           </span>
         ) : (
-          <Link href={organizerEventEdit(e.id)} aria-label={`Edit ${e.name}`} title="Edit" className={cx(ICON_LINK, "bg-[#FEF2F2] text-[#DC2626] hover:bg-[#FEE2E2]")}>
+          <Link href={organizerEventEdit(e.id)} aria-label={`Edit ${e.name}`} title="Edit" className={cx(ICON_LINK, "bg-hex-fef2f2 text-destructive hover:bg-hex-fee2e2")}>
             <Pencil className="size-4" />
           </Link>
         )}
@@ -124,7 +124,7 @@ export function EventsTab() {
           // eslint-disable-next-line @next/next/no-img-element -- API images come from any host
           <img src={e.image} alt="" className="-my-[5px] h-[62px] w-[112px] rounded-lg object-cover" />
         ) : (
-          <span className="-my-[5px] block h-[62px] w-[112px] rounded-lg bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" aria-hidden="true" />
+          <span className="-my-[5px] block h-[62px] w-[112px] rounded-lg bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)]" aria-hidden="true" />
         ),
     },
     {
@@ -172,15 +172,15 @@ export function EventsTab() {
       cell: (e) => (
         // The ⋮ menu is portalled, but React still bubbles its clicks through this div, so this guards it too.
         <div className="flex w-fit items-center gap-2" onClick={stopRowClick}>
-          <Link href={organizerEvent(e.id)} aria-label={`View ${e.name}`} title="View" className={cx(ICON_LINK, "bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE]")}>
+          <Link href={organizerEvent(e.id)} aria-label={`View ${e.name}`} title="View" className={cx(ICON_LINK, "bg-hex-eff6ff text-hex-2563eb hover:bg-hex-dbeafe")}>
             <Eye className="size-4" />
           </Link>
           {e.status === "cancelled" ? (
-            <span title="Cancelled events can't be edited" aria-disabled="true" className={cx(ICON_LINK, "bg-[#FEF2F2] text-[#DC2626] opacity-50")}>
+            <span title="Cancelled events can't be edited" aria-disabled="true" className={cx(ICON_LINK, "bg-hex-fef2f2 text-destructive opacity-50")}>
               <Pencil className="size-4" />
             </span>
           ) : (
-            <Link href={organizerEventEdit(e.id)} aria-label={`Edit ${e.name}`} title="Edit" className={cx(ICON_LINK, "bg-[#FEF2F2] text-[#DC2626] hover:bg-[#FEE2E2]")}>
+            <Link href={organizerEventEdit(e.id)} aria-label={`Edit ${e.name}`} title="Edit" className={cx(ICON_LINK, "bg-hex-fef2f2 text-destructive hover:bg-hex-fee2e2")}>
               <Pencil className="size-4" />
             </Link>
           )}

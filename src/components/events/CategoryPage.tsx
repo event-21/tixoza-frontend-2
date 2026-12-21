@@ -6,11 +6,11 @@ import { EventsListing } from "./EventsListing";
 
 export function CategoryPage({ icon: Icon, title, intro, category }: { icon: LucideIcon; title: string; intro: string; category: string[] }) {
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-10 xl:pt-14 pb-10 xl:pb-[60px]">
         <section
           aria-labelledby="category-title"
-          className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(110deg,#431824_0%,#8C173A_60%,#C73F50_100%)] px-6 py-8 text-white sm:px-10 sm:py-11"
+          className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(110deg,#431824_0%,#8C173A_60%,var(--color-brand-accent)_100%)] px-6 py-8 text-white sm:px-10 sm:py-11"
         >
           <span className="absolute -right-10 -top-10 size-48 rounded-full bg-white/10" aria-hidden="true" />
           <span className="absolute right-24 -bottom-16 size-36 rounded-full bg-white/5" aria-hidden="true" />

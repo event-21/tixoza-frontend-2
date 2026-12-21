@@ -7,7 +7,7 @@ const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /** One pulsing placeholder block. Size and shape come from className (h-4 w-32, size-10 rounded-full, …). */
 export function Bone({ className }: { className?: string }) {
-  return <span className={cn("block animate-pulse rounded-md bg-[#F1E9EA]", className)} aria-hidden="true" />;
+  return <span className={cn("block animate-pulse rounded-md bg-hex-f1e9ea", className)} aria-hidden="true" />;
 }
 
 /** Wrapper that tells assistive tech the region is loading. */
@@ -33,7 +33,7 @@ export function SkeletonText({ lines = 3, className }: { lines?: number; classNa
 /** List or table rows: avatar/thumb, two text lines and a trailing pill, repeated. */
 export function SkeletonRows({ rows = 5, thumb = true, className, label = "Loading" }: { rows?: number; thumb?: boolean; className?: string; label?: string }) {
   return (
-    <SkeletonRegion label={label} className={cn("divide-y divide-[#F3ECEE]", className)}>
+    <SkeletonRegion label={label} className={cn("divide-y divide-hex-f3ecee", className)}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-4 py-3.5">
           {thumb && <Bone className="size-10 shrink-0 rounded-lg" />}
@@ -53,7 +53,7 @@ export function SkeletonCardGrid({ count = 6, className, label = "Loading" }: { 
   return (
     <SkeletonRegion label={label} className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-[18px] border border-[#F4ECEE] bg-white">
+        <div key={i} className="overflow-hidden rounded-[18px] border border-hex-f4ecee bg-surface">
           <Bone className="aspect-[16/9] w-full rounded-none" />
           <div className="space-y-2.5 p-4">
             <Bone className="h-4 w-3/4" />
@@ -71,7 +71,7 @@ export function SkeletonStats({ count = 4, className }: { count?: number; classN
   return (
     <div className={cn("grid grid-cols-2 gap-4 lg:grid-cols-4", className)} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="space-y-3 rounded-2xl border border-[#F4ECEE] bg-white p-5">
+        <div key={i} className="space-y-3 rounded-2xl border border-hex-f4ecee bg-surface p-5">
           <Bone className="h-3 w-24" />
           <Bone className="h-7 w-20" />
           <Bone className="h-3 w-16" />
@@ -86,7 +86,7 @@ export function SkeletonFields({ count = 4, className }: { count?: number; class
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2", className)} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="space-y-2 rounded-xl border border-[#F4ECEE] bg-[#FDF9F9] px-3.5 py-3">
+        <div key={i} className="space-y-2 rounded-xl border border-hex-f4ecee bg-hex-fdf9f9 px-3.5 py-3">
           <Bone className="h-3 w-20" />
           <Bone className="h-4 w-32" />
         </div>
@@ -120,7 +120,7 @@ export function DashboardSkeleton({ className }: { className?: string }) {
         <Bone className="h-4 w-80 max-w-full" />
       </div>
       <SkeletonStats />
-      <div className="overflow-hidden rounded-2xl border border-[#F4ECEE] bg-white">
+      <div className="overflow-hidden rounded-2xl border border-hex-f4ecee bg-surface">
         <Bone className="h-11 w-full rounded-none" />
         <SkeletonRows rows={6} />
       </div>

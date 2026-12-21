@@ -50,7 +50,7 @@ export function DataTable<T>({
   const body = () => {
     if (loading) {
       return Array.from({ length: 4 }, (_, i) => (
-        <tr key={i} className="border-t border-[#EEEEEE] first:border-t-0">
+        <tr key={i} className="border-t border-hex-eeeeee first:border-t-0">
           {columns.map((c) => (
             <td key={c.key} className="px-6 py-5">
               <Skeleton className="h-4 w-3/4" />
@@ -79,7 +79,7 @@ export function DataTable<T>({
       <tr
         key={rowKey(row)}
         onClick={onRowClick ? () => onRowClick(row) : undefined}
-        className={cx("border-t border-[#EEEEEE] transition-colors first:border-t-0 hover:bg-page", onRowClick && "cursor-pointer")}
+        className={cx("border-t border-hex-eeeeee transition-colors first:border-t-0 hover:bg-page", onRowClick && "cursor-pointer")}
       >
         {columns.map((c) => (
           <td key={c.key} className={cx("px-6 py-4 align-middle text-sm text-ink", c.className)}>
@@ -99,7 +99,7 @@ export function DataTable<T>({
       return (
         <ul aria-label={`Loading ${caption}`} className="space-y-2.5">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="space-y-2.5 rounded-xl border border-line bg-white p-3.5">
+            <li key={i} className="space-y-2.5 rounded-xl border border-line bg-surface p-3.5">
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-3 w-full" />
               <Skeleton className="h-3 w-3/4" />
@@ -109,14 +109,14 @@ export function DataTable<T>({
       );
     }
     if (error) return <ErrorState error={error} onRetry={onRetry} />;
-    if (!rows?.length) return <div className="rounded-xl border border-line bg-white">{empty ?? <p className="px-6 py-14 text-center text-sm text-body">Nothing here yet.</p>}</div>;
+    if (!rows?.length) return <div className="rounded-xl border border-line bg-surface">{empty ?? <p className="px-6 py-14 text-center text-sm text-body">Nothing here yet.</p>}</div>;
     return (
       <ul aria-label={caption} className="space-y-2.5">
         {rows.map((row) => (
           <li
             key={rowKey(row)}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
-            className={cx("rounded-xl border border-line bg-white p-3.5 text-[13px] text-ink", onRowClick && "cursor-pointer active:bg-page")}
+            className={cx("rounded-xl border border-line bg-surface p-3.5 text-[13px] text-ink", onRowClick && "cursor-pointer active:bg-page")}
           >
             {titleCol && <div className="text-[15px] font-semibold leading-5">{titleCol.cell(row)}</div>}
             {detailCols.length > 0 && (
@@ -136,7 +136,7 @@ export function DataTable<T>({
                 )}
               </dl>
             )}
-            {actionsCol && <div className="mt-2.5 flex justify-end border-t border-[#F1F1F3] pt-2.5">{actionsCol.cell(row)}</div>}
+            {actionsCol && <div className="mt-2.5 flex justify-end border-t border-hex-f1f1f3 pt-2.5">{actionsCol.cell(row)}</div>}
           </li>
         ))}
       </ul>
@@ -146,12 +146,12 @@ export function DataTable<T>({
   return (
     <>
     <div className="md:hidden">{cards()}</div>
-    <div className="hidden overflow-hidden rounded-xl border border-line bg-white md:block">
+    <div className="hidden overflow-hidden rounded-xl border border-line bg-surface md:block">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left" style={{ minWidth }}>
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className={head === "soft" ? "bg-blush" : "bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]"}>
+            <tr className={head === "soft" ? "bg-blush" : "bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)]"}>
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={cx("h-[46px] whitespace-nowrap px-6 text-[11px] font-bold uppercase tracking-[0.06em]", head === "soft" ? "text-ink" : "text-white", c.className)}>
                   {c.header}
@@ -177,9 +177,9 @@ export function usePage<T>(rows: T[] | undefined, pageSize: number, page: number
 }
 
 /** Active page: the brand gradient used by primary buttons. */
-const ACTIVE = "bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] shadow-[0_4px_12px_-4px_rgba(199,63,80,0.5)]";
+const ACTIVE = "bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] shadow-[0_4px_12px_-4px_rgba(199,63,80,0.5)]";
 /** ‹ › in the brand red with a soft pink border; greyed out (disabled) at the first and last page. */
-const ARROW = "border border-rose-200 bg-white text-brand-accent hover:bg-blush";
+const ARROW = "border border-rose-200 bg-surface text-brand-accent hover:bg-blush";
 
 /** "Showing 1–6 of 7 events" and numbered pages. Hidden when everything fits on one page and `alwaysShowCount` is off. */
 export function Pagination({
@@ -241,7 +241,7 @@ export function Pagination({
               aria-current={n === page ? "page" : undefined}
               className={cx(
                 onPhone(n) ? btn : btn.replace("grid ", "hidden sm:grid "),
-                n === page ? cx(ACTIVE, "font-semibold text-white") : "border border-line-neutral bg-white text-ink hover:bg-blush",
+                n === page ? cx(ACTIVE, "font-semibold text-white") : "border border-line-neutral bg-surface text-ink hover:bg-blush",
               )}
             >
               {n}

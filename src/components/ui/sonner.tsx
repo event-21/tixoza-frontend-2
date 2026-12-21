@@ -25,25 +25,25 @@ export const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       mobileOffset={{ top: 72, left: 16, right: 16 }}
       className="toaster group"
       icons={{
-        success: icon("bg-[#ECFDF5] text-[#059669]", Check),
-        error: icon("bg-[#FEF2F2] text-[#DC2626]", X),
-        warning: icon("bg-[#FFFBEB] text-[#D97706]", AlertTriangle),
-        info: icon("bg-[#EFF6FF] text-[#2563EB]", Info),
-        loading: icon("bg-[#F4F4F5] text-[#6C6C6C]", Loader2, true),
+        success: icon("bg-hex-ecfdf5 text-hex-059669", Check),
+        error: icon("bg-hex-fef2f2 text-destructive", X),
+        warning: icon("bg-hex-fffbeb text-hex-d97706", AlertTriangle),
+        info: icon("bg-hex-eff6ff text-hex-2563eb", Info),
+        loading: icon("bg-hex-f4f4f5 text-body", Loader2, true),
       }}
       toastOptions={{
         unstyled: true,
         ...toastOptions,
         classNames: {
           toast:
-            "group toast font-['Roboto',sans-serif] flex w-fit min-w-[248px] max-w-[min(380px,calc(100vw-32px))] items-center gap-3 rounded-xl border border-[#F0E2E4] bg-white py-[14px] pl-4 pr-3 text-[#131B2E] shadow-[0_10px_30px_rgba(19,27,46,0.10)] data-[type=success]:border-[#A7F3D0] data-[type=error]:border-[#FECACA] data-[type=warning]:border-[#FDE68A] data-[type=info]:border-[#BFDBFE]",
+            "group toast font-['Roboto',sans-serif] flex w-fit min-w-[248px] max-w-[min(380px,calc(100vw-32px))] items-center gap-3 rounded-xl border border-line bg-surface py-[14px] pl-4 pr-3 text-ink shadow-[0_10px_30px_rgba(19,27,46,0.10)] data-[type=success]:border-hex-a7f3d0 data-[type=error]:border-hex-fecaca data-[type=warning]:border-hex-fde68a data-[type=info]:border-hex-bfdbfe",
           content: "flex min-w-0 flex-1 flex-col gap-0.5",
-          title: "text-sm font-semibold leading-5 text-[#131B2E]",
-          description: "text-[13px] leading-[18px] text-[#6C6C6C]",
+          title: "text-sm font-semibold leading-5 text-ink",
+          description: "text-[13px] leading-[18px] text-body",
           icon: "shrink-0",
-          closeButton: "order-last ml-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-[#6C6C6C] transition-colors hover:bg-[#F4F4F5] hover:text-[#131B2E] [&_svg]:size-4",
-          actionButton: "order-last h-8 shrink-0 cursor-pointer rounded-lg bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] px-3 text-[13px] font-semibold text-white",
-          cancelButton: "order-last h-8 shrink-0 cursor-pointer rounded-lg bg-[#F4F4F5] px-3 text-[13px] font-semibold text-[#131B2E]",
+          closeButton: "order-last ml-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-body transition-colors hover:bg-hex-f4f4f5 hover:text-ink [&_svg]:size-4",
+          actionButton: "order-last h-8 shrink-0 cursor-pointer rounded-lg bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] px-3 text-[13px] font-semibold text-white",
+          cancelButton: "order-last h-8 shrink-0 cursor-pointer rounded-lg bg-hex-f4f4f5 px-3 text-[13px] font-semibold text-ink",
           ...toastOptions?.classNames,
         },
       }}

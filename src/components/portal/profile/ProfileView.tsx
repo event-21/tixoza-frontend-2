@@ -6,6 +6,7 @@ import { Crumbs, KeyValues, PAGE, Panel } from "@/components/portal/ui/DetailKit
 import { ADMIN_DASHBOARD } from "@/lib/organizer";
 import { formatDate } from "@/lib/portal/peopleAdapters";
 import { useCurrentUser } from "@/lib/session";
+import { AppearanceSettings } from "@/components/ui/AppearanceSettings";
 
 function AccountPanel() {
   const me = useCurrentUser().data;
@@ -46,6 +47,9 @@ export function ProfileView() {
       <Crumbs items={[{ label: "Platform", href: ADMIN_DASHBOARD }, { label: "My Profile" }]} />
       <div className="mt-5 max-w-2xl">
         <AccountPanel />
+        <Panel title="Display" className="mt-5">
+          <AppearanceSettings className="px-5 py-4" />
+        </Panel>
       </div>
     </div>
   );

@@ -86,12 +86,12 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
                   <stop offset="100%" stopColor="#C73F50" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#EEEEEE" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} interval="preserveStartEnd" minTickGap={16} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} width={36} />
+              <CartesianGrid vertical={false} stroke="var(--color-hex-eeeeee)" />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-hint)" }} interval="preserveStartEnd" minTickGap={16} />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-hint)" }} width={36} />
               <Tooltip
-                cursor={{ stroke: "#F0E2E4" }}
-                contentStyle={{ borderRadius: 10, border: "1px solid #F0E2E4", fontSize: 12 }}
+                cursor={{ stroke: "var(--color-line)" }}
+                contentStyle={{ borderRadius: 10, border: "1px solid var(--color-line)", background: "var(--color-surface)", fontSize: 12 }}
                 formatter={(v) => [formatCount(Number(v)), "Tickets sold"]}
               />
               <Area
@@ -100,8 +100,8 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
                 stroke="url(#ev-sales-stroke)"
                 strokeWidth={2}
                 fill="url(#ev-sales-fill)"
-                dot={{ r: 4, fill: "#fff", stroke: "#C73F50", strokeWidth: 1.5 }}
-                activeDot={{ r: 5, fill: "#fff", stroke: "#C73F50", strokeWidth: 2 }}
+                dot={{ r: 4, fill: "var(--color-surface)", stroke: "#C73F50", strokeWidth: 1.5 }}
+                activeDot={{ r: 5, fill: "var(--color-surface)", stroke: "#C73F50", strokeWidth: 2 }}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -114,7 +114,7 @@ function SalesCard({ eventId, gross, netRows }: { eventId: string; gross: number
 function TrafficCard({ views, visitors }: { views: number | null; visitors: number | null }) {
   const data = [
     { name: "Total Views", value: views ?? 0, fill: "url(#ev-traffic)" },
-    { name: "Unique user", value: visitors ?? 0, fill: "#FFE4E8" },
+    { name: "Unique user", value: visitors ?? 0, fill: "var(--color-blush-strong)" },
   ];
   const empty = !data.some((d) => d.value > 0);
   return (
@@ -148,7 +148,7 @@ function TrafficCard({ views, visitors }: { views: number | null; visitors: numb
         </div>
         <ul className="space-y-2.5 text-[13px] font-medium text-ink">
           <li className="flex items-center gap-2.5">
-            <span className="size-2.5 rounded-full bg-[linear-gradient(135deg,#421824,#C73F50)]" aria-hidden="true" />
+            <span className="size-2.5 rounded-full bg-[linear-gradient(135deg,#421824,var(--color-brand-accent))]" aria-hidden="true" />
             Total Views · {formatCount(views)}
           </li>
           <li className="flex items-center gap-2.5">

@@ -30,7 +30,7 @@ export function StepTickets({
         const open = !collapsed.has(t.key);
         const hasError = Object.keys(errors).some((k) => k.startsWith(`tiers.${t.key}.`));
         return (
-          <section key={t.key} className={cx("rounded-xl border bg-white px-4 pb-5 pt-5 sm:px-5", hasError && !open ? "border-[#DC2626]" : "border-line")} aria-labelledby={id("title")}>
+          <section key={t.key} className={cx("rounded-xl border bg-surface px-4 pb-5 pt-5 sm:px-5", hasError && !open ? "border-destructive" : "border-line")} aria-labelledby={id("title")}>
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => onToggle(t.key)} aria-expanded={open} aria-controls={id("body")} className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blush text-brand-accent">
@@ -156,7 +156,7 @@ export function StepTickets({
       })}
 
       {errors.tiers && (
-        <p role="alert" className="rounded-lg bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#DC2626]">
+        <p role="alert" className="rounded-lg bg-hex-fef2f2 px-3.5 py-2.5 text-[13px] font-medium text-destructive">
           {errors.tiers}
         </p>
       )}

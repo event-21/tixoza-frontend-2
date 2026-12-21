@@ -31,11 +31,11 @@ import { count, EVENT_STATUSES, PENDING_STATUS, statusMeta, type EventRow } from
 import { useAdminFilteredEvents, useEventRows, useEventsMeta } from "@/lib/portal/eventsQueries";
 import { plural } from "@/lib/portal/moneyAdapters";
 
-const GREY = "text-[#6C6C6C]";
-const SUB = "text-[#5B4B4F]";
-const NAVY = "text-[#131B2E]";
-const CARD = "rounded-xl border border-[#E7E7EA] bg-white";
-const OUTLINE_BTN = "flex items-center justify-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white text-xs font-medium text-[#6C6C6C] hover:bg-zinc-50 cursor-pointer";
+const GREY = "text-body";
+const SUB = "text-hex-5b4b4f";
+const NAVY = "text-ink";
+const CARD = "rounded-xl border border-hex-e7e7ea bg-surface";
+const OUTLINE_BTN = "flex items-center justify-center gap-1.5 rounded-md border border-line-neutral bg-surface text-xs font-medium text-body hover:bg-zinc-50 cursor-pointer";
 // Columns start at lg, not at the design's xl: desktop windows between the two have to line up with the header too.
 const COLS = "lg:grid-cols-[32px_minmax(0,215fr)_minmax(0,120fr)_minmax(0,120fr)_minmax(0,100fr)_minmax(0,130fr)_minmax(0,120fr)_116px_64px] xl:grid-cols-[40px_minmax(0,261fr)_minmax(0,166fr)_minmax(0,131fr)_minmax(0,154fr)_minmax(0,154fr)_minmax(0,110fr)_116px_64px]";
 const WINE = "#6B0F2A";
@@ -81,14 +81,14 @@ function FilterSelect({
       value={value}
       onValueChange={onChange}
       options={options}
-      className={`h-[34px] rounded-lg border border-[#E4E4E7] bg-white pl-3 pr-2 text-xs font-semibold data-[popup-open]:border-brand-accent ${NAVY} ${className}`}
+      className={`h-[34px] rounded-lg border border-line-neutral bg-surface pl-3 pr-2 text-xs font-semibold data-[popup-open]:border-brand-accent ${NAVY} ${className}`}
     />
   );
 }
 
 function Chip({ label, onRemove, accent }: { label: string; onRemove: () => void; accent?: boolean }) {
   return (
-    <span className={`flex h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-medium ${accent ? "bg-[#FFDADC] text-[#8A1C32]" : `bg-zinc-100 ${NAVY}`}`}>
+    <span className={`flex h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-medium ${accent ? "bg-hex-ffdadc text-hex-8a1c32" : `bg-zinc-100 ${NAVY}`}`}>
       {label}
       <button type="button" onClick={onRemove} aria-label={`Remove filter ${label}`} className="cursor-pointer">
         <X className="size-3" />
@@ -100,14 +100,14 @@ function Chip({ label, onRemove, accent }: { label: string; onRemove: () => void
 function EventThumbnail({ event }: { event: EventRow }) {
   if (isCancelled(event)) {
     return (
-      <span className="grid size-11 shrink-0 place-items-center rounded-md border border-[#FFD1D9] bg-[#FFE9EC] text-[#D1495B]">
+      <span className="grid size-11 shrink-0 place-items-center rounded-md border border-hex-ffd1d9 bg-hex-ffe9ec text-hex-d1495b">
         <Ban className="size-5" />
       </span>
     );
   }
   if (event.image) return <img src={event.image} alt="" className="size-11 shrink-0 rounded-md object-cover" />;
   return (
-    <span className="grid size-11 shrink-0 place-items-center rounded-md border border-[#E4E4E7] bg-zinc-50 text-[#3F3F46]">
+    <span className="grid size-11 shrink-0 place-items-center rounded-md border border-line-neutral bg-zinc-50 text-hex-3f3f46">
       <CalendarCheck className="size-[18px]" />
     </span>
   );
@@ -135,7 +135,7 @@ function TicketsCell({ event }: { event: EventRow }) {
         <span className={`font-semibold ${NAVY}`}>
           {fmt(event.sold)} / {count(event.capacity)}
         </span>
-        <span className="font-semibold text-[#93243A]">{pct.toFixed(1)}%</span>
+        <span className="font-semibold text-hex-93243a">{pct.toFixed(1)}%</span>
       </div>
       <div className="mt-[3px] h-[5px] overflow-hidden rounded-full bg-zinc-100" role="presentation">
         <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: WINE }} />
@@ -152,7 +152,7 @@ function PageButton({ children, active, disabled, onClick }: { children: React.R
       disabled={disabled}
       aria-current={active ? "page" : undefined}
       className={`flex h-[26px] min-w-7 items-center justify-center gap-0.5 rounded px-2 text-xs font-medium ${
-        active ? "bg-[#7A1230] font-semibold text-white" : `border border-[#E4E4E7] bg-white ${disabled ? "text-zinc-400" : `${NAVY} hover:bg-zinc-50 cursor-pointer`}`
+        active ? "bg-[#7A1230] font-semibold text-white" : `border border-line-neutral bg-surface ${disabled ? "text-zinc-400" : `${NAVY} hover:bg-zinc-50 cursor-pointer`}`
       }`}
     >
       {children}
@@ -257,7 +257,7 @@ export function EventsView() {
   const menuFor = (e: EventRow): RowMenuItem[] => [{ label: "Change status", onSelect: () => setModal({ type: "status", rows: [e] }) }];
 
   return (
-    <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-8 pt-6 font-['Roboto',sans-serif] sm:px-6 lg:pb-0">
+    <div className="min-h-[calc(100vh-116px)] bg-surface px-4 pb-8 pt-6 font-['Roboto',sans-serif] sm:px-6 lg:pb-0">
       {/* Header */}
       <nav aria-label="Breadcrumb" className={`flex items-center gap-1 text-xs leading-4 ${SUB}`}>
         Platform
@@ -269,8 +269,8 @@ export function EventsView() {
       <section className="mt-[25px] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-black">Event Management</h1>
-            <span className={`flex h-[22px] items-center gap-1.5 rounded-full border border-[#E4E4E7] px-2.5 text-xs font-medium ${SUB}`}>
+            <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-foreground">Event Management</h1>
+            <span className={`flex h-[22px] items-center gap-1.5 rounded-full border border-line-neutral px-2.5 text-xs font-medium ${SUB}`}>
               <span className={`size-2 rounded-full ${catalog.isError ? "bg-rose-500" : "bg-emerald-600"}`} />
               {catalog.dataUpdatedAt ? `Synced ${new Date(catalog.dataUpdatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "Syncing"}
             </span>
@@ -291,11 +291,11 @@ export function EventsView() {
       <div className="mt-6 flex flex-wrap gap-[9px]">
         <span className="flex h-[30px] items-center gap-2.5 rounded-md bg-brand-accent px-4 text-xs font-semibold text-white">
           Catalog: {plural(all.length, "Event")}
-          <span className="size-1.5 rounded-full bg-white" />
+          <span className="size-1.5 rounded-full bg-surface" />
         </span>
         <Link href={ADMIN_EVENT_REVIEW} className={`${OUTLINE_BTN} h-[30px] px-3.5`}>
           Review &amp; Approval
-          <span className="ml-1 rounded-full bg-[#FFDADC] px-1.5 text-[11px] font-semibold leading-4 text-[#8A1C32]">{pendingReview}</span>
+          <span className="ml-1 rounded-full bg-hex-ffdadc px-1.5 text-[11px] font-semibold leading-4 text-hex-8a1c32">{pendingReview}</span>
         </Link>
         <button type="button" disabled title={BACKEND_PENDING} className={`${OUTLINE_BTN} h-[30px] px-4 disabled:cursor-not-allowed disabled:opacity-50`}>
           Archived &amp; Purged
@@ -304,7 +304,7 @@ export function EventsView() {
 
       {/* KPIs */}
       <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Event metrics">
-        <Kpi label="Total Events" loading={catalog.isPending} value={all.length} icon={CalendarCheck} iconCls="bg-[#F6E6EA] text-[#6B0F2A]">
+        <Kpi label="Total Events" loading={catalog.isPending} value={all.length} icon={CalendarCheck} iconCls="bg-hex-f6e6ea text-hex-6b0f2a">
           {cityCount ? `across ${fmt(cityCount)} ${cityCount === 1 ? "city" : "cities"}` : "in the catalog"}
         </Kpi>
         <Kpi label="Published" loading={catalog.isPending} value={published} icon={BadgeCheck} iconCls="bg-emerald-50 text-emerald-700">
@@ -324,17 +324,17 @@ export function EventsView() {
       {/* Filters */}
       <section className={`${CARD} mt-6 px-4 pb-3.5 pt-[17px]`} aria-label="Filter events">
         <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
-          <label className="flex h-[38px] w-full items-center gap-2.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 xl:w-[482px] xl:shrink-0 xl:mr-[3px]">
-            <Search className="size-4 shrink-0 text-[#6C6C6C]" />
+          <label className="flex h-[38px] w-full items-center gap-2.5 rounded-lg border border-line-neutral bg-hex-fafafa px-3 xl:w-[482px] xl:shrink-0 xl:mr-[3px]">
+            <Search className="size-4 shrink-0 text-body" />
             <span className="sr-only">Search events</span>
             <input
               value={filters.search}
               onChange={(e) => set("search", e.target.value)}
               placeholder="Search by event, event ID, or organizer..."
-              className={`min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#6C6C6C] ${NAVY}`}
+              className={`min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-body ${NAVY}`}
             />
             {filters.search && (
-              <button type="button" onClick={() => set("search", "")} aria-label="Clear search" className="text-[#6C6C6C] cursor-pointer">
+              <button type="button" onClick={() => set("search", "")} aria-label="Clear search" className="text-body cursor-pointer">
                 <X className="size-4" />
               </button>
             )}
@@ -373,7 +373,7 @@ export function EventsView() {
             className="min-w-[120px] flex-1 xl:w-[124px] xl:min-w-0 xl:flex-none"
             options={[{ value: "all", label: "City: All Cities" }, ...cities.map((c) => ({ value: c, label: `City: ${c}` }))]}
           />
-          <button type="button" onClick={reset} className="flex h-[34px] items-center gap-1 px-3 text-xs font-semibold text-[#7A1230] hover:underline cursor-pointer xl:ml-1">
+          <button type="button" onClick={reset} className="flex h-[34px] items-center gap-1 px-3 text-xs font-semibold text-hex-7a1230 hover:underline cursor-pointer xl:ml-1">
             <RotateCw className="size-3.5" /> Reset
           </button>
         </div>
@@ -384,7 +384,7 @@ export function EventsView() {
               {chips.map((c) => (
                 <Chip key={c.key} label={c.label} accent={"accent" in c} onRemove={() => set(c.key, DEFAULTS[c.key])} />
               ))}
-              <button type="button" onClick={reset} className="text-xs font-medium text-[#7A1230] underline cursor-pointer">
+              <button type="button" onClick={reset} className="text-xs font-medium text-hex-7a1230 underline cursor-pointer">
                 Clear all
               </button>
             </>
@@ -410,10 +410,10 @@ export function EventsView() {
             <button type="button" onClick={() => exportRows(pickedRows)} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
               <Download className="size-3.5" /> Export Selected
             </button>
-            <button type="button" disabled title={BACKEND_PENDING} className="flex h-[26px] cursor-not-allowed items-center gap-1 rounded bg-[#BA1A1A] px-2.5 text-xs font-medium text-white opacity-50">
+            <button type="button" disabled title={BACKEND_PENDING} className="flex h-[26px] cursor-not-allowed items-center gap-1 rounded bg-hex-ba1a1a px-2.5 text-xs font-medium text-white opacity-50">
               <Archive className="size-3.5" /> Archive
             </button>
-            <button type="button" onClick={() => setSelected(new Set())} aria-label="Clear selection" className="ml-1 text-zinc-300 hover:text-white cursor-pointer">
+            <button type="button" onClick={() => setSelected(new Set())} aria-label="Clear selection" className="ml-1 text-zinc-300 dark:text-[#d4d4d8] hover:text-white cursor-pointer">
               <X className="size-4" />
             </button>
           </div>
@@ -422,7 +422,7 @@ export function EventsView() {
 
       {/* Table */}
       <section className={`${CARD} mt-6 overflow-hidden`} aria-label="Events">
-        <div className={`hidden h-[46px] items-center border-b-2 border-[#EEEEF0] bg-[#FAFAFA] pl-4 pr-3 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} lg:grid ${COLS}`}>
+        <div className={`hidden h-[46px] items-center border-b-2 border-hex-eeeef0 bg-hex-fafafa pl-4 pr-3 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} lg:grid ${COLS}`}>
           <input type="checkbox" aria-label="Select all events" checked={allSelected} onChange={toggleAll} className="size-4 accent-brand-accent" />
           <span>Event &amp; Venue Details</span>
           <span>Organizer</span>
@@ -442,8 +442,8 @@ export function EventsView() {
             return (
               <li
                 key={e.id}
-                className={`grid grid-cols-[28px_1fr] items-center gap-x-2 gap-y-3 border-b-2 border-[#EEEEF0] px-4 py-3 last:border-b-0 lg:gap-0 lg:py-[13.5px] lg:pl-4 lg:pr-3 ${COLS} ${
-                  isSelected ? "bg-[#FFF7F8]" : cancelled ? "bg-[#FFFCFC]" : ""
+                className={`grid grid-cols-[28px_1fr] items-center gap-x-2 gap-y-3 border-b-2 border-hex-eeeef0 px-4 py-3 last:border-b-0 lg:gap-0 lg:py-[13.5px] lg:pl-4 lg:pr-3 ${COLS} ${
+                  isSelected ? "bg-hex-fff7f8" : cancelled ? "bg-hex-fffcfc" : ""
                 }`}
               >
                 <input type="checkbox" aria-label={`Select ${e.name}`} checked={isSelected} onChange={() => toggle(e.id)} className="size-4 accent-brand-accent" />
@@ -454,7 +454,7 @@ export function EventsView() {
                       {e.name}
                     </div>
                     <div className="mt-px flex items-center gap-1 text-xs leading-[18px]">
-                      <span className="shrink-0 rounded border border-[#E4E4E7] bg-zinc-100 px-1 font-['Roboto_Mono',monospace] text-[10px] font-semibold leading-4 text-[#52525B]">{e.code}</span>
+                      <span className="shrink-0 rounded border border-line-neutral bg-zinc-100 px-1 font-['Roboto_Mono',monospace] text-[10px] font-semibold leading-4 text-hex-52525b">{e.code}</span>
                       <span className={GREY}>•</span>
                       <span className={`truncate ${cancelled ? "font-medium text-rose-600" : GREY}`}>{e.tagline}</span>
                     </div>
@@ -514,7 +514,7 @@ export function EventsView() {
         </ul>
         </DataState>
 
-        <div className="flex flex-col gap-3 border-t border-[#E6E6E9] bg-[#FAFAFA] px-4 py-3 lg:h-[52px] lg:flex-row lg:items-center lg:justify-between lg:py-0">
+        <div className="flex flex-col gap-3 border-t border-hex-e6e6e9 bg-hex-fafafa px-4 py-3 lg:h-[52px] lg:flex-row lg:items-center lg:justify-between lg:py-0">
           <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-xs ${GREY}`}>
             <span>
               Showing <b className={`font-semibold ${NAVY}`}>{firstRow}</b> to <b className={`font-semibold ${NAVY}`}>{lastRow}</b> of{" "}
@@ -530,7 +530,7 @@ export function EventsView() {
                   setRowsPerPage(Number(v));
                 }}
                 options={[10, 25, 50].map((n) => ({ value: String(n), label: `${n} per page` }))}
-                className={`h-[26px] w-[110px] gap-1 rounded border border-[#E4E4E7] bg-white pl-2 pr-1.5 text-xs ${NAVY}`}
+                className={`h-[26px] w-[110px] gap-1 rounded border border-line-neutral bg-surface pl-2 pr-1.5 text-xs ${NAVY}`}
                 popupClassName="min-w-[130px]"
               />
             </label>
@@ -550,7 +550,7 @@ export function EventsView() {
 
       {modal?.type === "status" && <ChangeStatusModal events={named(modal.rows)} onClose={() => setModal(null)} onDone={keepFailed} />}
 
-      <div className="-mx-4 mt-[83px] hidden h-[33px] border-t-2 border-[#F1F1F3] sm:-mx-6 lg:block" aria-hidden />
+      <div className="-mx-4 mt-[83px] hidden h-[33px] border-t-2 border-hex-f1f1f3 sm:-mx-6 lg:block" aria-hidden />
     </div>
   );
 }

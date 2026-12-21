@@ -82,7 +82,7 @@ function RuleModal({ rule, others, onClose }: { rule: RuleRow | null; others: Ru
         </Field>
       </div>
       {errors.range && (
-        <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
+        <p role="alert" className="text-xs font-medium text-hex-ba1a1a">
           {errors.range}
         </p>
       )}
@@ -90,7 +90,7 @@ function RuleModal({ rule, others, onClose }: { rule: RuleRow | null; others: Ru
         <TextInput inputMode="decimal" value={percentage} onChange={(e) => setPercentage(e.target.value)} />
       </Field>
       {errors.percentage && (
-        <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
+        <p role="alert" className="text-xs font-medium text-hex-ba1a1a">
           {errors.percentage}
         </p>
       )}
@@ -121,7 +121,7 @@ export function PlatformRulesView() {
       <section className="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-zinc-900">Platform Fee Rules</h1>
-          <p className="mt-1 text-[13px] leading-5 text-[#6C6C6C]">Commission percentages by ticket price range.</p>
+          <p className="mt-1 text-[13px] leading-5 text-body">Commission percentages by ticket price range.</p>
         </div>
         <button type="button" onClick={() => setEditing("new")} className={OUTLINE}>
           <Plus className="size-4" /> Add Rule
@@ -134,7 +134,7 @@ export function PlatformRulesView() {
         <DataState query={query} empty={!rows.length} emptyLabel="No fee rules yet">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[480px] text-[13px]">
-              <thead className="bg-zinc-50 text-[10px] uppercase tracking-[0.04em] text-[#6C6C6C]">
+              <thead className="bg-zinc-50 text-[10px] uppercase tracking-[0.04em] text-body">
                 <tr>
                   <th className="px-5 py-2.5 text-left font-semibold">Ticket Price Range</th>
                   <th className="py-2.5 text-left font-semibold">Percentage</th>
@@ -151,7 +151,7 @@ export function PlatformRulesView() {
                         <button type="button" onClick={() => setEditing(r)} aria-label={`Edit ${rangeLabel(r)}`} className="text-brand-accent hover:underline cursor-pointer">
                           Edit
                         </button>
-                        <button type="button" onClick={() => setRemoving(r)} aria-label={`Delete ${rangeLabel(r)}`} className="text-[#BA1A1A] hover:underline cursor-pointer">
+                        <button type="button" onClick={() => setRemoving(r)} aria-label={`Delete ${rangeLabel(r)}`} className="text-hex-ba1a1a hover:underline cursor-pointer">
                           Delete
                         </button>
                       </div>

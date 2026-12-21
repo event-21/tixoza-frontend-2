@@ -22,7 +22,7 @@ const compact = (value: number) => {
 function TipCard({ title, value }: { title: string; value: string }) {
   return (
     <div className="rounded-md bg-black px-3.5 py-2 text-white shadow-lg" style={{ width: TIP_WIDTH }}>
-      <div className="text-[11px] leading-4 text-zinc-200">{title}</div>
+      <div className="text-[11px] leading-4 text-zinc-200 dark:text-[#e4e4e7]">{title}</div>
       <div className="text-sm font-semibold leading-[18px]">{value}</div>
     </div>
   );
@@ -46,9 +46,9 @@ export function RevenueChart({ points, view }: { points: RevenuePoint[]; view: R
                 <stop offset="100%" stopColor="#6B0F2A" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#FBE9EC" />
-            <XAxis dataKey="label" tick={false} tickLine={false} axisLine={{ stroke: "#FBE9EC" }} height={2} />
-            <YAxis tickLine={false} axisLine={false} width={Y_AXIS_WIDTH} tick={{ fontSize: 13, fill: "#6C6C6C" }} tickFormatter={compact} />
+            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <XAxis dataKey="label" tick={false} tickLine={false} axisLine={{ stroke: "var(--color-line)" }} height={2} />
+            <YAxis tickLine={false} axisLine={false} width={Y_AXIS_WIDTH} tick={{ fontSize: 13, fill: "var(--color-body)" }} tickFormatter={compact} />
             <Tooltip
               cursor={{ stroke: LINE, strokeDasharray: "2 3", strokeOpacity: 0.7 }}
               offset={14}
@@ -58,7 +58,7 @@ export function RevenueChart({ points, view }: { points: RevenuePoint[]; view: R
                 return p ? <TipCard title={p.label} value={inr(p.net)} /> : null;
               }}
             />
-            <Area type="monotone" dataKey="net" stroke={LINE} strokeWidth={2.5} fill="url(#revenue-fill)" isAnimationActive={false} dot={false} activeDot={{ r: 5, fill: LINE, stroke: "#fff", strokeWidth: 2 }} />
+            <Area type="monotone" dataKey="net" stroke={LINE} strokeWidth={2.5} fill="url(#revenue-fill)" isAnimationActive={false} dot={false} activeDot={{ r: 5, fill: LINE, stroke: "var(--color-surface)", strokeWidth: 2 }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -69,7 +69,7 @@ export function RevenueChart({ points, view }: { points: RevenuePoint[]; view: R
         </div>
       )}
 
-      <div className="mt-1.5 flex justify-between whitespace-nowrap text-xs leading-6 text-[#6C6C6C] sm:text-sm" style={{ paddingLeft: Y_AXIS_WIDTH }}>
+      <div className="mt-1.5 flex justify-between whitespace-nowrap text-xs leading-6 text-body sm:text-sm" style={{ paddingLeft: Y_AXIS_WIDTH }}>
         {labels.map((p, i) => (
           <span key={p.label} className={i % 2 ? "max-sm:hidden" : undefined}>
             {p.label}

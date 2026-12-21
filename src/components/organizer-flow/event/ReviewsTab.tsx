@@ -13,7 +13,7 @@ function Stars({ rating }: { rating: number }) {
   return (
     <span className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} className={cx("size-4", n <= Math.round(rating) ? "fill-[#D97706] text-[#D97706]" : "text-[#D4D4D8]")} aria-hidden="true" />
+        <Star key={n} className={cx("size-4", n <= Math.round(rating) ? "fill-hex-d97706 text-hex-d97706" : "text-[#D4D4D8]")} aria-hidden="true" />
       ))}
     </span>
   );
@@ -53,7 +53,7 @@ export function ReviewsTab({ eventId }: { eventId: string }) {
         action={
           rows.length > 0 && (
             <span className="flex items-center gap-1.5 pt-1.5 text-sm font-semibold text-ink">
-              <Star className="size-[18px] text-[#D97706]" aria-hidden="true" />
+              <Star className="size-[18px] text-hex-d97706" aria-hidden="true" />
               {avg === null ? "—" : avg.toFixed(1)} avg · {rows.length} {rows.length === 1 ? "review" : "reviews"}
             </span>
           )

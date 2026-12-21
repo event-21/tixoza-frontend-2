@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { AuthCard, primaryButton } from "./AuthCard";
 
 const field =
-  "h-10 w-full rounded-md bg-[#FFEAF0] px-3.5 text-xs text-neutral-800 placeholder-neutral-500 outline-none focus:ring-1 focus:ring-[#C73F50]";
+  "h-10 w-full rounded-md bg-brand-pink px-3.5 text-xs text-neutral-800 placeholder-neutral-500 outline-none focus:ring-1 focus:ring-brand-accent";
 
 /** `uid` and `token` come from the link in the reset email. */
 export function ResetPasswordForm({ uid, token }: { uid: string; token: string }) {
@@ -60,7 +60,7 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
     <AuthCard title="Set a new password" subtitle="Choose a password you haven't used before.">
       <form onSubmit={submit} className="space-y-3.5">
         <div className="space-y-1">
-          <label htmlFor="new-password" className="block text-sm font-medium text-black">New Password</label>
+          <label htmlFor="new-password" className="block text-sm font-medium text-foreground">New Password</label>
           <input
             id="new-password"
             type="password"
@@ -73,7 +73,7 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
           />
         </div>
         <div className="space-y-1">
-          <label htmlFor="confirm-password" className="block text-sm font-medium text-black">Confirm Password</label>
+          <label htmlFor="confirm-password" className="block text-sm font-medium text-foreground">Confirm Password</label>
           <input
             id="confirm-password"
             type="password"

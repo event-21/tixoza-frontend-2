@@ -30,7 +30,7 @@ function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
   if (waitingForRole) {
     return (
       <Modal title="Your organizer profile is created" icon={Store} tone="green" width={460} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-        <p className="text-[13px] leading-5 text-[#6C6C6C]">Your account hasn&apos;t switched to organizer yet. Sign out and sign back in to open the organizer portal.</p>
+        <p className="text-[13px] leading-5 text-body">Your account hasn&apos;t switched to organizer yet. Sign out and sign back in to open the organizer portal.</p>
       </Modal>
     );
   }
@@ -55,7 +55,7 @@ function BecomeOrganizerModal({ onClose }: { onClose: () => void }) {
         <TextInput value={form.name} onChange={(e) => form.setName(e.target.value)} maxLength={200} aria-invalid={!!form.error} />
       </Field>
       {form.error && (
-        <p role="alert" className="text-[13px] text-[#BA1A1A]">
+        <p role="alert" className="text-[13px] text-hex-ba1a1a">
           {form.error}
         </p>
       )}

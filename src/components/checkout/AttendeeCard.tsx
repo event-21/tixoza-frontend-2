@@ -82,7 +82,7 @@ export function AttendeeCard({ total, tierName, value, errors, showErrors, onCha
     ) : null;
 
   return (
-    <fieldset className="rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
+    <fieldset className="rounded-xl border border-rose-200/80 bg-surface p-4 sm:p-6">
       <legend className="sr-only">Ticket holder</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">

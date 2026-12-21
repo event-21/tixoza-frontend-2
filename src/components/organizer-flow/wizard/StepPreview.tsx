@@ -31,12 +31,12 @@ export function StepPreview({ form, thumbnail, existingImage, draftNote }: { for
     <div>
       <SectionHeading title="Event Preview" text="This is how attendees will see your event listing. Review everything before publishing." />
       {draftNote && (
-        <p className="mt-4 flex items-start gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-[13px] text-[#1D4ED8]">
+        <p className="mt-4 flex items-start gap-2 rounded-lg border border-hex-bfdbfe bg-hex-eff6ff px-3.5 py-2.5 text-[13px] text-hex-1d4ed8">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {draftNote}
         </p>
       )}
-      <article className="mt-[22px] overflow-hidden rounded-xl border border-line bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)]" aria-label="Event listing preview">
+      <article className="mt-[22px] overflow-hidden rounded-xl border border-line bg-surface shadow-[0_4px_20px_rgba(0,0,0,0.04)]" aria-label="Event listing preview">
         <div className="flex items-center justify-between gap-3 px-[18px] py-3.5">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             <Eye className="size-4 text-brand-accent" aria-hidden="true" />
@@ -49,7 +49,7 @@ export function StepPreview({ form, thumbnail, existingImage, draftNote }: { for
         ) : existingImage ? (
           <img src={existingImage} alt="" className="h-[200px] w-full object-cover sm:h-[320px] lg:h-[420px]" />
         ) : (
-          <div className="grid h-[200px] w-full place-items-center bg-[linear-gradient(135deg,#421824_0%,#C73F50_100%)] text-white/80 sm:h-[320px] lg:h-[420px]">
+          <div className="grid h-[200px] w-full place-items-center bg-[linear-gradient(135deg,#421824_0%,var(--color-brand-accent)_100%)] text-white/80 sm:h-[320px] lg:h-[420px]">
             <span className="flex flex-col items-center gap-2 text-sm">
               <ImageIcon className="size-8" aria-hidden="true" />
               No thumbnail yet
@@ -59,9 +59,9 @@ export function StepPreview({ form, thumbnail, existingImage, draftNote }: { for
         <div className="px-[18px] pb-[18px] pt-[18px]">
           {(form.category || form.tags.length > 0) && (
             <div className="flex flex-wrap gap-2">
-              {form.category && <span className="inline-flex h-[21px] items-center rounded-full bg-[#FFEBF1] px-2 text-[11px] font-semibold text-brand-accent">{form.category}</span>}
+              {form.category && <span className="inline-flex h-[21px] items-center rounded-full bg-hex-ffebf1 px-2 text-[11px] font-semibold text-brand-accent">{form.category}</span>}
               {form.tags.map((tag) => (
-                <span key={tag} className="inline-flex h-[21px] items-center rounded-full bg-[#F4F4F5] px-2 text-[11px] font-semibold text-[#52525B]">
+                <span key={tag} className="inline-flex h-[21px] items-center rounded-full bg-hex-f4f4f5 px-2 text-[11px] font-semibold text-hex-52525b">
                   {tag}
                 </span>
               ))}
@@ -76,7 +76,7 @@ export function StepPreview({ form, thumbnail, existingImage, draftNote }: { for
             <MapPin className="size-4 shrink-0" aria-hidden="true" />
             {place || "Venue to be announced"}
           </p>
-          <div className="mt-2.5 flex items-end justify-between gap-3 border-t border-[#EEEEEE] pt-2.5">
+          <div className="mt-2.5 flex items-end justify-between gap-3 border-t border-hex-eeeeee pt-2.5">
             <div>
               <div className="text-[11px] text-hint">Starting from</div>
               <div className="text-base font-bold leading-6 text-ink">{startingFrom(form)}</div>
@@ -85,7 +85,7 @@ export function StepPreview({ form, thumbnail, existingImage, draftNote }: { for
               type="button"
               disabled
               title="Booking opens once the event is approved"
-              className="inline-flex h-9 cursor-not-allowed items-center rounded-lg bg-[linear-gradient(90deg,#C73F50_0%,#421824_100%)] px-3.5 text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgba(199,63,80,0.55)]"
+              className="inline-flex h-9 cursor-not-allowed items-center rounded-lg bg-[linear-gradient(90deg,var(--color-brand-accent)_0%,#421824_100%)] px-3.5 text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgba(199,63,80,0.55)]"
             >
               Book Now
             </button>

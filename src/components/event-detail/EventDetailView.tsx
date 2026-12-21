@@ -86,14 +86,14 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
         {/* Desktop: sticky ticket card */}
         <aside
           aria-label="Book tickets"
-          className="hidden lg:block sticky top-[76px] mt-12 rounded-2xl border border-brand-accent/70 bg-white p-5 pt-[23px] shadow-[0px_4px_20px_-6px_rgba(199,63,80,0.18)]"
+          className="hidden lg:block sticky top-[76px] mt-12 rounded-2xl border border-brand-accent/70 bg-surface p-5 pt-[23px] shadow-[0px_4px_20px_-6px_rgba(199,63,80,0.18)]"
         >
           {panel}
         </aside>
       </div>
 
       {/* Mobile / tablet: app-style booking bar, opens the same panel in a sheet */}
-      <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 px-4">
+      <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-surface/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 px-4">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-slate-500">
@@ -111,7 +111,7 @@ export function EventDetailView({ event, related = [], reviewsFor }: { event: Ev
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="h-12 shrink-0 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-7 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer"
+              className="h-12 shrink-0 rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] px-7 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition cursor-pointer"
             >
               {event.isPast ? "View Tickets" : "Buy Tickets"}
             </button>

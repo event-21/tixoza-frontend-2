@@ -55,7 +55,7 @@ export const TabsTrigger: React.FC<any> = ({
       onClick={() => setActiveTab?.(value)}
       className={cn(
         "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
-        isActive ? "bg-white text-neutral-900 shadow-xs" : "hover:text-neutral-900",
+        isActive ? "bg-surface text-neutral-900 shadow-xs" : "hover:text-neutral-900",
         className
       )}
     >

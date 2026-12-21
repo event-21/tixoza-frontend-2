@@ -63,7 +63,7 @@ export function ScannerTab({ eventId }: { eventId: string }) {
       className: "w-[380px]",
       cell: (s) => (
         <span className="flex items-center gap-2">
-          {s.access_code ? <code className="rounded-md bg-[#F4F4F5] px-2.5 py-1 font-['Roboto',sans-serif] text-[13px] font-semibold text-ink">{s.access_code}</code> : <span className="text-body">Hidden</span>}
+          {s.access_code ? <code className="rounded-md bg-hex-f4f4f5 px-2.5 py-1 font-['Roboto',sans-serif] text-[13px] font-semibold text-ink">{s.access_code}</code> : <span className="text-body">Hidden</span>}
           <IconButton label={`Copy login code for ${s.name}`} onClick={() => copy(s)} disabled={copying === s.id} className="size-7 rounded-md">
             {copying === s.id ? <Loader2 className="size-3.5 animate-spin" /> : <Link2 className="size-3.5" />}
           </IconButton>
@@ -121,8 +121,8 @@ export function ScannerTab({ eventId }: { eventId: string }) {
           empty={<EmptyState icon={QrCode} title="No scanners yet" text="Add a scanner login for each gate. Staff sign in with its code to check in attendees." />}
         />
       </div>
-      <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl bg-[#EFF6FF] px-4 py-3 text-[13px] text-[#1E40AF]">
-        <Info className="size-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+      <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl bg-hex-eff6ff px-4 py-3 text-[13px] text-hex-1e40af">
+        <Info className="size-4 shrink-0 text-hex-2563eb" aria-hidden="true" />
         Scanner staff log in at
         <a
           href={scanUrl}
@@ -161,11 +161,11 @@ function ShowQr({ eventId, scanner, scanUrl, onClose }: { eventId: string; scann
     >
       {code ? (
         <div className="flex flex-col items-center gap-4">
-          <div className="rounded-xl border border-line bg-white p-4">
+          <div className="rounded-xl border border-line bg-surface p-4">
             <QRCode value={code} size={196} fgColor="#131B2E" title={`Login code for ${scanner.name}`} />
           </div>
           <div className="flex items-center gap-2">
-            <code className="rounded-md bg-[#F4F4F5] px-3 py-1.5 text-[15px] font-semibold tracking-wide text-ink">{code}</code>
+            <code className="rounded-md bg-hex-f4f4f5 px-3 py-1.5 text-[15px] font-semibold tracking-wide text-ink">{code}</code>
             <Button variant="outline" size="sm" onClick={() => writeClipboard(code)}>
               <Copy className="size-3.5" aria-hidden="true" />
               Copy

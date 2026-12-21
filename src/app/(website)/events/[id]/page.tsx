@@ -34,7 +34,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     .catch(() => []);
 
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <EventDetailView event={toEventDetail(raw)} related={related} reviewsFor={raw.id} />
     </div>
   );

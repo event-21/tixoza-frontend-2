@@ -87,7 +87,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
     <>
     <header
       className={`sticky top-0 z-50 w-full transition-[background-color,box-shadow] duration-300 [font-family:'Roboto',Helvetica,sans-serif] print:hidden ${
-        isScrolled ? "bg-[#ffeaf0]/95 backdrop-blur-md shadow-md" : "bg-white"
+        isScrolled ? "bg-brand-pink/95 backdrop-blur-md shadow-md" : "bg-surface"
       }`}
       aria-label="Primary navigation"
     >
@@ -95,7 +95,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
       {/* ==================================================================== */}
       {/* MOBILE NATIVE APP HEADER (Logo + Location + Search Icon)             */}
       {/* ==================================================================== */}
-      <div className="lg:hidden w-full bg-[#ffeaf0] px-4 py-2.5 border-b border-rose-200/60 shadow-xs">
+      <div className="lg:hidden w-full bg-brand-pink px-4 py-2.5 border-b border-rose-200/60 shadow-xs">
         
         {/* Main Bar: Brand Logo on Left + Location & Search Icon on Right */}
         <div className="flex items-center justify-between w-full h-9">
@@ -106,7 +106,16 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               alt="TixOza"
               width={110}
               height={28}
-              className="h-7 w-auto object-contain"
+              className="h-7 w-auto object-contain dark:hidden"
+              // Only one of the two navbar logos is visible per breakpoint, so load eagerly without a preload hint.
+              loading="eager"
+            />
+            <Image
+              src="/logo-dark.svg"
+              alt="TixOza"
+              width={110}
+              height={28}
+              className="h-7 w-auto object-contain hidden dark:inline"
               // Only one of the two navbar logos is visible per breakpoint, so load eagerly without a preload hint.
               loading="eager"
             />
@@ -114,7 +123,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
 
           {/* Tablets (md–lg) have room for the search field itself, so it sits inline instead of behind an icon. */}
           <HeaderSearch
-            className="hidden md:flex flex-1 max-w-[420px] mx-6 h-9 bg-white rounded-full border border-[#c73f50]/40 items-center px-3.5 shadow-2xs focus-within:border-[#c73f50] focus-within:ring-1 focus-within:ring-[#c73f50]/30 transition-all"
+            className="hidden md:flex flex-1 max-w-[420px] mx-6 h-9 bg-surface rounded-full border border-brand-accent/40 items-center px-3.5 shadow-2xs focus-within:border-brand-accent focus-within:ring-1 focus-within:ring-brand-accent/30 transition-all"
             inputClassName="text-sm text-neutral-900 placeholder-neutral-500"
           />
 
@@ -125,11 +134,11 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               type="button"
               onClick={() => setIsCityModalOpen(true)}
               aria-label="Select City"
-              className="relative before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#c73f50]/40 text-xs font-semibold text-slate-900 shadow-2xs active:scale-95 transition-all cursor-pointer"
+              className="relative before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/95 border border-brand-accent/40 text-xs font-semibold text-slate-900 shadow-2xs active:scale-95 transition-all cursor-pointer"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#c73f50] stroke-[2.2]" />
+              <MapPin className="w-3.5 h-3.5 text-brand-accent stroke-[2.2]" />
               <span className="max-w-[85px] truncate">{selectedCity ?? ALL_CITIES}</span>
-              <ChevronDown className="w-3 h-3 text-[#c73f50]" />
+              <ChevronDown className="w-3 h-3 text-brand-accent" />
             </button>
 
             {/* Search Icon Button */}
@@ -139,8 +148,8 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               aria-label="Toggle Search"
               className={`md:hidden relative before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs ${
                 isMobileSearchOpen
-                  ? "bg-[#c73f50] text-white"
-                  : "bg-white/95 border border-[#c73f50]/40 text-slate-800 hover:bg-white"
+                  ? "bg-brand-accent text-white"
+                  : "bg-surface/95 border border-brand-accent/40 text-slate-800 hover:bg-surface"
               }`}
             >
               <Search className="w-4 h-4" />
@@ -155,7 +164,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   aria-label="User account menu"
                   aria-haspopup="menu"
                   aria-expanded={isUserMenuOpen}
-                  className="relative before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] size-8 rounded-full bg-[#490101] ring-2 ring-white flex items-center justify-center text-white shadow-2xs active:scale-95 transition-transform cursor-pointer"
+                  className="relative before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] size-8 rounded-full bg-[#490101] ring-2 ring-surface flex items-center justify-center text-white shadow-2xs active:scale-95 transition-transform cursor-pointer"
                 >
                   {user.initials ? <span className="text-[11px] font-semibold leading-none">{user.initials}</span> : <User className="size-4" />}
                 </button>
@@ -170,7 +179,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
           <div className="md:hidden w-full mt-2.5 pt-2 border-t border-rose-200/60 animate-slideDown">
             <HeaderSearch
               autoFocus
-              className="w-full h-9 bg-white rounded-full border border-[#c73f50] flex items-center px-3.5 shadow-2xs focus-within:ring-1 focus-within:ring-[#c73f50]/30 transition-all"
+              className="w-full h-9 bg-surface rounded-full border border-brand-accent flex items-center px-3.5 shadow-2xs focus-within:ring-1 focus-within:ring-brand-accent/30 transition-all"
               inputClassName="text-base text-neutral-900 placeholder-neutral-500"
             />
           </div>
@@ -181,7 +190,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
       {/* ==================================================================== */}
       {/* DESKTOP CENTER-ALIGNED HEADER (Flexbox + 100px Side Padding)        */}
       {/* ==================================================================== */}
-      <div className="hidden lg:block w-full h-[60px] bg-[#ffeaf0]">
+      <div className="hidden lg:block w-full h-[60px] bg-brand-pink">
         <div className="w-full max-w-[1440px] mx-auto h-full px-4 sm:px-8 xl:px-[100px] flex items-center gap-3 xl:gap-[30px]">
 
           {/* Left Group: Logo + Location + Search Bar */}
@@ -193,9 +202,17 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               aria-label="Go to homepage"
             >
               <Image
-                className="h-[33px] w-[110px] xl:w-[130px] object-contain"
+                className="h-[33px] w-[110px] xl:w-[130px] object-contain dark:hidden"
                 alt="TixOza Logo"
                 src="/logo.svg"
+                width={130}
+                height={33}
+                loading="eager"
+              />
+              <Image
+                className="h-[33px] w-[110px] xl:w-[130px] object-contain hidden dark:inline"
+                alt="TixOza Logo"
+                src="/logo-dark.svg"
                 width={130}
                 height={33}
                 loading="eager"
@@ -212,7 +229,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               <span className="h-6 w-5 flex items-center justify-center shrink-0" aria-hidden="true">
                 <MapPin className="size-6 shrink-0 text-brand-accent stroke-[1.8]" />
               </span>
-              <span className="whitespace-nowrap [font-family:'Roboto',Helvetica] text-base font-normal leading-[normal] tracking-[0] text-black">
+              <span className="whitespace-nowrap [font-family:'Roboto',Helvetica] text-base font-normal leading-[normal] tracking-[0] text-foreground">
                 {selectedCity ?? ALL_CITIES}
               </span>
               <span className="ml-0.5 flex size-5 items-center justify-center shrink-0" aria-hidden="true">
@@ -222,7 +239,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
 
             {/* 3. Search Bar */}
             <HeaderSearch
-              className="h-9 w-[160px] xl:w-[237px] rounded-full border border-brand-accent bg-white flex items-center pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-brand-accent/25 transition-shadow shrink-0"
+              className="h-9 w-[160px] xl:w-[237px] rounded-full border border-brand-accent bg-surface flex items-center pl-3.5 pr-3 focus-within:ring-2 focus-within:ring-brand-accent/25 transition-shadow shrink-0"
               inputClassName="[font-family:'Roboto',Helvetica] text-xs font-normal text-neutral-800 placeholder-neutral-500"
             />
           </div>
@@ -238,8 +255,8 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 <span
                   className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
                     pathname === "/"
-                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
-                      : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)]"
+                      : "font-normal text-foreground hover:text-brand-accent transition-colors"
                   }`}
                 >
                   Home
@@ -264,8 +281,8 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 <span
                   className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
                     pathname.startsWith("/events")
-                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
-                      : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)]"
+                      : "font-normal text-foreground hover:text-brand-accent transition-colors"
                   }`}
                 >
                   Events
@@ -292,7 +309,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 >
                   <span
                     className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
-                      inOrganizerArea ? "font-medium text-[#C73F50]" : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                      inOrganizerArea ? "font-medium text-brand-accent" : "font-normal text-foreground hover:text-brand-accent transition-colors"
                     }`}
                   >
                     Organizer Dashboard
@@ -308,7 +325,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
             ) : user.admin ? (
               <div className="relative flex flex-col items-center">
                 <Link className="inline-flex items-center text-left py-1" href={ADMIN_DASHBOARD}>
-                  <span className="[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] font-normal text-black hover:text-[#C73F50] transition-colors">
+                  <span className="[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] font-normal text-foreground hover:text-brand-accent transition-colors">
                     Admin Portal
                   </span>
                 </Link>
@@ -322,8 +339,8 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   <span
                     className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
                       inOrganizerArea
-                        ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,#C73F50_94.03%)]"
-                        : "font-normal text-black hover:text-[#C73F50] transition-colors"
+                        ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)]"
+                        : "font-normal text-foreground hover:text-brand-accent transition-colors"
                     }`}
                   >
                     For Organizers
@@ -351,30 +368,30 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   // Gradient hairline: the fill is painted on the padding box, the gradient on the border box.
                   className={`h-[50px] pl-1.5 pr-3 rounded-full border border-transparent flex items-center cursor-pointer transition-[background] focus-visible:outline-2 focus-visible:outline-brand-accent focus-visible:outline-offset-2 ${
                     isUserMenuOpen
-                      ? "[background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(90deg,#421824,#C73F50)_border-box]"
-                      : "[background:linear-gradient(#ffebf1,#ffebf1)_padding-box,linear-gradient(90deg,#421824,#C73F50)_border-box] hover:[background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(90deg,#421824,#C73F50)_border-box]"
+                      ? "[background:linear-gradient(var(--color-surface),var(--color-surface))_padding-box,linear-gradient(90deg,#421824,#C73F50)_border-box]"
+                      : "[background:linear-gradient(var(--color-hex-ffebf1),var(--color-hex-ffebf1))_padding-box,linear-gradient(90deg,#421824,#C73F50)_border-box] hover:[background:linear-gradient(var(--color-surface),var(--color-surface))_padding-box,linear-gradient(90deg,#421824,#C73F50)_border-box]"
                   }`}
                   aria-label="User account menu"
                   aria-haspopup="menu"
                   aria-expanded={isUserMenuOpen}
                 >
-                  <div className="size-9 bg-[#490101] ring-2 ring-white rounded-full flex justify-center items-center text-white shrink-0">
+                  <div className="size-9 bg-[#490101] ring-2 ring-surface rounded-full flex justify-center items-center text-white shrink-0">
                     {user.initials ? <span className="text-xs font-semibold leading-none">{user.initials}</span> : <User className="size-[18px]" />}
                   </div>
                   <div className="ml-2.5 -mt-[3px] flex flex-col items-start text-left [font-family:'Roboto',Helvetica]">
                     {meLoading ? (
                       <Bone className="my-[3px] h-2.5 w-16" />
                     ) : (
-                      <span className="block max-w-[110px] truncate text-black text-xs font-bold leading-[16.5px] whitespace-nowrap" title={user.name}>
+                      <span className="block max-w-[110px] truncate text-foreground text-xs font-bold leading-[16.5px] whitespace-nowrap" title={user.name}>
                         {user.name}
                       </span>
                     )}
-                    <span className="text-[#6C6C6C] text-[10px] font-normal leading-3 whitespace-nowrap">
+                    <span className="text-body text-[10px] font-normal leading-3 whitespace-nowrap">
                       {user.role}
                     </span>
                   </div>
                   <ChevronDown
-                    className={`ml-2.5 size-4 text-[#6C6C6C] shrink-0 transition-transform duration-200 ${
+                    className={`ml-2.5 size-4 text-body shrink-0 transition-transform duration-200 ${
                       isUserMenuOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -387,14 +404,14 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               <>
                 {/* Login Button */}
                 <button
-                  className="flex h-9 w-[100px] items-center justify-center rounded-[20px] border border-[#C73F50] bg-white cursor-pointer hover:bg-rose-50/60 transition-colors shadow-2xs"
+                  className="flex h-9 w-[100px] items-center justify-center rounded-[20px] border border-brand-accent bg-surface cursor-pointer hover:bg-rose-50/60 transition-colors shadow-2xs"
                   type="button"
                   onClick={() => {
                     setModalMode("login");
                     setIsLoginModalOpen(true);
                   }}
                 >
-                  <span className="font-['Roboto',sans-serif] text-base font-normal text-black leading-4">
+                  <span className="font-['Roboto',sans-serif] text-base font-normal text-foreground leading-4">
                     Login
                   </span>
                 </button>
@@ -507,18 +524,18 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
       <div
         role="menu"
         aria-label="Account"
-        className="absolute right-0 top-[58px] z-50 w-[280px] rounded-2xl border border-[#F0E2E4] bg-white p-2 shadow-[0_16px_40px_rgba(66,24,36,0.12)] animate-fade-in font-['Roboto',Helvetica,sans-serif]"
+        className="absolute right-0 top-[58px] z-50 w-[280px] rounded-2xl border border-line bg-surface p-2 shadow-[0_16px_40px_rgba(66,24,36,0.12)] animate-fade-in font-['Roboto',Helvetica,sans-serif]"
       >
-        <div className="flex items-center gap-3 rounded-xl bg-[#FFF1F2] px-3 py-3">
+        <div className="flex items-center gap-3 rounded-xl bg-blush px-3 py-3">
           <span
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] text-base font-bold text-white"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] text-base font-bold text-white"
             aria-hidden="true"
           >
             {user.initials || (user.name[0] ?? "?").toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold leading-5 text-[#131B2E]">{user.name}</p>
-            <p className="truncate text-[13px] leading-[18px] text-[#6C6C6C]">{user.email}</p>
+            <p className="truncate text-[15px] font-bold leading-5 text-ink">{user.name}</p>
+            <p className="truncate text-[13px] leading-[18px] text-body">{user.email}</p>
           </div>
         </div>
         <div className="mt-[5px] space-y-1">
@@ -529,15 +546,15 @@ function UserMenu({ user, pathname, onClose, onLogout }: UserMenuProps) {
               role="menuitem"
               onClick={onClose}
               aria-current={it.active ? "page" : undefined}
-              className={`${row} text-[#131B2E] hover:bg-[#FFFAFA] ${it.active ? "bg-[#FFFAFA]" : ""}`}
+              className={`${row} text-ink hover:bg-page ${it.active ? "bg-page" : ""}`}
             >
-              <it.icon className="size-[18px] shrink-0 text-[#6C6C6C]" strokeWidth={1.75} aria-hidden="true" />
+              <it.icon className="size-[18px] shrink-0 text-body" strokeWidth={1.75} aria-hidden="true" />
               {it.label}
             </Link>
           ))}
         </div>
-        <div className="mx-0 my-1 border-t border-[#EEEEEE]" />
-        <button type="button" role="menuitem" onClick={onLogout} className={`${row} cursor-pointer text-left text-[#DC2626] hover:bg-[#FEF2F2]`}>
+        <div className="mx-0 my-1 border-t border-hex-eeeeee" />
+        <button type="button" role="menuitem" onClick={onLogout} className={`${row} cursor-pointer text-left text-destructive hover:bg-hex-fef2f2`}>
           <ArrowLeft className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
           Log out
         </button>

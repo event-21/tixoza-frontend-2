@@ -90,7 +90,7 @@ function Bar() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[1000] h-[3px]">
       <div
-        className="h-full rounded-r-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] shadow-[0_0_10px_rgba(199,63,80,0.6)] transition-[width,opacity] duration-200 ease-out"
+        className="h-full rounded-r-full bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] shadow-[0_0_10px_rgba(199,63,80,0.6)] transition-[width,opacity] duration-200 ease-out"
         style={{ width: `${progress}%`, opacity: progress >= 100 ? 0 : 1 }}
       />
     </div>

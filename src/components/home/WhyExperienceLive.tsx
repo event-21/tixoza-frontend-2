@@ -10,20 +10,20 @@ interface BenefitItem {
 
 const BENEFITS: BenefitItem[] = [
   {
-    icon: <ShieldCheck className="size-7 text-[#c73f50] stroke-[2.2]" />,
-    mobileIcon: <ShieldCheck className="size-5 text-[#c73f50] stroke-[2.2]" />,
+    icon: <ShieldCheck className="size-7 text-brand-accent stroke-[2.2]" />,
+    mobileIcon: <ShieldCheck className="size-5 text-brand-accent stroke-[2.2]" />,
     title: "Secure Payments",
     description: "Protected ticket transactions.",
   },
   {
-    icon: <Ticket className="size-7 text-[#c73f50] stroke-[2.2]" />,
-    mobileIcon: <Ticket className="size-5 text-[#c73f50] stroke-[2.2]" />,
+    icon: <Ticket className="size-7 text-brand-accent stroke-[2.2]" />,
+    mobileIcon: <Ticket className="size-5 text-brand-accent stroke-[2.2]" />,
     title: "Easy Ticketing",
     description: "Simple booking and checkout.",
   },
   {
-    icon: <QrCode className="size-7 text-[#c73f50] stroke-[2.2]" />,
-    mobileIcon: <QrCode className="size-5 text-[#c73f50] stroke-[2.2]" />,
+    icon: <QrCode className="size-7 text-brand-accent stroke-[2.2]" />,
+    mobileIcon: <QrCode className="size-5 text-brand-accent stroke-[2.2]" />,
     title: "QR Check-in",
     description: "Digital QR tickets for event entry.",
   },
@@ -36,8 +36,8 @@ export function WhyExperienceLive() {
       className="w-full my-6 sm:my-10 md:my-14 xl:mt-[46px] px-4 sm:px-6 xl:px-0 font-['Roboto',sans-serif]"
     >
       {/* Centered Desktop Content Container (max 1240px, non-stretching on wide screens); the heading sits inside the card */}
-      <div className="w-full max-w-[1240px] mx-auto bg-white rounded-2xl border border-slate-200 shadow-[0px_1px_3px_-1px_rgba(15,23,42,0.03),0px_4px_4px_0px_rgba(15,23,42,0.02)] p-4 sm:p-6 md:pt-7 md:pb-8 md:px-12">
-        <h2 className="mb-4 w-full text-center text-black text-base sm:mb-6 sm:text-lg font-semibold font-['Roboto',sans-serif] leading-tight md:mb-7">
+      <div className="w-full max-w-[1240px] mx-auto bg-surface rounded-2xl border border-slate-200 shadow-[0px_1px_3px_-1px_rgba(15,23,42,0.03),0px_4px_4px_0px_rgba(15,23,42,0.02)] p-4 sm:p-6 md:pt-7 md:pb-8 md:px-12">
+        <h2 className="mb-4 w-full text-center text-foreground text-base sm:mb-6 sm:text-lg font-semibold font-['Roboto',sans-serif] leading-tight md:mb-7">
           Why Experience Live with TixOZA
         </h2>
 
@@ -49,7 +49,7 @@ export function WhyExperienceLive() {
               className="flex flex-col items-center text-center w-full"
             >
               {/* Icon Circle */}
-              <div className="size-11 sm:size-14 md:size-16 bg-[#FFD9DC] rounded-full flex justify-center items-center shrink-0">
+              <div className="size-11 sm:size-14 md:size-16 bg-hex-ffd9dc rounded-full flex justify-center items-center shrink-0">
                 <span className="hidden sm:block">{benefit.icon}</span>
                 <span className="block sm:hidden">{benefit.mobileIcon}</span>
               </div>

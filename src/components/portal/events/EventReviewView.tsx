@@ -16,10 +16,10 @@ import { CHANGES_STATUS, REJECT_STATUS, formatDate, statusMeta, type EventRow } 
 import { toastError, useAdminEventPatch, useEventRows, useEventsMeta, usePendingEvents } from "@/lib/portal/eventsQueries";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
-const GREY = "text-[#6C6C6C]";
-const NAVY = "text-[#131B2E]";
-const CARD = "rounded-xl bg-white shadow-[0_1px_4px_rgba(19,27,46,0.08)]";
-const CONTROL = "h-[29px] rounded-md bg-[#F2F3FF]";
+const GREY = "text-body";
+const NAVY = "text-ink";
+const CARD = "rounded-xl bg-surface shadow-[0_1px_4px_rgba(19,27,46,0.08)]";
+const CONTROL = "h-[29px] rounded-md bg-hex-f2f3ff";
 const COLS = "xl:grid-cols-[minmax(0,316fr)_minmax(0,210fr)_minmax(0,136fr)_minmax(0,160fr)_minmax(0,172fr)_120px_86px]";
 const PER_PAGE = 10;
 
@@ -66,7 +66,7 @@ function Kpi({
       <Icon className={`absolute right-4 top-3.5 size-[18px] ${iconCls}`} />
       <div className={`text-xs font-medium uppercase leading-4 tracking-[0.06em] ${GREY}`}>{label}</div>
       <div className="mt-2 flex items-baseline gap-2.5">
-        {loading ? <Bone className="h-10 w-14" /> : <span className="text-4xl font-bold leading-10 text-black">{value}</span>}
+        {loading ? <Bone className="h-10 w-14" /> : <span className="text-4xl font-bold leading-10 text-foreground">{value}</span>}
         <span className={`text-sm ${GREY}`}>{unit}</span>
       </div>
       <span className={`mt-[17px] flex h-[19px] w-fit items-center gap-1.5 rounded-full px-2 text-xs font-medium ${pillCls}`}>
@@ -143,11 +143,11 @@ function Queue() {
     );
 
   return (
-    <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-14 pt-[23px] font-['Roboto',sans-serif] sm:px-6">
+    <div className="min-h-[calc(100vh-116px)] bg-surface px-4 pb-14 pt-[23px] font-['Roboto',sans-serif] sm:px-6">
       {/* Header */}
       <section className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium leading-4 text-[#5B4B4F]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium leading-4 text-hex-5b4b4f">
             Platform
             <ChevronRight className="size-3" />
             <Link href={ADMIN_EVENTS} className="hover:text-brand-accent">
@@ -160,7 +160,7 @@ function Queue() {
           <p className={`mt-px text-[13px] leading-5 ${GREY}`}>Review submitted events, resolve outstanding requirements, and manage publication governance.</p>
         </div>
         <div className="flex shrink-0 items-center gap-3 lg:mt-6">
-          <button type="button" disabled title={BACKEND_PENDING} className={`flex h-[26px] cursor-not-allowed items-center gap-1 rounded-full bg-white px-3 text-xs font-medium opacity-50 shadow-[0_1px_3px_rgba(19,27,46,0.08)] ${NAVY}`}>
+          <button type="button" disabled title={BACKEND_PENDING} className={`flex h-[26px] cursor-not-allowed items-center gap-1 rounded-full bg-surface px-3 text-xs font-medium opacity-50 shadow-[0_1px_3px_rgba(19,27,46,0.08)] ${NAVY}`}>
             <RefreshCcw className="size-3.5" /> Sync Log
           </button>
         </div>
@@ -168,16 +168,16 @@ function Queue() {
 
       {/* KPIs */}
       <section className="mt-[26px] grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Review metrics">
-        <Kpi label="Pending Review" loading={queue.isPending} value={queue.data?.length ?? "—"} unit={queue.data?.length === 1 ? "event" : "events"} icon={ClipboardClock} iconCls="text-[#6B0F2A]" pillCls="bg-[#FFDADC] text-[#640023]" dotCls="bg-[#640023]">
+        <Kpi label="Pending Review" loading={queue.isPending} value={queue.data?.length ?? "—"} unit={queue.data?.length === 1 ? "event" : "events"} icon={ClipboardClock} iconCls="text-hex-6b0f2a" pillCls="bg-hex-ffdadc text-hex-640023" dotCls="bg-[#640023]">
           Action Required
         </Kpi>
-        <Kpi label="Changes Requested" loading={catalog.isPending} value={statusCount(CHANGES_STATUS)} unit="submissions" icon={FilePenLine} iconCls="text-[#B45309]" pillCls="bg-amber-50 text-[#92400E]" dotCls="bg-amber-500">
+        <Kpi label="Changes Requested" loading={catalog.isPending} value={statusCount(CHANGES_STATUS)} unit="submissions" icon={FilePenLine} iconCls="text-hex-b45309" pillCls="bg-amber-50 text-hex-92400e" dotCls="bg-amber-500">
           Awaiting organizer
         </Kpi>
         <Kpi label="Approved" loading={catalog.isPending} value={statusCount("published")} unit="published" icon={CircleCheck} iconCls="text-emerald-700" pillCls="bg-emerald-50 text-emerald-700" dotCls="bg-emerald-600">
           Live in the catalog
         </Kpi>
-        <Kpi label="Rejected" loading={catalog.isPending} value={statusCount(REJECT_STATUS)} unit="rejected" icon={CircleMinus} iconCls="text-[#BA1A1A]" pillCls={`bg-[#E4E8FF] ${GREY}`} dotCls="bg-[#BA1A1A]">
+        <Kpi label="Rejected" loading={catalog.isPending} value={statusCount(REJECT_STATUS)} unit="rejected" icon={CircleMinus} iconCls="text-hex-ba1a1a" pillCls={`bg-hex-e4e8ff ${GREY}`} dotCls="bg-hex-ba1a1a">
           Sent back with a reason
         </Kpi>
       </section>
@@ -185,13 +185,13 @@ function Queue() {
       {/* Filters */}
       <section className={`${CARD} mt-7 flex flex-wrap items-center gap-2 px-3 py-2.5 xl:h-[51px] xl:flex-nowrap xl:py-0`} aria-label="Filter submissions">
         <label className={`flex w-full items-center gap-2 px-3 xl:w-[320px] xl:shrink-0 ${CONTROL}`}>
-          <Search className="size-4 shrink-0 text-[#3F3F46]" />
+          <Search className="size-4 shrink-0 text-hex-3f3f46" />
           <span className="sr-only">Search submissions</span>
           <input
             value={filters.search}
             onChange={(e) => set("search", e.target.value)}
             placeholder="Search event, ID, or organizer..."
-            className={`min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9A9AA0] ${NAVY}`}
+            className={`min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-hex-9a9aa0 ${NAVY}`}
           />
         </label>
         <FilterSelect
@@ -219,7 +219,7 @@ function Queue() {
 
       {/* Table */}
       <section className={`${CARD} mt-[17px] overflow-hidden`} aria-label="Submissions">
-        <div className={`hidden h-10 items-center bg-[#F6F7FF] px-4 text-xs font-semibold uppercase tracking-[0.06em] ${GREY} xl:grid ${COLS}`}>
+        <div className={`hidden h-10 items-center bg-hex-f6f7ff px-4 text-xs font-semibold uppercase tracking-[0.06em] ${GREY} xl:grid ${COLS}`}>
           <span>Event &amp; Venue</span>
           <span>Organizer</span>
           <span>Category</span>
@@ -231,7 +231,7 @@ function Queue() {
         <DataState query={queue} empty={!queue.data?.length && filters.category === "all"} emptyLabel="Nothing is waiting for review">
           <ul>
             {pageRows.map((r) => (
-              <li key={r.id} className={`grid grid-cols-1 items-center gap-y-3 border-b border-[#EAEDFF] p-4 last:border-b-0 xl:h-[84px] xl:gap-0 xl:px-4 xl:py-0 ${COLS}`}>
+              <li key={r.id} className={`grid grid-cols-1 items-center gap-y-3 border-b border-hex-eaedff p-4 last:border-b-0 xl:h-[84px] xl:gap-0 xl:px-4 xl:py-0 ${COLS}`}>
                 <div className="flex min-w-0 items-center gap-3">
                   {r.image ? (
                     <img src={r.image} alt="" className="size-11 shrink-0 rounded-md object-cover" />
@@ -241,26 +241,26 @@ function Queue() {
                     </span>
                   )}
                   <div className="min-w-0 xl:max-w-[236px]">
-                    <div title={r.name} className="truncate text-base font-semibold leading-6 text-black">
+                    <div title={r.name} className="truncate text-base font-semibold leading-6 text-foreground">
                       {r.name}
                     </div>
                     <div className={`truncate text-[11.5px] leading-[17px] ${GREY}`}>{r.location || r.tagline}</div>
-                    <span className="mt-0.5 block w-fit rounded-full bg-[#FFDADC] px-1.5 text-[10px] font-medium leading-3 text-brand-accent">{r.code}</span>
+                    <span className="mt-0.5 block w-fit rounded-full bg-hex-ffdadc px-1.5 text-[10px] font-medium leading-3 text-brand-accent">{r.code}</span>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-4 xl:contents">
-                  <div className="text-sm font-semibold leading-5 text-black">{r.organizer}</div>
-                  <span className={`flex h-[18px] w-fit items-center whitespace-nowrap rounded-full bg-[#FFDADC] px-2 text-[11px] font-medium ${NAVY}`}>{r.category || "—"}</span>
+                  <div className="text-sm font-semibold leading-5 text-foreground">{r.organizer}</div>
+                  <span className={`flex h-[18px] w-fit items-center whitespace-nowrap rounded-full bg-hex-ffdadc px-2 text-[11px] font-medium ${NAVY}`}>{r.category || "—"}</span>
                   <div className="xl:pr-6">
-                    <div className="text-[13px] font-semibold leading-[18px] text-black">{r.date}</div>
+                    <div className="text-[13px] font-semibold leading-[18px] text-foreground">{r.date}</div>
                     <div className={`text-xs leading-[14px] ${GREY}`}>{r.dateNote}</div>
                   </div>
-                  <div className="text-sm leading-5 text-black">{formatDate(r.createdAt)}</div>
+                  <div className="text-sm leading-5 text-foreground">{formatDate(r.createdAt)}</div>
                   <div className="xl:max-w-[108px]">
                     <span className={`flex h-5 w-fit items-center whitespace-nowrap rounded-full px-2 text-[11px] font-medium ${pendingLabel.pill}`}>{pendingLabel.label}</span>
                   </div>
                   <div className="col-span-2 flex items-center justify-end gap-[17px] sm:col-span-3 xl:col-span-1 xl:-mr-[3px]">
-                    <Link href={`${ADMIN_EVENT_REVIEW}/${r.id}`} className="flex h-[22px] items-center rounded-md bg-brand-accent px-2.5 text-[11px] font-semibold text-white hover:bg-[#b23546]">
+                    <Link href={`${ADMIN_EVENT_REVIEW}/${r.id}`} className="flex h-[22px] items-center rounded-md bg-brand-accent px-2.5 text-[11px] font-semibold text-white hover:bg-hex-b23546">
                       Review
                     </Link>
                     <RowMenu

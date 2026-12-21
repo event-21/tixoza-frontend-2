@@ -8,8 +8,8 @@ import { Dropdown } from "@/components/ui/Dropdown";
 /** Hairline input look shared by every control; `invalid` switches to the red error border. */
 export const controlClass = (invalid?: boolean, className?: string) =>
   cx(
-    "w-full rounded-[10px] border bg-white text-base sm:text-sm text-ink outline-none transition-colors placeholder:text-hint disabled:bg-[#F4F4F5] disabled:text-body",
-    invalid ? "border-[#DC2626] focus:border-[#DC2626]" : "border-line-neutral focus:border-brand-accent",
+    "w-full rounded-[10px] border bg-surface text-base sm:text-sm text-ink outline-none transition-colors placeholder:text-hint disabled:bg-hex-f4f4f5 disabled:text-body",
+    invalid ? "border-destructive focus:border-destructive" : "border-line-neutral focus:border-brand-accent",
     className,
   );
 
@@ -106,7 +106,7 @@ export function Field({
       </div>
       {children}
       {error ? (
-        <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
+        <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
           {error}
         </p>
       ) : (
@@ -135,7 +135,7 @@ export const PrefixInput = React.forwardRef<HTMLInputElement, React.InputHTMLAtt
 
 export function SearchInput({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <div className={cx("flex h-10 items-center gap-2 rounded-full border border-line-neutral bg-white px-4 focus-within:border-brand-accent", className)}>
+    <div className={cx("flex h-10 items-center gap-2 rounded-full border border-line-neutral bg-surface px-4 focus-within:border-brand-accent", className)}>
       <Search className="size-4 shrink-0 text-hint" aria-hidden="true" />
       <input type="search" {...props} className="h-full min-w-0 flex-1 bg-transparent text-base sm:text-sm text-ink outline-none placeholder:text-hint" />
     </div>
@@ -332,7 +332,7 @@ export function UploadDropzone({
       }}
       className={cx(
         "flex cursor-pointer flex-col items-center justify-center rounded-xl border-[1.5px] border-dashed px-6 py-8 text-center transition-colors",
-        invalid ? "border-[#DC2626] bg-[#FEF2F2]" : over ? "border-brand-accent bg-blush" : "border-[#F2B8C2] bg-page hover:bg-blush",
+        invalid ? "border-destructive bg-hex-fef2f2" : over ? "border-brand-accent bg-blush" : "border-hex-f2b8c2 bg-page hover:bg-blush",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
@@ -346,7 +346,7 @@ export function UploadDropzone({
           {subtitle}
         </div>
       )}
-      {button && <span className="mt-4 inline-flex h-9 items-center rounded-lg border border-brand-accent bg-white px-4 text-[13px] font-semibold text-brand-accent">{button}</span>}
+      {button && <span className="mt-4 inline-flex h-9 items-center rounded-lg border border-brand-accent bg-surface px-4 text-[13px] font-semibold text-brand-accent">{button}</span>}
       <input
         ref={input}
         type="file"
@@ -389,10 +389,10 @@ export function RadioCard({
       className={cx(
         "flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-[15px] transition-colors",
         compact && "max-sm:relative max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:p-3",
-        checked ? "border-brand-accent bg-blush" : "border-line-neutral bg-white hover:bg-page",
+        checked ? "border-brand-accent bg-blush" : "border-line-neutral bg-surface hover:bg-page",
       )}
     >
-      <span className={cx("grid size-[38px] shrink-0 place-items-center rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]", compact && "max-sm:size-8")}>
+      <span className={cx("grid size-[38px] shrink-0 place-items-center rounded-full bg-surface shadow-[0_1px_4px_rgba(0,0,0,0.08)]", compact && "max-sm:size-8")}>
         <Icon className={cx("size-[18px]", checked ? "text-brand-accent" : "text-body")} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">

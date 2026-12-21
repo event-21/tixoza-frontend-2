@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SettingsPage() {
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <RequireAuth>
         <SettingsScreen />
       </RequireAuth>

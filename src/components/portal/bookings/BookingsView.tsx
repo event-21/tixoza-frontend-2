@@ -15,10 +15,10 @@ import { useAdminOrders, useMoneyRefresh } from "@/lib/portal/moneyQueries";
 import { AdminTicketsPanel } from "./AdminTicketsPanel";
 import { TabFade } from "@/components/ui/SlidingTabs";
 
-const GREY = "text-[#6C6C6C]";
-const NAVY = "text-[#131B2E]";
-const CARD = "rounded-xl bg-white shadow-[0_1px_4px_rgba(19,27,46,0.06)]";
-const FILTER = "h-[30px] rounded-lg bg-[#FFF1F2] text-sm";
+const GREY = "text-body";
+const NAVY = "text-ink";
+const CARD = "rounded-xl bg-surface shadow-[0_1px_4px_rgba(19,27,46,0.06)]";
+const FILTER = "h-[30px] rounded-lg bg-blush text-sm";
 const COLS = "xl:grid-cols-[minmax(0,160fr)_minmax(0,235fr)_minmax(0,186fr)_minmax(0,172fr)_minmax(0,85fr)_minmax(0,90fr)_minmax(0,150fr)_minmax(0,65fr)]";
 const PER_PAGE = 10;
 
@@ -93,27 +93,27 @@ export function BookingsView() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-116px)] bg-[#FAF8FF] font-['Roboto',sans-serif]">
+    <div className="min-h-[calc(100vh-116px)] bg-hex-faf8ff font-['Roboto',sans-serif]">
       {/* Header */}
-      <section className="flex flex-col gap-3 border-b border-[#F1EFF7] bg-white px-4 pb-[23px] pt-[22px] sm:px-6 lg:h-[120px] lg:flex-row lg:items-start lg:justify-between">
+      <section className="flex flex-col gap-3 border-b border-hex-f1eff7 bg-surface px-4 pb-[23px] pt-[22px] sm:px-6 lg:h-[120px] lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-medium leading-4 text-[#5B4B4F]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-medium leading-4 text-hex-5b4b4f">
             Platform <ChevronRight className="size-3" />
-            <span className="font-semibold text-black">Bookings</span>
+            <span className="font-semibold text-foreground">Bookings</span>
           </nav>
-          <h1 className="mt-[5px] text-2xl font-bold leading-[30px] tracking-tight text-black">Booking Management</h1>
+          <h1 className="mt-[5px] text-2xl font-bold leading-[30px] tracking-tight text-foreground">Booking Management</h1>
           <p className={`mt-[5px] text-[13px] leading-[18px] ${GREY}`}>Track every ticket booking, attendee and order status across all events.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:mt-5">
-          <label className={`flex h-[34px] items-center gap-2 rounded-md bg-white px-3.5 text-[13px] font-medium shadow-[0_1px_3px_rgba(19,27,46,0.08)] ${NAVY}`}>
+          <label className={`flex h-[34px] items-center gap-2 rounded-md bg-surface px-3.5 text-[13px] font-medium shadow-[0_1px_3px_rgba(19,27,46,0.08)] ${NAVY}`}>
             <CalendarDays className="size-4 text-brand-accent" />
             <span className="sr-only">Booked on</span>
             <input type="date" value={filters.date} onChange={(e) => set("date", e.target.value)} className="bg-transparent text-[13px] outline-none" />
           </label>
-          <button type="button" onClick={() => void refresh()} disabled={listQuery.isFetching} aria-label="Refresh" className="grid size-[34px] place-items-center rounded-md bg-white text-[#3F3F46] shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-zinc-50 disabled:opacity-50 cursor-pointer">
+          <button type="button" onClick={() => void refresh()} disabled={listQuery.isFetching} aria-label="Refresh" className="grid size-[34px] place-items-center rounded-md bg-surface text-hex-3f3f46 shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-zinc-50 disabled:opacity-50 cursor-pointer">
             <RefreshCcw className={`size-4 ${listQuery.isFetching ? "animate-spin" : ""}`} />
           </button>
-          <button type="button" onClick={() => setExporting(true)} className="flex h-[34px] items-center gap-1.5 rounded-md bg-white px-3.5 text-[13px] font-medium text-brand-accent shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-[#FFF1F2] cursor-pointer">
+          <button type="button" onClick={() => setExporting(true)} className="flex h-[34px] items-center gap-1.5 rounded-md bg-surface px-3.5 text-[13px] font-medium text-brand-accent shadow-[0_1px_3px_rgba(19,27,46,0.08)] hover:bg-blush cursor-pointer">
             <Download className="size-4" /> Export Bookings
           </button>
         </div>
@@ -122,8 +122,8 @@ export function BookingsView() {
       <div className="px-4 pb-[34px] pt-[31px] sm:px-6">
         {/* Summary */}
         <section className={`${CARD} grid grid-cols-1 overflow-hidden lg:h-[199px] lg:grid-cols-[515px_1fr]`} aria-label="Booking summary">
-          <div className="bg-[linear-gradient(135deg,#FDFBFF_0%,#FFFFFF_100%)] px-6 py-5 lg:pt-6">
-            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-black">
+          <div className="bg-[linear-gradient(135deg,var(--color-hex-fdfbff)_0%,var(--color-popover)_100%)] px-6 py-5 lg:pt-6">
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
               <span className="grid size-7 place-items-center rounded-md bg-brand-accent text-white">
                 <Ticket className="size-4" />
               </span>
@@ -137,18 +137,18 @@ export function BookingsView() {
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-1 divide-y divide-[#F4F4F5] border-t border-[#F4F4F5] sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:border-l lg:border-t-0">
+          <div className="grid grid-cols-1 divide-y divide-hex-f4f4f5 border-t border-hex-f4f4f5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:border-l lg:border-t-0">
             {cards.map((c) => (
               <div key={c.label} className="flex flex-col px-6 pb-[23px] pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-[11px] font-medium uppercase tracking-[0.06em] ${GREY}`}>{c.label}</span>
-                  <c.icon className="size-4 text-[#3F3F46]" />
+                  <c.icon className="size-4 text-hex-3f3f46" />
                 </div>
-                <div className="mt-[11px] text-xl font-bold leading-[26px] text-black">{summaryQuery.isPending ? <Bone className="h-[26px] w-16" /> : summaryQuery.data ? c.value : "—"}</div>
+                <div className="mt-[11px] text-xl font-bold leading-[26px] text-foreground">{summaryQuery.isPending ? <Bone className="h-[26px] w-16" /> : summaryQuery.data ? c.value : "—"}</div>
                 <div className={`mt-1.5 text-[11px] leading-4 ${GREY}`}>{c.note}</div>
                 <div className="mt-5 flex items-center justify-between gap-2 text-[11px] leading-4 lg:mt-auto">
                   <span className={GREY}>{c.footLabel}</span>
-                  <span className={`text-right font-semibold ${c.footAccent ? "text-brand-accent" : "text-black"}`}>{c.footValue}</span>
+                  <span className={`text-right font-semibold ${c.footAccent ? "text-brand-accent" : "text-foreground"}`}>{c.footValue}</span>
                 </div>
               </div>
             ))}
@@ -171,14 +171,14 @@ export function BookingsView() {
                     setTab(t.value);
                     setPage(1);
                   }}
-                  className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${active ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}
+                  className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${active ? "bg-hex-ffdadc text-brand-accent" : "border border-zinc-200 bg-surface text-zinc-700 hover:bg-zinc-50"}`}
                 >
                   {t.label}
                   <span className={`rounded-full px-2 text-[11px] font-semibold leading-[18px] ${active ? "bg-brand-accent text-white" : "bg-zinc-100 text-zinc-600"}`}>{count(t.value === "all" ? all.length : (groups[t.value] ?? 0))}</span>
                 </button>
               );
             })}
-            <button type="button" role="tab" aria-selected={view === "tickets"} onClick={() => setView("tickets")} className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${view === "tickets" ? "bg-[#FFDADC] text-brand-accent" : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"}`}>
+            <button type="button" role="tab" aria-selected={view === "tickets"} onClick={() => setView("tickets")} className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${view === "tickets" ? "bg-hex-ffdadc text-brand-accent" : "border border-zinc-200 bg-surface text-zinc-700 hover:bg-zinc-50"}`}>
               Tickets
             </button>
           </div>
@@ -192,15 +192,15 @@ export function BookingsView() {
           <section className={`${CARD} mt-8 overflow-hidden`} aria-label="All bookings">
             <div className="flex flex-col gap-3 px-6 pt-6 xl:h-[100px] xl:flex-row xl:gap-[46px]">
               <div className="xl:w-[402px] xl:shrink-0">
-                <h2 className="text-base font-semibold leading-6 text-black">All Bookings</h2>
+                <h2 className="text-base font-semibold leading-6 text-foreground">All Bookings</h2>
                 <p className={`text-[13px] leading-[18px] ${GREY}`}>Booking records across every event and organizer</p>
               </div>
               <div className="min-w-0 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <label className={`flex w-full items-center gap-2 px-2.5 sm:w-[260px] ${FILTER}`}>
-                    <Search className="size-4 shrink-0 text-[#6C6C6C]" />
+                    <Search className="size-4 shrink-0 text-body" />
                     <span className="sr-only">Search bookings</span>
-                    <input value={filters.search} onChange={(e) => set("search", e.target.value)} placeholder="Search booking ID, attendee, event..." className={`min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#6C6C6C] ${NAVY}`} />
+                    <input value={filters.search} onChange={(e) => set("search", e.target.value)} placeholder="Search booking ID, attendee, event..." className={`min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-body ${NAVY}`} />
                   </label>
                   {(
                     [
@@ -224,7 +224,7 @@ export function BookingsView() {
               </div>
             </div>
 
-            <div className={`mt-3 hidden h-[38px] items-center bg-[#FFF1F2] px-4 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} xl:mt-0 xl:grid ${COLS}`}>
+            <div className={`mt-3 hidden h-[38px] items-center bg-blush px-4 text-[11px] font-semibold uppercase tracking-[0.06em] ${GREY} xl:mt-0 xl:grid ${COLS}`}>
               <span>Booking ID</span>
               <span>Event / Attendee</span>
               <span>Organizer</span>
@@ -240,20 +240,20 @@ export function BookingsView() {
                   const s = orderStatus(b.status);
                   const tone = STATUS_CLS[s.tone];
                   return (
-                    <li key={b.code} className={`grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-[#F4F4F5] p-4 last:border-b-0 sm:grid-cols-4 xl:h-[61px] xl:gap-0 xl:py-0 ${COLS}`}>
+                    <li key={b.code} className={`grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-hex-f4f4f5 p-4 last:border-b-0 sm:grid-cols-4 xl:h-[61px] xl:gap-0 xl:py-0 ${COLS}`}>
                       <span className="col-span-2 flex min-w-0 items-center gap-1.5 sm:col-span-1">
                         <span className="truncate font-['Roboto_Mono',monospace] text-xs font-semibold text-brand-accent">{b.code}</span>
-                        <button type="button" onClick={() => copyId(b.code)} aria-label={`Copy ${b.code}`} className="text-[#6C6C6C] hover:text-brand-accent cursor-pointer">
+                        <button type="button" onClick={() => copyId(b.code)} aria-label={`Copy ${b.code}`} className="text-body hover:text-brand-accent cursor-pointer">
                           <Copy className="size-3" />
                         </button>
                       </span>
                       <div className="col-span-2 min-w-0 sm:col-span-1 xl:pr-3">
-                        <div className="truncate text-[13px] font-medium leading-[18px] text-black">{b.event}</div>
+                        <div className="truncate text-[13px] font-medium leading-[18px] text-foreground">{b.event}</div>
                         <div className={`truncate text-[11px] leading-[14px] ${GREY}`}>Attendee: {b.buyer || b.email || "—"}</div>
                       </div>
                       <span className={`truncate text-[13px] ${NAVY} xl:pr-3`}>{b.organizer}</span>
                       <span className={`text-[13px] ${GREY}`}>{b.date}</span>
-                      <span className="text-[13px] font-semibold text-black">{b.amount}</span>
+                      <span className="text-[13px] font-semibold text-foreground">{b.amount}</span>
                       <span className={`text-xs font-medium ${GREY}`}>{count(b.quantity)}</span>
                       <span className={`flex h-[18px] w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11px] font-medium ${tone.cls}`}>
                         <span className={`size-1.5 rounded-full ${tone.dot}`} />

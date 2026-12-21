@@ -3,6 +3,7 @@ import "./globals.css";
 import { NavigationProgress } from "@/components/layouts/NavigationProgress";
 import { PwaSetup } from "@/components/pwa/PwaSetup";
 import { PressFeedback } from "@/components/layouts/PressFeedback";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "TixOza | Discover & Book Unforgettable Live Events",
@@ -22,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -33,11 +34,13 @@ export default function RootLayout({
       </head>
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before React loads.
           This only ignores attribute differences on <body> itself; mismatches inside it are still reported. */}
-      <body className="bg-white text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased" suppressHydrationWarning>
-        <PwaSetup />
-        <PressFeedback />
-        <NavigationProgress />
-        {children}
+      <body className="bg-surface text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased" suppressHydrationWarning>
+        <ThemeProvider>
+          <PwaSetup />
+          <PressFeedback />
+          <NavigationProgress />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

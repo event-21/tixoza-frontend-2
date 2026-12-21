@@ -80,7 +80,7 @@ export interface StatusMeta {
 const STATUS: Record<string, StatusMeta> = {
   published: { label: "Published", pill: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-600" },
   draft: { label: "Draft Stage", pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  pending_approval: { label: "Pending Review", pill: "bg-[#FFDADC] text-[#8A1C32]", dot: "bg-[#8A1C32]" },
+  pending_approval: { label: "Pending Review", pill: "bg-hex-ffdadc text-hex-8a1c32", dot: "bg-[#8A1C32]" },
   changes_requested: { label: "Changes Requested", pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
   rejected: { label: "Rejected", pill: "bg-rose-50 text-rose-700", dot: "bg-rose-600" },
   unpublished: { label: "Unpublished", pill: "bg-zinc-100 text-zinc-700", dot: "bg-zinc-500" },

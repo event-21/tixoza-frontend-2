@@ -92,7 +92,7 @@ export function PaymentMethods({ value, onChange }: PaymentMethodsProps) {
             <label
               key={m.id}
               className={`relative block cursor-pointer rounded-[10px] border p-[15px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
-                checked ? "border-rose-300 bg-[#FDE8EE]" : "border-slate-200 bg-white hover:border-rose-200"
+                checked ? "border-rose-300 bg-hex-fde8ee" : "border-slate-200 bg-surface hover:border-rose-200"
               }`}
             >
               <input
@@ -106,7 +106,7 @@ export function PaymentMethods({ value, onChange }: PaymentMethodsProps) {
               <div className="flex gap-3">
                 <span
                   className={`grid size-10 shrink-0 place-items-center rounded-lg border ${
-                    checked ? "border-rose-200 bg-white" : "border-rose-200 bg-rose-50"
+                    checked ? "border-rose-200 bg-surface" : "border-rose-200 bg-rose-50"
                   }`}
                 >
                   <Icon className="size-[18px] text-brand-accent" aria-hidden="true" />
@@ -118,7 +118,7 @@ export function PaymentMethods({ value, onChange }: PaymentMethodsProps) {
                       <span
                         key={p.label}
                         className={`inline-flex h-[18px] items-center rounded-full px-2 text-[10px] ${
-                          p.tone === "brand" ? "bg-rose-100 font-medium text-brand-accent" : "bg-white text-slate-600"
+                          p.tone === "brand" ? "bg-rose-100 font-medium text-brand-accent" : "bg-surface text-slate-600"
                         }`}
                       >
                         {p.label}

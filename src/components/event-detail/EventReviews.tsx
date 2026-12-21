@@ -59,7 +59,7 @@ export function EventReviews({ eventId, eventSlug, ended = false }: { eventId: s
         {reviewable && (
           <Link
             href={`/tickets/${encodeURIComponent(reviewable.code)}#review`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[linear-gradient(97deg,#491a26_0%,var(--color-hex-c23d4e)_100%)] px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
           >
             <PencilLine className="size-3.5" aria-hidden="true" />
             {reviewable.reviewed ? "Edit Your Review" : "Write a Review"}
@@ -68,7 +68,7 @@ export function EventReviews({ eventId, eventSlug, ended = false }: { eventId: s
       </div>
 
       {kpis && kpis.total > 0 && (
-        <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-8">
+        <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 bg-surface p-4 sm:flex-row sm:items-center sm:gap-8">
           <div className="shrink-0">
             <p className="text-3xl font-bold leading-9 text-brand-deep">{kpis.average.toFixed(1)}</p>
             <Stars rating={kpis.average} />
@@ -105,7 +105,7 @@ export function EventReviews({ eventId, eventSlug, ended = false }: { eventId: s
         skeleton={
           <SkeletonRegion label="Loading reviews" className="mt-4 flex flex-col gap-3">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+              <div key={i} className="space-y-2.5 rounded-xl border border-slate-200 bg-surface p-4">
                 <div className="flex justify-between">
                   <Bone className="h-3.5 w-24" />
                   <Bone className="h-3 w-16" />
@@ -120,7 +120,7 @@ export function EventReviews({ eventId, eventSlug, ended = false }: { eventId: s
       >
         <ul className="mt-4 flex flex-col gap-3">
           {reviews.map((r) => (
-            <li key={r.id} className="rounded-xl border border-slate-200 bg-white p-4">
+            <li key={r.id} className="rounded-xl border border-slate-200 bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Stars rating={r.rating} />
                 {r.updated_at && <span className="text-[11px] text-slate-500">{reviewDate(r.updated_at)}</span>}

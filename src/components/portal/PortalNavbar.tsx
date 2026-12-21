@@ -47,11 +47,12 @@ export function PortalNavbar() {
   const comingSoon = (label: string) => toast(`${label} is coming soon`, { description: "This page isn't part of the portal yet." });
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white print:hidden">
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-surface print:hidden">
       <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
         <Link href={ADMIN_DASHBOARD} className="flex shrink-0 items-center gap-[14px]" aria-label="TixOza admin dashboard">
-          <img src="/logo.svg" alt="TixOza" className="h-auto w-16" />
-          <span className="hidden border-l border-zinc-200 pl-[11px] text-[11px] font-medium uppercase tracking-[0.06em] text-[#6C6C6C] sm:inline">
+          <img src="/logo.svg" alt="TixOza" className="h-auto w-16 dark:hidden" />
+          <img src="/logo-dark.svg" alt="TixOza" className="h-auto w-16 hidden dark:inline" />
+          <span className="hidden border-l border-zinc-200 pl-[11px] text-[11px] font-medium uppercase tracking-[0.06em] text-body sm:inline">
             Admin
           </span>
         </Link>
@@ -61,7 +62,7 @@ export function PortalNavbar() {
             const active = isActive(pathname, item.href);
             const cls = `flex h-[34px] items-center rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
               item.menu ? "mr-3" : ""
-            } ${active ? "bg-[#FFF1F2] text-brand-accent" : "text-[#6C6C6C] hover:bg-zinc-50 hover:text-zinc-900"}`;
+            } ${active ? "bg-blush text-brand-accent" : "text-body hover:bg-zinc-50 hover:text-zinc-900"}`;
             return (
               <Link key={item.label} href={item.href} className={cls} aria-current={active ? "page" : undefined}>
                 {item.label}
@@ -93,8 +94,8 @@ export function PortalNavbar() {
                 {initials(user.name)}
               </span>
               <span className="hidden min-w-0 sm:block lg:hidden xl:block">
-                <span className="block max-w-[160px] truncate text-[13px] font-medium leading-4 text-black">{user.name}</span>
-                <span className="block max-w-[160px] truncate text-[11px] leading-4 text-[#6C6C6C]">{user.email}</span>
+                <span className="block max-w-[160px] truncate text-[13px] font-medium leading-4 text-foreground">{user.name}</span>
+                <span className="block max-w-[160px] truncate text-[11px] leading-4 text-body">{user.email}</span>
               </span>
               <ChevronDown className={`hidden size-3 text-zinc-500 transition-transform sm:block lg:hidden xl:block ${menuOpen ? "rotate-180" : ""}`} />
             </button>
@@ -102,7 +103,7 @@ export function PortalNavbar() {
             {menuOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} aria-hidden />
-                <div role="menu" className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+                <div role="menu" className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-zinc-200 bg-surface p-1.5 shadow-lg">
                   <Link role="menuitem" href={ADMIN_PROFILE} onClick={() => setMenuOpen(false)} className={MENU_LINK}>
                     <CircleUserRound className="size-4" /> My Profile
                   </Link>
@@ -158,7 +159,7 @@ export function PortalNavbar() {
       <nav aria-label="Admin portal sections" className="flex gap-1 overflow-x-auto border-t border-zinc-100 px-3 py-2 [scrollbar-width:none] lg:hidden">
         {NAV.map((item) => {
           const active = isActive(pathname, item.href);
-          const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[13px] ${active ? "bg-[#FFF1F2] font-medium text-brand-accent" : "text-zinc-600"}`;
+          const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[13px] ${active ? "bg-blush font-medium text-brand-accent" : "text-zinc-600"}`;
           return (
             <Link key={item.label} href={item.href} className={cls}>
               {item.label}

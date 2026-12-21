@@ -21,7 +21,7 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
   }
 
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <RequireAuth>
         <PaymentView key={order} code={order} />
       </RequireAuth>

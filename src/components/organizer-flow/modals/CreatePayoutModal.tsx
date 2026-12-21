@@ -85,7 +85,7 @@ export function CreatePayoutModal({ balance, minPayout = MIN_PAYOUT, method, onC
         }
       >
         <form id="create-payout-form" onSubmit={submit} noValidate className="space-y-[18px]">
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] px-4 py-[14px] text-white">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] px-4 py-[14px] text-white">
             <span className="text-sm font-medium">Available Balance</span>
             <span className="text-[22px] font-bold leading-7">{formatINR(balance)}</span>
           </div>
@@ -106,7 +106,7 @@ export function CreatePayoutModal({ balance, minPayout = MIN_PAYOUT, method, onC
             />
           </Field>
 
-          <div className="flex items-center gap-3 rounded-xl border border-line bg-[#FDF9F9] px-4 py-3.5">
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-hex-fdf9f9 px-4 py-3.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-brand-accent">
               <Landmark className="size-[18px]" aria-hidden="true" />
             </span>
@@ -120,7 +120,7 @@ export function CreatePayoutModal({ balance, minPayout = MIN_PAYOUT, method, onC
           </div>
 
           {serverError && (
-            <p role="alert" className="rounded-lg bg-[#FEF2F2] px-3.5 py-2.5 text-[13px] font-medium text-[#DC2626]">
+            <p role="alert" className="rounded-lg bg-hex-fef2f2 px-3.5 py-2.5 text-[13px] font-medium text-destructive">
               {serverError}
             </p>
           )}

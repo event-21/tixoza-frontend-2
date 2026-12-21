@@ -22,9 +22,9 @@ interface PaymentSummaryProps {
 
 export function PaymentSummary({ event, lines, price, buttonState, onPay }: PaymentSummaryProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+    <div className="rounded-xl border border-slate-200 bg-surface p-4 sm:p-6">
       {/* Event */}
-      <div className="relative rounded-lg bg-[#FDE8EE] p-3 sm:px-3 sm:pt-[11px] sm:pb-[13px]">
+      <div className="relative rounded-lg bg-hex-fde8ee p-3 sm:px-3 sm:pt-[11px] sm:pb-[13px]">
         <span className="absolute right-4 top-4 size-2 rounded-full bg-brand-accent" aria-hidden="true" />
         <p className="text-xs font-medium uppercase text-brand-accent">Event Checkout</p>
         <h2 className="mt-2 pr-4 text-base font-semibold leading-6 text-slate-900">{event.title}</h2>
@@ -55,7 +55,7 @@ export function PaymentSummary({ event, lines, price, buttonState, onPay }: Paym
       </ul>
 
       {/* Breakdown */}
-      <dl className="mt-3 space-y-[6px] rounded-lg bg-[#FDF4F6] px-3 py-[11px] text-xs">
+      <dl className="mt-3 space-y-[6px] rounded-lg bg-hex-fdf4f6 px-3 py-[11px] text-xs">
         <div className="flex justify-between text-slate-500">
           <dt>Subtotal</dt>
           <dd className="font-medium text-slate-900">{formatPrice(price.subtotal)}</dd>
@@ -100,7 +100,7 @@ export function PaymentSummary({ event, lines, price, buttonState, onPay }: Paym
             className={`mt-[11px] hidden lg:flex h-[53px] w-full items-center justify-center gap-2 rounded-full text-lg font-semibold text-white transition active:scale-[0.99] cursor-pointer disabled:cursor-default ${
               buttonState === "paid"
                 ? "bg-emerald-600"
-                : "bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] shadow-[0_10px_24px_-10px_rgba(107,15,42,0.7)] hover:opacity-95 disabled:opacity-85"
+                : "bg-[linear-gradient(97deg,#6b0f2a_0%,var(--color-brand-accent)_100%)] shadow-[0_10px_24px_-10px_rgba(107,15,42,0.7)] hover:opacity-95 disabled:opacity-85"
             }`}
           >
             {buttonState === "processing" && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}

@@ -42,20 +42,20 @@ const SUBTITLE: Record<BookingTab, (total: number) => string> = {
 };
 
 const whitePill =
-  "inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 sm:px-3.5 text-xs font-medium text-slate-900 transition hover:text-brand-accent active:scale-[0.98] cursor-pointer disabled:opacity-60";
+  "inline-flex h-10 sm:h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-2 sm:px-3.5 text-xs font-medium text-slate-900 transition hover:text-brand-accent active:scale-[0.98] cursor-pointer disabled:opacity-60";
 
 function StatusPill({ tab }: { tab: BookingTab }) {
   if (tab === "cancelled")
     return (
-      <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-[#FFEBF1] px-2.5 text-xs text-[#6C6C6C]">
-        <span className="size-1.5 rounded-full bg-[#6C6C6C]" aria-hidden="true" />
+      <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-hex-ffebf1 px-2.5 text-xs text-body">
+        <span className="size-1.5 rounded-full bg-body" aria-hidden="true" />
         <span className="hidden sm:inline">Status: Booking</span> Cancelled
       </span>
     );
   if (tab === "past")
     return (
-      <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-[#F3F3F3] px-2.5 text-xs text-[#8A8A8A]">
-        <span className="size-1.5 rounded-full bg-[#8A8A8A]" aria-hidden="true" />
+      <span className="inline-flex h-[22px] items-center gap-2 rounded-full bg-hex-f3f3f3 px-2.5 text-xs text-hex-8a8a8a">
+        <span className="size-1.5 rounded-full bg-hex-8a8a8a" aria-hidden="true" />
         <span className="hidden sm:inline">Status: Event</span> Completed
       </span>
     );
@@ -86,7 +86,7 @@ function BookingCard({ booking, userName, reviewed }: { booking: Booking; userNa
   const canReview = booking.tab === "past" && !!booking.passHref;
 
   return (
-    <article className="relative flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-white hover:border-rose-300 hover:shadow-[0_8px_24px_-12px_rgba(199,63,80,0.35)]">
+    <article className="relative flex flex-col sm:flex-row overflow-hidden rounded-xl border border-rose-200/80 bg-surface hover:border-rose-300 hover:shadow-[0_8px_24px_-12px_rgba(199,63,80,0.35)]">
       {/* Whole card opens the pass; the action buttons and refund note sit above this layer */}
       <Link href={passHref} aria-hidden="true" tabIndex={-1} className="card-hit absolute inset-0 z-[1]" />
       {/* Phones show a 64px thumbnail next to the title instead of this 160px-tall image block. */}
@@ -98,13 +98,13 @@ function BookingCard({ booking, userName, reviewed }: { booking: Booking; userNa
           className="absolute inset-0 h-full w-full object-cover"
         />
         {cancelled && (
-          <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-neutral-800/80 px-2 text-xs font-normal text-white">
-            <CircleX className="size-3.5 text-[#F30321]" aria-hidden="true" />
+          <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-neutral-800/80 dark:bg-[#262626]/80 px-2 text-xs font-normal text-white">
+            <CircleX className="size-3.5 text-hex-f30321" aria-hidden="true" />
             Cancelled
           </span>
         )}
         {booking.tab === "past" && (
-          <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-neutral-800/80 px-2 text-xs font-normal text-white">
+          <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-neutral-800/80 dark:bg-[#262626]/80 px-2 text-xs font-normal text-white">
             <CircleCheck className="size-3.5 text-emerald-500" aria-hidden="true" />
             Attended
           </span>
@@ -148,11 +148,11 @@ function BookingCard({ booking, userName, reviewed }: { booking: Booking; userNa
         </div>
 
         {/* Action band */}
-        <div className="mt-auto flex flex-col gap-2.5 bg-[#FDE8EE] px-3 py-2.5 sm:py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
+        <div className="mt-auto flex flex-col gap-2.5 bg-hex-fde8ee px-3 py-2.5 sm:py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:min-h-[61px]">
           <div className={`relative z-[2] grid gap-2 sm:flex ${canReview ? "grid-cols-2" : "grid-cols-3"}`}>
             <Link
               href={passHref}
-              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,#c23d4e_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
+              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(97deg,#491a26_0%,var(--color-hex-c23d4e)_100%)] px-2 sm:px-4 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.98]"
             >
               {cancelled ? <Ticket className="size-3.5" aria-hidden="true" /> : <QrCode className="size-3.5" aria-hidden="true" />}
               View Ticket
@@ -193,7 +193,7 @@ function BookingCard({ booking, userName, reviewed }: { booking: Booking; userNa
               {showRefund && (
                 <p
                   role="status"
-                  className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-xs leading-4 text-slate-600 shadow-lg"
+                  className="absolute bottom-full right-0 z-10 mb-2 w-64 rounded-lg border border-rose-200 bg-surface p-3 text-xs leading-4 text-slate-600 shadow-lg"
                 >
                   {formatPrice(booking.refund)} refunded to your original payment method. It usually reflects within 5–7 working days.
                 </p>
@@ -246,13 +246,13 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
               className={`inline-flex h-9 sm:h-[38px] shrink-0 items-center gap-2.5 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
                 active
                   ? "bg-brand-accent px-4 text-white"
-                  : "border border-[#F5E2E5] bg-brand-pink px-[15px] text-[#6C6C6C] hover:border-rose-200 hover:text-slate-800"
+                  : "border border-hex-f5e2e5 bg-brand-pink px-[15px] text-body hover:border-rose-200 hover:text-slate-800"
               }`}
             >
               {t.label}
               <span
-                className={`grid h-[21px] min-w-[14px] place-items-center rounded-[5px] bg-white px-[3px] text-[11px] font-bold ${
-                  active ? "text-brand-accent" : "text-[#6C6C6C]"
+                className={`grid h-[21px] min-w-[14px] place-items-center rounded-[5px] bg-surface px-[3px] text-[11px] font-bold ${
+                  active ? "text-brand-accent" : "text-body"
                 }`}
               >
                 {counts[t.id]}
@@ -278,7 +278,7 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
             <p className="mt-1 text-sm text-slate-500">Events you book will show up here with their entry passes.</p>
             <Link
               href="/events"
-              className="mt-5 inline-flex h-10 items-center rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-5 text-sm font-semibold text-white"
+              className="mt-5 inline-flex h-10 items-center rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] px-5 text-sm font-semibold text-white"
             >
               Explore events
             </Link>

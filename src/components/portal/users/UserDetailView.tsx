@@ -27,7 +27,7 @@ function exportUser(u: Person) {
 }
 
 function Unavailable({ children }: { children: React.ReactNode }) {
-  return <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">{children}</p>;
+  return <p className="px-5 py-8 text-center text-[13px] text-body">{children}</p>;
 }
 
 function BookingHistory({ id }: { id: string }) {
@@ -43,10 +43,10 @@ function BookingHistory({ id }: { id: string }) {
           <li key={o.code} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
             <div className="min-w-0">
               <div className="truncate text-[13px] font-semibold text-zinc-900">{o.event}</div>
-              <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(o.code)}`} className="font-['Roboto_Mono',monospace] text-[11px] text-[#6C6C6C] hover:text-brand-accent">
+              <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(o.code)}`} className="font-['Roboto_Mono',monospace] text-[11px] text-body hover:text-brand-accent">
                 {o.code}
               </Link>
-              <span className="text-[11px] text-[#6C6C6C]"> • {o.date}</span>
+              <span className="text-[11px] text-body"> • {o.date}</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="text-[13px] font-semibold text-zinc-900">{o.amount}</span>
@@ -106,9 +106,9 @@ export function UserDetailView({ id }: { id: string }) {
       </DetailHeader>
 
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[340px_1fr] lg:items-start">
-        <section className="rounded-lg border border-zinc-200 bg-white" aria-label="Profile">
+        <section className="rounded-lg border border-zinc-200 bg-surface" aria-label="Profile">
           <div className="flex flex-col items-center border-b border-zinc-100 px-5 pb-4 pt-5">
-            <span className="grid size-[72px] place-items-center rounded-full bg-[#FFE4E6] text-2xl font-bold text-brand-accent">{user.initials}</span>
+            <span className="grid size-[72px] place-items-center rounded-full bg-hex-ffe4e6 text-2xl font-bold text-brand-accent">{user.initials}</span>
             <h2 className="mt-3 text-lg font-semibold text-zinc-900">{user.name}</h2>
             <div className="mt-2">
               <Badge tone={suspended ? "danger" : "success"}>{suspended ? "Suspended" : "Active"}</Badge>

@@ -94,7 +94,7 @@ function XIcon({ className = "size-5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24">
       <path
-        fill="#000000"
+        className="fill-foreground"
         d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
       />
     </svg>
@@ -139,7 +139,7 @@ function SocialLinks({ className, size }: { className: string; size: keyof typeo
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          className={`${s.circle} shrink-0 rounded-full bg-white border border-[#421824] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer`}
+          className={`${s.circle} shrink-0 rounded-full bg-surface border border-brand-deep flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer`}
         >
           <Icon className={small ? s.small : s.icon} />
         </a>
@@ -151,7 +151,8 @@ function SocialLinks({ className, size }: { className: string; size: keyof typeo
 function FooterLogo({ className = "h-[33px]" }: { className?: string }) {
   return (
     <Link href="/" className="inline-flex items-center hover:opacity-90 transition-opacity">
-      <Image src="/logo.svg" alt="TixOza" width={130} height={33} className={`${className} w-auto object-contain`} />
+      <Image src="/logo.svg" alt="TixOza" width={130} height={33} className={`${className} w-auto object-contain dark:hidden`} />
+      <Image src="/logo-dark.svg" alt="TixOza" width={130} height={33} className={`${className} w-auto object-contain hidden dark:inline`} />
     </Link>
   );
 }
@@ -179,7 +180,7 @@ export function WebsiteFooter() {
             {/* 1. Brand & Tagline */}
             <div className="flex flex-col items-start max-w-[200px]">
               <FooterLogo />
-              <p className="w-full max-w-[190px] mt-4 text-black text-sm font-normal font-['Roboto'] leading-4">
+              <p className="w-full max-w-[190px] mt-4 text-foreground text-sm font-normal font-['Roboto'] leading-4">
                 Your gateway to unforgettable experiences, Discover, book and enjoy the best events around you.
               </p>
             </div>
@@ -206,7 +207,7 @@ export function WebsiteFooter() {
           <div className="hidden md:grid lg:hidden grid-cols-12 gap-8 items-start">
             <div className="col-span-5 flex flex-col items-start">
               <FooterLogo />
-              <p className="w-full max-w-[280px] mt-4 text-black text-sm font-normal font-['Roboto'] leading-relaxed">
+              <p className="w-full max-w-[280px] mt-4 text-foreground text-sm font-normal font-['Roboto'] leading-relaxed">
                 Your gateway to unforgettable experiences, Discover, book and enjoy the best events around you.
               </p>
               <SocialLinks className="flex items-center gap-3 mt-5" size="md" />
@@ -274,7 +275,7 @@ export function WebsiteFooter() {
       </div>
 
       {/* 100% Full-Width Dark Burgundy Sub-footer Bar */}
-      <div className="w-full h-12 bg-brand-deep flex items-center justify-center mb-[calc(61px+max(10px,env(safe-area-inset-bottom)))] lg:mb-0">
+      <div className="w-full h-12 bg-brand-deep dark:bg-[#421824] flex items-center justify-center mb-[calc(61px+max(10px,env(safe-area-inset-bottom)))] lg:mb-0">
         <div className="text-center">
           <span className="text-white text-xs sm:text-sm font-normal font-['Roboto']">
             © {currentYear}{" "}

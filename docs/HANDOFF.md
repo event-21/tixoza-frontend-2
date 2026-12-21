@@ -38,6 +38,18 @@ Gotchas:
 - shadcn semantic tokens (popover, input, ring, accent, muted-foreground, destructive) are mapped to the brand.
 - Font: Roboto. Container: `max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px]`.
 
+## Dark mode
+
+- `next-themes` (`components/providers/ThemeProvider.tsx`) puts `class="dark"` on `<html>`; default follows the device, choice saved in localStorage `theme`.
+- No toggle in any header (user asked). Light / Dark / System lives in an "Appearance" card (`components/ui/AppearanceSettings.tsx`) on
+  attendee `/account/settings`, organizer Profile & Settings → Settings tab, and admin My Profile. Signed-out visitors follow their device.
+- `globals.css` flips every colour token under `.dark` (OKLCH lightness flip, hue kept), including Tailwind's own palette (slate-*, rose-*...),
+  so ordinary classes need no `dark:` variants. Screen only: print stays light.
+- Writing new UI: use `bg-surface` (not `bg-white`), `text-foreground` (not `text-black`), and theme tokens instead of `bg-[#hex]`.
+  Every old `[#hex]` colour is now a `hex-xxxxxx` token (`text-hex-6c6c6c`...) with a dark partner. `text-white` stays white.
+- A colour that must NOT flip (dark pill under white text, light text on a photo) gets a pin next to it: `bg-slate-900 dark:bg-[#0f172b]`.
+- Logo: `public/logo-dark.svg` (light letters) is shown with `hidden dark:inline` beside `/logo.svg` (`dark:hidden`).
+
 ## Pages built (all verified desktop/tablet/mobile)
 
 | Route | Main files |

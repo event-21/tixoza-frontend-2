@@ -8,8 +8,8 @@ import { Button, cx } from "@/components/organizer-flow/ui/kit";
 import { Modal } from "@/components/organizer-flow/ui/modal";
 
 const TARGETS = [
-  { name: "WhatsApp", letter: "W", color: "bg-[#22C55E]", href: (url: string, text: string) => `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
-  { name: "Facebook", letter: "F", color: "bg-[#1877F2]", href: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+  { name: "WhatsApp", letter: "W", color: "bg-hex-22c55e", href: (url: string, text: string) => `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
+  { name: "Facebook", letter: "F", color: "bg-hex-1877f2", href: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
   { name: "Twitter", letter: "T", color: "bg-[#111111]", href: (url: string, text: string) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
   { name: "Email", letter: "E", color: "bg-brand-accent", href: (url: string, text: string) => `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(`${text}\n${url}`)}` },
 ];
@@ -46,7 +46,7 @@ export function ShareEventModal({ title, slug, published, onClose }: { title: st
                 href={t.href(url, text)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white transition-colors hover:bg-page"
+                className="flex h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-surface transition-colors hover:bg-page"
               >
                 <span className={cx("grid size-10 place-items-center rounded-full text-base font-bold text-white", t.color)} aria-hidden="true">
                   {t.letter}

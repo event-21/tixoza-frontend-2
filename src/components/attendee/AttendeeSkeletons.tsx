@@ -33,7 +33,7 @@ export function AccountSkeleton() {
       <Heading />
       <SkeletonStats count={3} className="mt-8 lg:grid-cols-3" />
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <div className="flex gap-5 rounded-2xl border border-[#F4ECEE] bg-white p-5">
+        <div className="flex gap-5 rounded-2xl border border-hex-f4ecee bg-surface p-5">
           <Bone className="size-28 shrink-0 rounded-xl" />
           <div className="flex-1 space-y-3">
             <Bone className="h-5 w-3/4" />
@@ -42,7 +42,7 @@ export function AccountSkeleton() {
             <Bone className="mt-4 h-9 w-36 rounded-full" />
           </div>
         </div>
-        <div className="space-y-3 rounded-2xl border border-[#F4ECEE] bg-white p-5">
+        <div className="space-y-3 rounded-2xl border border-hex-f4ecee bg-surface p-5">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="flex items-center gap-3">
               <Bone className="size-9 shrink-0 rounded-lg" />
@@ -63,7 +63,7 @@ export function BookingListSkeleton({ label = "Loading" }: { label?: string }) {
       <Tabs />
       <div className="mt-6 space-y-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-4 rounded-xl border border-[#F4ECEE] bg-white p-4 sm:flex-row sm:items-center sm:p-5">
+          <div key={i} className="flex flex-col gap-4 rounded-xl border border-hex-f4ecee bg-surface p-4 sm:flex-row sm:items-center sm:p-5">
             <Bone className="h-36 w-full shrink-0 rounded-lg sm:h-24 sm:w-40" />
             <div className="min-w-0 flex-1 space-y-2.5">
               <Bone className="h-3 w-32" />
@@ -98,7 +98,7 @@ export function SettingsSkeleton() {
       <Heading />
       <div className="mt-8 space-y-5">
         {[4, 2, 2].map((n, i) => (
-          <div key={i} className="rounded-2xl border border-[#F4ECEE] bg-white p-5 sm:p-6">
+          <div key={i} className="rounded-2xl border border-hex-f4ecee bg-surface p-5 sm:p-6">
             <Bone className="h-5 w-48" />
             <Bone className="mt-2 h-3.5 w-72 max-w-full" />
             <SkeletonFields count={n} className="mt-5" />
@@ -124,7 +124,7 @@ export function PassSkeleton() {
         </div>
       </div>
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="overflow-hidden rounded-[24px] border border-[#F4ECEE] bg-white">
+        <div className="overflow-hidden rounded-[24px] border border-hex-f4ecee bg-surface">
           <Bone className="h-48 w-full rounded-none sm:h-60" />
           <div className="grid gap-4 p-6 sm:grid-cols-2">
             {Array.from({ length: 4 }, (_, i) => (
@@ -135,7 +135,7 @@ export function PassSkeleton() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col items-center gap-4 rounded-[24px] border border-[#F4ECEE] bg-white p-6">
+        <div className="flex flex-col items-center gap-4 rounded-[24px] border border-hex-f4ecee bg-surface p-6">
           <Bone className="size-52 rounded-xl" />
           <Bone className="h-4 w-40" />
           <Bone className="h-10 w-full rounded-full" />

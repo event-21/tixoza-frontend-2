@@ -21,7 +21,7 @@ const VERIFICATION = {
 const PENDING_BTN = "disabled:cursor-not-allowed disabled:opacity-50";
 
 function Unavailable({ children }: { children: React.ReactNode }) {
-  return <p className="px-5 py-8 text-center text-[13px] text-[#6C6C6C]">{children}</p>;
+  return <p className="px-5 py-8 text-center text-[13px] text-body">{children}</p>;
 }
 
 function KycDocRow({ doc, verified }: { doc: KycDoc; verified: boolean }) {
@@ -45,7 +45,7 @@ function KycDocRow({ doc, verified }: { doc: KycDoc; verified: boolean }) {
         </span>
         <div className="min-w-0">
           <div className="break-words text-[13px] font-semibold text-zinc-900">{doc.name}</div>
-          <div className="text-[11px] text-[#6C6C6C]">Uploaded {doc.uploadedAt}</div>
+          <div className="text-[11px] text-body">Uploaded {doc.uploadedAt}</div>
         </div>
       </div>
       <div className="flex items-center gap-3">

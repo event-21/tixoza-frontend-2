@@ -14,14 +14,14 @@ const AUTOPLAY_MS = 5000;
 function BrandBanner() {
   return (
     <section aria-label="Welcome to TixOza" className="w-full max-w-[1240px] mx-auto px-4 xl:px-0 pt-3 mb-6 xl:mb-[30px]">
-      <div className="flex min-h-[200px] sm:min-h-[260px] flex-col items-center justify-center rounded-[20px] border-[0.5px] border-[#C73F50] bg-[linear-gradient(118deg,#421824_0%,#C73F50_100%)] px-6 py-8 text-center shadow-lg">
+      <div className="flex min-h-[200px] sm:min-h-[260px] flex-col items-center justify-center rounded-[20px] border-[0.5px] border-brand-accent bg-[linear-gradient(118deg,#421824_0%,var(--color-brand-accent)_100%)] px-6 py-8 text-center shadow-lg">
         <h2 className="text-white text-2xl sm:text-4xl font-black font-['Martel_Sans'] leading-tight">Discover &amp; book unforgettable live events</h2>
         <p className="mt-2 max-w-[560px] text-sm sm:text-base font-semibold font-['Martel_Sans'] text-white/90">
           Concerts, sports, comedy, workshops and festivals around you.
         </p>
         <Link
           href="/events"
-          className="mt-5 flex h-10 items-center gap-2 rounded-[10px] bg-white px-5 text-sm font-bold text-brand-deep transition hover:bg-rose-50 active:scale-95"
+          className="mt-5 flex h-10 items-center gap-2 rounded-[10px] bg-surface px-5 text-sm font-bold text-brand-deep transition hover:bg-rose-50 active:scale-95"
         >
           Explore Events
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           href={centerHref}
           onClick={openUnlessDragged}
           draggable={false}
-          className="relative block aspect-video w-full rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-lg bg-brand-deep"
+          className="relative block aspect-video w-full rounded-[20px] border-[0.5px] border-brand-accent overflow-hidden shadow-lg bg-brand-deep dark:bg-[#421824]"
         >
           {moved && fromIndex !== null && slides[fromIndex] && (
             <div
@@ -213,7 +213,7 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           onClick={prevSlide}
           type="button"
           aria-label="Previous slide"
-          className="w-[656px] aspect-video left-[calc(50%-350px-10px-656px)] top-[12.5px] absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
+          className="w-[656px] aspect-video left-[calc(50%-350px-10px-656px)] top-[12.5px] absolute rounded-[20px] border-[0.5px] border-brand-accent overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
         >
           <img
             key={`left-${leftSlide.id}`}
@@ -234,7 +234,7 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           href={centerHref}
           onClick={openUnlessDragged}
           draggable={false}
-          className="block w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xl group/main opacity-100 bg-brand-deep"
+          className="block w-[700px] aspect-video left-[calc(50%-350px)] top-0 absolute rounded-[20px] border-[0.5px] border-brand-accent overflow-hidden shadow-xl group/main opacity-100 bg-brand-deep dark:bg-[#421824]"
         >
           <div className="absolute inset-0 overflow-hidden">
             {/* Ken Burns moves via `transform`; hover adds the `scale` property on top, so the two don't fight. */}
@@ -264,7 +264,7 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
           onClick={nextSlide}
           type="button"
           aria-label="Next slide"
-          className="w-[656px] aspect-video left-[calc(50%+350px+10px)] top-[12.5px] absolute rounded-[20px] border-[0.5px] border-[#C73F50] overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
+          className="w-[656px] aspect-video left-[calc(50%+350px+10px)] top-[12.5px] absolute rounded-[20px] border-[0.5px] border-brand-accent overflow-hidden shadow-xs cursor-pointer text-left transition-all duration-500 hover:brightness-105 active:scale-[0.99] focus:outline-none opacity-100"
         >
           <img
             key={`right-${rightSlide.id}`}
@@ -300,16 +300,16 @@ export function HeroSection({ events }: { events?: EventCardData[] }) {
             >
               {isActive ? (
                 // The fill is the autoplay timer: paused while hovered, and its end moves to the next slide.
-                <span className="block h-1.5 w-7 overflow-hidden rounded-full bg-[#F3D9DE]">
+                <span className="block h-1.5 w-7 overflow-hidden rounded-full bg-hex-f3d9de">
                   <span
                     key={`progress-${currentIndex}`}
-                    className="block h-full w-full rounded-full bg-brand-deep animate-hero-progress"
+                    className="block h-full w-full rounded-full bg-brand-deep dark:bg-[#421824] animate-hero-progress"
                     style={{ animationDuration: `${AUTOPLAY_MS}ms`, animationPlayState: isHovered ? "paused" : "running" }}
                     onAnimationEnd={nextSlide}
                   />
                 </span>
               ) : (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E4E4E7] group-hover/dot:bg-brand-accent/50 transition-all duration-300" />
+                <span className="w-1.5 h-1.5 rounded-full bg-line-neutral group-hover/dot:bg-brand-accent/50 transition-all duration-300" />
               )}
             </button>
           );

@@ -221,7 +221,7 @@ export function ExploreByMood() {
     >
       {/* Section Title */}
       <div className="flex items-center justify-between mb-1.5 xl:mb-4">
-        <h2 id="explore-by-mood" className="text-black text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
+        <h2 id="explore-by-mood" className="text-foreground text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
           Explore by Mood
         </h2>
       </div>
@@ -249,11 +249,11 @@ export function ExploreByMood() {
               <Link
                 href={mood.href}
                 tabIndex={clone ? -1 : undefined}
-                className="group w-full h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] bg-white border border-[#C73F50] shadow-2xs hover:border-transparent hover:bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] hover:shadow-sm focus-visible:border-transparent focus-visible:bg-[linear-gradient(98.67deg,#421824_7.29%,#C73F50_97.49%)] focus-visible:outline-none"
+                className="group w-full h-[52px] rounded-[43px] px-1 flex items-center gap-2.5 transition-all duration-300 select-none text-left active:scale-[0.98] bg-surface border border-brand-accent shadow-2xs hover:border-transparent hover:bg-[linear-gradient(98.67deg,#421824_7.29%,var(--color-brand-accent)_97.49%)] hover:shadow-sm focus-visible:border-transparent focus-visible:bg-[linear-gradient(98.67deg,#421824_7.29%,var(--color-brand-accent)_97.49%)] focus-visible:outline-none"
               >
                 {/* Left Side Circle: 44px x 44px */}
                 <span
-                  className="w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 bg-[#FFEEE5] border border-[#C73F50] transition-all duration-300 group-hover:border-2 group-hover:border-white/70 group-hover:shadow-[0_0_0_3px_rgba(255,255,255,0.15)] group-focus-visible:border-2 group-focus-visible:border-white/70"
+                  className="w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 bg-hex-ffeee5 border border-brand-accent transition-all duration-300 group-hover:border-2 group-hover:border-surface/70 group-hover:shadow-[0_0_0_3px_rgba(255,255,255,0.15)] group-focus-visible:border-2 group-focus-visible:border-surface/70"
                 >
                   <span className="text-[22px] leading-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]" aria-hidden="true">
                     {mood.emoji}
@@ -262,10 +262,10 @@ export function ExploreByMood() {
 
                 {/* Text Column */}
                 <span className="flex flex-col justify-center min-w-0 pr-2">
-                  <span className="text-sm font-semibold font-['Roboto'] leading-4 truncate text-black group-hover:text-white group-focus-visible:text-white">
+                  <span className="text-sm font-semibold font-['Roboto'] leading-4 truncate text-foreground group-hover:text-white group-focus-visible:text-white">
                     {mood.title}
                   </span>
-                  <span className="text-xs font-normal font-['Roboto'] leading-3 mt-1 truncate text-black/70 group-hover:text-white/80 group-focus-visible:text-white/80">
+                  <span className="text-xs font-normal font-['Roboto'] leading-3 mt-1 truncate text-foreground/70 group-hover:text-white/80 group-focus-visible:text-white/80">
                     {mood.subtitle}
                   </span>
                 </span>

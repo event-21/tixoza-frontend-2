@@ -74,7 +74,7 @@ export function ConfirmActionModal({ title, subtitle, confirmLabel, tone = "red"
         </Field>
       )}
       {error && (
-        <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
+        <p role="alert" className="text-xs font-medium text-hex-ba1a1a">
           {error}
         </p>
       )}

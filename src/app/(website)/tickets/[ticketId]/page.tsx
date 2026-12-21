@@ -33,7 +33,7 @@ export default async function GatePassPage({ params, searchParams }: GatePassPag
   const id = decodeURIComponent(ticketId);
 
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <RequireAuth>
         {mock ? (
           <GatePassView pass={mock} showPreview />

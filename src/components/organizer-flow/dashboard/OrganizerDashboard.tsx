@@ -31,13 +31,13 @@ function KycBanner() {
   if (loading || profile.isError || state.complete) return null;
   const parts = [...state.problems, `Available balance ${balance.isSuccess ? formatINR(figures.balance) : "—"}`];
   return (
-    <div role="status" className="mt-[29px] flex flex-col gap-4 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-5 py-4 sm:flex-row sm:items-center">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#FEF3C7] text-[#D97706]">
+    <div role="status" className="mt-[29px] flex flex-col gap-4 rounded-xl border border-hex-fde68a bg-hex-fffbeb px-5 py-4 sm:flex-row sm:items-center">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-hex-fef3c7 text-hex-d97706">
         <ShieldCheck className="size-5" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold leading-5 text-[#92400E]">Complete your verification to unlock payouts</p>
-        <p className="text-[13px] leading-5 text-[#B45309]">{parts.join(" · ")}</p>
+        <p className="text-sm font-bold leading-5 text-hex-92400e">Complete your verification to unlock payouts</p>
+        <p className="text-[13px] leading-5 text-hex-b45309">{parts.join(" · ")}</p>
       </div>
       <Link href={organizerProfileTab("organizer")} className={buttonClass("warning", "sm", "w-fit")}>
         Complete KYC

@@ -86,7 +86,7 @@ export function StepDetails({
             aria-describedby="wz-description-count"
           />
         </Field>
-        <p id="wz-description-count" className={cx("mt-2 text-right text-xs", words > MAX_DESCRIPTION_WORDS ? "font-medium text-[#DC2626]" : "text-body")}>
+        <p id="wz-description-count" className={cx("mt-2 text-right text-xs", words > MAX_DESCRIPTION_WORDS ? "font-medium text-destructive" : "text-body")}>
           {words}/{MAX_DESCRIPTION_WORDS} words
         </p>
       </div>
@@ -155,7 +155,7 @@ function GuestListField({
 
   const message = problem || error;
   return (
-    <div className="mt-3 rounded-xl border border-line bg-white p-4" id="wz-guests">
+    <div className="mt-3 rounded-xl border border-line bg-surface p-4" id="wz-guests">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1 text-[13px] font-semibold text-ink">
@@ -170,7 +170,7 @@ function GuestListField({
       </div>
 
       {editing && invitedCount !== null && invitedCount > 0 && (
-        <p className="mt-3 flex items-center gap-2 rounded-lg bg-[#F4F4F5] px-3 py-2 text-xs text-[#52525B]">
+        <p className="mt-3 flex items-center gap-2 rounded-lg bg-hex-f4f4f5 px-3 py-2 text-xs text-hex-52525b">
           <Users className="size-3.5 shrink-0" aria-hidden="true" />
           {invitedCount.toLocaleString("en-IN")} {invitedCount === 1 ? "guest is" : "guests are"} already invited. A new file adds to the list.
         </p>
@@ -195,15 +195,15 @@ function GuestListField({
         }
       />
       {message && (
-        <p role="alert" className="mt-1.5 text-xs font-medium text-[#DC2626]">
+        <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
           {message}
         </p>
       )}
 
       {guests && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl border border-line-neutral bg-white px-3 py-3 sm:flex-nowrap sm:px-3.5">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl border border-line-neutral bg-surface px-3 py-3 sm:flex-nowrap sm:px-3.5">
           <div className="flex min-w-0 basis-full items-center gap-3 sm:basis-auto sm:flex-1">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#ECFDF5] text-[10px] font-bold text-[#059669]">CSV</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-hex-ecfdf5 text-[10px] font-bold text-hex-059669">CSV</span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium text-ink">{guests.fileName}</div>
               <div className="text-xs text-body">
@@ -224,7 +224,7 @@ function GuestListField({
           </div>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-3">
-            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[#ECFDF5] px-2.5 text-xs font-semibold text-[#059669]">
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-hex-ecfdf5 px-2.5 text-xs font-semibold text-hex-059669">
               <Check className="size-3.5" aria-hidden="true" />
               {guests.emails.length.toLocaleString("en-IN")} {guests.emails.length === 1 ? "guest" : "guests"} added
             </span>
@@ -235,7 +235,7 @@ function GuestListField({
               type="button"
               onClick={() => onGuests(null)}
               aria-label="Remove guest list"
-              className="grid size-7 shrink-0 place-items-center rounded-md bg-[#F4F4F5] text-body transition-colors hover:text-ink cursor-pointer"
+              className="grid size-7 shrink-0 place-items-center rounded-md bg-hex-f4f4f5 text-body transition-colors hover:text-ink cursor-pointer"
             >
               <X className="size-3.5" />
             </button>
@@ -256,7 +256,7 @@ function GuestListField({
             </Button>
           }
         >
-          <ol className="max-h-[360px] divide-y divide-[#F4F4F5] overflow-y-auto rounded-lg border border-line-neutral">
+          <ol className="max-h-[360px] divide-y divide-hex-f4f4f5 overflow-y-auto rounded-lg border border-line-neutral">
             {guests.emails.map((email, i) => (
               <li key={email} className="flex items-center gap-3 px-3.5 py-2 text-[13px]">
                 <span className="w-10 shrink-0 text-right text-xs text-hint">{i + 1}</span>

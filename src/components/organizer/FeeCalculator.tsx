@@ -26,10 +26,10 @@ export function FeeCalculator({ tiers }: { tiers: PlatformFeeTier[] }) {
   const fee = Math.round(gross * rate) / 100;
 
   return (
-    <div className="w-full rounded-[20px] bg-white border border-[#f3d3da] p-5 sm:p-6 shadow-[0px_12px_32px_-12px_rgba(66,24,36,0.18)]">
+    <div className="w-full rounded-[20px] bg-surface border border-hex-f3d3da p-5 sm:p-6 shadow-[0px_12px_32px_-12px_rgba(66,24,36,0.18)]">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-slate-900 text-base font-semibold">Earnings calculator</h3>
-        <span className="rounded-full bg-[#FFEAF0] px-2.5 py-1 text-[11px] font-semibold text-brand-accent">
+        <span className="rounded-full bg-brand-pink px-2.5 py-1 text-[11px] font-semibold text-brand-accent">
           {rate}% fee
         </span>
       </div>
@@ -58,7 +58,7 @@ export function FeeCalculator({ tiers }: { tiers: PlatformFeeTier[] }) {
             onClick={() => setPrice(p)}
             className={`inline-flex h-8 items-center rounded-full border px-3.5 text-xs font-medium transition-colors cursor-pointer sm:h-auto sm:px-3 sm:py-1 ${
               price === p
-                ? "border-brand-accent bg-[#FFEAF0] text-brand-accent"
+                ? "border-brand-accent bg-brand-pink text-brand-accent"
                 : "border-slate-200 text-neutral-600 hover:border-brand-accent/50"
             }`}
           >
@@ -79,7 +79,7 @@ export function FeeCalculator({ tiers }: { tiers: PlatformFeeTier[] }) {
         step={10}
         value={quantity}
         onChange={(e) => setQuantity(Number(e.target.value))}
-        className="mt-2 w-full accent-[#c73f50] cursor-pointer"
+        className="mt-2 w-full accent-brand-accent cursor-pointer"
       />
 
       <dl className="mt-5 space-y-2.5 border-t border-dashed border-slate-200 pt-4 text-sm">
@@ -91,7 +91,7 @@ export function FeeCalculator({ tiers }: { tiers: PlatformFeeTier[] }) {
           <dt className="text-neutral-500">Platform fee ({rate}%)</dt>
           <dd className="font-medium text-slate-900">− {inr(fee)}</dd>
         </div>
-        <div className="flex items-end justify-between rounded-xl bg-[#FFEAF0] px-3.5 py-3">
+        <div className="flex items-end justify-between rounded-xl bg-brand-pink px-3.5 py-3">
           <dt className="text-sm font-semibold text-brand-deep">You receive</dt>
           <dd className="text-xl font-extrabold text-brand-accent">{inr(gross - fee)}</dd>
         </div>

@@ -80,7 +80,7 @@ function MonthlySalesCard() {
                     <stop offset="100%" stopColor={LINE} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="#F1F1F3" />
+                <CartesianGrid vertical={false} stroke="var(--color-hex-f1f1f3)" />
                 <XAxis
                   dataKey="month"
                   tickLine={false}
@@ -90,16 +90,16 @@ function MonthlySalesCard() {
                   interval={phone ? 0 : "preserveStartEnd"}
                   minTickGap={phone ? 0 : 2}
                   tickFormatter={phone ? (m: string) => m.charAt(0) : undefined}
-                  tick={{ fontSize: 11, fill: "#A1A1AA" }}
+                  tick={{ fontSize: 11, fill: "var(--color-hint)" }}
                   padding={{ left: phone ? 10 : 22, right: phone ? 4 : 0 }}
                 />
-                <YAxis domain={[0, top]} ticks={yTicks} allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#A1A1AA" }} />
+                <YAxis domain={[0, top]} ticks={yTicks} allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-hint)" }} />
                 <Tooltip
-                  cursor={{ stroke: "#E4E4E7", strokeDasharray: "3 3" }}
+                  cursor={{ stroke: "var(--color-line-neutral)", strokeDasharray: "3 3" }}
                   content={({ active, payload }) => {
                     const p = active && (payload?.[0]?.payload as MonthPoint | undefined);
                     return p ? (
-                      <div className="rounded-lg border border-line bg-white px-3 py-2 text-xs shadow-md">
+                      <div className="rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-md">
                         <div className="text-body">
                           {p.month} {year}
                         </div>
@@ -115,8 +115,8 @@ function MonthlySalesCard() {
                   strokeWidth={2}
                   fill="url(#org-monthly-fill)"
                   isAnimationActive={false}
-                  dot={{ r: 4, fill: "#fff", stroke: LINE, strokeWidth: 2 }}
-                  activeDot={{ r: 5, fill: LINE, stroke: "#fff", strokeWidth: 2 }}
+                  dot={{ r: 4, fill: "var(--color-surface)", stroke: LINE, strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: LINE, stroke: "var(--color-surface)", strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -155,7 +155,7 @@ function MetricRow({
         <div title={title} className="truncate text-base font-bold leading-6 text-ink sm:text-lg lg:text-xl lg:leading-7">
           {loading ? <Skeleton className="my-1 h-5 w-12 lg:w-14" /> : value}
         </div>
-        <div className="text-xs leading-4 text-[#52525B] lg:text-[13px] lg:leading-5">
+        <div className="text-xs leading-4 text-hex-52525b lg:text-[13px] lg:leading-5">
           <span className="sm:hidden">{short}</span>
           <span className="hidden sm:inline">{label}</span>
         </div>
@@ -182,7 +182,7 @@ function PerformanceCard() {
       <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-[13px] sm:gap-3 lg:grid-cols-1 lg:gap-4">
         <MetricRow
           icon={IndianRupee}
-          tone="bg-[#ECFDF5] text-[#059669]"
+          tone="bg-hex-ecfdf5 text-hex-059669"
           value={compactINR(m.avgRevenue)}
           title={formatINR(m.avgRevenue, { whole: true })}
           label="Average Event Revenue"
@@ -191,7 +191,7 @@ function PerformanceCard() {
         />
         <MetricRow
           icon={Users}
-          tone="bg-[#EFF6FF] text-[#2563EB]"
+          tone="bg-hex-eff6ff text-hex-2563eb"
           value={m.attendanceRate === null ? "—" : `${m.attendanceRate.toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`}
           label="Average Attendance Rate"
           short="Attendance"
@@ -199,7 +199,7 @@ function PerformanceCard() {
         />
         <MetricRow
           icon={Star}
-          tone="bg-[#FFFBEB] text-[#D97706]"
+          tone="bg-hex-fffbeb text-hex-d97706"
           value={m.avgRating === null ? <span title="No reviews yet">—</span> : `${m.avgRating.toFixed(1)}★`}
           label="Average Event Rating"
           short="Rating"
@@ -214,13 +214,13 @@ function UpcomingCard({ event, sold }: { event: DashboardEvent; sold: number | n
   const pct = sold !== null && event.capacity ? (sold / event.capacity) * 100 : null;
   const place = event.city || event.venue;
   return (
-    <Link href={organizerEvent(event.id)} className="group block rounded-xl border border-line bg-white p-[14px] transition-shadow hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
+    <Link href={organizerEvent(event.id)} className="group block rounded-xl border border-line bg-surface p-[14px] transition-shadow hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
       <div className="aspect-[356/150] overflow-hidden rounded-lg bg-blush">
         {event.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- API images come from any host
           <img src={event.image} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
         ) : (
-          <div className="size-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)]" aria-hidden="true" />
+          <div className="size-full bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)]" aria-hidden="true" />
         )}
       </div>
       <StatusBadge status={event.displayStatus} className="mt-3" />

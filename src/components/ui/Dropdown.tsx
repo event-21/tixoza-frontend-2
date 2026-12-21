@@ -60,13 +60,13 @@ export function Dropdown({
       >
         {Icon && <Icon className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />}
         <SelectPrimitive.Value className={cn("min-w-0 flex-1 truncate", empty && "text-hint")} />
-        <ChevronDown className="size-4 shrink-0 text-[#6C6C6C] transition-transform duration-150 group-data-[popup-open]:rotate-180" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-body transition-transform duration-150 group-data-[popup-open]:rotate-180" aria-hidden="true" />
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Positioner side="bottom" sideOffset={6} align={align} alignItemWithTrigger={false} className="isolate z-[200] outline-none">
           <SelectPrimitive.Popup
             className={cn(
-              "max-h-[min(320px,var(--available-height))] w-[var(--anchor-width)] min-w-[160px] overflow-y-auto overscroll-contain rounded-xl border border-[#F1E4E7] bg-white p-1.5",
+              "max-h-[min(320px,var(--available-height))] w-[var(--anchor-width)] min-w-[160px] overflow-y-auto overscroll-contain rounded-xl border border-hex-f1e4e7 bg-surface p-1.5",
               "shadow-[0_18px_40px_-16px_rgba(66,24,36,0.35)] outline-none origin-[var(--transform-origin)]",
               "transition-[opacity,transform] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
               popupClassName,
@@ -78,9 +78,9 @@ export function Dropdown({
                   key={o.value}
                   value={o.value}
                   className={cn(
-                    "relative flex min-h-9 cursor-pointer items-center gap-2 rounded-lg py-2 pl-3 pr-8 text-sm text-[#2A1218] outline-none select-none",
-                    "data-[highlighted]:bg-[#FFF1F2] data-[selected]:font-semibold data-[selected]:text-brand-accent",
-                    o.value === "" && placeholder !== undefined && "text-[#6C6C6C]",
+                    "relative flex min-h-9 cursor-pointer items-center gap-2 rounded-lg py-2 pl-3 pr-8 text-sm text-hex-2a1218 outline-none select-none",
+                    "data-[highlighted]:bg-blush data-[selected]:font-semibold data-[selected]:text-brand-accent",
+                    o.value === "" && placeholder !== undefined && "text-body",
                   )}
                 >
                   <SelectPrimitive.ItemText className="min-w-0 flex-1 truncate">{o.label}</SelectPrimitive.ItemText>

@@ -39,7 +39,7 @@ export function RefundsView() {
     <div className={PAGE}>
       <Crumbs items={[{ label: "Platform" }, { label: "Finance", href: ADMIN_FINANCE }, { label: "Refunds" }]} />
       <h1 className="mt-5 text-2xl font-bold leading-[30px] tracking-tight text-zinc-900">Refund Requests</h1>
-      <p className="mt-1 text-[13px] leading-5 text-[#6C6C6C]">Approve or reject refunds waiting for review. Approving processes the refund straight away.</p>
+      <p className="mt-1 text-[13px] leading-5 text-body">Approve or reject refunds waiting for review. Approving processes the refund straight away.</p>
 
       {tiles.length > 0 && (
         <section className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6" aria-label="Refund analytics">
@@ -48,17 +48,17 @@ export function RefundsView() {
           ))}
         </section>
       )}
-      {analytics.isError && <p className="mt-3 text-xs text-[#BE123C]">Refund analytics couldn&apos;t be loaded.</p>}
+      {analytics.isError && <p className="mt-3 text-xs text-primary-dark">Refund analytics couldn&apos;t be loaded.</p>}
 
       <Panel
         title="Pending Requests"
         className="mt-5"
         action={
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <label className="flex h-[30px] w-[190px] items-center gap-2 rounded-lg bg-[#FFF1F2] px-2.5">
-              <Search className="size-4 shrink-0 text-[#6C6C6C]" />
+            <label className="flex h-[30px] w-[190px] items-center gap-2 rounded-lg bg-blush px-2.5">
+              <Search className="size-4 shrink-0 text-body" />
               <span className="sr-only">Search refunds</span>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#6C6C6C]" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-body" />
             </label>
             <Dropdown
               aria-label="Refund type"
@@ -67,7 +67,7 @@ export function RefundsView() {
               placeholder="All Types"
               options={Object.entries(REFUND_TYPE).map(([value, label]) => ({ value, label }))}
               align="end"
-              className="w-[160px] h-[30px] rounded-lg bg-[#FFF1F2] pl-3 pr-2 text-sm font-medium text-[#131B2E]"
+              className="w-[160px] h-[30px] rounded-lg bg-blush pl-3 pr-2 text-sm font-medium text-ink"
             />
           </div>
         }
@@ -86,21 +86,21 @@ export function RefundsView() {
                   <p className="mt-1 text-[13px] font-medium text-zinc-900">
                     {r.event} • {r.organizer}
                   </p>
-                  <p className="mt-0.5 break-words text-xs text-[#6C6C6C]">
+                  <p className="mt-0.5 break-words text-xs text-body">
                     {r.buyer} • {r.date}
                     {r.by && ` • Started by ${r.by}`}
                   </p>
-                  {r.reason && <p className="mt-0.5 break-words text-xs text-[#6C6C6C]">Reason: {r.reason}</p>}
+                  {r.reason && <p className="mt-0.5 break-words text-xs text-body">Reason: {r.reason}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
                   <div className="mr-2">
                     <div className="text-base font-bold text-zinc-900">{r.amount}</div>
-                    <div className="text-[11px] text-[#6C6C6C]">Organizer liability {r.liability}</div>
+                    <div className="text-[11px] text-body">Organizer liability {r.liability}</div>
                   </div>
                   <ModalButton variant="primary" className="!h-8" onClick={() => setOpen({ row: r, reject: false })}>
                     Approve
                   </ModalButton>
-                  <ModalButton className="!h-8 text-[#BA1A1A]" onClick={() => setOpen({ row: r, reject: true })}>
+                  <ModalButton className="!h-8 text-hex-ba1a1a" onClick={() => setOpen({ row: r, reject: true })}>
                     Reject
                   </ModalButton>
                 </div>

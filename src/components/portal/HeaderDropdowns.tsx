@@ -26,9 +26,9 @@ export function NotificationsMenu() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={close} aria-hidden />
-          <div role="menu" aria-label="Notifications" className="fixed left-2 right-2 top-[60px] z-50 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[400px]">
+          <div role="menu" aria-label="Notifications" className="fixed left-2 right-2 top-[60px] z-50 overflow-hidden rounded-xl border border-zinc-200 bg-surface shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[400px]">
             <div className="border-b border-zinc-100 px-5 py-3.5 text-base font-semibold text-zinc-900">Notifications</div>
-            <p className="px-5 py-10 text-center text-[13px] text-[#6C6C6C]">No notifications</p>
+            <p className="px-5 py-10 text-center text-[13px] text-body">No notifications</p>
           </div>
         </>
       )}

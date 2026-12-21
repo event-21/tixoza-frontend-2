@@ -15,15 +15,25 @@ export function TixozaLogo({ className = "", size = "md", href = "/" }: TixozaLo
     lg: { width: 160, height: 41, className: "h-10 w-auto" },
   }[size];
 
+  // Two files: the wine "TIX ZA" letters vanish on a dark page, so dark mode shows a light-lettered copy.
   const logoImage = (
-    <Image
-      src="/logo.svg"
-      alt="TixOza Logo"
-      width={dimensions.width}
-      height={dimensions.height}
-      className={`${dimensions.className} object-contain ${className}`}
-      priority
-    />
+    <>
+      <Image
+        src="/logo.svg"
+        alt="TixOza Logo"
+        width={dimensions.width}
+        height={dimensions.height}
+        className={`${dimensions.className} object-contain ${className} dark:hidden`}
+        priority
+      />
+      <Image
+        src="/logo-dark.svg"
+        alt="TixOza Logo"
+        width={dimensions.width}
+        height={dimensions.height}
+        className={`${dimensions.className} object-contain ${className} hidden dark:inline`}
+      />
+    </>
   );
 
   if (href) {

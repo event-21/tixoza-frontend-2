@@ -53,7 +53,7 @@ export function DeleteEventModal({
     >
       <p>This will permanently delete the event, its ticket types, scanners and uploads. This action cannot be undone.</p>
       <EventMiniCard title={title} meta={meta} image={image} />
-      <p className="flex items-center gap-2.5 rounded-xl bg-[#FEF2F2] px-4 py-3 text-[13px] font-semibold text-[#DC2626]">
+      <p className="flex items-center gap-2.5 rounded-xl bg-hex-fef2f2 px-4 py-3 text-[13px] font-semibold text-destructive">
         <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
         Events with paid orders must be cancelled &amp; refunded first.
       </p>

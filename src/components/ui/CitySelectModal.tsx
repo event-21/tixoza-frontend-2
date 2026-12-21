@@ -108,20 +108,20 @@ function MetroCard({ city, count, selected, onPick }: { city: City; count: numbe
       onClick={onPick}
       aria-pressed={selected}
       className={`relative flex h-[100px] flex-col items-start rounded-[14px] border pl-[10px] pr-1.5 pt-[10px] text-left transition-colors cursor-pointer ${
-        selected ? "border-[#C73F50] bg-[#FFF7F7]" : "border-[#E4E4E7] bg-white hover:border-[#F2B8C2] hover:bg-[#FFFBFB]"
+        selected ? "border-brand-accent bg-hex-fff7f7" : "border-line-neutral bg-surface hover:border-hex-f2b8c2 hover:bg-hex-fffbfb"
       }`}
     >
-      <span className={`grid size-8 place-items-center rounded-lg ${selected ? "border border-[#FECDD3] bg-white text-[#C73F50]" : "bg-[#F4F4F5] text-[#52525B]"}`}>
+      <span className={`grid size-8 place-items-center rounded-lg ${selected ? "border border-hex-fecdd3 bg-surface text-brand-accent" : "bg-hex-f4f4f5 text-hex-52525b"}`}>
         {city.icon && <CityIcon icon={city.icon} />}
       </span>
       {selected && (
-        <span className="absolute right-2.5 top-2.5 grid size-5 place-items-center rounded-full bg-[#C73F50] text-white">
+        <span className="absolute right-2.5 top-2.5 grid size-5 place-items-center rounded-full bg-brand-accent text-white">
           <Check className="size-3 stroke-[3]" aria-hidden="true" />
         </span>
       )}
-      <span className="mt-[13px] w-full truncate text-[14px] font-medium leading-5 text-[#18181B]">{city.label ?? city.name}</span>
-      <span className={`mt-0.5 flex items-center gap-1 text-[10.5px] leading-[14px] ${selected ? "font-medium text-[#C73F50]" : "text-[#A1A1AA]"}`}>
-        {selected && <span className="size-[5px] rounded-full bg-[#C73F50]" aria-hidden="true" />}
+      <span className="mt-[13px] w-full truncate text-[14px] font-medium leading-5 text-hex-18181b">{city.label ?? city.name}</span>
+      <span className={`mt-0.5 flex items-center gap-1 text-[10.5px] leading-[14px] ${selected ? "font-medium text-brand-accent" : "text-hint"}`}>
+        {selected && <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />}
         {countLabel(count)}
       </span>
     </button>
@@ -135,10 +135,10 @@ function CityRow({ city, count, selected, onPick }: { city: City; count: number 
         type="button"
         onClick={onPick}
         aria-pressed={selected}
-        className={`flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-left transition-colors cursor-pointer ${selected ? "bg-[#FFF1F2]" : "hover:bg-white"}`}
+        className={`flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-left transition-colors cursor-pointer ${selected ? "bg-blush" : "hover:bg-surface"}`}
       >
-        <span className={`truncate text-[12.5px] ${selected ? "font-semibold text-[#C73F50]" : "font-medium text-[#27272A]"}`}>{city.label ?? city.name}</span>
-        <span className="ml-3 shrink-0 text-[10px] text-[#A1A1AA]">{countLabel(count)}</span>
+        <span className={`truncate text-[12.5px] ${selected ? "font-semibold text-brand-accent" : "font-medium text-hex-27272a"}`}>{city.label ?? city.name}</span>
+        <span className="ml-3 shrink-0 text-[10px] text-hint">{countLabel(count)}</span>
       </button>
     </li>
   );
@@ -148,10 +148,10 @@ function SectionTitle({ title, chip, chipTone, hint }: { title: string; chip: st
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
       <div className="flex items-center gap-2.5">
-        <h3 className="text-[12px] font-semibold uppercase leading-4 tracking-[0.06em] text-[#27272A]">{title}</h3>
-        <span className={`rounded px-1.5 py-px text-[10px] font-medium leading-[14px] ${chipTone === "pink" ? "bg-[#FFE4E6] text-[#C73F50]" : "bg-[#F4F4F5] text-[#3F3F46]"}`}>{chip}</span>
+        <h3 className="text-[12px] font-semibold uppercase leading-4 tracking-[0.06em] text-hex-27272a">{title}</h3>
+        <span className={`rounded px-1.5 py-px text-[10px] font-medium leading-[14px] ${chipTone === "pink" ? "bg-hex-ffe4e6 text-brand-accent" : "bg-hex-f4f4f5 text-hex-3f3f46"}`}>{chip}</span>
       </div>
-      {hint && <span className="hidden self-start text-[10.5px] text-[#A1A1AA] sm:block">{hint}</span>}
+      {hint && <span className="hidden self-start text-[10.5px] text-hint sm:block">{hint}</span>}
     </div>
   );
 }
@@ -232,32 +232,32 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
         role="dialog"
         aria-modal="true"
         aria-labelledby="city-title"
-        className="relative my-auto w-full max-w-[1150px] rounded-[26px] border border-red-500 bg-gradient-to-br from-pink-950/30 to-red-500/30 p-2 shadow-2xl animate-scaleUp sm:p-2.5"
+        className="relative my-auto w-full max-w-[1150px] rounded-[26px] border border-red-500 bg-gradient-to-br from-pink-950/30 dark:from-[#510424]/30 to-red-500/30 p-2 shadow-2xl animate-scaleUp sm:p-2.5"
       >
-        <div className="relative max-h-[calc(var(--vv-height,100vh)-48px)] w-full overflow-y-auto rounded-[20px] bg-white px-4 pb-5 pt-6 font-['Roboto',sans-serif] sm:px-5 sm:pt-[44px]">
+        <div className="relative max-h-[calc(var(--vv-height,100vh)-48px)] w-full overflow-y-auto rounded-[20px] bg-surface px-4 pb-5 pt-6 font-['Roboto',sans-serif] sm:px-5 sm:pt-[44px]">
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-[#FFE4E6] bg-[#FFF1F2] text-[#C73F50]">
+              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-hex-ffe4e6 bg-blush text-brand-accent">
                 <MapPin className="size-5 stroke-[2]" aria-hidden="true" />
               </span>
               <div className="-mt-[2px]">
-                <h2 id="city-title" className="text-[22px] font-extrabold leading-7 tracking-[-0.01em] text-[#111111] sm:text-[24px]">
+                <h2 id="city-title" className="text-[22px] font-extrabold leading-7 tracking-[-0.01em] text-hex-111111 sm:text-[24px]">
                   Select Your City
                 </h2>
-                <span className="mt-0.5 inline-flex h-4 items-center rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-2 text-[10px] font-semibold text-[#3F3F46]">
+                <span className="mt-0.5 inline-flex h-4 items-center rounded-full border border-line-neutral bg-hex-f4f4f5 px-2 text-[10px] font-semibold text-hex-3f3f46">
                   {LISTED.length + extra.length} Locations
                 </span>
               </div>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="-mt-[6px] grid size-9 shrink-0 place-items-center rounded-full bg-[#F4F4F5] text-[#52525B] transition-colors hover:bg-[#E4E4E7] hover:text-black cursor-pointer">
+            <button type="button" onClick={onClose} aria-label="Close" className="-mt-[6px] grid size-9 shrink-0 place-items-center rounded-full bg-hex-f4f4f5 text-hex-52525b transition-colors hover:bg-line-neutral hover:text-foreground cursor-pointer">
               <X className="size-[18px]" />
             </button>
           </div>
 
           {/* Search + detect */}
           <div className="mt-[6px] flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex h-10 w-full items-center rounded-[10px] border border-[#C73F50] bg-white pl-5 pr-3 focus-within:ring-1 focus-within:ring-[#C73F50] sm:max-w-[523px]">
+            <div className="flex h-10 w-full items-center rounded-[10px] border border-brand-accent bg-surface pl-5 pr-3 focus-within:ring-1 focus-within:ring-brand-accent sm:max-w-[523px]">
               <input
                 ref={searchRef}
                 type="text"
@@ -268,10 +268,10 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
                 }}
                 placeholder="Search for your city (e.g. Ahmedabad, Mumbai, Surat...)"
                 aria-label="Search for your city"
-                className="h-full w-full bg-transparent text-[12px] text-[#27272A] outline-none placeholder:text-[#A1A1AA]"
+                className="h-full w-full bg-transparent text-[12px] text-hex-27272a outline-none placeholder:text-hint"
               />
               {query && (
-                <button type="button" onClick={() => setQuery("")} aria-label="Clear city search" className="ml-2 text-[#A1A1AA] hover:text-[#52525B] cursor-pointer">
+                <button type="button" onClick={() => setQuery("")} aria-label="Clear city search" className="ml-2 text-hint hover:text-hex-52525b cursor-pointer">
                   <X className="size-3.5" />
                 </button>
               )}
@@ -280,7 +280,7 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
               type="button"
               onClick={detect}
               disabled={detecting}
-              className="flex h-[38px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-[#FED4D8] bg-[#FFEBF2] px-4 text-[12px] font-medium text-[#C73F50] transition-colors hover:bg-[#FFE0EA] disabled:cursor-wait disabled:opacity-70 cursor-pointer sm:w-[168px]"
+              className="flex h-[38px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-hex-fed4d8 bg-hex-ffebf2 px-4 text-[12px] font-medium text-brand-accent transition-colors hover:bg-hex-ffe0ea disabled:cursor-wait disabled:opacity-70 cursor-pointer sm:w-[168px]"
             >
               {detecting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Crosshair className="size-4" aria-hidden="true" />}
               Detect My Location
@@ -288,13 +288,13 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
           </div>
 
           {/* Currently exploring: full-bleed band */}
-          <div className="-mx-4 mt-2.5 flex min-h-[33px] flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-[#FFF1F2] px-4 py-2 sm:-mx-5 sm:px-5">
+          <div className="-mx-4 mt-2.5 flex min-h-[33px] flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-blush px-4 py-2 sm:-mx-5 sm:px-5">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
-              <span className="size-2 rounded-full bg-[#10B981]" aria-hidden="true" />
-              <span className="text-[#52525B]">Currently exploring:</span>
-              <span className="font-semibold text-[#C73F50] underline underline-offset-2">{currentLabel}</span>
+              <span className="size-2 rounded-full bg-hex-10b981" aria-hidden="true" />
+              <span className="text-hex-52525b">Currently exploring:</span>
+              <span className="font-semibold text-brand-accent underline underline-offset-2">{currentLabel}</span>
               {selectedCity && (
-                <button type="button" onClick={() => pick(null)} className="text-[12px] font-medium text-[#52525B] hover:text-[#C73F50] cursor-pointer">
+                <button type="button" onClick={() => pick(null)} className="text-[12px] font-medium text-hex-52525b hover:text-brand-accent cursor-pointer">
                   · Show all cities
                 </button>
               )}
@@ -306,13 +306,13 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
             <div className="mt-[22px]">
               <SectionTitle title="Search results" chip={`${results.length} ${results.length === 1 ? "Location" : "Locations"}`} chipTone="grey" hint="Press Enter to pick the first match" />
               {results.length ? (
-                <ul className="mt-3 grid gap-x-6 gap-y-0.5 rounded-2xl border border-[#F1F1F2] bg-[#FBFBFB] p-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-3 grid gap-x-6 gap-y-0.5 rounded-2xl border border-hex-f1f1f2 bg-hex-fbfbfb p-3 sm:grid-cols-2 lg:grid-cols-3">
                   {results.map((c) => (
                     <CityRow key={c.name} city={c} count={countOf(c)} selected={isSelected(c)} onPick={() => pick(c.name)} />
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 rounded-2xl border border-[#F1F1F2] bg-[#FBFBFB] px-4 py-8 text-center text-[13px] text-[#71717A]">No city matching “{query.trim()}”.</p>
+                <p className="mt-3 rounded-2xl border border-hex-f1f1f2 bg-hex-fbfbfb px-4 py-8 text-center text-[13px] text-hex-71717a">No city matching “{query.trim()}”.</p>
               )}
             </div>
           ) : (
@@ -332,13 +332,13 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
                 <SectionTitle title="Other Cities & Regions" chip={`${otherCount} Locations`} chipTone="grey" />
                 <div className="mt-[12px] grid gap-[26px] md:grid-cols-3">
                   {GROUPS.map((g) => (
-                    <section key={g.title} aria-label={g.title} className="rounded-2xl border border-[#F1F1F2] bg-[#FBFBFB] px-3.5 pb-[12px] pt-[14px]">
-                      <div className="flex items-center justify-between border-b border-[#F1F1F2] pb-[9px] pl-px pr-1">
-                        <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[#C73F50]">
-                          <span className="size-1.5 rounded-full bg-[#C73F50]" aria-hidden="true" />
+                    <section key={g.title} aria-label={g.title} className="rounded-2xl border border-hex-f1f1f2 bg-hex-fbfbfb px-3.5 pb-[12px] pt-[14px]">
+                      <div className="flex items-center justify-between border-b border-hex-f1f1f2 pb-[9px] pl-px pr-1">
+                        <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-brand-accent">
+                          <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
                           {g.title}
                         </span>
-                        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#A1A1AA]">{g.tag}</span>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-hint">{g.tag}</span>
                       </div>
                       <ul className="mt-[6px] space-y-0">
                         {g.cities.map((c) => (
@@ -353,9 +353,9 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
           )}
 
           {meta.isError && (
-            <p role="alert" className="mt-3 text-[12px] text-[#71717A]">
+            <p role="alert" className="mt-3 text-[12px] text-hex-71717a">
               Event counts couldn&apos;t be loaded.{" "}
-              <button type="button" onClick={() => meta.refetch()} className="font-semibold text-[#C73F50] hover:underline cursor-pointer">
+              <button type="button" onClick={() => meta.refetch()} className="font-semibold text-brand-accent hover:underline cursor-pointer">
                 Try again
               </button>
             </p>

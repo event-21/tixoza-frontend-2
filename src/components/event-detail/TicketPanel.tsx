@@ -70,7 +70,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
               <label
                 key={t.id}
                 className={`flex cursor-pointer gap-2.5 rounded-lg border px-3 py-2.5 lg:py-[8.5px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
-                  checked ? "border-brand-accent bg-rose-50" : "border-slate-200 bg-white hover:border-slate-300"
+                  checked ? "border-brand-accent bg-rose-50" : "border-slate-200 bg-surface hover:border-slate-300"
                 }`}
               >
                 <input
@@ -139,7 +139,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
             onClick={() => onQuantityChange(Math.min(maxQty, quantity + 1))}
             disabled={!!blocked || quantity >= maxQty}
             aria-label="Increase quantity"
-            className="grid size-8 lg:size-7 place-items-center rounded-full bg-white text-slate-900 shadow-sm transition hover:text-brand-accent disabled:opacity-40 cursor-pointer disabled:cursor-default"
+            className="grid size-8 lg:size-7 place-items-center rounded-full bg-surface text-slate-900 shadow-sm transition hover:text-brand-accent disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
             <Plus className="size-3 stroke-[2.5]" />
           </button>
@@ -175,7 +175,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
       ) : (
         <Link
           href={checkoutHref}
-          className="mt-[18px] flex h-11 lg:h-[38px] w-full items-center justify-center rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-sm lg:text-xs font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
+          className="mt-[18px] flex h-11 lg:h-[38px] w-full items-center justify-center rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] text-sm lg:text-xs font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
         >
           Buy Tickets
         </Link>

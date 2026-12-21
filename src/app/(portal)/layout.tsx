@@ -19,9 +19,9 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   // The session is only known in the browser, and portal navigation mustn't flash for signed-out visitors.
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen flex-col bg-[#FAF8FF]">
+      <div className="flex min-h-screen flex-col bg-hex-faf8ff">
         {/* Top bar placeholder: logo, nav links, account. */}
-        <div className="flex h-16 items-center gap-6 border-b border-zinc-200 bg-white px-4 sm:px-6" aria-hidden="true">
+        <div className="flex h-16 items-center gap-6 border-b border-zinc-200 bg-surface px-4 sm:px-6" aria-hidden="true">
           <Bone className="h-7 w-28" />
           <div className="hidden flex-1 items-center gap-5 lg:flex">
             {Array.from({ length: 6 }, (_, i) => (
@@ -45,7 +45,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   return (
     <QueryProvider>
       <ChromeContext.Provider value>
-        <div className="flex min-h-screen flex-col bg-[#FAF8FF]">
+        <div className="flex min-h-screen flex-col bg-hex-faf8ff">
           <PortalNavbar />
           <main className="flex-1">
             <OrganizerGate>

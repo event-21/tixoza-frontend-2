@@ -54,13 +54,13 @@ export function ChangeStatusModal({ events, onClose, onDone }: { events: Named[]
       }
     >
       <fieldset className="space-y-2.5">
-        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C6C6C]">New status</legend>
+        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-body">New status</legend>
         {choices.map((c) => (
-          <label key={c.value} className={`flex items-center gap-3 rounded-lg border px-3.5 py-2.5 cursor-pointer ${status === c.value ? "border-brand-accent bg-[#FFF1F2]" : "border-zinc-200"}`}>
+          <label key={c.value} className={`flex items-center gap-3 rounded-lg border px-3.5 py-2.5 cursor-pointer ${status === c.value ? "border-brand-accent bg-blush" : "border-zinc-200"}`}>
             <input type="radio" name="event-status" checked={status === c.value} onChange={() => setStatus(c.value)} className="size-4 accent-brand-accent" />
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] font-medium text-zinc-900">{c.label}</span>
-              <span className="block text-xs text-[#6C6C6C]">{c.note}</span>
+              <span className="block text-xs text-body">{c.note}</span>
             </span>
             <span className={`rounded-full px-2 text-[11px] font-medium leading-5 ${c.tagCls}`}>● {c.tag}</span>
           </label>

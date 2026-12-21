@@ -35,7 +35,7 @@ export function OrderDetailPanels({ order, timelineTitle, customerTitle }: { ord
           {order.tickets.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-[13px]">
-                <thead className="bg-zinc-50 text-[10px] uppercase tracking-[0.04em] text-[#6C6C6C]">
+                <thead className="bg-zinc-50 text-[10px] uppercase tracking-[0.04em] text-body">
                   <tr>
                     <th className="px-5 py-2.5 text-left font-semibold">Ticket</th>
                     <th className="py-2.5 text-left font-semibold">Ticket ID</th>
@@ -64,7 +64,7 @@ export function OrderDetailPanels({ order, timelineTitle, customerTitle }: { ord
               </table>
             </div>
           ) : (
-            <p className="px-5 py-8 text-center text-sm text-[#6C6C6C]">Tickets are issued once the order is paid.</p>
+            <p className="px-5 py-8 text-center text-sm text-body">Tickets are issued once the order is paid.</p>
           )}
         </Panel>
         <Panel title={timelineTitle}>
@@ -74,7 +74,7 @@ export function OrderDetailPanels({ order, timelineTitle, customerTitle }: { ord
                 <span className="flex items-center gap-3 font-medium text-zinc-900">
                   <span className={`size-2 shrink-0 rounded-full ${DOT[t.tone]}`} /> {t.label}
                 </span>
-                <span className="shrink-0 text-xs text-[#6C6C6C]">{t.time}</span>
+                <span className="shrink-0 text-xs text-body">{t.time}</span>
               </li>
             ))}
           </ol>
@@ -102,13 +102,13 @@ export function OrderDetailPanels({ order, timelineTitle, customerTitle }: { ord
             <dl className="space-y-2 border-t border-zinc-100 px-5 py-4 text-[13px]">
               {order.breakdown.map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-4">
-                  <dt className={row.strong ? "font-semibold text-zinc-900" : "text-[#6C6C6C]"}>{row.label}</dt>
+                  <dt className={row.strong ? "font-semibold text-zinc-900" : "text-body"}>{row.label}</dt>
                   <dd className={row.strong ? "font-bold text-zinc-900" : "font-medium text-zinc-900"}>{row.value}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="border-t border-zinc-100 px-5 py-4 text-[13px] text-[#6C6C6C]">No payment breakdown for this order.</p>
+            <p className="border-t border-zinc-100 px-5 py-4 text-[13px] text-body">No payment breakdown for this order.</p>
           )}
         </Panel>
         <Panel title="Event & Organizer">

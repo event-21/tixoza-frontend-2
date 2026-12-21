@@ -42,7 +42,7 @@ export function InlineCalendar({ value, onSelect, onClear }: InlineCalendarProps
     "grid size-7 place-items-center rounded-full text-slate-600 transition hover:bg-rose-50 hover:text-brand-accent disabled:pointer-events-none disabled:opacity-30 cursor-pointer";
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)]">
+    <div className="rounded-xl border border-slate-200 bg-surface p-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)]">
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => setMonth((m) => addMonths(m, -1))} disabled={!canGoBack} aria-label="Previous month" className={navBtn}>
           <ChevronLeft className="size-4" />
@@ -79,7 +79,7 @@ export function InlineCalendar({ value, onSelect, onClear }: InlineCalendarProps
               aria-pressed={isSelected}
               className={`mx-auto grid size-8 lg:size-[30px] place-items-center rounded-full text-xs transition cursor-pointer disabled:cursor-default ${
                 isSelected
-                  ? "bg-[linear-gradient(135deg,#5a1a2b_0%,#C73F50_100%)] font-semibold text-white shadow-sm"
+                  ? "bg-[linear-gradient(135deg,#5a1a2b_0%,var(--color-brand-accent)_100%)] font-semibold text-white shadow-sm"
                   : past
                     ? "text-slate-300"
                     : isToday

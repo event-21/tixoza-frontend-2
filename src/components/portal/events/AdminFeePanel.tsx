@@ -62,15 +62,15 @@ export function AdminFeePanel({ event, className = "" }: { event: EventDetailDat
 
   const error = (key: string) =>
     errors[key] && (
-      <span role="alert" className="mt-1 block text-[11px] font-medium text-[#BA1A1A]">
+      <span role="alert" className="mt-1 block text-[11px] font-medium text-hex-ba1a1a">
         {errors[key]}
       </span>
     );
 
   return (
-    <section className={`rounded-xl bg-white p-6 shadow-[0_1px_4px_rgba(19,27,46,0.05)] ${className}`} aria-label="Fees and placement">
-      <h2 className="text-base font-semibold leading-6 text-black">Fees &amp; Placement</h2>
-      <p className="text-[13px] leading-5 text-[#6C6C6C]">Platform charges and marketplace placement for this event.</p>
+    <section className={`rounded-xl bg-surface p-6 shadow-[0_1px_4px_rgba(19,27,46,0.05)] ${className}`} aria-label="Fees and placement">
+      <h2 className="text-base font-semibold leading-6 text-foreground">Fees &amp; Placement</h2>
+      <p className="text-[13px] leading-5 text-body">Platform charges and marketplace placement for this event.</p>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Convenience fee (₹ per paid ticket)">
           <TextInput className={OUTLINE_INPUT} inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />
@@ -96,7 +96,7 @@ export function AdminFeePanel({ event, className = "" }: { event: EventDetailDat
         </div>
       )}
       <div className="mt-4 flex justify-end">
-        <button type="button" onClick={review} className="flex h-9 items-center rounded-md bg-brand-accent px-4 text-xs font-semibold text-white hover:bg-[#b23546] cursor-pointer">
+        <button type="button" onClick={review} className="flex h-9 items-center rounded-md bg-brand-accent px-4 text-xs font-semibold text-white hover:bg-hex-b23546 cursor-pointer">
           Save Settings
         </button>
       </div>

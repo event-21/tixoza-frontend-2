@@ -24,7 +24,7 @@ export function MockModeBadge() {
         type="button"
         onClick={reset}
         title="Reset mock data and log out"
-        className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-950/10 px-2 py-0.5 hover:bg-amber-950/20 cursor-pointer"
+        className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-950/10 dark:bg-[#461901]/10 px-2 py-0.5 hover:bg-amber-950/20 dark:hover:bg-[#461901]/20 cursor-pointer"
       >
         <RotateCcw className="size-3" aria-hidden="true" />
         Reset

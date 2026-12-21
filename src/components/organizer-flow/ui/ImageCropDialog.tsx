@@ -256,7 +256,7 @@ export function ImageCropDialog({
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="absolute cursor-grab touch-none outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute cursor-grab touch-none outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-surface"
             style={{ left: (box.w - frameW) / 2, top: (box.h - frameH) / 2, width: frameW, height: frameH }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a local blob URL */}
@@ -275,7 +275,7 @@ export function ImageCropDialog({
               }}
             />
             {/* Dim everything outside the frame, and a rule-of-thirds grid inside it. */}
-            <div className="pointer-events-none absolute inset-0 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] ring-2 ring-white" />
+            <div className="pointer-events-none absolute inset-0 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] ring-2 ring-surface" />
             <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
               {Array.from({ length: 9 }, (_, i) => (
                 <span key={i} className="border-[0.5px] border-white/25" />
@@ -287,7 +287,7 @@ export function ImageCropDialog({
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex min-w-[220px] flex-1 items-center gap-2.5">
-          <button type="button" onClick={() => zoomTo(zoom - 0.2)} aria-label="Zoom out" className="grid size-8 place-items-center rounded-full bg-[#F4F4F5] text-ink hover:bg-blush cursor-pointer">
+          <button type="button" onClick={() => zoomTo(zoom - 0.2)} aria-label="Zoom out" className="grid size-8 place-items-center rounded-full bg-hex-f4f4f5 text-ink hover:bg-blush cursor-pointer">
             <Minus className="size-4" />
           </button>
           <input
@@ -300,14 +300,14 @@ export function ImageCropDialog({
             aria-label="Zoom"
             className="h-1.5 flex-1 cursor-pointer accent-brand-accent"
           />
-          <button type="button" onClick={() => zoomTo(zoom + 0.2)} aria-label="Zoom in" className="grid size-8 place-items-center rounded-full bg-[#F4F4F5] text-ink hover:bg-blush cursor-pointer">
+          <button type="button" onClick={() => zoomTo(zoom + 0.2)} aria-label="Zoom in" className="grid size-8 place-items-center rounded-full bg-hex-f4f4f5 text-ink hover:bg-blush cursor-pointer">
             <Plus className="size-4" />
           </button>
         </div>
         <button
           type="button"
           onClick={() => setRotation((r) => (r + 90) % 360)}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 text-[13px] font-medium text-ink hover:bg-blush cursor-pointer"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-hex-f4f4f5 px-3 text-[13px] font-medium text-ink hover:bg-blush cursor-pointer"
         >
           <RotateCw className="size-3.5" aria-hidden="true" />
           Rotate
@@ -325,7 +325,7 @@ export function ImageCropDialog({
               onClick={() => setAspectIdx(i)}
               className={cx(
                 "h-8 rounded-full border px-3.5 text-[13px] font-medium transition-colors cursor-pointer",
-                i === aspectIdx ? "border-brand-accent bg-blush text-brand-accent" : "border-[#E4E4E7] bg-white text-body hover:border-brand-accent/50",
+                i === aspectIdx ? "border-brand-accent bg-blush text-brand-accent" : "border-line-neutral bg-surface text-body hover:border-brand-accent/50",
               )}
             >
               {a.label}
@@ -334,7 +334,7 @@ export function ImageCropDialog({
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-xs font-medium text-[#DC2626]">
+        <p role="alert" className="mt-3 text-xs font-medium text-destructive">
           {error}
         </p>
       )}

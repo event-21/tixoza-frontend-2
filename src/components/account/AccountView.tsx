@@ -117,7 +117,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
     window.setTimeout(() => setNote(null), 2800);
   };
 
-  const card = "rounded-2xl border border-slate-200 bg-white";
+  const card = "rounded-2xl border border-slate-200 bg-surface";
   const sectionCard = `${card} scroll-mt-24 px-4 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-6`;
   const heading = "flex items-center gap-2 text-lg font-semibold leading-6 text-slate-900";
   const sub = "mt-[5px] text-xs leading-4 text-slate-600";
@@ -140,7 +140,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-2xl leading-8 sm:text-4xl sm:leading-10 font-bold tracking-[-0.02em] text-slate-900">Account &amp; Profile</h1>
-            <span className="flex h-[23px] w-fit items-center gap-1.5 rounded-full bg-[#FFE4EA] px-3 text-[11px] text-slate-800">
+            <span className="flex h-[23px] w-fit items-center gap-1.5 rounded-full bg-hex-ffe4ea px-3 text-[11px] text-slate-800">
               <span className="size-1.5 rounded-full bg-green-500" aria-hidden="true" />
               Account Status: Active
             </span>
@@ -151,7 +151,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
         </div>
         {/* Verified addresses already carry a "Verified" chip in Personal Details; only the unverified case needs a banner here. */}
         {!user.is_email_verified && (
-          <span className="flex h-[30px] w-fit shrink-0 items-center gap-2 rounded-full bg-[#FFF0F4] px-4 text-xs font-semibold text-brand-accent">
+          <span className="flex h-[30px] w-fit shrink-0 items-center gap-2 rounded-full bg-hex-fff0f4 px-4 text-xs font-semibold text-brand-accent">
             Email not verified
           </span>
         )}
@@ -165,21 +165,21 @@ export function AccountView({ user, summary }: AccountViewProps) {
           <section aria-label="Profile summary" className={`${card} px-4 py-4 sm:px-6 lg:pt-6 lg:pb-6 lg:text-center`}>
             <div className="flex items-center gap-3.5 lg:block">
             <div className="relative size-14 shrink-0 lg:mx-auto lg:size-20">
-              <span className="grid size-14 place-items-center rounded-full bg-[#C64251] text-xl font-semibold text-white lg:size-20 lg:text-[26px]">{initials}</span>
+              <span className="grid size-14 place-items-center rounded-full bg-hex-c64251 text-xl font-semibold text-white lg:size-20 lg:text-[26px]">{initials}</span>
               {user.is_email_verified && (
-                <span className="absolute -right-0.5 bottom-0 grid size-[18px] place-items-center rounded-full border-2 border-white bg-green-500 text-white lg:bottom-0.5 lg:size-[22px]">
+                <span className="absolute -right-0.5 bottom-0 grid size-[18px] place-items-center rounded-full border-2 border-surface bg-green-500 text-white lg:bottom-0.5 lg:size-[22px]">
                   <Check className="size-2.5 stroke-[3] lg:size-3" aria-label="Email verified" />
                 </span>
               )}
             </div>
             <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold leading-6 text-slate-900 lg:mt-[11px] lg:text-lg">{profile.name}</p>
-            <span className="mt-1 flex h-5 w-fit items-center rounded-full bg-[#FFE4EA] px-2.5 text-[11px] font-medium text-brand-deep lg:mx-auto lg:mt-1.5">
+            <span className="mt-1 flex h-5 w-fit items-center rounded-full bg-hex-ffe4ea px-2.5 text-[11px] font-medium text-brand-deep lg:mx-auto lg:mt-1.5">
               {MEMBER_LABEL}
             </span>
             </div>
             </div>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl bg-[#FFF2F2] px-3.5 py-2.5 text-left text-xs leading-4 text-slate-600 lg:mt-5 lg:block lg:space-y-1.5 lg:py-3">
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl bg-hex-fff2f2 px-3.5 py-2.5 text-left text-xs leading-4 text-slate-600 lg:mt-5 lg:block lg:space-y-1.5 lg:py-3">
               <li className="flex items-center gap-2">
                 <CalendarDays className="size-3.5 text-brand-accent" aria-hidden="true" />
                 Member since {monthYear(user.date_joined)}
@@ -196,7 +196,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             <button
               type="button"
               onClick={() => setDialog("edit")}
-              className="mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#FFF2F2] text-xs font-semibold lg:mt-[11px] lg:h-[31px] text-brand-accent transition hover:bg-rose-100 active:scale-[0.98] cursor-pointer"
+              className="mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-hex-fff2f2 text-xs font-semibold lg:mt-[11px] lg:h-[31px] text-brand-accent transition hover:bg-rose-100 active:scale-[0.98] cursor-pointer"
             >
               <Pencil className="size-3.5" aria-hidden="true" />
               Edit Profile Details
@@ -215,13 +215,13 @@ export function AccountView({ user, summary }: AccountViewProps) {
                       onClick={() => jump(s.id)}
                       aria-current={on ? "true" : undefined}
                       className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors cursor-pointer ${
-                        on ? "bg-[#FFF2F2] text-brand-accent" : "text-slate-900 hover:bg-slate-50"
+                        on ? "bg-hex-fff2f2 text-brand-accent" : "text-slate-900 hover:bg-slate-50"
                       }`}
                     >
                       <s.icon className={`size-4 shrink-0 ${on ? "text-brand-accent" : "text-slate-700"}`} aria-hidden="true" />
                       <span className="flex-1">{s.label}</span>
                       {s.id === "records" ? (
-                        <span className="grid size-[18px] place-items-center rounded-full bg-[#FFE4EA] text-[11px] font-semibold text-brand-accent">
+                        <span className="grid size-[18px] place-items-center rounded-full bg-hex-ffe4ea text-[11px] font-semibold text-brand-accent">
                           {summary.activeTickets}
                         </span>
                       ) : (
@@ -310,7 +310,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               />
               <RecordCard
                 icon={Heart}
-                pill={<span className="rounded-full bg-white px-2 py-0.5 text-[11px] leading-4 text-slate-700">{summary.savedEvents} Saved</span>}
+                pill={<span className="rounded-full bg-surface px-2 py-0.5 text-[11px] leading-4 text-slate-700">{summary.savedEvents} Saved</span>}
                 title="Saved Events"
                 text="The events you bookmarked to come back to later."
                 href="/saved"
@@ -320,14 +320,14 @@ export function AccountView({ user, summary }: AccountViewProps) {
 
             {summary.nextPass && (
               <div className="mt-3.5 sm:mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-slate-100 px-3.5 py-3.5 sm:px-4 sm:py-4 sm:h-[82px] sm:flex-nowrap sm:py-0">
-                <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-[#C84153] text-white">
+                <span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-hex-c84153 text-white">
                   <span className="text-[11px] font-semibold uppercase leading-3">{monthShort(summary.nextPass.startsAt)}</span>
                   <span className="text-lg font-bold leading-5">{dayNum(summary.nextPass.startsAt)}</span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-base font-semibold leading-5 text-slate-900">
                     {summary.nextPass.title}
-                    <span className="rounded-full bg-[#FFE1E7] px-2 py-0.5 text-[11px] leading-4 font-medium text-brand-accent">{summary.nextPass.tierName}</span>
+                    <span className="rounded-full bg-hex-ffe1e7 px-2 py-0.5 text-[11px] leading-4 font-medium text-brand-accent">{summary.nextPass.tierName}</span>
                   </p>
                   <p className="mt-1 text-xs leading-4 text-slate-600">
                     {summary.nextPass.venueLine} • {summary.nextPass.qty} {summary.nextPass.qty === 1 ? "Ticket" : "Tickets"}
@@ -335,7 +335,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 </div>
                 <Link
                   href={summary.nextPass.passHref}
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#FFF2F2] sm:h-[30px] px-4 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 sm:w-auto"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-hex-fff2f2 sm:h-[30px] px-4 text-xs font-semibold text-brand-accent transition hover:bg-rose-100 sm:w-auto"
                 >
                   <QrCode className="size-3.5" aria-hidden="true" />
                   View Barcode
@@ -356,7 +356,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 const Icon = ALERT_ICONS[a.id];
                 return (
                   <li key={a.id} className="flex items-center gap-3 py-[18px]">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#FFF2F2] text-brand-accent">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-hex-fff2f2 text-brand-accent">
                       <Icon className="size-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -387,8 +387,8 @@ export function AccountView({ user, summary }: AccountViewProps) {
               Security &amp; Login
             </h2>
             <p className={sub}>Manage your authentication credentials and monitor active sessions across web browsers and mobile apps.</p>
-            <div className="mt-[18px] flex flex-wrap items-center gap-3 rounded-xl bg-[#FFF2F2] px-4 py-4 sm:h-[73px] sm:flex-nowrap sm:py-0">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-brand-accent">
+            <div className="mt-[18px] flex flex-wrap items-center gap-3 rounded-xl bg-hex-fff2f2 px-4 py-4 sm:h-[73px] sm:flex-nowrap sm:py-0">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface text-brand-accent">
                 <RectangleEllipsis className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -398,7 +398,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
               <button
                 type="button"
                 onClick={() => setDialog("password")}
-                className="h-11 w-full rounded-full bg-white px-4 text-xs font-semibold text-brand-accent shadow-2xs sm:h-[30px] transition hover:bg-rose-50 cursor-pointer sm:w-auto"
+                className="h-11 w-full rounded-full bg-surface px-4 text-xs font-semibold text-brand-accent shadow-2xs sm:h-[30px] transition hover:bg-rose-50 cursor-pointer sm:w-auto"
               >
                 Change Password
               </button>
@@ -423,9 +423,9 @@ export function AccountView({ user, summary }: AccountViewProps) {
                 </button>
               )}
             </div>
-            {sessionsQuery.isPending && <SkeletonRows rows={2} label="Loading signed-in devices" className="mt-3.5 rounded-xl bg-[#FFF8F8]" />}
+            {sessionsQuery.isPending && <SkeletonRows rows={2} label="Loading signed-in devices" className="mt-3.5 rounded-xl bg-hex-fff8f8" />}
             {sessionsQuery.isError && (
-              <p role="alert" className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">
+              <p role="alert" className="mt-3.5 rounded-xl bg-hex-fff2f2 px-4 py-4 text-xs text-slate-600">
                 Couldn&apos;t load your devices.{" "}
                 <button type="button" onClick={() => sessionsQuery.refetch()} className="font-semibold text-brand-accent hover:text-brand-deep cursor-pointer">
                   Try again
@@ -433,16 +433,16 @@ export function AccountView({ user, summary }: AccountViewProps) {
               </p>
             )}
             {sessionsQuery.isSuccess && sessions.length === 0 && (
-              <p className="mt-3.5 rounded-xl bg-[#FFF2F2] px-4 py-4 text-xs text-slate-600">
+              <p className="mt-3.5 rounded-xl bg-hex-fff2f2 px-4 py-4 text-xs text-slate-600">
                 No devices listed yet. Sign-ins from before device tracking started appear here after you next log in.
               </p>
             )}
             <ul className="mt-3.5 space-y-3">
               {sessions.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#FFF2F2] px-4 py-4 sm:h-[74px] sm:flex-nowrap sm:py-0">
+                <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-hex-fff2f2 px-4 py-4 sm:h-[74px] sm:flex-nowrap sm:py-0">
                   <span
                     className={`grid size-10 shrink-0 place-items-center rounded-lg ${
-                      s.current ? "bg-emerald-100 text-emerald-700" : "bg-white text-slate-700"
+                      s.current ? "bg-emerald-100 text-emerald-700" : "bg-surface text-slate-700"
                     }`}
                   >
                     {s.device === "desktop" ? <Laptop className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
@@ -472,7 +472,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
                           onError: (e) => flash(e instanceof ApiError ? e.message : `Couldn't sign out ${s.name}. Try again.`),
                         })
                       }
-                      className="ml-[52px] h-9 shrink-0 rounded-full bg-white px-3 text-xs text-slate-700 sm:ml-0 sm:h-[26px] shadow-2xs transition hover:text-brand-accent cursor-pointer disabled:cursor-default disabled:opacity-60"
+                      className="ml-[52px] h-9 shrink-0 rounded-full bg-surface px-3 text-xs text-slate-700 sm:ml-0 sm:h-[26px] shadow-2xs transition hover:text-brand-accent cursor-pointer disabled:cursor-default disabled:opacity-60"
                     >
                       {revokeOne.isPending && revokeOne.variables === s.id ? "Signing out…" : "Revoke Session"}
                     </button>
@@ -488,7 +488,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
       {note && (
         <p
           role="status"
-          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs text-white shadow-lg lg:bottom-8"
+          className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 dark:bg-[#0f172b] px-4 py-2 text-xs text-white shadow-lg lg:bottom-8"
         >
           {note}
         </p>
@@ -523,7 +523,7 @@ function VerifiedPill() {
 
 function IdentityCard({ label, value, corner, meta }: { label: string; value: string; corner?: React.ReactNode; meta?: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-[#FFF2F2] px-3.5 py-3 sm:px-4 sm:pt-[17px] sm:pb-4 sm:h-[93px]">
+    <div className="min-w-0 rounded-xl bg-hex-fff2f2 px-3.5 py-3 sm:px-4 sm:pt-[17px] sm:pb-4 sm:h-[93px]">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-medium uppercase leading-[14px] tracking-[0.08em] text-slate-600">{label}</p>
         {corner}
@@ -552,9 +552,9 @@ function RecordCard({
   cta: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-xl bg-[#FFF2F2] px-3 pt-3 pb-3 sm:px-4 sm:pt-[17px] sm:pb-[18px]">
+    <div className="flex min-w-0 flex-col rounded-xl bg-hex-fff2f2 px-3 pt-3 pb-3 sm:px-4 sm:pt-[17px] sm:pb-[18px]">
       <div className="flex items-start justify-between gap-2">
-        <span className="grid size-9 place-items-center rounded-lg bg-white text-brand-accent sm:size-10">
+        <span className="grid size-9 place-items-center rounded-lg bg-surface text-brand-accent sm:size-10">
           <Icon className="size-4 sm:size-[18px]" aria-hidden="true" />
         </span>
         <span className="mt-[9px]">{pill}</span>
@@ -580,7 +580,7 @@ function Toggle({ checked, onChange, labelledBy }: { checked: boolean; onChange:
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${checked ? "bg-brand-accent" : "bg-slate-300"}`}
     >
       <span
-        className={`absolute top-[3px] size-[18px] rounded-full bg-white shadow-sm transition-transform ${checked ? "translate-x-[23px]" : "translate-x-[3px]"} left-0`}
+        className={`absolute top-[3px] size-[18px] rounded-full bg-surface shadow-sm transition-transform ${checked ? "translate-x-[23px]" : "translate-x-[3px]"} left-0`}
       />
     </button>
   );

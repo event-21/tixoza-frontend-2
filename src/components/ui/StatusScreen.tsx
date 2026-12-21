@@ -47,9 +47,9 @@ const QUICK_LINKS = [
 ];
 
 const primary =
-  "flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-6 text-sm font-semibold text-white transition hover:opacity-95 active:scale-[0.98] cursor-pointer";
+  "flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] px-6 text-sm font-semibold text-white transition hover:opacity-95 active:scale-[0.98] cursor-pointer";
 const secondary =
-  "flex h-11 items-center justify-center gap-2 rounded-full border border-brand-accent bg-white px-6 text-sm font-medium text-slate-900 transition hover:bg-rose-50 active:scale-[0.98] cursor-pointer";
+  "flex h-11 items-center justify-center gap-2 rounded-full border border-brand-accent bg-surface px-6 text-sm font-medium text-slate-900 transition hover:bg-rose-50 active:scale-[0.98] cursor-pointer";
 
 interface StatusScreenProps {
   code: StatusCode;
@@ -71,7 +71,7 @@ export function StatusScreen({ code, onRetry, digest }: StatusScreenProps) {
     >
       {/* Ticket graphic */}
       <div className="order-first mx-auto w-full max-w-[460px] lg:order-last" aria-hidden="true">
-        <div className="relative flex h-[200px] sm:h-[240px] overflow-hidden rounded-3xl bg-[linear-gradient(118deg,#5a1a2b_0%,#9b2c3f_55%,#c73f50_100%)] text-white shadow-[0_24px_60px_rgba(199,63,80,0.25)]">
+        <div className="relative flex h-[200px] sm:h-[240px] overflow-hidden rounded-3xl bg-[linear-gradient(118deg,#5a1a2b_0%,var(--color-hex-9b2c3f)_55%,var(--color-brand-accent)_100%)] text-white shadow-[0_24px_60px_rgba(199,63,80,0.25)]">
           <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
             <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80">
               <Ticket className="size-4" />
@@ -87,18 +87,18 @@ export function StatusScreen({ code, onRetry, digest }: StatusScreenProps) {
             {/* Decorative barcode */}
             <span className="flex h-10 items-end gap-[3px]">
               {[3, 1, 2, 1, 3, 2, 1, 1, 3].map((w, i) => (
-                <span key={i} className="h-full bg-white/70" style={{ width: w }} />
+                <span key={i} className="h-full bg-surface/70" style={{ width: w }} />
               ))}
             </span>
           </div>
           {/* Punched notches where the stub tears off */}
-          <span className="absolute -top-4 right-[76px] sm:right-[94px] size-8 rounded-full bg-white" />
-          <span className="absolute -bottom-4 right-[76px] sm:right-[94px] size-8 rounded-full bg-white" />
+          <span className="absolute -top-4 right-[76px] sm:right-[94px] size-8 rounded-full bg-surface" />
+          <span className="absolute -bottom-4 right-[76px] sm:right-[94px] size-8 rounded-full bg-surface" />
         </div>
       </div>
 
       <div className="text-center lg:text-left">
-        <span className="mx-auto flex h-7 w-fit items-center rounded-full bg-[#FFE4EA] px-3 text-xs font-semibold text-brand-accent lg:mx-0">
+        <span className="mx-auto flex h-7 w-fit items-center rounded-full bg-hex-ffe4ea px-3 text-xs font-semibold text-brand-accent lg:mx-0">
           {cfg.eyebrow}
         </span>
         <h1 id="status-title" className="mt-4 text-[28px] sm:text-4xl xl:text-[44px] font-bold leading-tight tracking-[-0.02em] text-slate-900">
@@ -146,7 +146,7 @@ export function StatusScreen({ code, onRetry, digest }: StatusScreenProps) {
               <li key={l.label} className="min-w-0">
                 <Link
                   href={l.href}
-                  className="flex h-9 items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full bg-[#FFF2F2] px-3 sm:px-4 text-xs font-medium text-slate-800 transition hover:bg-rose-100 hover:text-brand-accent"
+                  className="flex h-9 items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full bg-hex-fff2f2 px-3 sm:px-4 text-xs font-medium text-slate-800 transition hover:bg-rose-100 hover:text-brand-accent"
                 >
                   <l.icon className="size-3.5 sm:size-4 shrink-0 text-brand-accent" aria-hidden="true" />
                   {l.label}

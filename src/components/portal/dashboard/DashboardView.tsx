@@ -41,13 +41,13 @@ import type { ChartRange } from "@/lib/api/admin";
 import { BookingActivityChart } from "./BookingActivityChart";
 import { TabIndicator, useSlidingIndicator } from "@/components/ui/SlidingTabs";
 
-const CARD = "rounded-xl border border-zinc-200 bg-white";
+const CARD = "rounded-xl border border-zinc-200 bg-surface";
 const MONO = "font-['Roboto_Mono',monospace]";
-const CARD_HEAD = "text-base font-semibold leading-6 text-black";
-const CARD_SUB = "mt-[3px] text-[13px] leading-5 text-[#6C6C6C]";
+const CARD_HEAD = "text-base font-semibold leading-6 text-foreground";
+const CARD_SUB = "mt-[3px] text-[13px] leading-5 text-body";
 const TABLE_COLS = "md:grid-cols-[1fr_200px_229px_181px]";
-const QUICK = "flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-white px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50";
-const QUICK_MAIN = "flex h-8 items-center gap-[7px] rounded bg-brand-accent px-3.5 text-[13px] font-medium text-white hover:bg-[#b23546]";
+const QUICK = "flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-surface px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50";
+const QUICK_MAIN = "flex h-8 items-center gap-[7px] rounded bg-brand-accent px-3.5 text-[13px] font-medium text-white hover:bg-hex-b23546";
 const RANGES: BookingRange[] = ["7D", "30D", "90D", "1Y"];
 /** Ranges the bookings chart API serves; 1Y is still built from the order list. */
 const SERVER_RANGE: Partial<Record<BookingRange, ChartRange>> = { "7D": "7d", "30D": "30d", "90D": "90d" };
@@ -57,13 +57,13 @@ function Kpi({ label, icon: Icon, value, compact, loading, children }: { label: 
   return (
     <div className={`${CARD} px-3.5 py-4 sm:px-5 sm:pb-[21px] sm:pt-5`}>
       <div className="flex items-start justify-between gap-2">
-        <span className="pt-1 text-[10px] font-semibold uppercase leading-4 tracking-[0.06em] text-[#6C6C6C] sm:pt-[7px] sm:text-[11px]">{label}</span>
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#FFF1F2] sm:size-8">
+        <span className="pt-1 text-[10px] font-semibold uppercase leading-4 tracking-[0.06em] text-body sm:pt-[7px] sm:text-[11px]">{label}</span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-blush sm:size-8">
           <Icon className="size-4 text-brand-accent" />
         </span>
       </div>
-      <div className={`text-[22px] font-bold leading-7 tracking-tight text-black sm:text-[28px] sm:leading-8 ${compact ? "mt-2.5" : "mt-2.5 sm:mt-3.5"}`}>{loading ? <Bone className="h-7 w-20 sm:h-8" /> : value}</div>
-      <div className={`flex min-h-4 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-[#6C6C6C] sm:text-xs ${compact ? "mt-2" : "mt-2 sm:mt-[9px]"}`}>{loading ? <Bone className="h-3 w-16" /> : children}</div>
+      <div className={`text-[22px] font-bold leading-7 tracking-tight text-foreground sm:text-[28px] sm:leading-8 ${compact ? "mt-2.5" : "mt-2.5 sm:mt-3.5"}`}>{loading ? <Bone className="h-7 w-20 sm:h-8" /> : value}</div>
+      <div className={`flex min-h-4 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-body sm:text-xs ${compact ? "mt-2" : "mt-2 sm:mt-[9px]"}`}>{loading ? <Bone className="h-3 w-16" /> : children}</div>
     </div>
   );
 }
@@ -101,8 +101,8 @@ function Header({ onRefresh, refreshing }: { onRefresh: () => void; refreshing: 
   return (
     <section className={`${CARD} flex flex-col gap-4 px-5 py-5 sm:h-[100px] sm:flex-row sm:items-center sm:justify-between sm:py-0`}>
       <div>
-        <h1 className="text-[26px] font-bold leading-8 tracking-tight text-black">Dashboard</h1>
-        <p className="mt-[5px] text-sm leading-5 text-[#6C6C6C]">Monitor platform activity and manage Tixoza operations.</p>
+        <h1 className="text-[26px] font-bold leading-8 tracking-tight text-foreground">Dashboard</h1>
+        <p className="mt-[5px] text-sm leading-5 text-body">Monitor platform activity and manage Tixoza operations.</p>
       </div>
       <button type="button" onClick={onRefresh} disabled={refreshing} className="grid size-8 shrink-0 place-items-center rounded-md border border-zinc-200 text-zinc-500 hover:bg-zinc-50 disabled:opacity-50 cursor-pointer" aria-label="Refresh">
         <RefreshCcw className={`size-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -114,7 +114,7 @@ function Header({ onRefresh, refreshing }: { onRefresh: () => void; refreshing: 
 function QuickOps({ children }: { children: React.ReactNode }) {
   return (
     <section className={`${CARD} flex flex-col gap-3 px-5 py-4 sm:h-16 sm:flex-row sm:items-center sm:justify-between sm:py-0`}>
-      <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#6C6C6C]">
+      <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-body">
         <span className="h-3.5 w-1.5 rounded-sm bg-brand-accent" />
         Quick Ops
       </span>
@@ -138,7 +138,7 @@ function ChartSkeleton() {
 }
 
 function EmptyChart({ label }: { label: string }) {
-  return <p className="grid h-[250px] place-items-center px-6 text-center text-sm text-[#6C6C6C]">{label}</p>;
+  return <p className="grid h-[250px] place-items-center px-6 text-center text-sm text-body">{label}</p>;
 }
 
 function EventOverview({ statuses, total, loading }: { statuses: Record<string, number>; total: number | null; loading?: boolean }) {
@@ -173,7 +173,7 @@ function EventOverview({ statuses, total, loading }: { statuses: Record<string, 
           );
         })}
       </ul>
-      <Link href={ADMIN_EVENTS} className="mt-8 flex h-[38px] items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3.5 text-[13px] font-medium text-brand-accent hover:bg-[#FFF1F2]">
+      <Link href={ADMIN_EVENTS} className="mt-8 flex h-[38px] items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3.5 text-[13px] font-medium text-brand-accent hover:bg-blush">
         View All Events Catalog <ArrowRight className="size-3.5" />
       </Link>
     </div>
@@ -186,13 +186,13 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
       <div className="flex flex-col gap-2 px-5 pb-5 pt-[19px] sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className={CARD_HEAD}>{title}</h2>
-          <p className="mt-0.5 text-[13px] leading-5 text-[#6C6C6C]">{subtitle}</p>
+          <p className="mt-0.5 text-[13px] leading-5 text-body">{subtitle}</p>
         </div>
         <button type="button" disabled title={BACKEND_PENDING} className="flex items-center gap-1.5 text-[13px] font-medium text-brand-accent opacity-50">
           <History className="size-3.5" /> View Audit Log
         </button>
       </div>
-      <div className={`hidden h-11 items-center border-y-2 border-[#F1F1F3] bg-[#FBFBFB] px-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6C6C6C] md:grid ${TABLE_COLS}`}>
+      <div className={`hidden h-11 items-center border-y-2 border-hex-f1f1f3 bg-hex-fbfbfb px-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-body md:grid ${TABLE_COLS}`}>
         <span>Booking</span>
         <span>Order</span>
         <span>Date / Time</span>
@@ -203,14 +203,14 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
           const s = orderStatus(o.status);
           const badge = BADGE[s.tone];
           return (
-            <li key={o.code} className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-b-2 border-[#F1F1F3] px-5 py-4 last:border-b-0 md:h-[68px] md:items-center md:gap-0 md:py-0 ${TABLE_COLS}`}>
+            <li key={o.code} className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-b-2 border-hex-f1f1f3 px-5 py-4 last:border-b-0 md:h-[68px] md:items-center md:gap-0 md:py-0 ${TABLE_COLS}`}>
               <div className="contents md:flex md:items-center md:gap-3">
                 <span className="grid size-7 shrink-0 place-items-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-700">
                   <ReceiptText className="size-3.5" />
                 </span>
                 <div className="min-w-0">
-                  <div className="truncate text-[13px] font-medium leading-5 text-black">{o.event}</div>
-                  <div className="mt-0.5 truncate text-xs leading-4 text-[#6C6C6C]">
+                  <div className="truncate text-[13px] font-medium leading-5 text-foreground">{o.event}</div>
+                  <div className="mt-0.5 truncate text-xs leading-4 text-body">
                     {o.buyer || o.email || "—"} • {o.amount}
                   </div>
                 </div>
@@ -219,7 +219,7 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
                 <Link href={`${ADMIN_BOOKINGS}/${encodeURIComponent(o.code)}`} className={`${MONO} w-fit rounded border border-zinc-200 bg-zinc-100 px-2 text-xs leading-[18px] text-zinc-600 hover:text-brand-accent`}>
                   {o.code}
                 </Link>
-                <span className="text-xs text-[#6C6C6C] md:text-[13px]">{dateTime(o.createdAt)}</span>
+                <span className="text-xs text-body md:text-[13px]">{dateTime(o.createdAt)}</span>
                 <span className={`flex h-[23px] w-fit items-center gap-1.5 rounded border px-2 text-[11px] font-semibold ${badge.cls}`}>
                   <span className={`size-1.5 rounded-full ${badge.dot}`} />
                   {s.label}
@@ -230,7 +230,7 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
         })}
         {!rows.length && pending &&
           Array.from({ length: 5 }, (_, i) => (
-            <li key={i} aria-hidden="true" className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-b-2 border-[#F1F1F3] px-5 py-4 last:border-b-0 md:h-[68px] md:items-center md:gap-0 md:py-0 ${TABLE_COLS}`}>
+            <li key={i} aria-hidden="true" className={`grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-b-2 border-hex-f1f1f3 px-5 py-4 last:border-b-0 md:h-[68px] md:items-center md:gap-0 md:py-0 ${TABLE_COLS}`}>
               <div className="contents md:flex md:items-center md:gap-3">
                 <Bone className="size-7 shrink-0" />
                 <div className="min-w-0 space-y-1.5">
@@ -245,7 +245,7 @@ function RecentOrders({ title, subtitle, rows, pending, failed }: { title: strin
               </div>
             </li>
           ))}
-        {!rows.length && !pending && <li className="px-5 py-10 text-center text-sm text-[#6C6C6C]">{failed ? "Recent orders couldn't be loaded." : "No orders yet."}</li>}
+        {!rows.length && !pending && <li className="px-5 py-10 text-center text-sm text-body">{failed ? "Recent orders couldn't be loaded." : "No orders yet."}</li>}
       </ul>
     </section>
   );
@@ -325,7 +325,7 @@ export function DashboardView() {
         <Link href={ADMIN_EVENT_REVIEW} className={QUICK_MAIN}>
           <MessageSquareText className="size-3.5" />
           Review Pending Events
-          {kpis && <span className="ml-[3px] rounded-full bg-white px-[7px] text-[11px] font-semibold leading-4 text-brand-accent">{count(statuses.pending_approval ?? 0)}</span>}
+          {kpis && <span className="ml-[3px] rounded-full bg-surface px-[7px] text-[11px] font-semibold leading-4 text-brand-accent">{count(statuses.pending_approval ?? 0)}</span>}
         </Link>
         <Link href={ADMIN_USERS} className={QUICK}>
           <UserSearch className="size-3.5" /> Manage Users

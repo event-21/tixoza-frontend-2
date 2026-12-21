@@ -20,7 +20,7 @@ const HEADER_STATUS: Record<string, [string, BadgeTone]> = {
 function Section({ icon: Icon, title, children }: { icon: React.ElementType; title: string; children: React.ReactNode }) {
   return (
     <section className="mt-[18px] first:mt-0">
-      <h3 className="mb-3 flex items-center gap-2.5 text-[15px] font-bold leading-5 text-[#4A1A28]">
+      <h3 className="mb-3 flex items-center gap-2.5 text-[15px] font-bold leading-5 text-hex-4a1a28">
         <Icon className="size-[18px] text-brand-accent" aria-hidden="true" />
         {title}
       </h3>
@@ -31,7 +31,7 @@ function Section({ icon: Icon, title, children }: { icon: React.ElementType; tit
 
 function Tile({ label, value, accent, className }: { label: string; value: React.ReactNode; accent?: boolean; className?: string }) {
   return (
-    <div className={cx("min-w-0 rounded-xl border border-line bg-[#FDF9F9] px-3 py-[7px]", className)}>
+    <div className={cx("min-w-0 rounded-xl border border-line bg-hex-fdf9f9 px-3 py-[7px]", className)}>
       <div className="text-xs leading-5 text-body">{label}</div>
       <div className={cx("break-words text-[15px] font-semibold leading-6", accent ? "text-brand-accent" : "text-ink")}>{value || "—"}</div>
     </div>
@@ -84,7 +84,7 @@ function Body({ order }: { order: OrganizerOrderDetail }) {
       </Section>
 
       <Section icon={IndianRupee} title="Payment Breakdown">
-        <div className="rounded-xl border border-line bg-[#FDF9F9] px-4 py-3 text-sm">
+        <div className="rounded-xl border border-line bg-hex-fdf9f9 px-4 py-3 text-sm">
           {pay ? (
             <>
               <dl className="space-y-1.5">
@@ -110,7 +110,7 @@ function Body({ order }: { order: OrganizerOrderDetail }) {
         {groups.length ? (
           <ul className="space-y-2">
             {groups.map(([name, n]) => (
-              <li key={name} className="flex items-center justify-between rounded-xl border border-line bg-[#FDF9F9] px-4 py-3 text-sm font-semibold text-ink">
+              <li key={name} className="flex items-center justify-between rounded-xl border border-line bg-hex-fdf9f9 px-4 py-3 text-sm font-semibold text-ink">
                 <span>
                   {name} × {n}
                 </span>

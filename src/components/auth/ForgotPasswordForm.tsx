@@ -71,21 +71,21 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
 
   return (
     <div className="w-full px-4 pt-6 pb-12 sm:pt-[50px] sm:pb-[50px]">
-      <div className="mx-auto w-full max-w-[480px] rounded-2xl border border-[#FFEBF1] bg-white px-5 py-10 sm:px-12 sm:pt-[47px] sm:pb-[47px]">
+      <div className="mx-auto w-full max-w-[480px] rounded-2xl border border-hex-ffebf1 bg-surface px-5 py-10 sm:px-12 sm:pt-[47px] sm:pb-[47px]">
         {status === "sent" ? (
           <div className="text-center" role="status">
-            <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#D1FAE5] text-[#047857]">
+            <span className="mx-auto grid size-16 place-items-center rounded-full bg-hex-d1fae5 text-hex-047857">
               <MailCheck className="size-7" aria-hidden="true" />
             </span>
-            <h1 className="mt-[26px] text-2xl font-bold leading-7 text-black">Check your inbox</h1>
-            <p className="mx-auto mt-2 max-w-[340px] text-sm leading-[23px] text-[#6C6C6C]">
-              If an account exists for <span className="font-medium break-all text-black">{sentTo}</span>, you&apos;ll get a link to reset your
+            <h1 className="mt-[26px] text-2xl font-bold leading-7 text-foreground">Check your inbox</h1>
+            <p className="mx-auto mt-2 max-w-[340px] text-sm leading-[23px] text-body">
+              If an account exists for <span className="font-medium break-all text-foreground">{sentTo}</span>, you&apos;ll get a link to reset your
               password. The link expires soon, so use it right away.
             </p>
             <button
               type="button"
               onClick={requestLogin}
-              className="mt-8 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent text-base font-semibold text-white transition hover:bg-[#b23546] active:scale-[0.99]"
+              className="mt-8 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent text-base font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.99]"
             >
               Back to Log in
             </button>
@@ -95,7 +95,7 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
                 setStatus("idle");
                 setPreview("default");
               }}
-              className="mt-5 cursor-pointer text-sm text-[#6C6C6C] transition hover:text-brand-accent"
+              className="mt-5 cursor-pointer text-sm text-body transition hover:text-brand-accent"
             >
               Didn&apos;t get it? <span className="font-semibold text-brand-accent">Try again</span>
             </button>
@@ -103,18 +103,18 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
         ) : (
           <>
             <div className="text-center">
-              <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#FFD9DC] text-brand-accent">
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-hex-ffd9dc text-brand-accent">
                 <RotateCcwKey className="size-7" aria-hidden="true" />
               </span>
-              <h1 className="mt-[26px] text-2xl font-bold leading-7 tracking-[-0.01em] text-black">Forgot your password?</h1>
-              <p className="mx-auto mt-2 max-w-[340px] text-sm leading-[23px] text-[#6C6C6C]">
+              <h1 className="mt-[26px] text-2xl font-bold leading-7 tracking-[-0.01em] text-foreground">Forgot your password?</h1>
+              <p className="mx-auto mt-2 max-w-[340px] text-sm leading-[23px] text-body">
                 Don&apos;t worry. Enter your registered email address or phone number and we&apos;ll help you reset your password.
               </p>
             </div>
 
             <form onSubmit={submit} noValidate className="mt-[33px]">
               <div className="flex items-center justify-between gap-3">
-                <label htmlFor="reset-identity" className="text-xs font-semibold leading-4 text-black">
+                <label htmlFor="reset-identity" className="text-xs font-semibold leading-4 text-foreground">
                   Email Address or Phone Number
                 </label>
                 <span className="flex items-center gap-1 text-[10px] leading-3 text-brand-accent">
@@ -123,11 +123,11 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
                 </span>
               </div>
               <div
-                className={`mt-1 flex h-11 items-center gap-2.5 rounded-lg bg-[#FFEBF1] px-3.5 ring-inset transition focus-within:ring-[1.5px] focus-within:ring-brand-accent ${
-                  error ? "ring-[1.5px] ring-[#BA1A1A]" : ""
+                className={`mt-1 flex h-11 items-center gap-2.5 rounded-lg bg-hex-ffebf1 px-3.5 ring-inset transition focus-within:ring-[1.5px] focus-within:ring-brand-accent ${
+                  error ? "ring-[1.5px] ring-hex-ba1a1a" : ""
                 }`}
               >
-                <AtSign className="size-[18px] shrink-0 text-[#6C6C6C]" aria-hidden="true" />
+                <AtSign className="size-[18px] shrink-0 text-body" aria-hidden="true" />
                 <input
                   ref={inputRef}
                   id="reset-identity"
@@ -143,13 +143,13 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
                     if (error) setError(null);
                   }}
                   placeholder="Enter your registered email or phone number"
-                  className="min-w-0 flex-1 bg-transparent text-sm text-black outline-none placeholder:text-[#C1AEB2] disabled:opacity-70"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-hex-c1aeb2 disabled:opacity-70"
                 />
               </div>
               <p
                 id="reset-help"
                 role={error ? "alert" : undefined}
-                className={`mt-[9px] flex gap-1.5 text-xs leading-[18px] ${error ? "text-[#BA1A1A]" : "text-[#6C6C6C]"}`}
+                className={`mt-[9px] flex gap-1.5 text-xs leading-[18px] ${error ? "text-hex-ba1a1a" : "text-body"}`}
               >
                 <Info className="mt-0.5 size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
                 <span className="max-w-[270px]">{error ?? "We'll send a secure password reset link to your registered email address."}</span>
@@ -158,7 +158,7 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-6 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent text-base font-semibold text-white transition hover:bg-[#b23546] active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
+                className="mt-6 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent text-base font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
               >
                 {loading ? (
                   <>
@@ -174,13 +174,13 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
               </button>
             </form>
 
-            <p className="mt-[56px] text-center text-sm leading-5 text-[#6C6C6C]">
+            <p className="mt-[56px] text-center text-sm leading-5 text-body">
               Remembered your password?{" "}
               <button type="button" onClick={requestLogin} className="cursor-pointer font-semibold text-brand-accent hover:text-brand-deep">
                 Log in
               </button>
             </p>
-            <p className="mx-auto mt-[31px] max-w-[280px] text-center text-[10px] leading-[14px] text-[#6C6C6C]">
+            <p className="mx-auto mt-[31px] max-w-[280px] text-center text-[10px] leading-[14px] text-body">
               256-bit encrypted verification. For security reasons, account existence is never disclosed.
             </p>
           </>
@@ -190,14 +190,14 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
       {showPreview && (
         <section
           aria-label="Preview visual states"
-          className="mx-auto mt-[35px] w-full max-w-[688px] rounded-2xl bg-[#FFEBF1] px-4 pt-3.5 pb-[17px]"
+          className="mx-auto mt-[35px] w-full max-w-[688px] rounded-2xl bg-hex-ffebf1 px-4 pt-3.5 pb-[17px]"
         >
           <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase leading-4 tracking-[0.06em] text-black">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase leading-4 tracking-[0.06em] text-foreground">
               <SlidersHorizontal className="size-4 text-brand-accent" aria-hidden="true" />
               Preview Visual States
             </h2>
-            <span className="flex h-[19px] items-center rounded-full bg-white px-2 text-[10px] leading-3 text-[#6C6C6C]">QA Controller</span>
+            <span className="flex h-[19px] items-center rounded-full bg-surface px-2 text-[10px] leading-3 text-body">QA Controller</span>
           </div>
           <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1.5">
             {PREVIEWS.map((p) => {
@@ -209,10 +209,10 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
                   aria-pressed={active}
                   onClick={() => showState(p.id)}
                   className={`flex h-[26px] cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium leading-3 transition ${
-                    active ? "bg-brand-accent text-white" : "bg-white text-black hover:text-brand-accent"
+                    active ? "bg-brand-accent text-white" : "bg-surface text-foreground hover:text-brand-accent"
                   }`}
                 >
-                  {active && <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />}
+                  {active && <span className="size-1.5 rounded-full bg-surface" aria-hidden="true" />}
                   {p.label}
                 </button>
               );

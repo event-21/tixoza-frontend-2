@@ -8,9 +8,9 @@ import { formatCountdown } from "./useCountdown";
 const PROCESS_STEPS = ["Starting a secure payment", "Waiting for the payment window", "Confirming your seats"];
 
 const primaryBtn =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.98] cursor-pointer";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,var(--color-brand-accent)_100%)] px-6 text-sm font-semibold text-white shadow-md transition hover:opacity-95 active:scale-[0.98] cursor-pointer";
 const secondaryBtn =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-brand-accent bg-white px-6 text-sm font-semibold text-brand-accent transition hover:bg-rose-50 active:scale-[0.98] cursor-pointer";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-brand-accent bg-surface px-6 text-sm font-semibold text-brand-accent transition hover:bg-rose-50 active:scale-[0.98] cursor-pointer";
 
 function StatusShell({
   tone,
@@ -32,7 +32,7 @@ function StatusShell({
   return (
     <section
       aria-live="polite"
-      className="flex flex-col items-center rounded-xl border border-slate-200 bg-white px-5 py-10 sm:px-10 sm:py-14 text-center"
+      className="flex flex-col items-center rounded-xl border border-slate-200 bg-surface px-5 py-10 sm:px-10 sm:py-14 text-center"
     >
       <span className={`grid size-16 place-items-center rounded-full ${ring}`}>{icon}</span>
       <h2 className="mt-5 text-xl font-bold text-slate-900">{title}</h2>

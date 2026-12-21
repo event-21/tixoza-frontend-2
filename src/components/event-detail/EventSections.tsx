@@ -127,7 +127,7 @@ export function AboutSection({ event }: { event: EventDetail }) {
         {event.highlights.map((h) => {
           const Icon = h.icon ? HIGHLIGHT_ICONS[h.icon] : highlightIcon(h.title);
           return (
-            <li key={h.title} className="rounded-lg bg-[#FDE8EE] px-3 py-3">
+            <li key={h.title} className="rounded-lg bg-hex-fde8ee px-3 py-3">
               <Icon className="size-4 text-brand-accent" aria-hidden="true" />
               <p className="mt-1.5 text-[15px] font-bold leading-5 text-slate-900">{h.title}</p>
               {h.subtitle && <p className="mt-1 text-[11px] text-slate-500">{h.subtitle}</p>}
@@ -150,7 +150,7 @@ export function FacilitiesSection({ event }: { event: EventDetail }) {
       <SectionTitle id="facilities-title">Facilities</SectionTitle>
       <ul className="mt-3 flex flex-wrap gap-2">
         {event.facilities.map((f) => (
-          <li key={f} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#FDE8EE] px-3 text-[13px] font-medium text-slate-800">
+          <li key={f} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-hex-fde8ee px-3 text-[13px] font-medium text-slate-800">
             <Check className="size-3.5 text-brand-accent" aria-hidden="true" />
             {f}
           </li>
@@ -248,7 +248,7 @@ export function LocationSection({ event }: { event: EventDetail }) {
           src={`https://www.google.com/maps?q=${coords[0]},${coords[1]}&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="mt-3 sm:mt-4 h-[180px] sm:h-[288px] w-full rounded-xl border-0 bg-[#E8EBFB]"
+          className="mt-3 sm:mt-4 h-[180px] sm:h-[288px] w-full rounded-xl border-0 bg-hex-e8ebfb"
         />
       )}
     </section>
@@ -306,7 +306,7 @@ export function TicketInfoSection({ event }: { event: EventDetail }) {
         <div className="mt-3 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
           <CalendarDays className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="inline-flex h-6 items-center rounded-full bg-slate-600 px-2.5 text-xs font-semibold text-white">Event ended</span>
+            <span className="inline-flex h-6 items-center rounded-full bg-slate-600 dark:bg-[#45556c] px-2.5 text-xs font-semibold text-white">Event ended</span>
             <p className="mt-1.5 text-xs leading-5 text-slate-600">This event is over, so tickets can no longer be booked or cancelled.</p>
           </div>
         </div>

@@ -16,7 +16,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
         <Bone className="h-3 w-40" />
         <Bone className="mt-5 h-8 w-64 max-w-full" />
         <Bone className="mt-2.5 h-4 w-96 max-w-full" />
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#F4ECEE] bg-white">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-hex-f4ecee bg-surface">
           <SkeletonRows rows={4} />
         </div>
       </SkeletonRegion>

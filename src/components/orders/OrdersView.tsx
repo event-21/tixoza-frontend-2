@@ -88,15 +88,15 @@ const eventDay = (iso: string) => {
 
 const STATUS: Record<OrderStatus, { label: string; icon: React.ReactNode; text: string }> = {
   paid: { label: "Confirmed & Paid", icon: <CircleCheck className="size-3.5" aria-hidden="true" />, text: "text-brand-accent" },
-  refunded: { label: "Refunded to Source", icon: <RefundIcon className="size-3.5 text-brand-accent" />, text: "text-black" },
+  refunded: { label: "Refunded to Source", icon: <RefundIcon className="size-3.5 text-brand-accent" />, text: "text-foreground" },
   failed: { label: "Payment Failed / Cancelled", icon: <CircleX className="size-3.5" aria-hidden="true" />, text: "text-brand-accent" },
 };
 
-const label = "text-[10px] font-medium uppercase leading-3 tracking-[0.04em] text-[#6C6C6C]";
+const label = "text-[10px] font-medium uppercase leading-3 tracking-[0.04em] text-body";
 const docLink =
   "mt-[14px] inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium leading-3 text-brand-accent transition hover:text-brand-deep disabled:opacity-60";
 const solidBtn =
-  "inline-flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-accent px-6 text-[13px] font-semibold text-white transition hover:bg-[#b23546] active:scale-[0.98]";
+  "inline-flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-accent px-6 text-[13px] font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.98]";
 
 function paymentIcon(order: PaymentOrder) {
   const cls = "size-3.5 shrink-0 text-brand-accent";
@@ -145,10 +145,10 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
   };
 
   return (
-    <article className="rounded-xl border border-rose-50 bg-white px-4 pt-4 pb-5 shadow-[0_2px_4px_rgba(15,23,42,0.03)] sm:px-6 sm:pt-[23px] lg:pb-0">
+    <article className="rounded-xl border border-rose-50 bg-surface px-4 pt-4 pb-5 shadow-[0_2px_4px_rgba(15,23,42,0.03)] sm:px-6 sm:pt-[23px] lg:pb-0">
       {/* Order meta + status */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-[18px] gap-y-1 text-xs leading-4 text-[#6C6C6C]">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-[18px] gap-y-1 text-xs leading-4 text-body">
           <p className={`flex items-center gap-1.5 font-semibold ${failed ? "" : "text-brand-accent"}`}>
             <Hash className="size-3.5 shrink-0" aria-hidden="true" />
             Order #{order.orderId}
@@ -186,12 +186,12 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
           <img src={order.image} alt={order.title} loading="lazy" className="size-24 shrink-0 rounded-lg bg-slate-200 object-cover" />
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase leading-3 tracking-[0.04em] text-brand-accent">{order.kicker}</p>
-            <h2 className="mt-0.5 text-base font-medium leading-6 text-black sm:max-w-[180px]">{order.title}</h2>
-            <p className="mt-[5px] flex items-center gap-1 text-xs leading-4 text-[#6C6C6C]">
+            <h2 className="mt-0.5 text-base font-medium leading-6 text-foreground sm:max-w-[180px]">{order.title}</h2>
+            <p className="mt-[5px] flex items-center gap-1 text-xs leading-4 text-body">
               <CalendarDays className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
               <span className={refunded ? "line-through" : ""}>{eventDay(order.startsAt)}</span>
             </p>
-            <p className="mt-1 flex items-center gap-1 text-xs leading-4 text-[#6C6C6C] sm:max-w-[192px]">
+            <p className="mt-1 flex items-center gap-1 text-xs leading-4 text-body sm:max-w-[192px]">
               <MapPin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
               <span className="truncate">{order.venue}</span>
             </p>
@@ -200,20 +200,20 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
 
         <div className="min-w-0">
           <p className={label}>{order.itemsLabel}</p>
-          <p className="mt-[5px] text-base font-medium leading-5 text-black">{order.itemsValue}</p>
-          <p className="mt-1.5 text-xs leading-4 text-[#6C6C6C]">{order.itemsNote}</p>
-          <p className={`mt-1.5 text-[10px] leading-3 ${order.itemsExtraHighlight ? "text-brand-accent" : "text-[#6C6C6C]"}`}>
+          <p className="mt-[5px] text-base font-medium leading-5 text-foreground">{order.itemsValue}</p>
+          <p className="mt-1.5 text-xs leading-4 text-body">{order.itemsNote}</p>
+          <p className={`mt-1.5 text-[10px] leading-3 ${order.itemsExtraHighlight ? "text-brand-accent" : "text-body"}`}>
             {order.itemsExtra}
           </p>
         </div>
 
         <div className="min-w-0">
           <p className={label}>{order.paymentLabel}</p>
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium leading-4 text-black">
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium leading-4 text-foreground">
             {paymentIcon(order)}
             {order.paymentMethod}
           </p>
-          <p className="mt-1 text-[10px] leading-3 text-[#6C6C6C]">{order.paymentNote}</p>
+          <p className="mt-1 text-[10px] leading-3 text-body">{order.paymentNote}</p>
         </div>
 
         {/* Amount + actions: one row on phones, a right-aligned column from lg */}
@@ -221,7 +221,7 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
           <div className="lg:text-right">
             <p className={label}>{failed ? "Cart Total" : refunded ? "Refund Amount" : "Total Paid"}</p>
             <p
-              className={`mt-0.5 text-2xl font-bold leading-7 ${failed ? "text-[#6C6C6C] line-through decoration-2" : "text-brand-accent"}`}
+              className={`mt-0.5 text-2xl font-bold leading-7 ${failed ? "text-body line-through decoration-2" : "text-brand-accent"}`}
             >
               {formatPrice(order.amount)}
             </p>
@@ -239,7 +239,7 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
                 type="button"
                 aria-expanded={showDetails}
                 onClick={() => setShowDetails((v) => !v)}
-                className="inline-flex h-[31px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-50 px-4 text-[13px] font-medium text-black transition hover:bg-rose-100"
+                className="inline-flex h-[31px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-50 px-4 text-[13px] font-medium text-foreground transition hover:bg-rose-100"
               >
                 <Info className="size-4" aria-hidden="true" />
                 Refund Details
@@ -257,7 +257,7 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
                 type="button"
                 aria-expanded={showDetails}
                 onClick={() => setShowDetails((v) => !v)}
-                className="mt-[14px] inline-flex cursor-pointer items-center gap-1 text-[10px] leading-3 text-[#6C6C6C] transition hover:text-brand-accent"
+                className="mt-[14px] inline-flex cursor-pointer items-center gap-1 text-[10px] leading-3 text-body transition hover:text-brand-accent"
               >
                 <Eye className="size-3.5" aria-hidden="true" />
                 View Details
@@ -276,7 +276,7 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
             {showDetails && (
               <p
                 role="status"
-                className="absolute top-full right-0 z-10 mt-2 w-64 rounded-lg border border-rose-200 bg-white p-3 text-left text-[11px] leading-4 text-slate-600 shadow-lg"
+                className="absolute top-full right-0 z-10 mt-2 w-64 rounded-lg border border-rose-200 bg-surface p-3 text-left text-[11px] leading-4 text-slate-600 shadow-lg"
               >
                 {detailNote(order)}
               </p>
@@ -290,11 +290,11 @@ function OrderCard({ order, userName }: { order: PaymentOrder; userName: string 
 
 function StatCard({ icon, label: title, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="flex h-11 items-center gap-2.5 rounded-xl bg-white px-3 shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
+    <div className="flex h-11 items-center gap-2.5 rounded-xl bg-surface px-3 shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
       {icon}
       <div className="min-w-0">
-        <p className="whitespace-nowrap text-[10px] leading-3 text-[#6C6C6C]">{title}</p>
-        <p className="mt-0.5 whitespace-nowrap text-sm font-bold leading-4 text-black">{value}</p>
+        <p className="whitespace-nowrap text-[10px] leading-3 text-body">{title}</p>
+        <p className="mt-0.5 whitespace-nowrap text-sm font-bold leading-4 text-foreground">{value}</p>
       </div>
     </div>
   );
@@ -319,7 +319,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-5 sm:pt-[23px] pb-12 xl:pb-[51px]">
-      <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-2 text-xs leading-4 text-[#6C6C6C]">
+      <nav aria-label="Breadcrumb" className="[&_a]:relative [&_a]:before:absolute [&_a]:before:-inset-x-1 [&_a]:before:-inset-y-3.5 [&_a]:before:content-[''] flex items-center gap-2 text-xs leading-4 text-body">
         <Link href="/" className="hover:text-brand-accent">
           Home
         </Link>
@@ -337,9 +337,9 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
       <div className="mt-[9px] flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-[11px] gap-y-2">
-            <h1 className="text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.02em] text-black">Orders / Payments</h1>
+            <h1 className="text-[30px] sm:text-4xl font-bold leading-10 tracking-[-0.02em] text-foreground">Orders / Payments</h1>
           </div>
-          <p className="max-w-[620px] text-sm leading-[15px] text-[#6C6C6C]">
+          <p className="max-w-[620px] text-sm leading-[15px] text-body">
             Review your ticket bookings, transactions, receipts, and payment statuses.
           </p>
         </div>
@@ -355,7 +355,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
             value={`₹${stats.spent.toLocaleString("en-IN")}`}
           />
           <StatCard
-            icon={<CheckLine className="size-4 shrink-0 text-[#6C6C6C]" aria-hidden="true" />}
+            icon={<CheckLine className="size-4 shrink-0 text-body" aria-hidden="true" />}
             label="Payment Records"
             value={`${stats.invoices} ${stats.invoices === 1 ? "Document" : "Documents"}`}
           />
@@ -377,7 +377,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
                 aria-controls="orders-panel"
                 onClick={() => setTab(t.id)}
                 className={`relative z-10 h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors duration-200 ${
-                  active ? `text-white ${slider.ready ? "" : "bg-brand-accent"}` : "text-[#6C6C6C] hover:bg-rose-50 hover:text-brand-accent"
+                  active ? `text-white ${slider.ready ? "" : "bg-brand-accent"}` : "text-body hover:bg-rose-50 hover:text-brand-accent"
                 }`}
               >
                 {t.label} ({counts[t.id]})
@@ -387,22 +387,22 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
         </div>
 
         <div className="flex items-center gap-3 sm:gap-5">
-          <label className="flex h-[30px] min-w-0 flex-1 items-center gap-2 rounded-lg bg-white px-3 shadow-[0_2px_10px_rgba(15,23,42,0.06)] focus-within:ring-1 focus-within:ring-brand-accent sm:w-[168px] sm:flex-none">
-            <Hash className="size-4 shrink-0 text-[#6C6C6C]" aria-hidden="true" />
+          <label className="flex h-[30px] min-w-0 flex-1 items-center gap-2 rounded-lg bg-surface px-3 shadow-[0_2px_10px_rgba(15,23,42,0.06)] focus-within:ring-1 focus-within:ring-brand-accent sm:w-[168px] sm:flex-none">
+            <Hash className="size-4 shrink-0 text-body" aria-hidden="true" />
             <span className="sr-only">Search by order or invoice number</span>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search Order / INV #"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-black outline-none placeholder:text-[#6C6C6C]"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-body"
             />
           </label>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex h-[30px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg bg-white px-3 text-[13px] font-semibold text-black shadow-[0_2px_10px_rgba(15,23,42,0.06)] transition hover:text-brand-accent"
+                className="flex h-[30px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg bg-surface px-3 text-[13px] font-semibold text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.06)] transition hover:text-brand-accent"
               >
                 Sort by: {SORTS.find((s) => s.id === sort)?.label}
                 <ChevronDown className="size-3.5" aria-hidden="true" />
@@ -447,8 +447,8 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
         <div className="flex gap-3">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-accent" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-bold leading-4 text-black">Official GST Compliant Invoices</h2>
-            <p className="mt-0.5 max-w-[910px] text-xs leading-[18px] text-[#6C6C6C]">
+            <h2 className="text-sm font-bold leading-4 text-foreground">Official GST Compliant Invoices</h2>
+            <p className="mt-0.5 max-w-[910px] text-xs leading-[18px] text-body">
               All orders are digitally stamped with Gujarat State GST regulations (SGST 9% + CGST 9%). Invoices serve as legitimate tax
               receipts for individual attendees and registered enterprises.
             </p>

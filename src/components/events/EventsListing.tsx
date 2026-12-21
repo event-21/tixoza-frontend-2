@@ -235,7 +235,7 @@ export function EventsListing({
       <aside
         ref={asideRef}
         style={{ top: stickyTop }}
-        className="hidden lg:block sticky rounded-xl border border-slate-200 bg-white p-5 pb-[18px] shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]"
+        className="hidden lg:block sticky rounded-xl border border-slate-200 bg-surface p-5 pb-[18px] shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]"
       >
         {filterHeader(activeCount, clearAll)}
         <div className="mt-4 mb-[13px] h-px bg-slate-100" />
@@ -245,7 +245,7 @@ export function EventsListing({
 
       <div className="min-w-0">
         {/* Results header */}
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:px-5 sm:pt-[21px] sm:pb-5 shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]">
+        <div className="rounded-xl border border-slate-200 bg-surface p-3.5 sm:px-5 sm:pt-[21px] sm:pb-5 shadow-[0px_2px_10px_-2px_rgba(15,23,42,0.05)]">
           <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
               <h2 className="text-base sm:text-[23px] font-bold leading-6 sm:leading-7 tracking-[-0.01em] text-slate-900">
@@ -270,7 +270,7 @@ export function EventsListing({
                   setDraft(applied);
                   setSheetOpen(true);
                 }}
-                className="lg:hidden inline-flex h-10 flex-none items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 active:scale-[0.98] transition cursor-pointer"
+                className="lg:hidden inline-flex h-10 flex-none items-center justify-center gap-2 rounded-lg border border-slate-200 bg-surface px-3.5 text-sm font-medium text-slate-800 active:scale-[0.98] transition cursor-pointer"
               >
                 <SlidersHorizontal className="size-4 text-brand-accent" />
                 Filters
@@ -365,7 +365,7 @@ export function EventsListing({
             {Array.from({ length: 6 }, (_, i) => <EventCardSkeleton key={i} />)}
           </div>
         ) : query.isError ? (
-          <div role="alert" className="mt-3 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div role="alert" className="mt-3 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-surface px-6 py-14 text-center">
             <h3 className="text-base font-semibold text-slate-900">Couldn&apos;t load events</h3>
             <p className="mt-1 max-w-xs text-sm text-slate-500">Please check your connection and try again.</p>
             <button
@@ -390,7 +390,7 @@ export function EventsListing({
             {hasMore && <div ref={sentinelRef} className="col-span-full h-px -mt-px" aria-hidden="true" />}
           </div>
         ) : (
-          <div className="mt-3 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <div className="mt-3 sm:mt-[26px] flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-surface px-6 py-14 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">
               <SearchX className="size-6" />
             </span>
@@ -486,7 +486,7 @@ export function EventsListing({
               commit(draft);
               setSheetOpen(false);
             }}
-            className="h-12 w-full rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] text-sm font-semibold text-white shadow-sm active:scale-[0.99] cursor-pointer"
+            className="h-12 w-full rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] text-sm font-semibold text-white shadow-sm active:scale-[0.99] cursor-pointer"
           >
             Show events
           </button>
@@ -500,7 +500,7 @@ export function EventsListing({
 
 function EventCardSkeleton() {
   return (
-    <div className="w-full overflow-hidden rounded-xl bg-white outline outline-1 outline-offset-[-1px] outline-slate-200/90" aria-hidden="true">
+    <div className="w-full overflow-hidden rounded-xl bg-surface outline outline-1 outline-offset-[-1px] outline-slate-200/90" aria-hidden="true">
       <Skeleton className="h-32 sm:h-44 xl:h-[180px] w-full rounded-none bg-slate-100" />
       <div className="flex flex-col gap-2 p-2.5 sm:p-4">
         <Skeleton className="h-3 w-2/5 bg-rose-100/70" />

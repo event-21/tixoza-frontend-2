@@ -139,7 +139,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
         >
           <div className="min-w-0 lg:col-start-1">
             {/* Signed-in account */}
-            <section aria-label="Booking account" className="rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
+            <section aria-label="Booking account" className="rounded-xl border border-rose-200/80 bg-surface p-4 sm:p-6">
               <div className="flex items-start gap-3 sm:gap-3">
                 <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent text-base font-semibold text-white">
                   {initialsOf(user.name || user.email)}
@@ -219,7 +219,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
           </aside>
 
           {/* Policy + consent */}
-          <section aria-labelledby="policy-title" className="min-w-0 lg:col-start-1 rounded-xl border border-rose-200/80 bg-white p-4 sm:p-6">
+          <section aria-labelledby="policy-title" className="min-w-0 lg:col-start-1 rounded-xl border border-rose-200/80 bg-surface p-4 sm:p-6">
             <h2 id="policy-title" className="flex items-center gap-2 text-base font-semibold text-slate-900">
               <ShieldAlert className="size-[18px] text-brand-accent" aria-hidden="true" />
               Cancellation &amp; Refund Policy
@@ -256,7 +256,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
       </div>
 
       {/* Mobile / tablet pay bar */}
-      <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
+      <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-surface/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] text-slate-500">
@@ -268,7 +268,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
             type="button"
             onClick={handlePay}
             disabled={paying}
-            className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,#C73F50_100%)] px-8 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition disabled:opacity-80 cursor-pointer"
+            className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,var(--color-brand-accent)_100%)] px-8 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition disabled:opacity-80 cursor-pointer"
           >
             {paying && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             Payment

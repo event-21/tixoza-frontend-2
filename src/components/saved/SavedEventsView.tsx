@@ -66,7 +66,7 @@ const cardDay = (iso: string) =>
 function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => void }) {
   return (
     // Phones: image left (112px) and details right, so two or three saved events fit a screen. sm+: the tall grid card.
-    <article className="group relative flex overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.07)] ring-1 ring-slate-100 sm:flex-col">
+    <article className="group relative flex overflow-hidden rounded-xl bg-surface shadow-[0_2px_12px_rgba(15,23,42,0.07)] ring-1 ring-slate-100 sm:flex-col">
       <div className="relative min-h-[112px] w-[112px] shrink-0 self-stretch bg-slate-200 sm:h-[180px] sm:min-h-0 sm:w-auto sm:self-auto">
         <img
           src={event.image}
@@ -74,18 +74,18 @@ function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => voi
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3.5 hidden h-[22px] items-center rounded-[3px] bg-white px-2 text-[10px] font-medium text-brand-accent sm:flex">
+        <span className="absolute left-3 top-3.5 hidden h-[22px] items-center rounded-[3px] bg-surface px-2 text-[10px] font-medium text-brand-accent sm:flex">
           {event.tag}
         </span>
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${event.title} from saved events`}
-          className="absolute z-[2] right-1.5 top-1.5 grid size-8 before:absolute before:-inset-1.5 before:content-[''] cursor-pointer place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95 sm:right-3.5 sm:top-3 sm:size-9"
+          className="absolute z-[2] right-1.5 top-1.5 grid size-8 before:absolute before:-inset-1.5 before:content-[''] cursor-pointer place-items-center rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition hover:scale-110 active:scale-95 sm:right-3.5 sm:top-3 sm:size-9"
         >
           <Heart className="size-4 fill-brand-accent text-brand-accent sm:size-[18px]" aria-hidden="true" />
         </button>
-        <span className="absolute bottom-3 left-3 hidden h-5 items-center rounded-[3px] bg-slate-800/80 px-2 text-xs text-white sm:flex">
+        <span className="absolute bottom-3 left-3 hidden h-5 items-center rounded-[3px] bg-slate-800/80 dark:bg-[#1d293d]/80 px-2 text-xs text-white sm:flex">
           {event.label}
         </span>
       </div>
@@ -112,7 +112,7 @@ function SavedCard({ event, onRemove }: { event: SavedEvent; onRemove: () => voi
           {/* Phones: the whole card opens the event, so the button only shows from sm up. */}
           <Link
             href={event.href}
-            className="relative z-[2] hidden h-[30px] items-center gap-1 rounded-full sm:flex bg-[#FFF2F2] px-3.5 text-xs font-medium text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition hover:bg-rose-100 hover:text-brand-accent active:scale-95"
+            className="relative z-[2] hidden h-[30px] items-center gap-1 rounded-full sm:flex bg-hex-fff2f2 px-3.5 text-xs font-medium text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition hover:bg-rose-100 hover:text-brand-accent active:scale-95"
           >
             Details
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -176,8 +176,8 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
             Saved Events
           </span>
         </nav>
-        <p className="hidden sm:flex h-6 items-center gap-2 rounded-full bg-[#FDECF2] px-3 text-xs font-medium text-slate-900">
-          <span className="size-1.5 rounded-full bg-brand-deep" aria-hidden="true" />
+        <p className="hidden sm:flex h-6 items-center gap-2 rounded-full bg-hex-fdecf2 px-3 text-xs font-medium text-slate-900">
+          <span className="size-1.5 rounded-full bg-brand-deep dark:bg-[#421824]" aria-hidden="true" />
           Saved by {userName}
         </p>
       </div>
@@ -186,7 +186,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
       <div className="mt-2.5 flex flex-col gap-3.5 sm:mt-[12px] sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="hidden items-center gap-2.5 sm:flex">
-            <span className="flex h-5 items-center rounded-full bg-[#FEF0F0] px-2.5 text-xs font-medium tracking-[0.02em] text-brand-deep">
+            <span className="flex h-5 items-center rounded-full bg-hex-fef0f0 px-2.5 text-xs font-medium tracking-[0.02em] text-brand-deep">
               WISHLIST
             </span>
             <span className="size-1 rounded-full bg-slate-400" aria-hidden="true" />
@@ -195,7 +195,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
             </span>
           </div>
           <h1 className="text-2xl font-bold leading-8 tracking-[-0.03em] text-slate-900 sm:mt-[12px] sm:text-4xl sm:leading-10">Saved Events</h1>
-          <p className="mt-1 max-w-[610px] text-[13px] leading-5 text-[#6C6C6C] sm:mt-[10px] sm:text-sm">
+          <p className="mt-1 max-w-[610px] text-[13px] leading-5 text-body sm:mt-[10px] sm:text-sm">
             {count === 0
               ? "You haven't saved any events yet."
               : `You have ${count} bookmarked ${count === 1 ? "event" : "events"}${whereText(saved)}, saved to your account.`}
@@ -207,7 +207,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
             ref={tabList}
             role="tablist"
             aria-label="Filter saved events"
-            className="relative -ml-4 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 pl-4 scrollbar-none sm:ml-0 sm:flex-none sm:rounded-full sm:bg-white sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+            className="relative -ml-4 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 pl-4 scrollbar-none sm:ml-0 sm:flex-none sm:rounded-full sm:bg-surface sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
           >
             <TabIndicator state={slider} className="rounded-full bg-brand-accent" />
             {filters.map((f) => {
@@ -222,7 +222,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
                   className={`relative z-10 h-9 sm:h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-colors duration-200 ${
                     on
                       ? `text-white ${slider.ready ? "" : "bg-brand-accent"}`
-                      : "text-slate-600 hover:text-brand-accent max-sm:bg-white max-sm:ring-1 max-sm:ring-slate-200"
+                      : "text-slate-600 hover:text-brand-accent max-sm:bg-surface max-sm:ring-1 max-sm:ring-slate-200"
                   }`}
                 >
                   {f.id === "all" ? `All (${count})` : f.label}
@@ -237,7 +237,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
               <button
                 type="button"
                 aria-label={`Sort: ${SORTS.find((s) => s.id === sort)?.label}`}
-                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-xs font-medium text-brand-accent shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:px-3.5 sm:font-normal sm:text-slate-600 sm:ring-0"
+                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-3 text-xs font-medium text-brand-accent shadow-[0_2px_10px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition hover:text-brand-accent sm:px-3.5 sm:font-normal sm:text-slate-600 sm:ring-0"
               >
                 <ListFilter className="size-4" aria-hidden="true" />
                 <span className="sm:hidden">Sort</span>
@@ -264,10 +264,10 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
       {removed && (
         <div
           role="status"
-          className="mt-5 flex w-fit max-w-full items-center gap-3 rounded-full bg-slate-900 px-4 py-2 text-xs text-white"
+          className="mt-5 flex w-fit max-w-full items-center gap-3 rounded-full bg-slate-900 dark:bg-[#0f172b] px-4 py-2 text-xs text-white"
         >
           <span className="truncate">Removed “{removed.title}” from saved events.</span>
-          <button type="button" onClick={undo} className="shrink-0 cursor-pointer font-semibold text-rose-300 hover:text-white">
+          <button type="button" onClick={undo} className="shrink-0 cursor-pointer font-semibold text-rose-300 dark:text-[#ffa1ad] hover:text-white">
             Undo
           </button>
         </div>
@@ -281,8 +281,8 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
           ))}
         </TabFade>
       ) : (
-        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-rose-200 bg-[#FFF8FA] px-6 py-14 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-white shadow-sm">
+        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-rose-200 bg-hex-fff8fa px-6 py-14 text-center">
+          <span className="grid size-12 place-items-center rounded-full bg-surface shadow-sm">
             <Heart className="size-5 text-brand-accent" aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-slate-900">
@@ -295,7 +295,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
           </p>
           <Link
             href="/events"
-            className="mt-5 flex h-10 items-center gap-1.5 rounded-full bg-[linear-gradient(97deg,#421824_0%,#C73F50_100%)] px-5 text-sm font-medium text-white transition hover:opacity-90"
+            className="mt-5 flex h-10 items-center gap-1.5 rounded-full bg-[linear-gradient(97deg,#421824_0%,var(--color-brand-accent)_100%)] px-5 text-sm font-medium text-white transition hover:opacity-90"
           >
             Browse Events
             <ArrowRight className="size-4" aria-hidden="true" />

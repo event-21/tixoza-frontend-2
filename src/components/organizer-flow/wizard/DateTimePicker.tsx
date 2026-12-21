@@ -267,7 +267,7 @@ function Panel({
       aria-label={mode === "time" ? "Select time" : "Select date"}
       style={floatingStyle}
       className={cx(
-        "rounded-xl border border-line-neutral bg-white p-4 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] sm:p-5",
+        "rounded-xl border border-line-neutral bg-surface p-4 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.22)] sm:p-5",
         floatingStyle
           ? "z-[120] max-h-[calc(100dvh-16px)] overflow-y-auto font-['Roboto',sans-serif] max-sm:w-[calc(100vw-16px)]"
           : cx("absolute top-[calc(100%+8px)] z-30 max-sm:inset-x-0", align === "end" ? "sm:right-0" : "sm:left-0"),
@@ -310,7 +310,7 @@ function Panel({
             </button>
           )}
           {/* Picks are already saved; this only closes the panel (so does a click outside or Esc). */}
-          <button type="button" onClick={onDone} className="h-10 rounded-lg border border-line-neutral bg-white px-5 text-sm font-medium text-ink transition-colors hover:bg-zinc-50">
+          <button type="button" onClick={onDone} className="h-10 rounded-lg border border-line-neutral bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-zinc-50">
             Close
           </button>
         </div>
@@ -382,9 +382,9 @@ function Calendar({
                     : disabled
                       ? "cursor-not-allowed text-[#D4D4D8] line-through decoration-[#E4E4E7]"
                       : outside
-                        ? "text-[#A1A1AA] hover:bg-[#FDE8EE] hover:text-brand-accent"
-                        : "text-ink hover:bg-[#FDE8EE] hover:text-brand-accent",
-                  isToday(d) && !selected && !disabled && "font-semibold text-brand-accent ring-1 ring-inset ring-[#F3C9D2]",
+                        ? "text-hint hover:bg-hex-fde8ee hover:text-brand-accent"
+                        : "text-ink hover:bg-hex-fde8ee hover:text-brand-accent",
+                  isToday(d) && !selected && !disabled && "font-semibold text-brand-accent ring-1 ring-inset ring-hex-f3c9d2",
                 )}
               >
                 {format(d, "d")}
@@ -456,7 +456,7 @@ function Cell({ active, focusable = true, onClick, children }: { active: boolean
       onClick={onClick}
       className={cx(
         "h-9 shrink-0 rounded-md text-sm transition-colors",
-        active ? "bg-[#FDE8EE] font-semibold text-brand-accent" : "text-ink hover:bg-zinc-50",
+        active ? "bg-hex-fde8ee font-semibold text-brand-accent" : "text-ink hover:bg-zinc-50",
       )}
     >
       {children}

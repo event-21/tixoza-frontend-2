@@ -6,9 +6,9 @@ import { AdminOnly } from "@/components/portal/OrganizerGate";
 import { BACKEND_PENDING, BackendNotice, DataState } from "@/components/portal/ui/DataState";
 import { useCategoryCounts, useEventsMeta } from "@/lib/portal/eventsQueries";
 
-const GREY = "text-[#6C6C6C]";
+const GREY = "text-body";
 const INK = "text-zinc-900";
-const BOX = "rounded-xl border border-[#E7E7E9] bg-white";
+const BOX = "rounded-xl border border-hex-e7e7e9 bg-surface";
 const COLS = "xl:grid-cols-[minmax(0,500fr)_minmax(0,200fr)_minmax(0,176fr)]";
 
 function Categories() {
@@ -23,9 +23,9 @@ function Categories() {
   }, [names, search]);
 
   return (
-    <div className="min-h-[calc(100vh-116px)] bg-[#FAF8FF] px-4 pb-10 pt-8 font-['Roboto',sans-serif] sm:px-6">
+    <div className="min-h-[calc(100vh-116px)] bg-hex-faf8ff px-4 pb-10 pt-8 font-['Roboto',sans-serif] sm:px-6">
       {/* Header */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-xs leading-4 text-[#5B4B4F]">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-xs leading-4 text-hex-5b4b4f">
         Platform <ChevronRight className="size-3.5 text-zinc-400" />
         Settings &amp; Taxonomy <ChevronRight className="size-3.5 text-zinc-400" />
         <span className={`font-semibold ${INK}`}>Category Management</span>
@@ -46,12 +46,12 @@ function Categories() {
 
       {/* Filters */}
       <section className={`${BOX} mt-4 flex flex-wrap items-center gap-3.5 px-3.5 py-3.5 xl:h-[70px] xl:py-0`} aria-label="Filter categories">
-        <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-[#E7E7E9] bg-[#FAFAFA] px-3 sm:w-80">
-          <Search className="size-4 shrink-0 text-[#71717A]" />
+        <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-hex-e7e7e9 bg-hex-fafafa px-3 sm:w-80">
+          <Search className="size-4 shrink-0 text-hex-71717a" />
           <span className="sr-only">Search categories</span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search categories..." className={`min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400 ${INK}`} />
         </label>
-        <button type="button" onClick={() => setSearch("")} className="text-sm font-medium text-[#6C6C6C] hover:text-brand-accent cursor-pointer">
+        <button type="button" onClick={() => setSearch("")} className="text-sm font-medium text-body hover:text-brand-accent cursor-pointer">
           Clear Filters
         </button>
         <p className={`text-xs sm:ml-auto ${GREY}`} aria-live="polite">
@@ -61,7 +61,7 @@ function Categories() {
 
       {/* Table */}
       <section className={`${BOX} mt-6 overflow-hidden`} aria-label="Categories">
-        <div className={`hidden h-[45px] items-center border-b border-zinc-200 bg-[#FBFBFB] px-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-600 xl:grid ${COLS}`}>
+        <div className={`hidden h-[45px] items-center border-b border-zinc-200 bg-hex-fbfbfb px-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-600 xl:grid ${COLS}`}>
           <span>Category</span>
           <span>Events</span>
           <span className="text-right">Actions</span>
@@ -73,7 +73,7 @@ function Categories() {
               return (
                 <li key={c.name} className={`grid grid-cols-2 items-center gap-x-4 gap-y-3 border-b border-zinc-100 p-5 last:border-b-0 xl:gap-0 xl:px-5 xl:py-4 ${COLS}`}>
                   <div className="col-span-2 flex min-w-0 items-center gap-3.5 xl:col-span-1">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#FFF1F2] text-[#7A1230]">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blush text-hex-7a1230">
                       <Tag className="size-4" />
                     </span>
                     <div className={`min-w-0 truncate text-sm font-semibold leading-5 ${INK}`}>{c.name}</div>

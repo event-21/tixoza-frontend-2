@@ -107,7 +107,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
   };
 
   const pill =
-    "inline-flex h-9 sm:h-[30px] min-w-0 items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2 sm:px-3.5 text-[11px] sm:text-xs font-medium text-slate-800 transition hover:border-brand-accent hover:text-brand-accent cursor-pointer";
+    "inline-flex h-9 sm:h-[30px] min-w-0 items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-surface px-2 sm:px-3.5 text-[11px] sm:text-xs font-medium text-slate-800 transition hover:border-brand-accent hover:text-brand-accent cursor-pointer";
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-[31px] pb-12 xl:pb-[51px]">
@@ -128,13 +128,13 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
 
       <div className="mt-6 sm:mt-[29px] grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,705px)_493px] xl:gap-[41px]">
         {/* Right column first on mobile: the pass is what people need at the gate */}
-        <aside aria-label="Entry pass" className="lg:order-2 lg:sticky lg:top-[76px] rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
-          <div className="flex h-[38px] items-center justify-between gap-2 rounded-md bg-[#FDE8EE] px-2.5">
+        <aside aria-label="Entry pass" className="lg:order-2 lg:sticky lg:top-[76px] rounded-xl border border-slate-200 bg-surface p-4 sm:p-6">
+          <div className="flex h-[38px] items-center justify-between gap-2 rounded-md bg-hex-fde8ee px-2.5">
             <span className="flex min-w-0 items-center gap-2 sm:gap-2.5 whitespace-nowrap text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] text-brand-accent">
               <QrCode className="size-[18px]" aria-hidden="true" />
               Turnstile Ready Pass
             </span>
-            <span className="inline-flex h-[18px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 sm:px-2.5 text-[10px] text-brand-accent">
+            <span className="inline-flex h-[18px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-2 sm:px-2.5 text-[10px] text-brand-accent">
               <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
               LIVE VALIDATED
             </span>
@@ -198,7 +198,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
 
           <Link
             href={`/tickets/${encodeURIComponent(bookingId)}`}
-            className="mt-5 flex h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] text-base font-semibold text-white transition hover:opacity-95 active:scale-[0.99]"
+            className="mt-5 flex h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,var(--color-brand-accent)_100%)] text-base font-semibold text-white transition hover:opacity-95 active:scale-[0.99]"
           >
             <Ticket className="size-[18px]" aria-hidden="true" />
             View Tickets ({passLabel})
@@ -209,7 +209,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
               type="button"
               disabled
               title={BACKEND_PENDING}
-              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-[#FDE8EE] text-xs font-medium text-brand-accent opacity-50 cursor-not-allowed"
+              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-hex-fde8ee text-xs font-medium text-brand-accent opacity-50 cursor-not-allowed"
             >
               <CreditCard className="size-3.5" aria-hidden="true" />
               Apple Wallet
@@ -218,7 +218,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
               type="button"
               disabled
               title={BACKEND_PENDING}
-              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-[#FDE8EE] text-xs font-medium text-brand-accent opacity-50 cursor-not-allowed"
+              className="flex h-10 sm:h-[30px] items-center justify-center gap-1.5 rounded-md bg-hex-fde8ee text-xs font-medium text-brand-accent opacity-50 cursor-not-allowed"
             >
               <Wallet className="size-3.5" aria-hidden="true" />
               Google Wallet
@@ -248,11 +248,11 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
 
         <div className="min-w-0 lg:order-1 flex flex-col gap-6 sm:gap-[31px]">
           {/* Event card */}
-          <section aria-label="Event details" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+          <section aria-label="Event details" className="rounded-xl border border-slate-200 bg-surface p-4 sm:p-6">
             <div className="relative h-[200px] sm:h-[256px] overflow-hidden rounded-[10px] bg-slate-200">
               <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-              <span className="absolute left-3 top-3 inline-flex h-[22px] items-center gap-2 rounded-full bg-white px-3 text-xs font-medium text-slate-900">
+              <span className="absolute left-3 top-3 inline-flex h-[22px] items-center gap-2 rounded-full bg-surface px-3 text-xs font-medium text-slate-900">
                 <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
                 official live culture event
               </span>
@@ -287,7 +287,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
               </div>
             </dl>
 
-            <div className="mt-6 sm:mt-[23px] flex flex-nowrap items-center gap-1 sm:gap-4 rounded-3xl bg-[#FDE8EE] p-1.5 sm:px-3 sm:py-[9px]">
+            <div className="mt-6 sm:mt-[23px] flex flex-nowrap items-center gap-1 sm:gap-4 rounded-3xl bg-hex-fde8ee p-1.5 sm:px-3 sm:py-[9px]">
               <AddToCalendarMenu
                 event={event}
                 chevron={false}
@@ -316,7 +316,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
           </section>
 
           {/* Passes + receipt */}
-          <section aria-labelledby="passes-title" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+          <section aria-labelledby="passes-title" className="rounded-xl border border-slate-200 bg-surface p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 id="passes-title" className="flex items-center gap-2 text-base font-medium text-slate-900">
                 <Ticket className="size-[18px] text-brand-accent" aria-hidden="true" />
@@ -329,7 +329,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
 
             <ul className="mt-[17px] flex flex-col gap-3">
               {lines.map((l, i) => (
-                <li key={l.tier.id} className="flex items-center justify-between gap-4 rounded-lg bg-[#FDE8EE] px-3 py-2.5 sm:min-h-[65px]">
+                <li key={l.tier.id} className="flex items-center justify-between gap-4 rounded-lg bg-hex-fde8ee px-3 py-2.5 sm:min-h-[65px]">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-x-2">
                       <span className="size-1.5 shrink-0 self-center rounded-full bg-brand-accent" aria-hidden="true" />

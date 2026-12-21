@@ -62,22 +62,22 @@ export function DeviceSessions() {
             const revoking = revokeOne.isPending && revokeOne.variables === s.id;
             return (
               <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-blush px-4 py-3.5 sm:flex-nowrap">
-                <span className={cx("grid size-10 shrink-0 place-items-center rounded-lg", s.current ? "bg-[#ECFDF5] text-[#059669]" : "bg-white text-body")}>
+                <span className={cx("grid size-10 shrink-0 place-items-center rounded-lg", s.current ? "bg-hex-ecfdf5 text-hex-059669" : "bg-surface text-body")}>
                   {s.device === "desktop" ? <Laptop className="size-5" aria-hidden="true" /> : <Smartphone className="size-5" aria-hidden="true" />}
                 </span>
                 {/* On phones the status / revoke control drops under the text, lined up with it. */}
                 <div className="min-w-0 basis-[calc(100%-52px)] sm:flex-1 sm:basis-auto">
                   <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-5 text-ink">
                     {s.name}
-                    {s.current && <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold leading-3 text-[#059669]">This Device</span>}
+                    {s.current && <span className="rounded-full bg-hex-ecfdf5 px-2 py-0.5 text-[10px] font-semibold leading-3 text-hex-059669">This Device</span>}
                   </p>
                   <p className="mt-0.5 text-[13px] leading-5 text-body">
                     {s.location} • {s.activity}
                   </p>
                 </div>
                 {s.current ? (
-                  <span className="ml-[52px] flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#059669] sm:ml-0">
-                    <span className="size-2 rounded-full bg-[#059669]" aria-hidden="true" />
+                  <span className="ml-[52px] flex shrink-0 items-center gap-1.5 text-xs font-semibold text-hex-059669 sm:ml-0">
+                    <span className="size-2 rounded-full bg-hex-059669" aria-hidden="true" />
                     Active Now
                   </span>
                 ) : (

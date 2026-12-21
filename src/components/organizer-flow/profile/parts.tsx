@@ -9,7 +9,7 @@ import { controlClass } from "../ui/form";
 /** White card with the soft pink hairline used by every block on this page. */
 export function Panel({ children, className, as: Tag = "section", ...rest }: { children: React.ReactNode; className?: string; as?: "section" | "div" } & React.AriaAttributes) {
   return (
-    <Tag {...rest} className={cx("rounded-2xl border border-line bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)]", className)}>
+    <Tag {...rest} className={cx("rounded-2xl border border-line bg-surface shadow-[0_4px_20px_rgba(0,0,0,0.04)]", className)}>
       {children}
     </Tag>
   );
@@ -36,7 +36,7 @@ export function EditActions({ editing, saving, onEdit, onCancel, onSave, formId 
       <button
         type="button"
         onClick={onEdit}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-brand-accent bg-white px-3.5 text-[13px] font-semibold text-brand-accent transition-colors hover:bg-blush"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-brand-accent bg-surface px-3.5 text-[13px] font-semibold text-brand-accent transition-colors hover:bg-blush"
       >
         <Pencil className="size-3.5" aria-hidden="true" />
         Edit
@@ -78,7 +78,7 @@ export function InitialsAvatar({ text, className }: { text: string; className?: 
   return (
     <span
       aria-hidden="true"
-      className={cx("grid shrink-0 place-items-center rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] font-bold text-white", className)}
+      className={cx("grid shrink-0 place-items-center rounded-full bg-[linear-gradient(90deg,#421824_0%,var(--color-brand-accent)_100%)] font-bold text-white", className)}
     >
       {text}
     </span>

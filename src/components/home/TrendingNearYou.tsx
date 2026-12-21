@@ -16,7 +16,7 @@ export function TrendingNearYou({ events }: { events: EventCardData[] }) {
         
         {/* Header: Title + View All Events Link */}
         <div className="flex items-center justify-between w-full">
-          <h2 className="text-black text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
+          <h2 className="text-foreground text-base sm:text-lg font-semibold font-['Roboto'] leading-4">
             Trending Near You
           </h2>
 
@@ -34,7 +34,7 @@ export function TrendingNearYou({ events }: { events: EventCardData[] }) {
             <Link
               key={event.id}
               href={`/events/${event.id}`}
-              className="bg-white rounded-[10px] border border-brand-accent p-2 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-md transition-all group cursor-pointer"
+              className="bg-surface rounded-[10px] border border-brand-accent p-2 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-md transition-all group cursor-pointer"
             >
               {/* Event Image */}
               <div className="w-full h-32 sm:h-36 rounded-[6px] overflow-hidden shrink-0 bg-slate-100 relative">

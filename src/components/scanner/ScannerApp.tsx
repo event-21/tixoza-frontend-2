@@ -44,10 +44,10 @@ interface Result {
 const TONE: Record<Tone, { cls: string; icon: React.ElementType }> = {
   valid: { cls: "bg-emerald-600 text-white", icon: CheckCircle2 },
   queued: { cls: "bg-sky-700 text-white", icon: CloudOff },
-  already: { cls: "bg-amber-500 text-black", icon: AlertTriangle },
+  already: { cls: "bg-amber-500 text-foreground", icon: AlertTriangle },
   wrong_event: { cls: "bg-rose-700 text-white", icon: XCircle },
   voided: { cls: "bg-rose-700 text-white", icon: XCircle },
-  error: { cls: "bg-zinc-800 text-white", icon: AlertTriangle },
+  error: { cls: "bg-zinc-800 dark:bg-[#27272a] text-white", icon: AlertTriangle },
 };
 
 /** Check-in refusals carry a `code`; the message match stays for a backend that sends none. */
@@ -121,11 +121,11 @@ function Login({ notice, onDone }: { notice: string; onDone: () => void }) {
             spellCheck={false}
             aria-invalid={!!error}
             placeholder="ACCESS CODE"
-            className="h-14 w-full rounded-xl border border-zinc-300 bg-white px-4 text-center font-['Roboto_Mono',monospace] text-lg tracking-widest text-zinc-900 outline-none focus:border-brand-accent"
+            className="h-14 w-full rounded-xl border border-zinc-300 bg-surface px-4 text-center font-['Roboto_Mono',monospace] text-lg tracking-widest text-zinc-900 outline-none focus:border-brand-accent"
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm font-medium text-[#BA1A1A]">
+          <p role="alert" className="text-sm font-medium text-hex-ba1a1a">
             {error}
           </p>
         )}
@@ -274,7 +274,7 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-md space-y-3 bg-zinc-50 px-4 pb-8 pt-4 font-['Roboto',sans-serif]">
-      <div className="-mx-4 -mt-4 border-b border-rose-100 bg-[#FFE9EE] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="-mx-4 -mt-4 border-b border-rose-100 bg-hex-ffe9ee px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <ScannerBrand />
       </div>
       <header className="flex items-center justify-between gap-3">
@@ -291,7 +291,7 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
             </>
           )}
         </div>
-        <button type="button" onClick={() => (queue.length ? setLeaving(true) : signOut())} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-800 cursor-pointer">
+        <button type="button" onClick={() => (queue.length ? setLeaving(true) : signOut())} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-surface px-3 text-sm font-medium text-zinc-800 cursor-pointer">
           <LogOut className="size-4" /> Sign out
         </button>
       </header>
@@ -312,7 +312,7 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
       {tiles.length > 0 && (
         <section className="grid grid-cols-2 gap-2" aria-label="Gate stats">
           {tiles.map((t) => (
-            <div key={t.label} className="rounded-xl bg-white px-3 py-2.5 shadow-sm">
+            <div key={t.label} className="rounded-xl bg-surface px-3 py-2.5 shadow-sm">
               <div className="truncate text-[11px] text-zinc-600">{t.label}</div>
               <div className="text-xl font-bold text-zinc-900">{t.value}</div>
             </div>
@@ -345,17 +345,17 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
       >
         <label className="min-w-0 flex-1">
           <span className="sr-only">Ticket ID</span>
-          <input value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} placeholder="Ticket ID" className="h-12 w-full rounded-xl border border-zinc-300 bg-white px-3 font-['Roboto_Mono',monospace] text-sm text-zinc-900 outline-none focus:border-brand-accent" />
+          <input value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} placeholder="Ticket ID" className="h-12 w-full rounded-xl border border-zinc-300 bg-surface px-3 font-['Roboto_Mono',monospace] text-sm text-zinc-900 outline-none focus:border-brand-accent" />
         </label>
         <button type="submit" disabled={checking || !value.trim()} className={`${BUTTON} shrink-0 bg-brand-accent text-white`}>
           {checking ? <Loader2 className="size-5 animate-spin" /> : "Check"}
         </button>
       </form>
 
-      <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm" aria-label="Offline mode">
+      <section className="space-y-2 rounded-xl bg-surface p-4 shadow-sm" aria-label="Offline mode">
         <h2 className="text-sm font-semibold text-zinc-900">Offline mode</h2>
         <p className="text-[13px] text-zinc-600">{dataset ? `${(dataset.valid.length + dataset.used.length).toLocaleString("en-US")} tickets saved for offline checks.` : "Download the ticket list before the network drops."}</p>
-        <button type="button" onClick={download} disabled={!online || downloading} className={`${BUTTON} w-full border border-zinc-200 bg-white text-sm text-zinc-800`}>
+        <button type="button" onClick={download} disabled={!online || downloading} className={`${BUTTON} w-full border border-zinc-200 bg-surface text-sm text-zinc-800`}>
           {downloading ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} {dataset ? "Update offline list" : "Download offline list"}
         </button>
         {queue.length > 0 && (
@@ -379,10 +379,10 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
 
       {leaving && (
         <div role="alertdialog" aria-modal="true" aria-label="Unsynced scans" className="fixed inset-0 z-50 grid place-items-end bg-black/50 p-4 sm:place-items-center">
-          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-5">
+          <div className="w-full max-w-md space-y-3 rounded-2xl bg-surface p-5">
             <h2 className="text-lg font-bold text-zinc-900">{queue.length === 1 ? "1 scan hasn" : `${queue.length} scans haven`}&apos;t synced</h2>
             <p className="text-sm text-zinc-600">They stay saved on this device and sync after the next sign-in here.</p>
-            <button type="button" onClick={signOut} className={`${BUTTON} w-full bg-[#BA1A1A] text-white`}>
+            <button type="button" onClick={signOut} className={`${BUTTON} w-full bg-hex-ba1a1a text-white`}>
               Sign out anyway
             </button>
             <button type="button" onClick={() => setLeaving(false)} className={`${BUTTON} w-full border border-zinc-200 text-zinc-800`}>

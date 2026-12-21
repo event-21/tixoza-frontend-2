@@ -62,10 +62,10 @@ function AdminPayouts() {
       className="mt-5"
       action={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <label className="flex h-[30px] w-[190px] items-center gap-2 rounded-lg bg-[#FFF1F2] px-2.5">
-            <Search className="size-4 shrink-0 text-[#6C6C6C]" />
+          <label className="flex h-[30px] w-[190px] items-center gap-2 rounded-lg bg-blush px-2.5">
+            <Search className="size-4 shrink-0 text-body" />
             <span className="sr-only">Search organizers</span>
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Organizer name or email" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#6C6C6C]" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Organizer name or email" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-body" />
           </label>
           <Dropdown
             aria-label="Status"
@@ -74,7 +74,7 @@ function AdminPayouts() {
             placeholder="All Statuses"
             options={Object.entries(WITHDRAWAL_STATUS).map(([value, s]) => ({ value, label: s.label }))}
             align="end"
-            className="w-[130px] h-[30px] rounded-lg bg-[#FFF1F2] pl-3 pr-2 text-sm font-medium text-[#131B2E]"
+            className="w-[130px] h-[30px] rounded-lg bg-blush pl-3 pr-2 text-sm font-medium text-ink"
           />
         </div>
       }
@@ -88,16 +88,16 @@ function AdminPayouts() {
                   <span className="text-[13px] font-semibold text-zinc-900">{w.organizer}</span>
                   <Badge tone={w.tone}>{w.statusLabel}</Badge>
                 </div>
-                <p className="mt-0.5 break-words text-xs text-[#6C6C6C]">
+                <p className="mt-0.5 break-words text-xs text-body">
                   {w.email && `${w.email} • `}Requested {w.requested}
                   {w.payoutId && ` • Payout ${w.payoutId}`}
                 </p>
-                {w.reason && <p className="mt-0.5 text-xs text-[#BE123C]">{w.reason}</p>}
+                {w.reason && <p className="mt-0.5 text-xs text-primary-dark">{w.reason}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
                 <span className="mr-2 text-base font-bold text-zinc-900">{w.amount}</span>
                 {(w.status ? WITHDRAWAL_ACTIONS[w.status] : []).map((action) => (
-                  <ModalButton key={action} variant={ACTIONS[action].danger ? "outline" : "primary"} onClick={() => setOpen({ row: w, action })} className={`!h-8 ${ACTIONS[action].danger ? "text-[#BA1A1A]" : ""}`}>
+                  <ModalButton key={action} variant={ACTIONS[action].danger ? "outline" : "primary"} onClick={() => setOpen({ row: w, action })} className={`!h-8 ${ACTIONS[action].danger ? "text-hex-ba1a1a" : ""}`}>
                     {ACTIONS[action].button}
                   </ModalButton>
                 ))}
@@ -133,7 +133,7 @@ export function PayoutsView() {
       <section className="mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-zinc-900">Payouts</h1>
-          <p className="mt-1 text-[13px] leading-5 text-[#6C6C6C]">Review organizer withdrawals and track each transfer.</p>
+          <p className="mt-1 text-[13px] leading-5 text-body">Review organizer withdrawals and track each transfer.</p>
         </div>
         <button type="button" onClick={() => void refresh()} className={OUTLINE}>
           <RefreshCcw className="size-4" /> Refresh

@@ -34,7 +34,7 @@ function OrderListItem({ order: o, onOpen }: { order: OrganizerOrder; onOpen: ()
       type="button"
       onClick={onOpen}
       aria-label={`View order ${o.order_code}`}
-      className="block w-full rounded-xl border border-line bg-white p-3 text-left transition-colors active:bg-page cursor-pointer"
+      className="block w-full rounded-xl border border-line bg-surface p-3 text-left transition-colors active:bg-page cursor-pointer"
     >
       <span className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-[13px] font-semibold text-brand-accent">{o.order_code}</span>

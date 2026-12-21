@@ -24,13 +24,13 @@ export function InstallTixozaButton() {
         <button type="button" onClick={() => void install().then((ok) => setDeclined(!ok))} className={`${PRIMARY_BUTTON} cursor-pointer`}>
           <Download className="size-4" aria-hidden="true" /> Install App
         </button>
-        {declined && <p className="mt-2 text-xs text-[#6C6C6C]">No problem. You can install it any time from this page.</p>}
+        {declined && <p className="mt-2 text-xs text-body">No problem. You can install it any time from this page.</p>}
       </div>
     );
   }
   if (state === "ios") {
     return (
-      <p className="rounded-xl bg-[#FFF1F2] px-4 py-3 text-sm leading-6 text-[#55484C]">
+      <p className="rounded-xl bg-blush px-4 py-3 text-sm leading-6 text-hex-55484c">
         In <b className="font-semibold">Safari</b>, tap <Share className="mx-0.5 inline size-4 align-[-3px] text-brand-accent" aria-label="Share" /> then{" "}
         <b className="font-semibold">Add to Home Screen</b>.
       </p>
@@ -38,7 +38,7 @@ export function InstallTixozaButton() {
   }
   // "manual" (browser gives no prompt, or it's already installed) and the first server render ("unknown").
   return (
-    <p className="rounded-xl bg-[#FFF1F2] px-4 py-3 text-sm leading-6 text-[#55484C]">
+    <p className="rounded-xl bg-blush px-4 py-3 text-sm leading-6 text-hex-55484c">
       Open your browser menu (<b className="font-semibold">⋮</b>) and choose <b className="font-semibold">Install app</b> or{" "}
       <b className="font-semibold">Add to Home screen</b>. Already installed? Open it from your home screen.
     </p>

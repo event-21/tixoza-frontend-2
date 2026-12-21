@@ -7,7 +7,7 @@ import { StatusScreen } from "@/components/ui/StatusScreen";
 export default function GlobalError({ error, unstable_retry }: { error: Error & { digest?: string }; unstable_retry: () => void }) {
   return (
     <html lang="en">
-      <body className="bg-white text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased">
+      <body className="bg-surface text-slate-900 min-h-screen font-['Roboto',sans-serif] antialiased">
         <StatusScreen code={500} onRetry={unstable_retry} digest={error.digest} />
       </body>
     </html>

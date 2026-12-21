@@ -16,7 +16,7 @@ interface FilterPanelProps {
   value: EventFilters;
   onChange: (next: EventFilters) => void;
   facets: EventFacets;
-  /** Categories and cities are still loading: show placeholder rows under "All". */
+  /** Cities are still loading: show placeholder chips after "All Cities". */
   loading?: boolean;
 }
 
@@ -25,17 +25,40 @@ const PRICE_STEP = 250;
 /** Category chips shown before "more": enough for two or three rows. */
 const CATEGORIES_SHOWN = 8;
 
-/** Placeholder option rows for a facet list that is still loading. */
-function FacetRows({ count, className }: { count: number; className: string }) {
+/** Cities shown before "more", like the category chips. */
+const CITIES_SHOWN = 8;
+
+/** Placeholder chips for a facet list that is still loading. */
+function FacetChips({ count }: { count: number }) {
   return (
-    <div aria-hidden="true">
+    <>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={`flex items-center gap-2 ${className}`}>
-          <Bone className="size-3.5 shrink-0 rounded-full" />
-          <Bone className={`h-3 ${i % 2 ? "w-20" : "w-28"}`} />
-        </div>
+        <Bone key={i} className={`h-8 rounded-full ${i % 2 ? "w-16" : "w-24"}`} />
       ))}
-    </div>
+    </>
+  );
+}
+
+/** One selectable chip (Category, Location): a hidden radio inside a pill-shaped label. */
+const chipClass = (checked: boolean) =>
+  `flex h-8 cursor-pointer items-center rounded-full border px-3 text-xs transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
+    checked
+      ? "border-brand-accent bg-rose-50 font-medium text-brand-accent"
+      : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300"
+  }`;
+
+/** "+N more" / "Show less" toggle at the end of a chip row. */
+function MoreChip({ open, hidden, onToggle }: { open: boolean; hidden: number; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className="flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-brand-accent hover:bg-rose-50"
+    >
+      {open ? "Show less" : `+${hidden} more`}
+      <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -46,22 +69,10 @@ const SectionLabel = ({ children, aside, className = "mb-2.5" }: { children: Rea
   </div>
 );
 
-function Radio({ checked }: { checked: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid size-3.5 shrink-0 place-items-center rounded-full border transition-colors ${
-        checked ? "border-brand-accent bg-brand-accent" : "border-slate-300 bg-white"
-      }`}
-    >
-      {checked && <span className="size-1.5 rounded-full bg-white" />}
-    </span>
-  );
-}
-
 export function FilterPanel({ value, onChange, facets, loading = false }: FilterPanelProps) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [allCategories, setAllCategories] = useState(false);
+  const [allCities, setAllCities] = useState(false);
   const set = <K extends keyof EventFilters>(key: K, v: EventFilters[K]) => onChange({ ...value, [key]: v });
 
   // Categories that have events come first; the chosen one always stays visible when the list is folded.
@@ -74,7 +85,11 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
   if (chosen && !folded.includes(chosen)) folded.push(chosen);
   const hidden = ordered.length - folded.length;
   const categories = [{ value: "all", label: "All" }, ...(allCategories ? ordered : folded)];
-  const locations = ["all", ...facets.cities];
+  // Same folding as categories; the chosen city always stays visible.
+  const foldedCities = facets.cities.slice(0, CITIES_SHOWN);
+  if (value.location !== "all" && facets.cities.includes(value.location) && !foldedCities.includes(value.location)) foldedCities.push(value.location);
+  const hiddenCities = facets.cities.length - foldedCities.length;
+  const locations = ["all", ...(allCities ? facets.cities : foldedCities)];
   const cap = facets.priceCap;
   const shownPrice = Math.min(value.maxPrice ?? cap, cap);
   // Kept a step below the maximum so the two thumbs never swap places.
@@ -90,14 +105,7 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
           {categories.map((cat) => {
             const checked = isChosen(cat.value);
             return (
-              <label
-                key={cat.value}
-                className={`flex h-8 cursor-pointer items-center rounded-full border px-3 text-xs transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
-                  checked
-                    ? "border-brand-accent bg-rose-50 font-medium text-brand-accent"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
+              <label key={cat.value} className={chipClass(checked)}>
                 <input
                   type="radio"
                   name="category"
@@ -109,17 +117,7 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
               </label>
             );
           })}
-          {(hidden > 0 || allCategories) && (
-            <button
-              type="button"
-              onClick={() => setAllCategories((v) => !v)}
-              aria-expanded={allCategories}
-              className="flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-brand-accent hover:bg-rose-50"
-            >
-              {allCategories ? "Show less" : `+${hidden} more`}
-              <ChevronDown className={`size-3.5 transition-transform ${allCategories ? "rotate-180" : ""}`} aria-hidden="true" />
-            </button>
-          )}
+          {(hidden > 0 || allCategories) && <MoreChip open={allCategories} hidden={hidden} onToggle={() => setAllCategories((v) => !v)} />}
         </div>
       </fieldset>
 
@@ -139,7 +137,7 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
                 className={`h-9 lg:h-[30px] rounded-md border text-xs transition-colors cursor-pointer ${
                   active
                     ? "border-brand-accent bg-rose-50 text-brand-accent font-medium"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300"
                 }`}
               >
                 {DATE_LABELS[preset]}
@@ -181,19 +179,14 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
       </fieldset>
 
       {/* Location */}
-      <fieldset className="py-4 lg:pb-[9px]">
+      <fieldset className="py-4 lg:pb-[13px]">
         <legend className="sr-only">Location</legend>
-        <SectionLabel className="mb-2.5 lg:mb-1.5">Location</SectionLabel>
-        <div className="flex flex-col lg:gap-0">
+        <SectionLabel aside={<span className="text-[10px] text-slate-400">Select</span>}>Location</SectionLabel>
+        <div className="flex flex-wrap gap-1.5">
           {locations.map((loc) => {
             const checked = value.location === loc;
             return (
-              <label
-                key={loc}
-                className={`flex h-8 lg:h-[22px] cursor-pointer items-center gap-2 text-xs has-[:focus-visible]:underline ${
-                  checked ? "text-brand-accent font-medium" : "text-slate-700"
-                }`}
-              >
+              <label key={loc} className={chipClass(checked)}>
                 <input
                   type="radio"
                   name="location"
@@ -201,12 +194,12 @@ export function FilterPanel({ value, onChange, facets, loading = false }: Filter
                   checked={checked}
                   onChange={() => set("location", loc)}
                 />
-                <Radio checked={checked} />
                 {loc === "all" ? "All Cities" : loc}
               </label>
             );
           })}
-          {loading && <FacetRows count={4} className="h-8 lg:h-[22px]" />}
+          {loading && <FacetChips count={4} />}
+          {(hiddenCities > 0 || allCities) && <MoreChip open={allCities} hidden={hiddenCities} onToggle={() => setAllCities((v) => !v)} />}
         </div>
       </fieldset>
 

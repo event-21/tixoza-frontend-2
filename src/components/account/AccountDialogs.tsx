@@ -15,7 +15,7 @@ export interface Profile {
 const field = "mt-1.5 h-11 rounded-lg border-slate-200 shadow-none";
 const label = "mt-3 block text-xs font-semibold text-slate-900 first:mt-4";
 const primary =
-  "mt-5 h-11 w-full rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,#C73F50_100%)] text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
+  "mt-5 h-11 w-full rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,var(--color-brand-accent)_100%)] text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
 
 function ErrorText({ children }: { children: React.ReactNode }) {
   return (

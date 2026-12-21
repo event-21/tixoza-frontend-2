@@ -36,7 +36,7 @@ function TipCard({ point, monthly, unit }: { point: ChartPoint; monthly: boolean
   const head = point.label ?? (monthly ? parse(point.date).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : parse(point.date).toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }));
   return (
     <div className="rounded-sm border border-zinc-800 bg-black px-3 py-[7px] text-white shadow-lg" style={{ width: TIP_WIDTH }}>
-      <div className="text-[10px] uppercase leading-3 tracking-[0.05em] text-zinc-300">{head}</div>
+      <div className="text-[10px] uppercase leading-3 tracking-[0.05em] text-zinc-300 dark:text-[#d4d4d8]">{head}</div>
       <div className="mt-0.5 text-sm font-semibold leading-[21px]">
         {point.bookings.toLocaleString("en-US")} {unit}
       </div>
@@ -72,8 +72,8 @@ export function BookingActivityChart({ points, monthly, unit }: Props) {
                 <stop offset="100%" stopColor={LINE} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#efeff1" strokeDasharray="2 4" />
-            <XAxis dataKey="date" tick={false} tickLine={false} height={2} axisLine={{ stroke: "#eeeef0", strokeWidth: 2 }} />
+            <CartesianGrid vertical={false} stroke="var(--color-hex-f1f1f3)" strokeDasharray="2 4" />
+            <XAxis dataKey="date" tick={false} tickLine={false} height={2} axisLine={{ stroke: "var(--color-hex-eeeef0)", strokeWidth: 2 }} />
             <YAxis
               ticks={yTicks}
               domain={[0, yTop]}
@@ -82,11 +82,11 @@ export function BookingActivityChart({ points, monthly, unit }: Props) {
               width={Y_AXIS_WIDTH}
               interval={0}
               tickMargin={2}
-              tick={{ fontFamily: MONO, fontSize: 11, fill: "#a1a1aa" }}
+              tick={{ fontFamily: MONO, fontSize: 11, fill: "var(--color-hint)" }}
               tickFormatter={(v: number) => (v >= 1000 ? `${v / 1000}k` : String(v))}
             />
             <Tooltip
-              cursor={{ stroke: "#d4d4d8", strokeDasharray: "3 3" }}
+              cursor={{ stroke: "var(--color-hex-d4d4d8)", strokeDasharray: "3 3" }}
               offset={14}
               wrapperStyle={{ outline: "none" }}
               content={({ active, payload }) => {
@@ -94,7 +94,7 @@ export function BookingActivityChart({ points, monthly, unit }: Props) {
                 return p ? <TipCard point={p} monthly={monthly} unit={unit} /> : null;
               }}
             />
-            <Area type="monotone" dataKey="bookings" stroke={LINE} strokeWidth={2} fill="url(#booking-fill)" isAnimationActive={false} dot={points.length === 1 ? { r: 3.5, fill: LINE } : false} activeDot={{ r: 5, fill: LINE, stroke: "#fff", strokeWidth: 2 }} />
+            <Area type="monotone" dataKey="bookings" stroke={LINE} strokeWidth={2} fill="url(#booking-fill)" isAnimationActive={false} dot={points.length === 1 ? { r: 3.5, fill: LINE } : false} activeDot={{ r: 5, fill: LINE, stroke: "var(--color-surface)", strokeWidth: 2 }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

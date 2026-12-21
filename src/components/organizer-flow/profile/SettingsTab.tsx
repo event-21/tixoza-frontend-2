@@ -15,6 +15,7 @@ import { Field } from "../ui/form";
 import { ConfirmDialog } from "../ui/modal";
 import { Panel, PanelTitle, PasswordInput, without } from "./parts";
 import { DeviceSessions } from "./DeviceSessions";
+import { AppearanceSettings } from "@/components/ui/AppearanceSettings";
 
 type Key = "current" | "next" | "confirm";
 const EMPTY: Record<Key, string> = { current: "", next: "", confirm: "" };
@@ -28,42 +29,48 @@ export function SettingsTab() {
   const changedAt = user?.password_changed_at;
 
   return (
-    <Panel className="p-4 sm:p-6" aria-labelledby="security-title">
-      <PanelTitle
-        id="security-title"
-        title={
-          <span className="flex items-center gap-2">
-            <RotateCcwKey className="size-5 text-brand-accent" aria-hidden="true" />
-            Security &amp; Login
-          </span>
-        }
-        subtitle="Manage your authentication credentials and monitor active sessions across web browsers and mobile apps."
-      />
+    <div className="space-y-4 sm:space-y-6">
+      <Panel className="p-4 sm:p-6" aria-labelledby="security-title">
+        <PanelTitle
+          id="security-title"
+          title={
+            <span className="flex items-center gap-2">
+              <RotateCcwKey className="size-5 text-brand-accent" aria-hidden="true" />
+              Security &amp; Login
+            </span>
+          }
+          subtitle="Manage your authentication credentials and monitor active sessions across web browsers and mobile apps."
+        />
 
-      <div className="mt-[18px] rounded-xl bg-blush px-4 py-4">
-        <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-brand-accent">
-            <RectangleEllipsis className="size-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-semibold leading-5 text-ink">Password</p>
-            <p className="mt-0.5 text-[13px] leading-5 text-body">{changedAt ? `Last updated ${fullDate(changedAt)}` : "Never changed"} (••••••••••••)</p>
+        <div className="mt-[18px] rounded-xl bg-blush px-4 py-4">
+          <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface text-brand-accent">
+              <RectangleEllipsis className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-semibold leading-5 text-ink">Password</p>
+              <p className="mt-0.5 text-[13px] leading-5 text-body">{changedAt ? `Last updated ${fullDate(changedAt)}` : "Never changed"} (••••••••••••)</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChanging((v) => !v)}
+              aria-expanded={changing}
+              aria-controls="change-password"
+              className="h-9 w-full cursor-pointer rounded-full bg-surface px-4 text-[13px] font-semibold text-brand-accent shadow-2xs transition hover:bg-rose-50 sm:w-auto"
+            >
+              {changing ? "Cancel" : "Change Password"}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setChanging((v) => !v)}
-            aria-expanded={changing}
-            aria-controls="change-password"
-            className="h-9 w-full cursor-pointer rounded-full bg-white px-4 text-[13px] font-semibold text-brand-accent shadow-2xs transition hover:bg-rose-50 sm:w-auto"
-          >
-            {changing ? "Cancel" : "Change Password"}
-          </button>
+          {changing && <ChangePassword onDone={() => setChanging(false)} />}
         </div>
-        {changing && <ChangePassword onDone={() => setChanging(false)} />}
-      </div>
 
-      <DeviceSessions />
-    </Panel>
+        <DeviceSessions />
+      </Panel>
+
+      <Panel className="p-4 sm:p-6" aria-labelledby="appearance-title">
+        <AppearanceSettings />
+      </Panel>
+    </div>
   );
 }
 
@@ -109,7 +116,7 @@ function ChangePassword({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div id="change-password" className="mt-4 rounded-xl bg-white p-4 sm:p-5">
+    <div id="change-password" className="mt-4 rounded-xl bg-surface p-4 sm:p-5">
       <p className="text-[13px] leading-5 text-body">Use at least 8 characters with a number and a symbol.</p>
       <form onSubmit={submit} noValidate className="mt-4 max-w-[520px] space-y-5 [&_label]:mb-px [&_label]:leading-4">
         <Field label="Current Password" htmlFor="pw-current" error={errors.current}>

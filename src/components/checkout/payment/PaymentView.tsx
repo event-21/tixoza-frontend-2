@@ -257,7 +257,7 @@ export function PaymentView({ code }: { code: string }) {
 
       {/* Mobile / tablet pay bar */}
       {(mode === "select" || mode === "processing") && (
-        <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
+        <div ref={stickyBar} className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-surface/95 px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[11px] text-slate-500">Pay via {PAYMENT_METHOD_LABELS[method]}</p>
@@ -267,7 +267,7 @@ export function PaymentView({ code }: { code: string }) {
               type="button"
               onClick={startPayment}
               disabled={mode === "processing"}
-              className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,#C73F50_100%)] px-8 text-sm font-semibold text-white shadow-md transition active:scale-[0.98] disabled:opacity-85 cursor-pointer"
+              className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-[linear-gradient(97deg,#6b0f2a_0%,var(--color-brand-accent)_100%)] px-8 text-sm font-semibold text-white shadow-md transition active:scale-[0.98] disabled:opacity-85 cursor-pointer"
             >
               {mode === "processing" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               {mode === "processing" ? "Processing…" : "Payment"}

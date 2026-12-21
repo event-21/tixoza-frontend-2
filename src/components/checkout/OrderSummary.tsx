@@ -26,7 +26,7 @@ interface OrderSummaryProps {
 
 export function OrderSummary({ event, lines, ticketCount, price, onPay, paying }: OrderSummaryProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:px-[25px] sm:pt-6 sm:pb-[25px]">
+    <div className="rounded-xl border border-slate-200 bg-surface p-4 sm:px-[25px] sm:pt-6 sm:pb-[25px]">
       {/* Event */}
       <div className="flex gap-4">
         <img src={event.image} alt="" className="size-20 shrink-0 rounded-md object-cover" />
@@ -88,7 +88,7 @@ export function OrderSummary({ event, lines, ticketCount, price, onPay, paying }
           <button
             type="button"
             disabled
-            className="h-9 min-w-[75px] rounded-md bg-[linear-gradient(97deg,#421824_0%,#9e2f40_100%)] px-4 text-xs font-semibold text-white opacity-50 cursor-not-allowed"
+            className="h-9 min-w-[75px] rounded-md bg-[linear-gradient(97deg,#421824_0%,var(--color-hex-9e2f40)_100%)] px-4 text-xs font-semibold text-white opacity-50 cursor-not-allowed"
           >
             Apply
           </button>
@@ -124,7 +124,7 @@ export function OrderSummary({ event, lines, ticketCount, price, onPay, paying }
         type="button"
         onClick={onPay}
         disabled={paying}
-        className="mt-5 hidden lg:flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,#C73F50_100%)] text-base font-semibold text-white shadow-[0_8px_20px_-8px_rgba(90,26,43,0.6)] transition hover:opacity-95 active:scale-[0.99] disabled:opacity-80 cursor-pointer"
+        className="mt-5 hidden lg:flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(97deg,#5a1a2b_0%,var(--color-brand-accent)_100%)] text-base font-semibold text-white shadow-[0_8px_20px_-8px_rgba(90,26,43,0.6)] transition hover:opacity-95 active:scale-[0.99] disabled:opacity-80 cursor-pointer"
       >
         {paying && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
         {paying ? "Securing your seats…" : "Payment"}

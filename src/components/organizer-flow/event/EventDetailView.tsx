@@ -44,9 +44,9 @@ const TABS: { id: OrganizerEventTab; label: string }[] = [
 ];
 
 const STATUS_TEXT: Record<string, string> = {
-  published: "text-[#059669]",
-  pending_approval: "text-[#2563EB]",
-  cancelled: "text-[#DC2626]",
+  published: "text-hex-059669",
+  pending_approval: "text-hex-2563eb",
+  cancelled: "text-destructive",
 };
 
 /** Why the switch can't be used: organizers may only submit a draft for review; publishing is an admin action. */
@@ -195,11 +195,11 @@ function Hero({ event, onSubmit }: { event: EventDetailData; onSubmit: () => voi
 
   return (
     <Card className="mt-7 flex flex-col gap-6 p-4 sm:p-6 lg:flex-row lg:gap-7">
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#421824_0%,#C73F50_100%)] lg:h-[236px] lg:w-[420px]">
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#421824_0%,var(--color-brand-accent)_100%)] lg:h-[236px] lg:w-[420px]">
         {/* eslint-disable-next-line @next/next/no-img-element -- API images come from any host */}
         {event.image && <img src={event.image} alt="" className="absolute inset-0 size-full object-cover" />}
         <span className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.6)_100%)]" aria-hidden="true" />
-        <span className={cx("absolute left-3.5 top-3.5 inline-flex h-[22px] items-center gap-1.5 rounded-full bg-white px-2.5 text-[11.5px] font-semibold", STATUS_TEXT[status] ?? "text-[#52525B]")}>
+        <span className={cx("absolute left-3.5 top-3.5 inline-flex h-[22px] items-center gap-1.5 rounded-full bg-surface px-2.5 text-[11.5px] font-semibold", STATUS_TEXT[status] ?? "text-hex-52525b")}>
           <span className="size-[5px] rounded-full bg-current" aria-hidden="true" />
           {label}
         </span>
@@ -292,17 +292,17 @@ function MoreMenu({ cancelDisabled, onCancel, onDelete }: { cancelDisabled: bool
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="grid size-10 cursor-pointer place-items-center rounded-lg border border-line-neutral bg-white text-ink transition-colors hover:bg-[#FAFAFA]"
+        className="grid size-10 cursor-pointer place-items-center rounded-lg border border-line-neutral bg-surface text-ink transition-colors hover:bg-hex-fafafa"
       >
         <MoreVertical className="size-4" />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-12 z-30 w-48 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
+        <div role="menu" className="absolute right-0 top-12 z-30 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
           <button type="button" role="menuitem" onClick={pick(onCancel)} disabled={cancelDisabled} title={cancelDisabled ? "This event is already cancelled." : undefined} className={cx(item, "text-ink hover:bg-page")}>
-            <XCircle className="size-4 text-[#DC2626]" aria-hidden="true" />
+            <XCircle className="size-4 text-destructive" aria-hidden="true" />
             Cancel Event
           </button>
-          <button type="button" role="menuitem" onClick={pick(onDelete)} className={cx(item, "text-[#DC2626] hover:bg-[#FEF2F2]")}>
+          <button type="button" role="menuitem" onClick={pick(onDelete)} className={cx(item, "text-destructive hover:bg-hex-fef2f2")}>
             <Trash2 className="size-4" aria-hidden="true" />
             Delete Event
           </button>
@@ -346,7 +346,7 @@ function SubmitDialog({ event, hasTier, ticketsLoading, onClose }: { event: Even
         in review.
       </p>
       {blockers.length > 0 && (
-        <p className="rounded-lg bg-[#FFFBEB] px-3.5 py-2.5 text-[13px] font-medium text-[#B45309]">Before submitting, add {blockers.join(", ")}.</p>
+        <p className="rounded-lg bg-hex-fffbeb px-3.5 py-2.5 text-[13px] font-medium text-hex-b45309">Before submitting, add {blockers.join(", ")}.</p>
       )}
     </ConfirmDialog>
   );

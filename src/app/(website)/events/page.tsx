@@ -30,7 +30,7 @@ export default async function EventsPage({
   const featured = await getFeaturedEvents({ limit: 10 }).then(toFeaturedList).catch(() => []);
 
   return (
-    <div className="w-full bg-white font-['Roboto',sans-serif]">
+    <div className="w-full bg-surface font-['Roboto',sans-serif]">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-10 xl:pt-14 pb-10 xl:pb-[60px]">
         {/* No visible hero: the page opens on Featured Events. Screen readers and search still get the title. */}
         <h1 className="sr-only">Events in India</h1>

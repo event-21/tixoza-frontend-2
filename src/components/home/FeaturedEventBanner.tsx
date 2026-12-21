@@ -36,7 +36,7 @@ const weekdayTime = (iso: string) =>
   `${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short" }).format(new Date(iso))} · ${formatTime(iso)}`;
 
 const ROUND_ICON =
-  "relative z-[2] grid size-9 place-items-center rounded-full bg-white/90 text-brand-deep shadow-[0_1px_4px_rgba(0,0,0,0.25)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer";
+  "relative z-[2] grid size-9 place-items-center rounded-full bg-surface/90 text-brand-deep shadow-[0_1px_4px_rgba(0,0,0,0.25)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer";
 
 /** Save (to the account) and share, shared by both layouts. */
 function useBannerActions(event: EventCardData, href: string) {
@@ -122,7 +122,7 @@ function DateTile({ iso, large }: { iso: string; large?: boolean }) {
 function Chips({ category, emoji }: { category: string; emoji: string }) {
   return (
     <div className="relative z-[2] flex min-w-0 items-center gap-1.5 pointer-events-none">
-      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,#FFE29A_0%,#FFB547_100%)] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#5A2A00] shadow-[0_4px_14px_-4px_rgba(255,181,71,0.8)]">
+      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(135deg,var(--color-hex-ffe29a)_0%,var(--color-hex-ffb547)_100%)] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-hex-5a2a00 shadow-[0_4px_14px_-4px_rgba(255,181,71,0.8)]">
         <Star className="size-3 fill-current" aria-hidden="true" />
         Featured
       </span>
@@ -140,8 +140,8 @@ function Status({ status }: { status: { icon: React.ElementType; text: string; l
     <span className="flex min-w-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pl-2.5 pr-3 text-[13px] font-semibold text-white backdrop-blur-md lg:border-white/15 lg:px-3 lg:text-sm">
       {status.live ? (
         <span className="relative flex size-2 shrink-0" aria-hidden="true">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#FFB547] opacity-75" />
-          <span className="relative inline-flex size-2 rounded-full bg-[#FFB547]" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-hex-ffb547 opacity-75" />
+          <span className="relative inline-flex size-2 rounded-full bg-hex-ffb547" />
         </span>
       ) : (
         <status.icon className="size-4 shrink-0 text-[#FFC4CD]" aria-hidden="true" />
@@ -153,11 +153,11 @@ function Status({ status }: { status: { icon: React.ElementType; text: string; l
 
 /** White pill with a light sweep on hover. */
 const BOOK_BUTTON =
-  "group/book relative flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-white font-bold text-brand-deep shadow-[0_10px_30px_-10px_rgba(255,255,255,0.7)] transition-all hover:shadow-[0_12px_36px_-8px_rgba(255,255,255,0.9)] active:scale-[0.97] before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-[#FFD9DF] before:to-transparent before:transition-[left] before:duration-700 hover:before:left-[130%]";
+  "group/book relative flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-surface font-bold text-brand-deep shadow-[0_10px_30px_-10px_rgba(255,255,255,0.7)] transition-all hover:shadow-[0_12px_36px_-8px_rgba(255,255,255,0.9)] active:scale-[0.97] before:absolute before:inset-y-0 before:-left-1/2 before:w-1/3 before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-hex-ffd9df before:to-transparent before:transition-[left] before:duration-700 hover:before:left-[130%]";
 
 function BookArrow({ large }: { large?: boolean }) {
   return (
-    <span className={`relative grid place-items-center rounded-full bg-brand-deep text-white transition-transform group-hover/book:translate-x-0.5 ${large ? "size-8" : "size-7"}`}>
+    <span className={`relative grid place-items-center rounded-full bg-brand-deep dark:bg-[#421824] text-white transition-transform group-hover/book:translate-x-0.5 ${large ? "size-8" : "size-7"}`}>
       <ArrowRight className={large ? "size-[18px]" : "size-4"} aria-hidden="true" />
     </span>
   );
@@ -169,8 +169,8 @@ function Ambient({ image }: { image: string }) {
     <>
       <img src={image} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl" />
       <div className="absolute inset-0 bg-[linear-gradient(125deg,rgba(43,12,22,0.94)_0%,rgba(98,26,44,0.86)_50%,rgba(170,48,70,0.78)_100%)]" />
-      <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[#FF6B81]/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-[#FFB547]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-hex-ff6b81/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-hex-ffb547/15 blur-3xl" />
     </>
   );
 }
@@ -203,7 +203,7 @@ function Banner({ event, interested }: { event: EventCardData; interested: numbe
     <section aria-label="Featured event" className="w-full my-8 sm:my-12 xl:mt-[51px] xl:mb-[46px] px-4 sm:px-6 xl:px-0 font-['Roboto',sans-serif]">
       <div className="w-full max-w-[1240px] mx-auto">
         {/* Phones and tablets */}
-        <article className="lg:hidden relative isolate overflow-hidden rounded-[22px] text-white shadow-[0_18px_40px_-18px_rgba(120,20,45,0.7)] ring-1 ring-[#c73f50]/40">
+        <article className="lg:hidden relative isolate overflow-hidden rounded-[22px] text-white shadow-[0_18px_40px_-18px_rgba(120,20,45,0.7)] ring-1 ring-brand-accent/40">
           <Ambient image={event.image} />
           {/* The whole photo opens the event; the save and share buttons sit above this layer. */}
           <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2]">
@@ -242,7 +242,7 @@ function Banner({ event, interested }: { event: EventCardData; interested: numbe
         </article>
 
         {/* Laptops and desktops: framed photo left (16:9), details right */}
-        <article className="hidden lg:flex relative isolate h-[320px] gap-2 overflow-hidden rounded-[24px] p-3 text-white shadow-[0_24px_60px_-24px_rgba(120,20,45,0.75)] ring-1 ring-[#c73f50]/40">
+        <article className="hidden lg:flex relative isolate h-[320px] gap-2 overflow-hidden rounded-[24px] p-3 text-white shadow-[0_24px_60px_-24px_rgba(120,20,45,0.75)] ring-1 ring-brand-accent/40">
           <Ambient image={event.image} />
 
           <div className="group relative aspect-video h-full shrink-0 overflow-hidden rounded-[18px] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)] ring-1 ring-white/15">

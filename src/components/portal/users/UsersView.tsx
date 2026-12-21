@@ -28,9 +28,9 @@ import { useAdminUsers, useAdminUserStats } from "@/lib/portal/peopleQueries";
 import { useCurrentUser } from "@/lib/session";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
-const NAVY = "text-[#131B2E]";
-const GREY = "text-[#6C6C6C]";
-const FILTER = "h-[34px] rounded-lg bg-[#FFF1F2] text-sm";
+const NAVY = "text-ink";
+const GREY = "text-body";
+const FILTER = "h-[34px] rounded-lg bg-blush text-sm";
 // Thousands grouping as in the design (148,290), not lakh grouping.
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -38,7 +38,7 @@ type StatusFilter = "all" | Person["status"];
 
 const DEFAULTS = { search: "", status: "all" as StatusFilter, year: "all", sort: "recent" as SortKey };
 
-const AVATAR = ["bg-[#6B0F2A] text-white", "bg-[#FFDADC] text-[#BA1A1A]", "bg-[#FFDADC] text-[#6B0F2A]", "bg-[#F0E0E3] text-[#4A3A3F]"];
+const AVATAR = ["bg-[#6B0F2A] text-white", "bg-hex-ffdadc text-hex-ba1a1a", "bg-hex-ffdadc text-hex-6b0f2a", "bg-hex-f0e0e3 text-hex-4a3a3f"];
 
 const userId = (u: Person) => displayId("USR", u.id);
 const userHref = (u: Person) => `${ADMIN_USERS}/${encodeURIComponent(u.id)}`;
@@ -70,13 +70,13 @@ function Kpi({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative rounded-xl border border-[#D3D3D3] bg-white px-4 pb-[19px] pt-[21px] sm:px-[19px]">
+    <div className="relative rounded-xl border border-hex-d3d3d3 bg-surface px-4 pb-[19px] pt-[21px] sm:px-[19px]">
       <span className={`absolute right-3 top-3 grid size-9 place-items-center rounded-full sm:right-[19px] sm:top-[19px] sm:size-11 ${iconCls}`}>
         <Icon className="size-[18px] sm:size-5" />
       </span>
       <div className={`text-[11px] font-medium uppercase leading-[14px] tracking-[0.06em] ${GREY}`}>{label}</div>
-      <div className="mt-[5px] text-[27px] font-bold leading-10 tracking-tight text-black sm:text-[36px]">{loading ? <Bone className="my-1 h-8 w-20" /> : value === null ? "—" : fmt(value)}</div>
-      <div className={`mt-[17px] flex h-8 items-center gap-1.5 rounded-lg bg-[#F0F3FF] px-2.5 pt-2 text-[11px] ${GREY} ${stripCls}`}>{children}</div>
+      <div className="mt-[5px] text-[27px] font-bold leading-10 tracking-tight text-foreground sm:text-[36px]">{loading ? <Bone className="my-1 h-8 w-20" /> : value === null ? "—" : fmt(value)}</div>
+      <div className={`mt-[17px] flex h-8 items-center gap-1.5 rounded-lg bg-hex-f0f3ff px-2.5 pt-2 text-[11px] ${GREY} ${stripCls}`}>{children}</div>
     </div>
   );
 }
@@ -103,7 +103,7 @@ function FilterSelect<T extends string>({
       onValueChange={(v) => onChange(v as T)}
       options={options}
       icon={Icon}
-      className={`pl-3.5 pr-2 font-medium text-[#131B2E] ${FILTER} ${className}`}
+      className={`pl-3.5 pr-2 font-medium text-ink ${FILTER} ${className}`}
     />
   );
 }
@@ -118,8 +118,8 @@ function StatusBadge({ user }: { user: Person }) {
     );
   }
   return (
-    <span className="flex h-[26px] w-fit items-center gap-1.5 rounded-full bg-[#FFDADC] px-[9px] text-xs font-semibold text-[#BA1A1A]">
-      <span className="size-1.5 rounded-full bg-[#BA1A1A]" />
+    <span className="flex h-[26px] w-fit items-center gap-1.5 rounded-full bg-hex-ffdadc px-[9px] text-xs font-semibold text-hex-ba1a1a">
+      <span className="size-1.5 rounded-full bg-hex-ba1a1a" />
       Suspended
     </span>
   );
@@ -133,7 +133,7 @@ function PageButton({ children, active, disabled, onClick }: { children: React.R
       disabled={disabled}
       aria-current={active ? "page" : undefined}
       className={`grid place-items-center rounded-lg text-[13px] font-semibold ${
-        active ? "h-8 min-w-8 bg-brand-accent px-2 text-white" : `h-[30px] min-w-[31px] px-3 ${disabled ? "bg-[#FFF7F7] text-zinc-400" : "bg-white text-[#131B2E] hover:bg-zinc-50 cursor-pointer"}`
+        active ? "h-8 min-w-8 bg-brand-accent px-2 text-white" : `h-[30px] min-w-[31px] px-3 ${disabled ? "bg-hex-fff7f7 text-zinc-400" : "bg-surface text-ink hover:bg-zinc-50 cursor-pointer"}`
       }`}
     >
       {children}
@@ -218,18 +218,18 @@ export function UsersView() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-[35px] pt-[33px] font-['Roboto',sans-serif] sm:px-8">
+    <div className="min-h-[calc(100vh-116px)] bg-surface px-4 pb-[35px] pt-[33px] font-['Roboto',sans-serif] sm:px-8">
       {/* Header */}
       <section className="flex flex-col gap-4 lg:h-[46px] lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-[9px]">
             <h1 className={`text-2xl font-bold leading-[30px] tracking-tight ${NAVY}`}>User Management</h1>
-            <span className="rounded-full bg-[#FFD1D9] px-2 text-[11px] font-medium leading-[18px] text-[#7A1230]">Production Read</span>
+            <span className="rounded-full bg-hex-ffd1d9 px-2 text-[11px] font-medium leading-[18px] text-hex-7a1230">Production Read</span>
           </div>
           <p className={`mt-[5px] text-sm leading-5 ${GREY}`}>View and manage attendee accounts across the Tixoza platform.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 lg:pt-1">
-          <span className="flex min-h-[26px] flex-wrap items-center gap-x-2 rounded-lg bg-[#FFF1F2] px-3 py-1 text-[11px] text-[#6B3A48] lg:mt-[6px]">
+          <span className="flex min-h-[26px] flex-wrap items-center gap-x-2 rounded-lg bg-blush px-3 py-1 text-[11px] text-hex-6b3a48 lg:mt-[6px]">
             <span className="size-2 rounded-full bg-[#6B0F2A]" />
             <span className="ml-1">Live Data</span>
             <span aria-hidden>•</span>
@@ -238,7 +238,7 @@ export function UsersView() {
           <button
             type="button"
             onClick={() => exportUsers(exportList)}
-            className="flex h-[41px] items-center gap-2 rounded-lg bg-white px-[15px] text-base font-semibold text-[#6B0F2A] shadow-[0_1px_6px_rgba(66,24,36,0.08)] hover:bg-[#FFF1F2] cursor-pointer"
+            className="flex h-[41px] items-center gap-2 rounded-lg bg-surface px-[15px] text-base font-semibold text-hex-6b0f2a shadow-[0_1px_6px_rgba(66,24,36,0.08)] hover:bg-blush cursor-pointer"
           >
             <Download className="size-4" /> Export CSV
           </button>
@@ -247,7 +247,7 @@ export function UsersView() {
 
       {/* KPIs */}
       <section className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="User metrics">
-        <Kpi label="Total Users" loading={!loaded && query.isPending} value={loaded ? totalUsers : null} icon={Users} iconCls="bg-[#FFD9DC] text-[#D1495B]">
+        <Kpi label="Total Users" loading={!loaded && query.isPending} value={loaded ? totalUsers : null} icon={Users} iconCls="bg-hex-ffd9dc text-hex-d1495b">
           <Users className="size-3.5 text-brand-accent" />
           All registered accounts
         </Kpi>
@@ -255,11 +255,11 @@ export function UsersView() {
           <span className="ml-0.5 size-2 rounded-full bg-emerald-600" />
           <b className="font-semibold text-emerald-700">{percentOf(active, totalUsers)}</b> of accounts
         </Kpi>
-        <Kpi label="Suspended Users" loading={!loaded && query.isPending} value={loaded ? suspended : null} icon={ShieldAlert} iconCls="bg-[#FFE3E5] text-[#BA1A1A]">
-          <ShieldCheck className="size-3.5 text-[#BA1A1A]" />
-          <b className="font-semibold text-[#BA1A1A]">{percentOf(suspended, totalUsers)}</b> of accounts
+        <Kpi label="Suspended Users" loading={!loaded && query.isPending} value={loaded ? suspended : null} icon={ShieldAlert} iconCls="bg-hex-ffe3e5 text-hex-ba1a1a">
+          <ShieldCheck className="size-3.5 text-hex-ba1a1a" />
+          <b className="font-semibold text-hex-ba1a1a">{percentOf(suspended, totalUsers)}</b> of accounts
         </Kpi>
-        <Kpi label="New This Month" loading={!loaded && query.isPending} value={loaded ? newThisMonth(users) : null} icon={UserPlus} iconCls="bg-[#FFD9DC] text-[#D1495B]">
+        <Kpi label="New This Month" loading={!loaded && query.isPending} value={loaded ? newThisMonth(users) : null} icon={UserPlus} iconCls="bg-hex-ffd9dc text-hex-d1495b">
           <CalendarDays className="size-3.5 text-brand-accent" />
           Joined this calendar month
         </Kpi>
@@ -270,13 +270,13 @@ export function UsersView() {
         <div>
           <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap xl:gap-0">
             <label className={`flex w-full items-center gap-[11px] px-3 xl:w-[433px] ${FILTER}`}>
-              <Search className="size-4 shrink-0 text-[#6C6C6C]" />
+              <Search className="size-4 shrink-0 text-body" />
               <span className="sr-only">Search users</span>
               <input
                 value={filters.search}
                 onChange={(e) => set("search", e.target.value)}
                 placeholder="Search by name, email, or user ID (e.g. USR-9042)..."
-                className="min-w-0 flex-1 bg-transparent text-sm text-[#131B2E] outline-none placeholder:text-[#6C6C6C]"
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-body"
               />
             </label>
             <FilterSelect
@@ -322,7 +322,7 @@ export function UsersView() {
       {/* Table */}
       <section aria-label="Users" className="xl:mt-0">
         <DataState query={query} empty={!users.length} emptyLabel="No users yet">
-        <div className="hidden h-[43px] grid-cols-[48px_352fr_133fr_187fr_174fr_290fr] items-center rounded-t-xl bg-[#FFF1F2] px-4 pb-[3px] text-xs font-semibold uppercase tracking-[0.06em] text-zinc-700 lg:grid">
+        <div className="hidden h-[43px] grid-cols-[48px_352fr_133fr_187fr_174fr_290fr] items-center rounded-t-xl bg-blush px-4 pb-[3px] text-xs font-semibold uppercase tracking-[0.06em] text-zinc-700 lg:grid">
           <input type="checkbox" aria-label="Select all users" checked={allSelected} onChange={toggleAll} className="size-4 accent-brand-accent" />
           <span>User Details</span>
           <span>User ID</span>
@@ -337,7 +337,7 @@ export function UsersView() {
             <li
               key={u.id}
               className={`grid grid-cols-[28px_1fr_auto] items-center gap-x-2 gap-y-2 border-b border-zinc-100 px-4 py-3 lg:h-[66.33px] lg:grid-cols-[48px_352fr_133fr_187fr_174fr_290fr] lg:gap-0 lg:border-b-0 lg:py-0 ${
-                u.status === "suspended" ? "bg-[#FFF9F9] lg:h-[70px]" : i % 2 ? "bg-[#FCFDFF]" : "bg-white"
+                u.status === "suspended" ? "bg-hex-fff9f9 lg:h-[70px]" : i % 2 ? "bg-hex-fcfdff" : "bg-surface"
               }`}
             >
               <input type="checkbox" aria-label={`Select ${u.name}`} checked={selected.has(u.id)} onChange={() => toggle(u.id)} className="size-4 accent-brand-accent" />
@@ -352,7 +352,7 @@ export function UsersView() {
               </div>
               <RowMenu label={`Actions for ${u.name}`} items={menuItems(u)} className="col-start-3 row-start-1 size-6 lg:hidden" />
               <div className="col-span-3 grid grid-cols-2 items-start gap-x-4 gap-y-2 pl-9 lg:contents">
-                <span className="col-span-2 w-fit rounded bg-[#E4E8FF] lg:col-span-1 px-2.5 text-xs font-medium leading-[22px] tracking-[0.02em] text-brand-accent">{userId(u)}</span>
+                <span className="col-span-2 w-fit rounded bg-hex-e4e8ff lg:col-span-1 px-2.5 text-xs font-medium leading-[22px] tracking-[0.02em] text-brand-accent">{userId(u)}</span>
                 <div>
                   <div className={`text-[13px] font-medium leading-[18px] ${NAVY}`}>{u.registeredDate}</div>
                   <div className={`text-[11px] leading-4 ${GREY}`}>{u.registeredTime}</div>
@@ -368,7 +368,7 @@ export function UsersView() {
                       <button
                         type="button"
                         onClick={() => setModal({ type: "reactivate", user: u })}
-                        className="h-[22px] rounded bg-[#D8E2FF] px-2 text-[11px] font-semibold text-[#04594A] hover:bg-[#C9D6FF] cursor-pointer"
+                        className="h-[22px] rounded bg-hex-d8e2ff px-2 text-[11px] font-semibold text-hex-04594a hover:bg-hex-c9d6ff cursor-pointer"
                       >
                         Reactivate
                       </button>
@@ -389,7 +389,7 @@ export function UsersView() {
           )}
         </ul>
 
-        <div className="flex flex-col gap-3 rounded-b-xl bg-[#FFF1F2] px-4 py-3 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:py-0">
+        <div className="flex flex-col gap-3 rounded-b-xl bg-blush px-4 py-3 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:py-0">
           <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] ${GREY}`}>
             <span>
               Showing <b className={`font-semibold ${NAVY}`}>{total ? fmt(firstRow + 1) : 0}</b> to <b className={`font-semibold ${NAVY}`}>{fmt(firstRow + visible.length)}</b> of{" "}
@@ -405,7 +405,7 @@ export function UsersView() {
                   setPage(1);
                 }}
                 options={[10, 25, 50].map((n) => ({ value: String(n), label: `${n} per page` }))}
-                className={`h-6 w-28 rounded-md bg-white pl-3 pr-1.5 text-xs font-semibold ${NAVY}`}
+                className={`h-6 w-28 rounded-md bg-surface pl-3 pr-1.5 text-xs font-semibold ${NAVY}`}
                 popupClassName="min-w-[130px]"
               />
             </label>
@@ -434,13 +434,13 @@ export function UsersView() {
       </section>
 
       {/* Compliance note */}
-      <section className="mt-[29px] flex flex-col gap-3 rounded-xl bg-[#FFF1F2] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mt-[29px] flex flex-col gap-3 rounded-xl bg-blush px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#F6DDE0]">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-hex-f6dde0">
             <ShieldCheck className="size-4 text-brand-accent" />
           </span>
           <p className={`max-w-[925px] text-[13px] leading-[18px] ${GREY}`}>
-            <b className="font-semibold text-black">User Privacy &amp; PII Compliance:</b> All attendee account access, suspension triggers, and identity lookups are
+            <b className="font-semibold text-foreground">User Privacy &amp; PII Compliance:</b> All attendee account access, suspension triggers, and identity lookups are
             cryptographically logged under ISO/IEC 27001 audit policies. Authorized super-admin access only.
           </p>
         </div>

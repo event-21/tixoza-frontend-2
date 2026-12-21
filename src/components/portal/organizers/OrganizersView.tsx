@@ -34,10 +34,10 @@ import { displayId, initialsOf, joinYears, organizerName, pageWindow, percentOf,
 import { useAdminUsers, useAdminUserStats } from "@/lib/portal/peopleQueries";
 import { startNavigationProgress } from "@/components/layouts/NavigationProgress";
 
-const GREY = "text-[#6C6C6C]";
-const CARD = "rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
+const GREY = "text-body";
+const CARD = "rounded-xl border border-slate-200 bg-surface shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
 const CONTROL = "h-[34px] rounded-md border border-slate-200 bg-slate-50 text-xs";
-const OUTLINE_BTN = "flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white text-xs font-medium text-[#6C6C6C] hover:bg-slate-50 cursor-pointer";
+const OUTLINE_BTN = "flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-surface text-xs font-medium text-body hover:bg-slate-50 cursor-pointer";
 const COLS = "xl:grid-cols-[48px_minmax(0,280fr)_minmax(0,120fr)_minmax(0,140fr)_minmax(0,150fr)_minmax(0,160fr)_minmax(0,159fr)_125px]";
 // Thousands grouping as in the design (84,920), not lakh grouping.
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -54,17 +54,17 @@ const DEFAULTS = {
   sort: "recent" as SortKey,
 };
 
-const AVATAR = ["bg-[#FFE4E6] text-[#BE123C]", "bg-slate-100 text-slate-500", "bg-[#FCE7F3] text-[#9D174D]", "bg-[#FEF3C7] text-[#92400E]", "bg-slate-200 text-slate-600"];
+const AVATAR = ["bg-hex-ffe4e6 text-primary-dark", "bg-slate-100 text-slate-500", "bg-hex-fce7f3 text-hex-9d174d", "bg-hex-fef3c7 text-hex-92400e", "bg-slate-200 text-slate-600"];
 
 const VERIFICATION: Record<NonNullable<ReturnType<typeof verificationOf>>, { label: string; icon: React.ElementType; cls: string }> = {
   pending: { label: "Pending Review", icon: Clock, cls: "border-amber-200 bg-amber-50 text-amber-700" },
   verified: { label: "Verified", icon: CircleCheck, cls: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-  rejected: { label: "Rejected", icon: Ban, cls: "border-rose-200 bg-[#FFE4E6] text-rose-700" },
+  rejected: { label: "Rejected", icon: Ban, cls: "border-rose-200 bg-hex-ffe4e6 text-rose-700" },
 };
 
 const ACCOUNT: Record<Person["status"], { label: string; icon: React.ElementType; cls: string }> = {
   active: { label: "Active", icon: CircleCheck, cls: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-  suspended: { label: "Suspended", icon: Ban, cls: "border-rose-200 bg-[#FFE4E6] text-rose-700" },
+  suspended: { label: "Suspended", icon: Ban, cls: "border-rose-200 bg-hex-ffe4e6 text-rose-700" },
 };
 
 const orgId = (o: Person) => displayId("ORG", o.id);
@@ -95,7 +95,7 @@ function Kpi({ label, value, icon: Icon, iconCls, loading, children }: { label: 
         <Icon className="size-[18px]" />
       </span>
       <div className={`pr-11 text-xs font-medium uppercase leading-4 tracking-[0.06em] ${GREY}`}>{label}</div>
-      <div className="mt-[7px] text-2xl font-bold leading-8 text-black">{loading ? <Bone className="h-8 w-16" /> : value === null ? "—" : fmt(value)}</div>
+      <div className="mt-[7px] text-2xl font-bold leading-8 text-foreground">{loading ? <Bone className="h-8 w-16" /> : value === null ? "—" : fmt(value)}</div>
       <div className={`mt-3 flex min-h-[29px] flex-wrap items-center gap-x-1.5 border-t border-slate-100 pt-2 text-xs leading-4 ${GREY}`}>{children}</div>
     </div>
   );
@@ -137,7 +137,7 @@ function OrganizerActions({ org, onReactivate }: { org: Person; onReactivate: ()
   const href = orgHref(org);
   if (verificationOf(org) === "pending") {
     return (
-      <Link href={href} className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-brand-accent px-[11px] text-xs font-medium text-white hover:bg-[#b23546]">
+      <Link href={href} className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-brand-accent px-[11px] text-xs font-medium text-white hover:bg-hex-b23546">
         <ShieldCheck className="size-3.5" /> Review KYC
       </Link>
     );
@@ -167,7 +167,7 @@ function PageButton({ children, active, disabled, outlined, onClick }: { childre
         active
           ? "h-8 w-8 bg-brand-accent font-semibold text-white"
           : outlined
-            ? `h-[30px] border border-[#E6EBF2] bg-white px-2.5 ${disabled ? "text-slate-400" : `${GREY} hover:bg-slate-50 cursor-pointer`}`
+            ? `h-[30px] border border-hex-e6ebf2 bg-surface px-2.5 ${disabled ? "text-slate-400" : `${GREY} hover:bg-slate-50 cursor-pointer`}`
             : `h-8 min-w-8 px-1 ${GREY} hover:bg-slate-50 cursor-pointer`
       }`}
     >
@@ -247,7 +247,7 @@ export function OrganizersView() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-116px)] bg-white px-4 pb-[57px] pt-6 font-['Roboto',sans-serif] sm:px-8">
+    <div className="min-h-[calc(100vh-116px)] bg-surface px-4 pb-[57px] pt-6 font-['Roboto',sans-serif] sm:px-8">
       {/* Header */}
       <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-[720px]">
@@ -260,7 +260,7 @@ export function OrganizersView() {
           </nav>
           <div className="mt-[5px] flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold leading-[30px] tracking-tight text-slate-900">Organizer Management</h1>
-            <span className="rounded-full border border-[#FFE4E6] bg-[#FFF1F2] px-[11px] text-xs font-medium leading-6 text-brand-accent">{query.isPending ? <Bone className="inline-block h-3 w-8 align-middle" /> : loaded ? fmt(organizers.length) : "—"} Profiles Registered</span>
+            <span className="rounded-full border border-hex-ffe4e6 bg-blush px-[11px] text-xs font-medium leading-6 text-brand-accent">{query.isPending ? <Bone className="inline-block h-3 w-8 align-middle" /> : loaded ? fmt(organizers.length) : "—"} Profiles Registered</span>
           </div>
           <p className={`mt-1.5 text-sm leading-5 ${GREY}`}>
             Supervise organizer organizations, evaluate KYC compliance documents, verify GSTIN status, and control catalog publishing access.
@@ -283,18 +283,18 @@ export function OrganizersView() {
 
       {/* KPIs */}
       <section className="mt-[23px] grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-label="Organizer metrics">
-        <Kpi label="Total Organizers" loading={query.isPending} value={loaded ? organizers.length : null} icon={Building2} iconCls="bg-[#FFF1F2] text-[#9F1239]">
+        <Kpi label="Total Organizers" loading={query.isPending} value={loaded ? organizers.length : null} icon={Building2} iconCls="bg-blush text-hex-9f1239">
           Global platform entities
         </Kpi>
         <Kpi label="Active Organizers" loading={query.isPending} value={loaded ? active : null} icon={BadgeCheck} iconCls="bg-emerald-50 text-emerald-700">
-          <b className="font-semibold text-black">{percentOf(active, organizers.length)}</b>
+          <b className="font-semibold text-foreground">{percentOf(active, organizers.length)}</b>
           <span aria-hidden>•</span> Accounts not suspended
         </Kpi>
-        <Kpi label="Pending Verification" loading={stats.isPending} value={stats.data?.pending_verification ?? null} icon={ClipboardClock} iconCls="bg-amber-50 text-[#B45309]">
+        <Kpi label="Pending Verification" loading={stats.isPending} value={stats.data?.pending_verification ?? null} icon={ClipboardClock} iconCls="bg-amber-50 text-hex-b45309">
           Awaiting KYC review
         </Kpi>
-        <Kpi label="Suspended Organizers" loading={query.isPending} value={loaded ? suspended : null} icon={Gavel} iconCls="bg-[#FFF1F2] text-[#BE123C]">
-          <span className="flex items-center gap-0.5 font-semibold text-[#BE123C]">
+        <Kpi label="Suspended Organizers" loading={query.isPending} value={loaded ? suspended : null} icon={Gavel} iconCls="bg-blush text-primary-dark">
+          <span className="flex items-center gap-0.5 font-semibold text-primary-dark">
             <Ban className="size-3.5" /> {percentOf(suspended, organizers.length)}
           </span>
           <span aria-hidden>•</span> of organizers
@@ -356,7 +356,7 @@ export function OrganizersView() {
               { value: "name", label: "Sort: Name A–Z" },
             ]}
           />
-          <button type="button" onClick={reset} className="flex h-[34px] items-center gap-[3px] rounded-md border border-slate-200 bg-white px-[11px] text-xs font-medium text-[#6C6C6C] hover:bg-slate-50 cursor-pointer">
+          <button type="button" onClick={reset} className="flex h-[34px] items-center gap-[3px] rounded-md border border-slate-200 bg-surface px-[11px] text-xs font-medium text-body hover:bg-slate-50 cursor-pointer">
             <RotateCw className="size-3.5" /> Reset
           </button>
         </div>
@@ -370,7 +370,7 @@ export function OrganizersView() {
       {/* Table */}
       <section className={`${CARD} mt-6 overflow-hidden`} aria-label="Organizers">
         <DataState query={query} empty={!organizers.length} emptyLabel="No organizers yet">
-        <div className={`hidden h-[58px] items-center border-b-2 border-[#EDF1F6] bg-slate-50 px-4 text-xs font-semibold uppercase leading-4 tracking-[0.06em] ${GREY} xl:grid ${COLS}`}>
+        <div className={`hidden h-[58px] items-center border-b-2 border-hex-edf1f6 bg-slate-50 px-4 text-xs font-semibold uppercase leading-4 tracking-[0.06em] ${GREY} xl:grid ${COLS}`}>
           <input type="checkbox" aria-label="Select all organizers" checked={allSelected} onChange={toggleAll} className="size-4 accent-brand-accent" />
           <span>Organizer</span>
           <span>Organizer ID</span>
@@ -387,14 +387,14 @@ export function OrganizersView() {
               <li
                 key={o.id}
                 className={`grid grid-cols-[28px_1fr_auto] items-center gap-x-2 gap-y-2 border-b-2 border-slate-50 px-4 py-3 last:border-b-0 xl:gap-0 xl:py-[14px] ${COLS} ${
-                  o.status === "suspended" && verification === "verified" ? "bg-[#FFFBFB]" : ""
+                  o.status === "suspended" && verification === "verified" ? "bg-hex-fffbfb" : ""
                 }`}
               >
                 <input type="checkbox" aria-label={`Select ${organizerName(o)}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} className="size-4 accent-brand-accent" />
                 <div className="flex min-w-0 items-center gap-3">
                   <span className={`grid size-9 shrink-0 place-items-center rounded-md text-xs font-bold ${AVATAR[toneIndex(o.id, AVATAR.length)]}`}>{initialsOf(organizerName(o))}</span>
                   <div className="min-w-0 xl:max-w-[200px]">
-                    <Link href={orgHref(o)} className="block text-sm font-semibold leading-5 text-black hover:text-brand-accent">
+                    <Link href={orgHref(o)} className="block text-sm font-semibold leading-5 text-foreground hover:text-brand-accent">
                       {organizerName(o)}
                     </Link>
                     <div className={`truncate text-xs leading-[19px] ${GREY}`}>{o.email}</div>
@@ -403,10 +403,10 @@ export function OrganizersView() {
                 <RowMenu label={`More actions for ${organizerName(o)}`} items={menuItems(o)} className="col-start-3 row-start-1 size-6 xl:hidden" />
                 <div className="col-span-3 grid grid-cols-2 items-start gap-x-4 gap-y-3 pl-9 sm:grid-cols-4 xl:contents">
                   <span className={`col-span-2 w-fit rounded bg-slate-100 px-2 font-['Roboto_Mono',monospace] text-xs leading-[22px] sm:col-span-4 xl:col-span-1 ${GREY}`}>{orgId(o)}</span>
-                  <div className="text-xs font-semibold leading-[18px] text-black xl:max-w-[108px]" title={BACKEND_PENDING}>
+                  <div className="text-xs font-semibold leading-[18px] text-foreground xl:max-w-[108px]" title={BACKEND_PENDING}>
                     {o.organizer?.events == null ? "—" : `${fmt(o.organizer.events)} ${o.organizer.events === 1 ? "event" : "events"}`}
                   </div>
-                  <div className="text-xs font-semibold leading-[18px] text-black">
+                  <div className="text-xs font-semibold leading-[18px] text-foreground">
                     {o.bookings === null ? "—" : `${fmt(o.bookings)} ${o.bookings === 1 ? "booking" : "bookings"}`}
                   </div>
                   <div>{verification ? <Pill {...VERIFICATION[verification]} /> : <span className={`text-xs ${GREY}`}>—</span>}</div>

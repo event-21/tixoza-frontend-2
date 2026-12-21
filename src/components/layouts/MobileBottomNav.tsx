@@ -106,7 +106,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
         // Hidden while typing too: the keyboard needs the room, and on iPhone a fixed bar can't sit cleanly above it.
         hidden={hideTabBar || typing}
         aria-label="Mobile Navigation"
-        className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/92 backdrop-blur-2xl border-t border-slate-100 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2 px-3 transition-all"
+        className="lg:hidden print:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/92 backdrop-blur-2xl border-t border-slate-100 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2 px-3 transition-all"
       >
         <div className="flex items-center justify-around max-w-md mx-auto">
           {navItems.map((item) => {
@@ -119,7 +119,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
                 <div
                   className={`w-12 h-7 rounded-full flex items-center justify-center transition-all duration-300 ${
                     active
-                      ? "bg-rose-100/90 text-[#C73F50] scale-105"
+                      ? "bg-rose-100/90 text-brand-accent scale-105"
                       : "text-slate-400 group-hover:text-slate-600"
                   }`}
                 >
@@ -134,7 +134,7 @@ export function MobileBottomNav({ initialLoggedIn = false }: MobileBottomNavProp
                 <span
                   className={`text-[11.5px] tracking-tight whitespace-nowrap mt-1 transition-colors duration-200 ${
                     active
-                      ? "text-[#C73F50] font-black"
+                      ? "text-brand-accent font-black"
                       : "text-slate-500 font-medium group-hover:text-slate-800"
                   }`}
                 >

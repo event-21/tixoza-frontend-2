@@ -28,27 +28,27 @@ const ROLES: { value: SignupRole; label: string; hint: string; icon: React.Eleme
 function RoleSelect({ value, onChange }: { value: SignupRole; onChange: (role: SignupRole) => void }) {
   return (
     <fieldset className="text-left">
-      <legend className="mb-1.5 block text-sm font-medium leading-4 text-black font-['Roboto']">Select Your Role</legend>
+      <legend className="mb-1.5 block text-sm font-medium leading-4 text-foreground font-['Roboto']">Select Your Role</legend>
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {ROLES.map(({ value: role, label, hint, icon: Icon }) => {
           const selected = value === role;
           return (
             <label
               key={role}
-              className={`relative flex cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#C73F50]/40 ${
-                selected ? "border-[#C73F50] bg-[#FFF1F2]" : "border-neutral-200 bg-white hover:border-[#C73F50]/40"
+              className={`relative flex cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent/40 ${
+                selected ? "border-brand-accent bg-blush" : "border-neutral-200 bg-surface hover:border-brand-accent/40"
               }`}
             >
               <input type="radio" name="signup-role" value={role} checked={selected} onChange={() => onChange(role)} className="sr-only" />
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#421824_0%,#C73F50_100%)] text-white">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#421824_0%,var(--color-brand-accent)_100%)] text-white">
                 <Icon className="size-[18px]" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold leading-4 text-black">{label}</span>
+                <span className="block text-sm font-bold leading-4 text-foreground">{label}</span>
                 <span className="block text-[11px] leading-4 text-neutral-500">{hint}</span>
               </span>
               {selected && (
-                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-[#C73F50] text-white" aria-hidden="true">
+                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-brand-accent text-white" aria-hidden="true">
                   <Check className="size-2.5 stroke-[3]" />
                 </span>
               )}
@@ -342,10 +342,10 @@ export function LoginModal({
         aria-labelledby="auth-title"
         className={`relative w-full transition-all duration-300 ${
           isSignup && !notice ? "max-w-[680px]" : "max-w-[520px]"
-        } bg-gradient-to-br from-pink-950/25 via-pink-100/30 to-red-500/25 p-2 sm:p-2.5 rounded-3xl border border-[#C73F50] shadow-2xl z-10 animate-scaleUp my-auto`}
+        } bg-gradient-to-br from-pink-950/25 dark:from-[#510424]/25 via-pink-100/30 to-red-500/25 p-2 sm:p-2.5 rounded-3xl border border-brand-accent shadow-2xl z-10 animate-scaleUp my-auto`}
       >
         {/* Inner White Card: Figma w-[660px] for Register, w-[525px] for Login */}
-        <div className="relative w-full bg-white rounded-3xl border border-[#C73F50]/60 px-5 sm:px-8 py-6 sm:py-7 font-['Roboto',sans-serif] select-text">
+        <div className="relative w-full bg-surface rounded-3xl border border-brand-accent/60 px-5 sm:px-8 py-6 sm:py-7 font-['Roboto',sans-serif] select-text">
 
           {/* Centered TixOza Logo */}
           <div className="flex justify-center mb-3">
@@ -354,8 +354,15 @@ export function LoginModal({
               alt="TixOza Logo"
               width={140}
               height={35}
-              className="h-7 sm:h-8 w-auto object-contain"
+              className="h-7 sm:h-8 w-auto object-contain dark:hidden"
               priority
+            />
+            <Image
+              src="/logo-dark.svg"
+              alt="TixOza Logo"
+              width={140}
+              height={35}
+              className="h-7 sm:h-8 w-auto object-contain hidden dark:inline"
             />
           </div>
 
@@ -365,7 +372,7 @@ export function LoginModal({
               <span className="mx-auto grid size-12 place-items-center rounded-full bg-rose-50 text-brand-accent">
                 <MailCheck className="size-6" aria-hidden="true" />
               </span>
-              <h2 id="auth-title" className="mt-3 text-xl font-bold text-black">{notice.title}</h2>
+              <h2 id="auth-title" className="mt-3 text-xl font-bold text-foreground">{notice.title}</h2>
               <p className="mt-2 text-sm leading-5 text-neutral-600">{notice.body}</p>
               {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
               {notice.resendTo && (
@@ -394,7 +401,7 @@ export function LoginModal({
                   setError(null);
                   setResent(false);
                 }}
-                className="mt-5 w-full h-10 rounded-3xl bg-[linear-gradient(97deg,#421824_30%,#C73F50_100%)] text-white text-sm font-bold shadow-md hover:opacity-95 cursor-pointer"
+                className="mt-5 w-full h-10 rounded-3xl bg-[linear-gradient(97deg,#421824_30%,var(--color-brand-accent)_100%)] text-white text-sm font-bold shadow-md hover:opacity-95 cursor-pointer"
               >
                 Back to Log in
               </button>
@@ -403,7 +410,7 @@ export function LoginModal({
           <>
           {/* Modal Header */}
           <div className="text-center space-y-1 mb-4 sm:mb-5">
-            <h2 id="auth-title" className="text-2xl font-bold text-black tracking-tight font-['Roboto'] leading-6">
+            <h2 id="auth-title" className="text-2xl font-bold text-foreground tracking-tight font-['Roboto'] leading-6">
               {isSignup ? "Create an Account" : isForgot ? "Reset Password" : "Welcome Back!"}
             </h2>
             <p className="text-xs text-neutral-500 font-normal font-['Roboto'] leading-3">
@@ -434,10 +441,10 @@ export function LoginModal({
 
                 {signupRole === "organizer" && (
                   <div className="space-y-1 text-left">
-                    <label htmlFor="auth-org" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                    <label htmlFor="auth-org" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                       Organization Name
                     </label>
-                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                       <input
                         id="auth-org"
                         type="text"
@@ -457,10 +464,10 @@ export function LoginModal({
                 {/* Row 1: Full Name & Email Address (2 columns on sm+) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="space-y-1 text-left">
-                    <label htmlFor="auth-name" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                    <label htmlFor="auth-name" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                       Full Name
                     </label>
-                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                       <input
                         id="auth-name"
                         type="text"
@@ -477,10 +484,10 @@ export function LoginModal({
                   </div>
 
                   <div className="space-y-1 text-left">
-                    <label htmlFor="auth-email" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                    <label htmlFor="auth-email" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                       Email Address
                     </label>
-                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                       <input
                         id="auth-email"
                         type="email"
@@ -499,10 +506,10 @@ export function LoginModal({
 
                 {/* Row 2: Phone Number (Full Width w-[620px]) */}
                 <div className="space-y-1 text-left">
-                  <label htmlFor="auth-phone" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                  <label htmlFor="auth-phone" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                     Phone Number <span className="font-normal text-neutral-400">(optional)</span>
                   </label>
-                  <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                  <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                     <input
                       id="auth-phone"
                       type="tel"
@@ -521,10 +528,10 @@ export function LoginModal({
                 {/* Row 3: Password & Confirm Password (2 columns on sm+) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div className="space-y-1 text-left">
-                    <label htmlFor="auth-password" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                    <label htmlFor="auth-password" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                       Password
                     </label>
-                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center justify-between focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center justify-between focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                       <input
                         id="auth-password"
                         type={showPassword ? "text" : "password"}
@@ -554,10 +561,10 @@ export function LoginModal({
                   </div>
 
                   <div className="space-y-1 text-left">
-                    <label htmlFor="auth-confirm" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                    <label htmlFor="auth-confirm" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                       Confirm Password
                     </label>
-                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center justify-between focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                    <div className="w-full h-10 bg-pink-100 rounded-md px-3.5 flex items-center justify-between focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                       <input
                         id="auth-confirm"
                         type={showConfirmPassword ? "text" : "password"}
@@ -591,10 +598,10 @@ export function LoginModal({
               <>
                 {/* Email Field */}
                 <div className="space-y-1 text-left">
-                  <label htmlFor="auth-email" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                  <label htmlFor="auth-email" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                     Email
                   </label>
-                  <div className="w-full h-10 bg-[#FFEAF0] rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                  <div className="w-full h-10 bg-brand-pink rounded-md px-3.5 flex items-center focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                     <input
                       id="auth-email"
                       type="email"
@@ -614,10 +621,10 @@ export function LoginModal({
                   <>
                     {/* Password Field */}
                     <div className="space-y-1 text-left">
-                      <label htmlFor="auth-password" className="block text-sm font-medium text-black leading-4 font-['Roboto']">
+                      <label htmlFor="auth-password" className="block text-sm font-medium text-foreground leading-4 font-['Roboto']">
                         Password
                       </label>
-                      <div className="w-full h-10 bg-[#FFEAF0] rounded-md px-3.5 flex items-center justify-between focus-within:ring-1 focus-within:ring-[#C73F50] transition-all">
+                      <div className="w-full h-10 bg-brand-pink rounded-md px-3.5 flex items-center justify-between focus-within:ring-1 focus-within:ring-brand-accent transition-all">
                         <input
                           id="auth-password"
                           type={showPassword ? "text" : "password"}
@@ -652,7 +659,7 @@ export function LoginModal({
                           type="checkbox"
                           checked={rememberMe}
                           onChange={(e) => setRememberMe(e.target.checked)}
-                          className="w-3.5 h-3.5 rounded-xs accent-[#C73F50] border border-[#C73F50] cursor-pointer"
+                          className="w-3.5 h-3.5 rounded-xs accent-brand-accent border border-brand-accent cursor-pointer"
                         />
                         <span className="leading-3">Remember me</span>
                       </label>
@@ -660,7 +667,7 @@ export function LoginModal({
                       <Link
                         href="/forgot-password"
                         onClick={close}
-                        className="text-neutral-500 hover:text-[#C73F50] transition-colors cursor-pointer leading-3"
+                        className="text-neutral-500 hover:text-brand-accent transition-colors cursor-pointer leading-3"
                       >
                         Forgot Password?
                       </Link>
@@ -693,12 +700,12 @@ export function LoginModal({
               </div>
             )}
 
-            {/* Submit Button: w-[620px] h-10 bg-linear-32 from-pink-950 from 30% to-red-500 rounded-3xl */}
+            {/* Submit Button: w-[620px] h-10 bg-linear-32 from-pink-950 dark:from-[#510424] from 30% to-red-500 rounded-3xl */}
             <div className="pt-2">
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full h-10 rounded-3xl bg-[linear-gradient(97deg,#421824_30%,#C73F50_100%)] text-white text-sm font-bold shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer font-['Roboto'] leading-4 disabled:opacity-70 disabled:cursor-wait"
+                className="w-full h-10 rounded-3xl bg-[linear-gradient(97deg,#421824_30%,var(--color-brand-accent)_100%)] text-white text-sm font-bold shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer font-['Roboto'] leading-4 disabled:opacity-70 disabled:cursor-wait"
               >
                 {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 {isSignup ? "Sign up" : isForgot ? "Send reset link" : "Log in"}
@@ -753,7 +760,7 @@ export function LoginModal({
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                     />
                   </svg>
-                  <span className="text-sm font-bold text-black font-['Roboto'] leading-4">
+                  <span className="text-sm font-bold text-foreground font-['Roboto'] leading-4">
                     {googleLeaving ? "Opening Google…" : "Google"}
                   </span>
                 </button>
@@ -761,7 +768,7 @@ export function LoginModal({
                 {/* Toggle Mode Footer */}
                 <div className="text-center pt-2 text-xs font-['Roboto'] leading-3">
                   {isSignup ? (
-                    <span className="text-black">
+                    <span className="text-foreground">
                       Already have an account?{" "}
                       <button
                         type="button"
@@ -772,7 +779,7 @@ export function LoginModal({
                       </button>
                     </span>
                   ) : (
-                    <span className="text-black">
+                    <span className="text-foreground">
                       Don’t have an account?{" "}
                       <button
                         type="button"
