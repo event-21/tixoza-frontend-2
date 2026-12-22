@@ -10,7 +10,7 @@ import type { GatePass, PassState } from "@/data/passes";
 import type { SavedEvent, SavedGroup } from "@/data/saved";
 import type { PriceBreakdown } from "@/lib/pricing";
 import { hasEnded } from "./events";
-import type { ApiBooking, ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket } from "./attendee";
+import type { ApiBooking, ApiEventDetails, ApiOrderDetail, ApiOrderListItem, ApiSavedEvent, ApiSession, ApiTicketDetail, ApiOrderTicket, PassStatus } from "./attendee";
 
 const PLACEHOLDER_IMAGE =
   "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop";
@@ -154,6 +154,8 @@ function buildPass(p: {
   total: number;
   passHref: string;
   refundAmount?: number;
+  /** Shown as the Ticket ID; defaults to the first 8 characters of the uuid. */
+  ticketId?: string;
 }): GatePass {
   const { ed, tierName, uuid } = p;
   const state = PASS_STATE[p.ticket.pass_status] ?? "valid";
@@ -185,7 +187,7 @@ function buildPass(p: {
     qrValue: uuid,
   };
   return {
-    ticketId: uuid.slice(0, 8).toUpperCase(),
+    ticketId: p.ticketId ?? uuid.slice(0, 8).toUpperCase(),
     attendeeName: p.attendee,
     tierName,
     price: money(p.ticket.price),
@@ -199,10 +201,39 @@ function buildPass(p: {
   };
 }
 
-/** One gate pass per ticket in the order; `index` picks the ticket. */
+/** Order statuses whose tickets the API voids and leaves out of order detail, and the pass state to show for them. */
+const CLOSED_ORDER_STATE: Record<string, PassStatus> = {
+  cancelled: "cancelled",
+  canceled: "cancelled",
+  refunded: "refunded",
+};
+
+/**
+ * One gate pass per ticket in the order; `index` picks the ticket.
+ * A cancelled or refunded order comes back with no tickets (they are voided), so its first pass is rebuilt from the
+ * order itself in the Cancelled / Refunded state. Unpaid orders still have no pass (null).
+ */
 export function orderToPass(o: ApiOrderDetail, index: number, refundAmount?: number): GatePass | null {
   const ticket = o.tickets?.[index];
-  if (!ticket) return null;
+  if (!ticket) {
+    const closed = CLOSED_ORDER_STATE[o.status?.toLowerCase()];
+    const item = o.items[0];
+    if (!closed || index > 0 || !item) return null;
+    const qty = o.items.reduce((n, i) => n + (i.quantity || 0), 0) || 1;
+    return buildPass({
+      ticket: { price: item.unit_price, pass_status: closed },
+      uuid: o.order_code,
+      tierName: item.name || "Ticket",
+      orderCode: o.order_code,
+      attendee: o.buyer_name || o.buyer_email,
+      ed: o.event_details,
+      qty,
+      total: money(o.total_amount),
+      passHref: `/tickets/${encodeURIComponent(o.order_code)}`,
+      refundAmount,
+      ticketId: o.order_code,
+    });
+  }
   const item = o.items.find((i) => i.ticket_type === ticket.ticket_type);
   return buildPass({
     ticket,

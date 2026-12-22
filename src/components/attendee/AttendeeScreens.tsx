@@ -143,7 +143,7 @@ export function GatePassScreen({ orderCode, ticket }: { orderCode: string; ticke
 
   const refund = preview.data ? Number(preview.data.breakdown.total_refund_amount) || 0 : undefined;
   const pass = orderToPass(order.data, Math.max(0, ticket - 1), refund);
-  // Unpaid and cancelled-before-payment orders have no passes, but still have a state worth showing.
+  // Unpaid orders have no passes (cancelled and refunded ones show a pass in that state), but the order actions still apply.
   if (!pass) {
     return (
       <>
