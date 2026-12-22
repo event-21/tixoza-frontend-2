@@ -29,8 +29,22 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Run with Docker
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Locally** (production build over plain http, at http://localhost:3000):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+docker compose -f docker-compose.dev.yml up --build -d
+```
+
+It calls the real API at `https://tixoza.com/api/` unless you set `NEXT_PUBLIC_API_BASE_URL` in `.env`.
+
+**On the server** (tixoza.com): `docker-compose.yml` is the production compose. It joins the shared `edge`
+Docker network as `tixoza-frontend:3000` and publishes no port; the edge nginx routes `tixoza.com` and
+`scanner.tixoza.com` to it. Never set `SERVE_OVER_HTTP` there.
+
+```bash
+cd ~/Server/Frontend && git pull && docker compose up -d --build
+```
+
+The full server setup (nginx, certificates, backend) is in the Backend repo's `deploy/README.md`.
