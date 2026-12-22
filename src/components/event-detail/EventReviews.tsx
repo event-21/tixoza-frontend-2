@@ -82,7 +82,7 @@ export function EventReviews({ eventId, eventSlug, ended = false }: { eventId: s
                 <dt className="w-8 shrink-0">{stars} star</dt>
                 <dd className="flex min-w-0 flex-1 items-center gap-2">
                   <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-rose-50">
-                    <span className="block h-full rounded-full bg-brand-accent" style={{ width: `${Math.min(100, percent)}%` }} />
+                    <span className="block h-full rounded-full bg-brand-accent dark:bg-[#c73f50]" style={{ width: `${Math.min(100, percent)}%` }} />
                   </span>
                   <span className="w-9 shrink-0 text-right">{Math.round(percent)}%</span>
                 </dd>

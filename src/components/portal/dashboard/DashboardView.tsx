@@ -47,7 +47,7 @@ const CARD_HEAD = "text-base font-semibold leading-6 text-foreground";
 const CARD_SUB = "mt-[3px] text-[13px] leading-5 text-body";
 const TABLE_COLS = "md:grid-cols-[1fr_200px_229px_181px]";
 const QUICK = "flex h-8 items-center gap-1.5 rounded border border-zinc-200 bg-surface px-[13px] text-[13px] font-medium text-zinc-700 hover:bg-zinc-50";
-const QUICK_MAIN = "flex h-8 items-center gap-[7px] rounded bg-brand-accent px-3.5 text-[13px] font-medium text-white hover:bg-hex-b23546";
+const QUICK_MAIN = "flex h-8 items-center gap-[7px] rounded bg-brand-accent dark:bg-[#c73f50] px-3.5 text-[13px] font-medium text-white hover:bg-hex-b23546";
 const RANGES: BookingRange[] = ["7D", "30D", "90D", "1Y"];
 /** Ranges the bookings chart API serves; 1Y is still built from the order list. */
 const SERVER_RANGE: Partial<Record<BookingRange, ChartRange>> = { "7D": "7d", "30D": "30d", "90D": "90d" };
@@ -115,7 +115,7 @@ function QuickOps({ children }: { children: React.ReactNode }) {
   return (
     <section className={`${CARD} flex flex-col gap-3 px-5 py-4 sm:h-16 sm:flex-row sm:items-center sm:justify-between sm:py-0`}>
       <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-body">
-        <span className="h-3.5 w-1.5 rounded-sm bg-brand-accent" />
+        <span className="h-3.5 w-1.5 rounded-sm bg-brand-accent dark:bg-[#c73f50]" />
         Quick Ops
       </span>
       <div className="flex flex-wrap gap-2.5">{children}</div>
@@ -349,9 +349,9 @@ export function DashboardView() {
               <p className={CARD_SUB}>{plural(total, "booking")} in this period</p>
             </div>
             <div ref={rangeList} role="tablist" aria-label="Range" className="relative flex w-fit rounded border border-zinc-200 bg-zinc-100 p-0.5">
-              <TabIndicator state={rangeSlider} className="rounded-sm bg-brand-accent" />
+              <TabIndicator state={rangeSlider} className="rounded-sm bg-brand-accent dark:bg-[#c73f50]" />
               {RANGES.map((r) => (
-                <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={`relative z-10 h-[26px] rounded-sm px-2.5 text-xs transition-colors duration-200 cursor-pointer ${range === r ? `font-semibold text-white ${rangeSlider.ready ? "" : "bg-brand-accent"}` : "text-zinc-500 hover:text-zinc-900"}`}>
+                <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={`relative z-10 h-[26px] rounded-sm px-2.5 text-xs transition-colors duration-200 cursor-pointer ${range === r ? `font-semibold text-white ${rangeSlider.ready ? "" : "bg-brand-accent dark:bg-[#c73f50]"}` : "text-zinc-500 hover:text-zinc-900"}`}>
                   {r}
                 </button>
               ))}

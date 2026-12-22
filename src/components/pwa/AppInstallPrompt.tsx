@@ -173,7 +173,7 @@ export function AppInstallPrompt() {
           <ol className="mt-5 space-y-2.5 rounded-2xl bg-blush p-4">
             {steps.map((step, i) => (
               <li key={i} className="flex items-start gap-3 text-[13.5px] leading-6 text-zinc-600">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-accent text-[11px] font-bold text-white">{i + 1}</span>
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-[11px] font-bold text-white">{i + 1}</span>
                 <span>{step}</span>
               </li>
             ))}

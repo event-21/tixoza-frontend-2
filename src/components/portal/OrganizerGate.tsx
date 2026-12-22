@@ -39,7 +39,7 @@ export function OrganizerGate({ children }: { children: React.ReactNode }) {
         </p>
         <Link
           href={ORGANIZER_DASHBOARD}
-          className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-accent px-6 text-sm font-semibold text-white hover:bg-hex-b23546"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-accent dark:bg-[#c73f50] px-6 text-sm font-semibold text-white hover:bg-hex-b23546"
         >
           Become an organizer
         </Link>

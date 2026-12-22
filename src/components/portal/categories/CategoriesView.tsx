@@ -35,7 +35,7 @@ function Categories() {
           <h1 className={`text-2xl font-bold leading-[30px] tracking-tight ${INK}`}>Category Management</h1>
           <p className={`mt-[5px] text-sm leading-5 ${GREY}`}>Categories in use on published events.</p>
         </div>
-        <button type="button" disabled title={BACKEND_PENDING} className="mt-1.5 flex h-9 cursor-not-allowed items-center gap-2 rounded-lg bg-brand-accent px-4 text-sm font-medium text-white opacity-50">
+        <button type="button" disabled title={BACKEND_PENDING} className="mt-1.5 flex h-9 cursor-not-allowed items-center gap-2 rounded-lg bg-brand-accent dark:bg-[#c73f50] px-4 text-sm font-medium text-white opacity-50">
           <Plus className="size-4" /> Add Category
         </button>
       </section>

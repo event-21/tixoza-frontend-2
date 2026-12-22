@@ -52,7 +52,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
         </div>
         {event.sellingFast && (
           <span className="inline-flex h-5 items-center gap-1.5 rounded-full bg-rose-100 px-2 text-[11px] font-medium text-brand-accent">
-            <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
+            <span className="size-[5px] rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
             Selling Fast
           </span>
         )}
@@ -90,7 +90,7 @@ export function TicketPanel({ event, tierId, quantity, onTierChange, onQuantityC
                     checked ? "border-brand-accent" : "border-slate-500"
                   }`}
                 >
-                  {checked && <span className="size-[7px] rounded-full bg-brand-accent" />}
+                  {checked && <span className="size-[7px] rounded-full bg-brand-accent dark:bg-[#c73f50]" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">

@@ -302,7 +302,7 @@ export function AccountView({ user, summary }: AccountViewProps) {
             <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-3 xl:gap-4">
               <RecordCard
                 icon={Ticket}
-                pill={<span className="rounded-full bg-brand-accent px-2 py-0.5 text-[11px] leading-4 font-medium text-white">{summary.activeTickets} Active</span>}
+                pill={<span className="rounded-full bg-brand-accent dark:bg-[#c73f50] px-2 py-0.5 text-[11px] leading-4 font-medium text-white">{summary.activeTickets} Active</span>}
                 title="My Tickets"
                 text="View your upcoming passes and download QR tickets."
                 href="/tickets"
@@ -577,7 +577,7 @@ function Toggle({ checked, onChange, labelledBy }: { checked: boolean; onChange:
       aria-checked={checked}
       aria-labelledby={labelledBy}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${checked ? "bg-brand-accent" : "bg-slate-300"}`}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${checked ? "bg-brand-accent dark:bg-[#c73f50]" : "bg-slate-300"}`}
     >
       <span
         className={`absolute top-[3px] size-[18px] rounded-full bg-surface shadow-sm transition-transform ${checked ? "translate-x-[23px]" : "translate-x-[3px]"} left-0`}

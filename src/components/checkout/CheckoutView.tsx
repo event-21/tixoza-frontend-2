@@ -141,7 +141,7 @@ function CheckoutForm({ selection, user }: { selection: CheckoutSelection; user:
             {/* Signed-in account */}
             <section aria-label="Booking account" className="rounded-xl border border-rose-200/80 bg-surface p-4 sm:p-6">
               <div className="flex items-start gap-3 sm:gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent text-base font-semibold text-white">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-base font-semibold text-white">
                   {initialsOf(user.name || user.email)}
                 </span>
                 <div className="min-w-0 flex-1">

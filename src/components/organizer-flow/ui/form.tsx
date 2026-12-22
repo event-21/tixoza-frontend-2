@@ -268,7 +268,7 @@ export function TagInput({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={add}
-          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-brand-accent px-3 text-xs font-semibold text-white cursor-pointer"
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-brand-accent dark:bg-[#c73f50] px-3 text-xs font-semibold text-white cursor-pointer"
         >
           <Plus className="size-3.5" aria-hidden="true" />
           Add
@@ -398,7 +398,7 @@ export function RadioCard({
       <span className="min-w-0 flex-1">
         <span className={cx("flex items-center gap-2 text-sm font-semibold text-ink", compact && "max-sm:flex-wrap max-sm:gap-x-1.5 max-sm:gap-y-1")}>
           {title}
-          {badge && <span className="rounded-full bg-brand-accent px-2 py-0.5 text-[11px] font-medium text-white">{badge}</span>}
+          {badge && <span className="rounded-full bg-brand-accent dark:bg-[#c73f50] px-2 py-0.5 text-[11px] font-medium text-white">{badge}</span>}
         </span>
         <span className="mt-0.5 block text-xs text-body">{text}</span>
       </span>

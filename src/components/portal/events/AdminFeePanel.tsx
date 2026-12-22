@@ -96,7 +96,7 @@ export function AdminFeePanel({ event, className = "" }: { event: EventDetailDat
         </div>
       )}
       <div className="mt-4 flex justify-end">
-        <button type="button" onClick={review} className="flex h-9 items-center rounded-md bg-brand-accent px-4 text-xs font-semibold text-white hover:bg-hex-b23546 cursor-pointer">
+        <button type="button" onClick={review} className="flex h-9 items-center rounded-md bg-brand-accent dark:bg-[#c73f50] px-4 text-xs font-semibold text-white hover:bg-hex-b23546 cursor-pointer">
           Save Settings
         </button>
       </div>

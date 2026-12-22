@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <ul key={i} className="space-y-2 rounded-2xl bg-hex-fff5f7 p-5 sm:p-6">
                   {block.list.map((item) => (
                     <li key={item} className="flex gap-3">
-                      <span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-brand-accent" aria-hidden="true" />
+                      <span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}

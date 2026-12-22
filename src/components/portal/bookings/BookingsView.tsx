@@ -124,7 +124,7 @@ export function BookingsView() {
         <section className={`${CARD} grid grid-cols-1 overflow-hidden lg:h-[199px] lg:grid-cols-[515px_1fr]`} aria-label="Booking summary">
           <div className="bg-[linear-gradient(135deg,var(--color-hex-fdfbff)_0%,var(--color-popover)_100%)] px-6 py-5 lg:pt-6">
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
-              <span className="grid size-7 place-items-center rounded-md bg-brand-accent text-white">
+              <span className="grid size-7 place-items-center rounded-md bg-brand-accent dark:bg-[#c73f50] text-white">
                 <Ticket className="size-4" />
               </span>
               Total Bookings
@@ -133,7 +133,7 @@ export function BookingsView() {
             <p className={`mt-0.5 text-[13px] leading-[18px] ${GREY}`}>Orders in every status</p>
             <div className="mt-[31px] flex flex-wrap items-center gap-2 text-[11px] font-medium leading-4">
               <span className={`flex items-center gap-1.5 ${GREY}`}>
-                <span className="size-2 rounded-full bg-brand-accent" /> Across {plural(events.length, "event")}
+                <span className="size-2 rounded-full bg-brand-accent dark:bg-[#c73f50]" /> Across {plural(events.length, "event")}
               </span>
             </div>
           </div>
@@ -174,7 +174,7 @@ export function BookingsView() {
                   className={`flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${active ? "bg-hex-ffdadc text-brand-accent" : "border border-zinc-200 bg-surface text-zinc-700 hover:bg-zinc-50"}`}
                 >
                   {t.label}
-                  <span className={`rounded-full px-2 text-[11px] font-semibold leading-[18px] ${active ? "bg-brand-accent text-white" : "bg-zinc-100 text-zinc-600"}`}>{count(t.value === "all" ? all.length : (groups[t.value] ?? 0))}</span>
+                  <span className={`rounded-full px-2 text-[11px] font-semibold leading-[18px] ${active ? "bg-brand-accent dark:bg-[#c73f50] text-white" : "bg-zinc-100 text-zinc-600"}`}>{count(t.value === "all" ? all.length : (groups[t.value] ?? 0))}</span>
                 </button>
               );
             })}

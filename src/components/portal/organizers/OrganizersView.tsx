@@ -137,7 +137,7 @@ function OrganizerActions({ org, onReactivate }: { org: Person; onReactivate: ()
   const href = orgHref(org);
   if (verificationOf(org) === "pending") {
     return (
-      <Link href={href} className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-brand-accent px-[11px] text-xs font-medium text-white hover:bg-hex-b23546">
+      <Link href={href} className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-brand-accent dark:bg-[#c73f50] px-[11px] text-xs font-medium text-white hover:bg-hex-b23546">
         <ShieldCheck className="size-3.5" /> Review KYC
       </Link>
     );
@@ -165,7 +165,7 @@ function PageButton({ children, active, disabled, outlined, onClick }: { childre
       aria-current={active ? "page" : undefined}
       className={`flex items-center justify-center gap-0.5 rounded-lg text-xs font-medium ${
         active
-          ? "h-8 w-8 bg-brand-accent font-semibold text-white"
+          ? "h-8 w-8 bg-brand-accent dark:bg-[#c73f50] font-semibold text-white"
           : outlined
             ? `h-[30px] border border-hex-e6ebf2 bg-surface px-2.5 ${disabled ? "text-slate-400" : `${GREY} hover:bg-slate-50 cursor-pointer`}`
             : `h-8 min-w-8 px-1 ${GREY} hover:bg-slate-50 cursor-pointer`
@@ -274,7 +274,7 @@ export function OrganizersView() {
             type="button"
             disabled
             title={BACKEND_PENDING}
-            className="flex h-8 items-center gap-1.5 rounded-md bg-brand-accent px-4 text-xs font-medium text-white opacity-50 cursor-not-allowed"
+            className="flex h-8 items-center gap-1.5 rounded-md bg-brand-accent dark:bg-[#c73f50] px-4 text-xs font-medium text-white opacity-50 cursor-not-allowed"
           >
             <Store className="size-4" /> Onboard Organizer
           </button>

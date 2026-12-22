@@ -40,7 +40,7 @@ export default async function PublicOrganizerPage({ params }: OrganizerPageProps
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 xl:px-[100px] pt-6 sm:pt-12 pb-12 xl:pb-[60px]">
         <header className="flex items-start gap-4">
           {/* The API has no organizer logo. */}
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-accent text-xl font-semibold text-white" aria-hidden="true">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-xl font-semibold text-white" aria-hidden="true">
             {name.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0">

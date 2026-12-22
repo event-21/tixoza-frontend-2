@@ -53,7 +53,7 @@ function ago(iso: string) {
 }
 
 function iconStyle(n: AppNotification) {
-  if (n.kind === "booking" && n.unread) return "bg-brand-accent text-white";
+  if (n.kind === "booking" && n.unread) return "bg-brand-accent dark:bg-[#c73f50] text-white";
   if (n.kind === "advisory") return "bg-hex-ffd9dc text-hex-3b0613";
   if (n.kind === "refund") return "bg-blush text-foreground";
   return "bg-blush text-body";
@@ -182,7 +182,7 @@ export function NotificationsView({ notifications }: { notifications: AppNotific
         {label}
         <span
           className={`grid h-[17px] min-w-[17px] place-items-center rounded-full px-1 text-[10px] font-medium leading-3 ${
-            id === "unread" ? "bg-brand-accent text-white" : "bg-hex-ffd9dd text-hex-7f7a7a"
+            id === "unread" ? "bg-brand-accent dark:bg-[#c73f50] text-white" : "bg-hex-ffd9dd text-hex-7f7a7a"
           }`}
         >
           {count}

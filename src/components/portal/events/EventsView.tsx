@@ -281,7 +281,7 @@ export function EventsView() {
           <button type="button" onClick={() => exportRows(rows)} className={`${OUTLINE_BTN} h-[34px] px-3.5`}>
             <Download className="size-3.5" /> Export CSV
           </button>
-          <button type="button" disabled title={BACKEND_PENDING} className="flex h-8 cursor-not-allowed items-center gap-1.5 rounded-md bg-brand-accent px-3 text-xs font-semibold text-white opacity-50">
+          <button type="button" disabled title={BACKEND_PENDING} className="flex h-8 cursor-not-allowed items-center gap-1.5 rounded-md bg-brand-accent dark:bg-[#c73f50] px-3 text-xs font-semibold text-white opacity-50">
             <Plus className="size-4" /> Create Event
           </button>
         </div>
@@ -289,7 +289,7 @@ export function EventsView() {
 
       {/* Catalog tabs */}
       <div className="mt-6 flex flex-wrap gap-[9px]">
-        <span className="flex h-[30px] items-center gap-2.5 rounded-md bg-brand-accent px-4 text-xs font-semibold text-white">
+        <span className="flex h-[30px] items-center gap-2.5 rounded-md bg-brand-accent dark:bg-[#c73f50] px-4 text-xs font-semibold text-white">
           Catalog: {plural(all.length, "Event")}
           <span className="size-1.5 rounded-full bg-surface" />
         </span>
@@ -402,7 +402,7 @@ export function EventsView() {
         <section aria-label="Batch actions" className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#283044] px-4 py-2.5 shadow-[0_3px_8px_rgba(19,27,46,0.18)] xl:h-[46px] xl:py-0">
           <span className="grid size-5 place-items-center rounded-full bg-[#6B0F2A] text-[11px] font-semibold text-white">{selected.size}</span>
           <span className="text-xs font-semibold text-white">{selected.size === 1 ? "Event" : "Events"} Selected</span>
-          <span className="hidden text-xs text-zinc-400 sm:inline">| Apply batch status or export</span>
+          <span className="hidden text-xs text-zinc-400 dark:text-[#9f9fa9] sm:inline">| Apply batch status or export</span>
           <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
             <button type="button" onClick={() => setModal({ type: "status", rows: pickedRows })} className="flex h-[26px] items-center gap-1 rounded bg-[#3A4256] px-2.5 text-xs font-medium text-white hover:bg-[#465069] cursor-pointer">
               <ArrowLeftRight className="size-3.5" /> Change Status

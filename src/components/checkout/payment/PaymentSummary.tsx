@@ -25,7 +25,7 @@ export function PaymentSummary({ event, lines, price, buttonState, onPay }: Paym
     <div className="rounded-xl border border-slate-200 bg-surface p-4 sm:p-6">
       {/* Event */}
       <div className="relative rounded-lg bg-hex-fde8ee p-3 sm:px-3 sm:pt-[11px] sm:pb-[13px]">
-        <span className="absolute right-4 top-4 size-2 rounded-full bg-brand-accent" aria-hidden="true" />
+        <span className="absolute right-4 top-4 size-2 rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
         <p className="text-xs font-medium uppercase text-brand-accent">Event Checkout</p>
         <h2 className="mt-2 pr-4 text-base font-semibold leading-6 text-slate-900">{event.title}</h2>
         <p className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-600">

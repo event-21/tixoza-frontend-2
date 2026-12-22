@@ -86,7 +86,7 @@ export function AttendeeCard({ total, tierName, value, errors, showErrors, onCha
       <legend className="sr-only">Ticket holder</legend>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-brand-accent text-[10px] font-bold text-white">1</span>
+          <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-[10px] font-bold text-white">1</span>
           <div className="min-w-0 sm:flex sm:items-center">
             <h3 className="text-base font-semibold leading-5 text-slate-900 whitespace-nowrap">
               Ticket Holder

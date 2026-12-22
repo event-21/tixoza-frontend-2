@@ -52,7 +52,7 @@ const BUTTON_VARIANT = {
   /** Amber outline ("Complete KYC") */
   warning: "border border-hex-d97706 bg-surface text-hex-b45309 hover:bg-hex-fffbeb",
   /** Flat brand red ("Create Ticket", "Create Scanner" in dialogs) */
-  solid: "bg-brand-accent text-white shadow-[0_6px_16px_-6px_rgba(199,63,80,0.55)] hover:bg-hex-b5384a",
+  solid: "bg-brand-accent dark:bg-[#c73f50] text-white shadow-[0_6px_16px_-6px_rgba(199,63,80,0.55)] hover:bg-hex-b5384a",
   /** Amber fill ("Bulk Refund", "Confirm Refund") */
   amber: "bg-hex-f59e0b text-hex-3b2300 hover:bg-hex-e08e06",
 } as const;
@@ -131,7 +131,7 @@ export function CardHeader({ title, subtitle, action, className }: { title: Reac
 
 const STAT_TONE = {
   green: { bar: "bg-hex-059669", icon: "bg-hex-ecfdf5 text-hex-059669" },
-  red: { bar: "bg-brand-accent", icon: "bg-blush text-brand-accent" },
+  red: { bar: "bg-brand-accent dark:bg-[#c73f50]", icon: "bg-blush text-brand-accent" },
   blue: { bar: "bg-hex-2563eb", icon: "bg-hex-eff6ff text-hex-2563eb" },
   purple: { bar: "bg-hex-7c3aed", icon: "bg-hex-f5f3ff text-hex-7c3aed" },
   amber: { bar: "bg-hex-d97706", icon: "bg-hex-fffbeb text-hex-d97706" },

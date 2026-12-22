@@ -85,7 +85,7 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
             <button
               type="button"
               onClick={requestLogin}
-              className="mt-8 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent text-base font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.99]"
+              className="mt-8 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent dark:bg-[#c73f50] text-base font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.99]"
             >
               Back to Log in
             </button>
@@ -158,7 +158,7 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-6 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent text-base font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
+                className="mt-6 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-accent dark:bg-[#c73f50] text-base font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
               >
                 {loading ? (
                   <>
@@ -209,7 +209,7 @@ export function ForgotPasswordForm({ showPreview = false }: { showPreview?: bool
                   aria-pressed={active}
                   onClick={() => showState(p.id)}
                   className={`flex h-[26px] cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium leading-3 transition ${
-                    active ? "bg-brand-accent text-white" : "bg-surface text-foreground hover:text-brand-accent"
+                    active ? "bg-brand-accent dark:bg-[#c73f50] text-white" : "bg-surface text-foreground hover:text-brand-accent"
                   }`}
                 >
                   {active && <span className="size-1.5 rounded-full bg-surface" aria-hidden="true" />}

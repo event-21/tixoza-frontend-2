@@ -119,7 +119,7 @@ export function SettingsView({ user }: { user: ApiProfile }) {
           <button
             type="button"
             onClick={() => setDialog("password")}
-            className="ml-[60px] flex h-9 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand-accent px-4 text-xs font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.98] sm:mt-3 sm:ml-0"
+            className="ml-[60px] flex h-9 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand-accent dark:bg-[#c73f50] px-4 text-xs font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.98] sm:mt-3 sm:ml-0"
           >
             <RotateCcwKey className="size-4" aria-hidden="true" />
             Change Password

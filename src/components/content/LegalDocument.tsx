@@ -46,7 +46,7 @@ export function LegalDocument({ eyebrow, title, intro, updated, sections }: { ey
                         <ul key={j} className="space-y-2 pl-1">
                           {block.map((item) => (
                             <li key={item} className="flex gap-3">
-                              <span className="mt-[10px] size-1.5 shrink-0 rounded-full bg-brand-accent" aria-hidden="true" />
+                              <span className="mt-[10px] size-1.5 shrink-0 rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
                               <span>{item}</span>
                             </li>
                           ))}

@@ -148,7 +148,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               aria-label="Toggle Search"
               className={`md:hidden relative before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs ${
                 isMobileSearchOpen
-                  ? "bg-brand-accent text-white"
+                  ? "bg-brand-accent dark:bg-[#c73f50] text-white"
                   : "bg-surface/95 border border-brand-accent/40 text-slate-800 hover:bg-surface"
               }`}
             >
@@ -255,7 +255,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 <span
                   className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
                     pathname === "/"
-                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)]"
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)] dark:bg-none dark:text-[#ff8fa0]"
                       : "font-normal text-foreground hover:text-brand-accent transition-colors"
                   }`}
                 >
@@ -264,10 +264,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               </Link>
               {pathname === "/" && (
                 <div
-                  className="absolute bottom-[5px] left-0 right-0 h-[1.5px] rounded-full"
-                  style={{
-                    background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
-                  }}
+                  className="absolute bottom-[5px] left-0 right-0 h-[1.5px] rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] dark:bg-none dark:bg-[#ff8fa0]"
                 />
               )}
             </div>
@@ -281,7 +278,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 <span
                   className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
                     pathname.startsWith("/events")
-                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)]"
+                      ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)] dark:bg-none dark:text-[#ff8fa0]"
                       : "font-normal text-foreground hover:text-brand-accent transition-colors"
                   }`}
                 >
@@ -290,10 +287,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
               </Link>
               {pathname.startsWith("/events") && (
                 <div
-                  className="absolute bottom-[5px] left-0 right-0 h-[1.5px] rounded-full"
-                  style={{
-                    background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
-                  }}
+                  className="absolute bottom-[5px] left-0 right-0 h-[1.5px] rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] dark:bg-none dark:bg-[#ff8fa0]"
                 />
               )}
             </div>
@@ -339,7 +333,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                   <span
                     className={`[font-family:'Roboto',Helvetica] text-base tracking-[0] leading-[normal] ${
                       inOrganizerArea
-                        ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)]"
+                        ? "font-semibold text-transparent bg-clip-text bg-[linear-gradient(94.67deg,#421824_4.93%,var(--color-brand-accent)_94.03%)] dark:bg-none dark:text-[#ff8fa0]"
                         : "font-normal text-foreground hover:text-brand-accent transition-colors"
                     }`}
                   >
@@ -348,10 +342,7 @@ export function WebsiteNavbar({ initialLoggedIn = false }: WebsiteNavbarProps) {
                 </Link>
                 {inOrganizerArea && (
                   <div
-                    className="absolute bottom-[5px] left-0 right-0 h-[1.5px] rounded-full"
-                    style={{
-                      background: "linear-gradient(90deg, #421824 0%, #C73F50 100%)",
-                    }}
+                    className="absolute bottom-[5px] left-0 right-0 h-[1.5px] rounded-full bg-[linear-gradient(90deg,#421824_0%,#C73F50_100%)] dark:bg-none dark:bg-[#ff8fa0]"
                   />
                 )}
               </div>

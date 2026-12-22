@@ -130,7 +130,7 @@ function Login({ notice, onDone }: { notice: string; onDone: () => void }) {
           </p>
         )}
         {!online && <p className="text-sm text-zinc-600">You&apos;re offline. Signing in needs a connection.</p>}
-        <button type="submit" disabled={pending || !online} className={`${BUTTON} w-full bg-brand-accent text-white`}>
+        <button type="submit" disabled={pending || !online} className={`${BUTTON} w-full bg-brand-accent dark:bg-[#c73f50] text-white`}>
           {pending && <Loader2 className="size-5 animate-spin" />} Sign in
         </button>
       </form>
@@ -347,7 +347,7 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
           <span className="sr-only">Ticket ID</span>
           <input value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} placeholder="Ticket ID" className="h-12 w-full rounded-xl border border-zinc-300 bg-surface px-3 font-['Roboto_Mono',monospace] text-sm text-zinc-900 outline-none focus:border-brand-accent" />
         </label>
-        <button type="submit" disabled={checking || !value.trim()} className={`${BUTTON} shrink-0 bg-brand-accent text-white`}>
+        <button type="submit" disabled={checking || !value.trim()} className={`${BUTTON} shrink-0 bg-brand-accent dark:bg-[#c73f50] text-white`}>
           {checking ? <Loader2 className="size-5 animate-spin" /> : "Check"}
         </button>
       </form>
@@ -361,7 +361,7 @@ function Scanner({ onSignedOut }: { onSignedOut: (notice?: string) => void }) {
         {queue.length > 0 && (
           <div className="flex items-center justify-between gap-3 pt-1">
             <span className="text-[13px] font-medium text-zinc-900">{queue.length} {queue.length === 1 ? "scan" : "scans"} waiting to sync</span>
-            <button type="button" onClick={() => void sync()} disabled={!online || syncing} className="flex h-11 items-center gap-1.5 rounded-xl bg-brand-accent px-3 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer">
+            <button type="button" onClick={() => void sync()} disabled={!online || syncing} className="flex h-11 items-center gap-1.5 rounded-xl bg-brand-accent dark:bg-[#c73f50] px-3 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer">
               <RefreshCcw className={`size-4 ${syncing ? "animate-spin" : ""}`} /> Sync now
             </button>
           </div>

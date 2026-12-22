@@ -55,7 +55,7 @@ export function ScannerInstallBanner() {
           )}
         </div>
         {state === "ready" && (
-          <button type="button" onClick={() => void install()} className="h-9 shrink-0 rounded-lg bg-brand-accent px-3.5 text-sm font-semibold text-white cursor-pointer">
+          <button type="button" onClick={() => void install()} className="h-9 shrink-0 rounded-lg bg-brand-accent dark:bg-[#c73f50] px-3.5 text-sm font-semibold text-white cursor-pointer">
             Install
           </button>
         )}

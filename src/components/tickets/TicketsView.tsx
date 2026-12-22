@@ -245,7 +245,7 @@ export function TicketsView({ bookings, userName }: { bookings: Booking[]; userN
               onClick={() => setTab(t.id)}
               className={`inline-flex h-9 sm:h-[38px] shrink-0 items-center gap-2.5 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
                 active
-                  ? "bg-brand-accent px-4 text-white"
+                  ? "bg-brand-accent dark:bg-[#c73f50] px-4 text-white"
                   : "border border-hex-f5e2e5 bg-brand-pink px-[15px] text-body hover:border-rose-200 hover:text-slate-800"
               }`}
             >

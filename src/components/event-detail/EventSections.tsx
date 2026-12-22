@@ -175,7 +175,7 @@ function RefundFlag({ refund }: { refund: NonNullable<EventDetail["refund"]> }) 
       <div className="min-w-0">
         <span
           className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${
-            refund.refundable ? "bg-emerald-600 text-white" : "bg-brand-accent text-white"
+            refund.refundable ? "bg-emerald-600 text-white" : "bg-brand-accent dark:bg-[#c73f50] text-white"
           }`}
         >
           {refund.refundable ? "Refundable" : "Non-refundable"}
@@ -268,7 +268,7 @@ export function OrganizerSection({ event }: { event: EventDetail }) {
       <SectionTitle id="organizer-title">Organizer</SectionTitle>
       <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6">
         <div className="flex flex-1 items-start gap-3 sm:gap-4">
-          <span className="grid size-12 sm:size-14 shrink-0 place-items-center rounded-full bg-brand-accent text-lg font-semibold text-white">
+          <span className="grid size-12 sm:size-14 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-lg font-semibold text-white">
             {organizer.initial}
           </span>
           <div className="min-w-0">

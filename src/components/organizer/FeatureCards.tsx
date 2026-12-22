@@ -75,7 +75,7 @@ export function FeatureCards() {
           Keeps its own dark color and never takes part in the active state. */}
       <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3.5 rounded-[20px] bg-[#431824] p-5 text-white sm:mt-5 sm:p-7 lg:mt-[22px] lg:gap-x-5 lg:gap-y-1.5 lg:p-6 lg:min-h-[134px] lg:px-[43px]">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#5A2533] lg:row-span-2 lg:size-[63px]">
-          <Clock className="size-6 text-hex-e9a3ae lg:size-7" aria-hidden="true" />
+          <Clock className="size-6 text-hex-e9a3ae dark:text-[#e9a3ae] lg:size-7" aria-hidden="true" />
         </span>
         <h3 className="text-[20px] font-semibold leading-7 sm:text-[26px] sm:leading-8 lg:self-end">Quick Setup</h3>
         <p className="col-span-2 text-[15px] leading-[25px] text-white/85 lg:col-span-1 lg:col-start-2 lg:self-start lg:leading-6">

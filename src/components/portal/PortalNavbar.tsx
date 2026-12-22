@@ -90,7 +90,7 @@ export function PortalNavbar() {
               aria-expanded={menuOpen}
               className="flex items-center gap-3 rounded-full py-1 pl-1 pr-1 text-left hover:bg-zinc-50 sm:ml-1 sm:pr-0 sm:-mr-1 cursor-pointer"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-accent text-xs font-semibold text-white">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-xs font-semibold text-white">
                 {initials(user.name)}
               </span>
               <span className="hidden min-w-0 sm:block lg:hidden xl:block">

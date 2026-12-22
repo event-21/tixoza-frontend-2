@@ -351,7 +351,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 aria-selected={state === p.state}
                 onClick={() => setState(p.state)}
                 className={`h-6 shrink-0 rounded-full px-3 text-xs transition-colors cursor-pointer ${
-                  state === p.state ? "bg-brand-accent font-medium text-white" : "text-slate-600 hover:text-brand-accent"
+                  state === p.state ? "bg-brand-accent dark:bg-[#c73f50] font-medium text-white" : "text-slate-600 hover:text-brand-accent"
                 }`}
               >
                 {p.label}
@@ -424,7 +424,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 />
                 {/* Brand mark in the centre; level H error correction keeps the code scannable */}
                 {!overlay && (
-                  <span className="absolute grid size-10 place-items-center rounded-lg border-4 border-surface bg-brand-accent text-white">
+                  <span className="absolute grid size-10 place-items-center rounded-lg border-4 border-surface bg-brand-accent dark:bg-[#c73f50] text-white">
                     <Plus className="size-5 stroke-[3]" aria-hidden="true" />
                   </span>
                 )}
@@ -557,7 +557,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
             </h2>
             {cfg.utilities === "archive" ? (
               <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-5 sm:gap-y-4">
-                <button type="button" onClick={downloadReceipt} className={`${utility} bg-brand-accent text-white hover:opacity-95`}>
+                <button type="button" onClick={downloadReceipt} className={`${utility} bg-brand-accent dark:bg-[#c73f50] text-white hover:opacity-95`}>
                   <Download className="size-4" aria-hidden="true" />
                   Download Receipt
                 </button>
@@ -583,7 +583,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 <button
                   type="button"
                   onClick={downloadCreditNote}
-                  className={`${utility} bg-brand-accent text-white hover:opacity-95`}
+                  className={`${utility} bg-brand-accent dark:bg-[#c73f50] text-white hover:opacity-95`}
                 >
                   <ReceiptText className="size-4" aria-hidden="true" />
                   Receipt / Credit Note
@@ -608,7 +608,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
                 onClick={saveOffline}
                 disabled={saving}
                 className={`${utility} text-white hover:opacity-95 ${
-                  cfg.locked ? "bg-brand-accent" : "bg-[linear-gradient(97deg,#5a1a2b_0%,var(--color-brand-accent)_100%)]"
+                  cfg.locked ? "bg-brand-accent dark:bg-[#c73f50]" : "bg-[linear-gradient(97deg,#5a1a2b_0%,var(--color-brand-accent)_100%)]"
                 }`}
               >
                 {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
@@ -635,7 +635,7 @@ export function GatePassView({ pass, showPreview }: GatePassViewProps) {
               <span className="text-xs font-medium text-brand-accent">{event.city}</span>
             </div>
             <div className="mt-2.5 flex h-[143px] flex-col items-center justify-center rounded-xl bg-hex-fde8ee px-4 text-center">
-              <span className="grid size-10 place-items-center rounded-full bg-brand-accent text-white">
+              <span className="grid size-10 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-white">
                 <Navigation className="size-4" aria-hidden="true" />
               </span>
               <p className="mt-2.5 text-xs font-semibold text-slate-900">{event.venue.name}</p>

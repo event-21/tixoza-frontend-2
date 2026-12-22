@@ -42,7 +42,7 @@ function Stepper() {
         return (
           <li key={step} className={`flex items-start ${last ? "" : "flex-1"}`} aria-current={last ? "step" : undefined}>
             <div className="flex w-16 sm:w-20 flex-col items-center">
-              <span className="grid size-7 place-items-center rounded-full bg-brand-accent text-white">
+              <span className="grid size-7 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-white">
                 {last ? <PartyPopper className="size-3.5" aria-hidden="true" /> : <Check className="size-3.5 stroke-[3]" aria-hidden="true" />}
               </span>
               <span className={`mt-2 text-[11px] sm:text-xs whitespace-nowrap ${last ? "font-semibold text-brand-accent" : "text-slate-600"}`}>
@@ -135,7 +135,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
               Turnstile Ready Pass
             </span>
             <span className="inline-flex h-[18px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-2 sm:px-2.5 text-[10px] text-brand-accent">
-              <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
+              <span className="size-[5px] rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
               LIVE VALIDATED
             </span>
           </div>
@@ -165,7 +165,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
                   aria-pressed={i === passIndex}
                   onClick={() => setPassIndex(i)}
                   className={`h-7 rounded-full px-3 text-[11px] font-medium transition-colors cursor-pointer ${
-                    i === passIndex ? "bg-brand-accent text-white" : "bg-rose-100/80 text-slate-700 hover:bg-rose-100"
+                    i === passIndex ? "bg-brand-accent dark:bg-[#c73f50] text-white" : "bg-rose-100/80 text-slate-700 hover:bg-rose-100"
                   }`}
                 >
                   Pass {i + 1}
@@ -253,7 +253,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
               <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
               <span className="absolute left-3 top-3 inline-flex h-[22px] items-center gap-2 rounded-full bg-surface px-3 text-xs font-medium text-slate-900">
-                <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
+                <span className="size-1.5 rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
                 official live culture event
               </span>
               <div className="absolute inset-x-4 bottom-3.5">
@@ -332,7 +332,7 @@ export function ConfirmationView({ order }: { order: CheckoutOrderView }) {
                 <li key={l.tier.id} className="flex items-center justify-between gap-4 rounded-lg bg-hex-fde8ee px-3 py-2.5 sm:min-h-[65px]">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="size-1.5 shrink-0 self-center rounded-full bg-brand-accent" aria-hidden="true" />
+                      <span className="size-1.5 shrink-0 self-center rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
                       <span className="text-base font-medium text-slate-900">
                         {l.qty}× {l.tier.name}
                       </span>

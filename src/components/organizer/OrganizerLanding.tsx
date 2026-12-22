@@ -17,7 +17,7 @@ const CONTAINER = "mx-auto w-full max-w-[1232px] px-4 sm:px-8 xl:px-4";
 const SECTION_TITLE = "text-[28px] font-bold leading-9 tracking-[-0.01em] text-hex-171513 sm:text-[38px] sm:leading-[48px]";
 const SECTION_SUB = "mt-2.5 text-[15px] leading-6 text-body";
 const PRIMARY_BUTTON =
-  "inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-brand-accent px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition-colors hover:bg-hex-b23546";
+  "inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-brand-accent dark:bg-[#c73f50] px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(199,63,80,0.7)] transition-colors hover:bg-hex-b23546";
 
 const STEPS = [
   { icon: CalendarPlus, title: "Create Your Event", text: "Add event details, upload images, set ticket prices and descriptions." },
@@ -108,7 +108,7 @@ export async function OrganizerLanding() {
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="relative flex flex-col items-center px-1 text-center sm:px-4">
                 <span className="grid size-16 place-items-center rounded-full border-[3px] border-brand-accent bg-surface sm:size-20">
-                  <span className="grid size-[48px] place-items-center rounded-full bg-brand-accent sm:size-[62px]">
+                  <span className="grid size-[48px] place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] sm:size-[62px]">
                     <Icon className="size-5 text-white sm:size-6" aria-hidden="true" />
                   </span>
                 </span>

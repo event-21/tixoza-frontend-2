@@ -9,7 +9,7 @@ export function PortalFooter() {
         <p className="text-[13px] text-body">© {new Date().getFullYear()} TixOZA Entertainment Pvt. Ltd. • Super Admin Operations Portal</p>
         <p className="flex flex-wrap items-center gap-x-[9px] gap-y-1 text-[11px] font-medium text-zinc-600">
           <span className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-brand-accent" />
+            <span className="size-1.5 rounded-full bg-brand-accent dark:bg-[#c73f50]" />
             Restricted Administrative Environment
           </span>
           <Sep />

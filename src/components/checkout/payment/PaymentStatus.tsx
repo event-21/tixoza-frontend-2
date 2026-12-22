@@ -55,7 +55,7 @@ export function ProcessingPanel({ methodLabel, step }: { methodLabel: string; st
             <li key={s} className="flex items-center gap-3 text-sm">
               <span
                 className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
-                  done ? "bg-emerald-500 text-white" : active ? "bg-brand-accent text-white" : "bg-slate-100 text-slate-400"
+                  done ? "bg-emerald-500 text-white" : active ? "bg-brand-accent dark:bg-[#c73f50] text-white" : "bg-slate-100 text-slate-400"
                 }`}
               >
                 {done ? <CheckCircle2 className="size-4" /> : active ? <Loader2 className="size-3.5 animate-spin" /> : i + 1}

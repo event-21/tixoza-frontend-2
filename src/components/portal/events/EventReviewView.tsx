@@ -260,7 +260,7 @@ function Queue() {
                     <span className={`flex h-5 w-fit items-center whitespace-nowrap rounded-full px-2 text-[11px] font-medium ${pendingLabel.pill}`}>{pendingLabel.label}</span>
                   </div>
                   <div className="col-span-2 flex items-center justify-end gap-[17px] sm:col-span-3 xl:col-span-1 xl:-mr-[3px]">
-                    <Link href={`${ADMIN_EVENT_REVIEW}/${r.id}`} className="flex h-[22px] items-center rounded-md bg-brand-accent px-2.5 text-[11px] font-semibold text-white hover:bg-hex-b23546">
+                    <Link href={`${ADMIN_EVENT_REVIEW}/${r.id}`} className="flex h-[22px] items-center rounded-md bg-brand-accent dark:bg-[#c73f50] px-2.5 text-[11px] font-semibold text-white hover:bg-hex-b23546">
                       Review
                     </Link>
                     <RowMenu
@@ -296,7 +296,7 @@ function Queue() {
             <button type="button" disabled={current === 1} onClick={() => setPage(current - 1)} className={`px-2 ${current === 1 ? "text-zinc-400" : `${NAVY} cursor-pointer`}`}>
               Previous
             </button>
-            <button type="button" aria-current="page" className="size-7 rounded-lg bg-brand-accent font-semibold text-white">
+            <button type="button" aria-current="page" className="size-7 rounded-lg bg-brand-accent dark:bg-[#c73f50] font-semibold text-white">
               {current}
             </button>
             <button type="button" disabled={current === pages} onClick={() => setPage(current + 1)} className={`px-2 font-semibold ${current === pages ? "text-zinc-400" : `${NAVY} cursor-pointer`}`}>

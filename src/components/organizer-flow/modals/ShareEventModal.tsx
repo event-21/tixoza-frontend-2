@@ -11,7 +11,7 @@ const TARGETS = [
   { name: "WhatsApp", letter: "W", color: "bg-hex-22c55e", href: (url: string, text: string) => `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
   { name: "Facebook", letter: "F", color: "bg-hex-1877f2", href: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
   { name: "Twitter", letter: "T", color: "bg-[#111111]", href: (url: string, text: string) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
-  { name: "Email", letter: "E", color: "bg-brand-accent", href: (url: string, text: string) => `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(`${text}\n${url}`)}` },
+  { name: "Email", letter: "E", color: "bg-brand-accent dark:bg-[#c73f50]", href: (url: string, text: string) => `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(`${text}\n${url}`)}` },
 ];
 
 export function ShareEventModal({ title, slug, published, onClose }: { title: string; slug: string; published: boolean; onClose: () => void }) {

@@ -152,7 +152,7 @@ export function PaymentMethods({ value, onChange }: PaymentMethodsProps) {
                   checked ? "border-brand-accent" : "border-brand-accent/70"
                 }`}
               >
-                {checked && <span className="size-2 rounded-full bg-brand-accent" />}
+                {checked && <span className="size-2 rounded-full bg-brand-accent dark:bg-[#c73f50]" />}
               </span>
             </label>
           );

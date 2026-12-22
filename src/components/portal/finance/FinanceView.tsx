@@ -53,7 +53,7 @@ function Summary({ label, value, note, cards, loaded, loading }: { label: string
     <section className={`${CARD} grid grid-cols-1 overflow-hidden lg:h-[199px] lg:grid-cols-[515px_1fr]`} aria-label="Revenue summary">
       <div className="bg-[linear-gradient(135deg,var(--color-hex-fdfbff)_0%,var(--color-popover)_100%)] px-6 py-5 lg:pt-6">
         <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
-          <span className="grid size-7 place-items-center rounded-md bg-brand-accent text-white">
+          <span className="grid size-7 place-items-center rounded-md bg-brand-accent dark:bg-[#c73f50] text-white">
             <Wallet className="size-4" />
           </span>
           {label}

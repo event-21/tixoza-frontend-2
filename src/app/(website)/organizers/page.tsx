@@ -33,7 +33,7 @@ export default async function OrganizersPage() {
                 <li key={o.id}>
                   <Link href={`/organizers/${encodeURIComponent(o.slug)}`} className="flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-surface p-4 transition-colors hover:border-brand-accent">
                     {/* The API has no organizer logo. */}
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-accent text-base font-semibold text-white" aria-hidden="true">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-base font-semibold text-white" aria-hidden="true">
                       {o.organization_name.charAt(0).toUpperCase()}
                     </span>
                     <span className="min-w-0">

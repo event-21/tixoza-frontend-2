@@ -115,13 +115,13 @@ function MetroCard({ city, count, selected, onPick }: { city: City; count: numbe
         {city.icon && <CityIcon icon={city.icon} />}
       </span>
       {selected && (
-        <span className="absolute right-2.5 top-2.5 grid size-5 place-items-center rounded-full bg-brand-accent text-white">
+        <span className="absolute right-2.5 top-2.5 grid size-5 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-white">
           <Check className="size-3 stroke-[3]" aria-hidden="true" />
         </span>
       )}
       <span className="mt-[13px] w-full truncate text-[14px] font-medium leading-5 text-hex-18181b">{city.label ?? city.name}</span>
       <span className={`mt-0.5 flex items-center gap-1 text-[10.5px] leading-[14px] ${selected ? "font-medium text-brand-accent" : "text-hint"}`}>
-        {selected && <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />}
+        {selected && <span className="size-[5px] rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />}
         {countLabel(count)}
       </span>
     </button>
@@ -335,7 +335,7 @@ export function CitySelectModal({ isOpen, onClose, selectedCity, onSelectCity }:
                     <section key={g.title} aria-label={g.title} className="rounded-2xl border border-hex-f1f1f2 bg-hex-fbfbfb px-3.5 pb-[12px] pt-[14px]">
                       <div className="flex items-center justify-between border-b border-hex-f1f1f2 pb-[9px] pl-px pr-1">
                         <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-brand-accent">
-                          <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
+                          <span className="size-1.5 rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
                           {g.title}
                         </span>
                         <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-hint">{g.tag}</span>

@@ -55,7 +55,7 @@ export function EventCard({ event, liked: likedProp = false, onToggleLike }: Eve
         />
 
         {/* Category Badge */}
-        <div className="px-1.5 sm:px-2 py-0.5 left-2 sm:left-[10px] top-2 sm:top-[10px] absolute bg-brand-accent rounded-[3px] flex flex-col justify-start items-start shadow-2xs">
+        <div className="px-1.5 sm:px-2 py-0.5 left-2 sm:left-[10px] top-2 sm:top-[10px] absolute bg-brand-accent dark:bg-[#c73f50] rounded-[3px] flex flex-col justify-start items-start shadow-2xs">
           <div className="justify-center text-white text-xs font-bold uppercase leading-3 sm:leading-4 tracking-wide">
             {categoryMeta(event.category).badge}
           </div>

@@ -7,7 +7,7 @@ import { formatFromPrice, formatLongDate, type FeaturedEvent } from "@/data/even
 
 const BADGE_TONES: Record<FeaturedEvent["badge"]["tone"], string> = {
   amber: "bg-amber-500",
-  brand: "bg-brand-accent",
+  brand: "bg-brand-accent dark:bg-[#c73f50]",
   green: "bg-emerald-600",
 };
 
@@ -51,7 +51,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
             Featured Events
           </h2>
           <span className="hidden min-[400px]:inline-flex h-[22px] items-center gap-1.5 rounded-full border border-brand-accent/25 bg-hex-fde4ea px-2.5 text-[11px] font-medium text-brand-accent whitespace-nowrap">
-            <span className="size-[5px] rounded-full bg-brand-accent" aria-hidden="true" />
+            <span className="size-[5px] rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />
             Curated Handpicked Experiences
           </span>
         </div>
@@ -144,7 +144,7 @@ export function FeaturedEvents({ events }: { events: FeaturedEvent[] }) {
       {thumb.size < 1 && (
         <div className="mx-auto mt-4 sm:mt-5 h-1 w-24 sm:w-32 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
           <div
-            className="h-full rounded-full bg-brand-accent transition-[margin] duration-150 ease-out"
+            className="h-full rounded-full bg-brand-accent dark:bg-[#c73f50] transition-[margin] duration-150 ease-out"
             style={{ width: `${thumb.size * 100}%`, marginLeft: `${thumb.offset * 100}%` }}
           />
         </div>

@@ -43,13 +43,13 @@ export function CheckoutSteps({ current, bookingId }: CheckoutStepsProps) {
                     <>
                       <span
                         className={`grid size-5 place-items-center rounded-full text-[10px] font-semibold ${
-                          active ? "bg-brand-accent text-white" : "bg-slate-100 text-slate-500"
+                          active ? "bg-brand-accent dark:bg-[#c73f50] text-white" : "bg-slate-100 text-slate-500"
                         }`}
                       >
                         {i + 1}
                       </span>
                       {step}
-                      {active && <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />}
+                      {active && <span className="size-1.5 rounded-full bg-brand-accent dark:bg-[#c73f50]" aria-hidden="true" />}
                     </>
                   )}
                 </li>

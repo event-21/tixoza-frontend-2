@@ -96,7 +96,7 @@ const label = "text-[10px] font-medium uppercase leading-3 tracking-[0.04em] tex
 const docLink =
   "mt-[14px] inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium leading-3 text-brand-accent transition hover:text-brand-deep disabled:opacity-60";
 const solidBtn =
-  "inline-flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-accent px-6 text-[13px] font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.98]";
+  "inline-flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-accent dark:bg-[#c73f50] px-6 text-[13px] font-semibold text-white transition hover:bg-hex-b23546 active:scale-[0.98]";
 
 function paymentIcon(order: PaymentOrder) {
   const cls = "size-3.5 shrink-0 text-brand-accent";
@@ -365,7 +365,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
       {/* Tabs + search + sort */}
       <div className="mt-4 flex flex-col gap-3 lg:mt-[13px] lg:flex-row lg:items-center lg:justify-between">
         <div ref={tabList} role="tablist" aria-label="Order status" className="relative -mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
-          <TabIndicator state={slider} className="rounded-full bg-brand-accent" />
+          <TabIndicator state={slider} className="rounded-full bg-brand-accent dark:bg-[#c73f50]" />
           {TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -377,7 +377,7 @@ export function OrdersView({ orders, userName }: { orders: PaymentOrder[]; userN
                 aria-controls="orders-panel"
                 onClick={() => setTab(t.id)}
                 className={`relative z-10 h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors duration-200 ${
-                  active ? `text-white ${slider.ready ? "" : "bg-brand-accent"}` : "text-body hover:bg-rose-50 hover:text-brand-accent"
+                  active ? `text-white ${slider.ready ? "" : "bg-brand-accent dark:bg-[#c73f50]"}` : "text-body hover:bg-rose-50 hover:text-brand-accent"
                 }`}
               >
                 {t.label} ({counts[t.id]})

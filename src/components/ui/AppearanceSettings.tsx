@@ -58,7 +58,7 @@ export function AppearanceSettings({ className }: { className?: string }) {
               onClick={() => setTheme(value)}
               className={cn(
                 "flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
-                active ? "bg-brand-accent text-white shadow-2xs" : "text-body hover:text-brand-accent",
+                active ? "bg-brand-accent dark:bg-[#c73f50] text-white shadow-2xs" : "text-body hover:text-brand-accent",
               )}
             >
               <Icon className="size-3.5" aria-hidden="true" />

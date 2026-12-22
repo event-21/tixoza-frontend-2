@@ -98,7 +98,7 @@ export function Modal({ title, subtitle, icon: Icon, tone = "rose", width, onClo
 
 const BUTTON = {
   outline: "border border-zinc-200 bg-surface text-zinc-800 hover:bg-zinc-50",
-  primary: "bg-brand-accent text-white hover:bg-hex-b23546",
+  primary: "bg-brand-accent dark:bg-[#c73f50] text-white hover:bg-hex-b23546",
   danger: "bg-hex-ba1a1a text-white hover:bg-hex-a11414",
   success: "bg-emerald-700 text-white hover:bg-emerald-800 dark:hover:bg-[#005f46]",
 };

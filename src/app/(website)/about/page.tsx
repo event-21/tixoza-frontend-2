@@ -112,7 +112,7 @@ export default async function AboutPage() {
         <ol className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
           {JOURNEY.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="flex gap-3.5 rounded-[20px] border border-hex-f4ecee bg-surface p-4 sm:gap-4 sm:p-6">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-accent text-white sm:size-12">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-white sm:size-12">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div>

@@ -48,7 +48,7 @@ function RoleSelect({ value, onChange }: { value: SignupRole; onChange: (role: S
                 <span className="block text-[11px] leading-4 text-neutral-500">{hint}</span>
               </span>
               {selected && (
-                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-brand-accent text-white" aria-hidden="true">
+                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-brand-accent dark:bg-[#c73f50] text-white" aria-hidden="true">
                   <Check className="size-2.5 stroke-[3]" />
                 </span>
               )}

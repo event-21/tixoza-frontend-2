@@ -195,7 +195,7 @@ function UpiPanel() {
           type="button"
           onClick={submit}
           disabled={!vpa.trim() || verify.isPending}
-          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-brand-accent px-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-brand-accent dark:bg-[#c73f50] px-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShieldCheck className="size-3.5" aria-hidden="true" />
           {verify.isPending ? "Verifying…" : "Verify"}

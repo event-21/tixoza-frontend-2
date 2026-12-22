@@ -86,7 +86,7 @@ export function OrganizerPricing({ tiers }: { tiers: PlatformFeeTier[] }) {
             ))}
           </ul>
 
-          <StartHostingButton className="mt-7 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand-accent px-8 text-base font-semibold text-white transition-colors hover:bg-hex-b23546 sm:w-auto" />
+          <StartHostingButton className="mt-7 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-brand-accent dark:bg-[#c73f50] px-8 text-base font-semibold text-white transition-colors hover:bg-hex-b23546 sm:w-auto" />
         </div>
 
         {tiers.length > 0 && <FeeCalculator tiers={tiers} />}

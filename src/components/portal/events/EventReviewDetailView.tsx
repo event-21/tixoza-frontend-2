@@ -290,7 +290,7 @@ function Detail({ event }: { event: EventDetailData }) {
           </h2>
           <textarea ref={directiveRef} value={directive} onChange={(e) => setDirective(e.target.value)} maxLength={2000} aria-label="Revision directive" rows={3} placeholder="Tell the organizer what to change..." className="mt-3.5 h-[76px] w-full resize-none rounded-lg border border-zinc-100 bg-zinc-50 p-3 text-xs placeholder:text-zinc-400" />
           <div className="mt-3 flex justify-end">
-            <button type="button" onClick={requestChanges} disabled={changes.isPending} className="flex h-[30px] items-center gap-1.5 rounded-md bg-brand-accent px-4 text-[11px] font-semibold text-white disabled:opacity-50 cursor-pointer">
+            <button type="button" onClick={requestChanges} disabled={changes.isPending} className="flex h-[30px] items-center gap-1.5 rounded-md bg-brand-accent dark:bg-[#c73f50] px-4 text-[11px] font-semibold text-white disabled:opacity-50 cursor-pointer">
               <Send className="size-3.5" /> Send Revision Request
             </button>
           </div>
@@ -314,7 +314,7 @@ function Detail({ event }: { event: EventDetailData }) {
             <button type="button" onClick={requestChanges} disabled={changes.isPending} className={`${PINK_BTN} h-9 px-4 disabled:opacity-50 ${NAVY}`}>
               <SquarePlus className="size-3.5" /> Request Changes from Organizer
             </button>
-            <button type="button" onClick={() => setModal("approve")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-hex-b23546 cursor-pointer sm:w-[286px]">
+            <button type="button" onClick={() => setModal("approve")} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-brand-accent dark:bg-[#c73f50] px-5 text-[11px] font-semibold text-white shadow-sm hover:bg-hex-b23546 cursor-pointer sm:w-[286px]">
               <CircleCheckBig className="size-3.5" /> Approve Event &amp; Publish to Marketplace
             </button>
           </div>

@@ -75,7 +75,7 @@ export function Stepper({ step, onSelect }: { step: number; onSelect: (index: nu
                 </span>
                 <span className={cx("block truncate text-[15px] font-semibold leading-5", state === "upcoming" ? "text-hex-71717a" : "text-ink")}>{name}</span>
               </span>
-              {state !== "upcoming" && <span className={cx("absolute inset-x-0 bottom-0 h-[3px]", state === "done" ? "bg-hex-059669" : "bg-brand-accent")} aria-hidden="true" />}
+              {state !== "upcoming" && <span className={cx("absolute inset-x-0 bottom-0 h-[3px]", state === "done" ? "bg-hex-059669" : "bg-brand-accent dark:bg-[#c73f50]")} aria-hidden="true" />}
               <span className="sr-only">{state === "done" ? "(completed)" : state === "active" ? "(current step)" : ""}</span>
             </button>
           </li>

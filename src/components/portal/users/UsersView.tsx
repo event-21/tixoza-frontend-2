@@ -133,7 +133,7 @@ function PageButton({ children, active, disabled, onClick }: { children: React.R
       disabled={disabled}
       aria-current={active ? "page" : undefined}
       className={`grid place-items-center rounded-lg text-[13px] font-semibold ${
-        active ? "h-8 min-w-8 bg-brand-accent px-2 text-white" : `h-[30px] min-w-[31px] px-3 ${disabled ? "bg-hex-fff7f7 text-zinc-400" : "bg-surface text-ink hover:bg-zinc-50 cursor-pointer"}`
+        active ? "h-8 min-w-8 bg-brand-accent dark:bg-[#c73f50] px-2 text-white" : `h-[30px] min-w-[31px] px-3 ${disabled ? "bg-hex-fff7f7 text-zinc-400" : "bg-surface text-ink hover:bg-zinc-50 cursor-pointer"}`
       }`}
     >
       {children}

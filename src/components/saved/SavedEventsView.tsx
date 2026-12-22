@@ -209,7 +209,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
             aria-label="Filter saved events"
             className="relative -ml-4 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 pl-4 scrollbar-none sm:ml-0 sm:flex-none sm:rounded-full sm:bg-surface sm:p-1 sm:shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
           >
-            <TabIndicator state={slider} className="rounded-full bg-brand-accent" />
+            <TabIndicator state={slider} className="rounded-full bg-brand-accent dark:bg-[#c73f50]" />
             {filters.map((f) => {
               const on = f.id === active.id;
               return (
@@ -221,7 +221,7 @@ export function SavedEventsView({ events, userName }: { events: SavedEvent[]; us
                   onClick={() => setFilter(f.id)}
                   className={`relative z-10 h-9 sm:h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-xs font-medium transition-colors duration-200 ${
                     on
-                      ? `text-white ${slider.ready ? "" : "bg-brand-accent"}`
+                      ? `text-white ${slider.ready ? "" : "bg-brand-accent dark:bg-[#c73f50]"}`
                       : "text-slate-600 hover:text-brand-accent max-sm:bg-surface max-sm:ring-1 max-sm:ring-slate-200"
                   }`}
                 >
