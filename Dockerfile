@@ -25,8 +25,11 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ARG NEXT_PUBLIC_API_BASE_URL=https://tixoza.com/api/
 ARG NEXT_PUBLIC_API_MOCK=0
+# 1 = drop the HTTPS-only headers, for running the image over plain http://localhost. Leave 0 in production.
+ARG SERVE_OVER_HTTP=0
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
     NEXT_PUBLIC_API_MOCK=$NEXT_PUBLIC_API_MOCK \
+    SERVE_OVER_HTTP=$SERVE_OVER_HTTP \
     NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

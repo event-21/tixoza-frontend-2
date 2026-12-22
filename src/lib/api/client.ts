@@ -157,9 +157,11 @@ function refreshAccess(): Promise<string | null> {
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   let { res, data } = await send(path, options, options.bearer ?? (options.auth ? (getTokens()?.access ?? null) : null));
 
-  if (res.status === 401 && options.auth === "required" && getTokens() && !isSessionRevoked(res.status, data)) {
+  if (res.status === 401 && options.auth && getTokens() && !isSessionRevoked(res.status, data)) {
     const access = await refreshAccess();
     if (access) ({ res, data } = await send(path, options, access));
+    // Optional auth: a dead session must not break a public call, so fall back to anonymous.
+    else if (options.auth === "optional") ({ res, data } = await send(path, options, null));
   }
   // Signed out elsewhere: clearing the tokens flips useAuthStatus to signed-out, so RequireAuth shows the login prompt.
   if (isSessionRevoked(res.status, data) && options.auth && getTokens()) setTokens(null);

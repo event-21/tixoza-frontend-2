@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 import { networkInterfaces } from "node:os";
 
 const isDev = process.env.NODE_ENV !== "production";
+/**
+ * HTTPS-only headers (HSTS, upgrade-insecure-requests) are on for production builds. Build with SERVE_OVER_HTTP=1 to
+ * run a production image over plain http://localhost: otherwise Safari upgrades every asset to https and the page
+ * renders without CSS or images.
+ */
+const httpsOnly = !isDev && process.env.SERVE_OVER_HTTP !== "1";
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://tixoza.com/api/").origin;
 
 /**
@@ -33,12 +39,12 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(httpsOnly ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  ...(httpsOnly ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
